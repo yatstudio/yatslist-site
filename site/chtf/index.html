@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0d1218">
+<script>(function(){try{var t=localStorage.getItem("szTheme")||"auto";if(t!=="light"&&t!=="dark")t="auto";var d=t==="dark"||(t==="auto"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.setAttribute("data-theme",d?"dark":"light");document.documentElement.setAttribute("data-theme-mode",t)}catch(e){document.documentElement.setAttribute("data-theme","dark")}})();</script>
+<title>高交会专题 · 同期活动 + 展商名单 — Yat's List</title>
+<meta name="description" content="第二十八届高交会（CHTF 2026）专题：同期活动与全部展商名单、展位号，按公司名、展馆、行业检索，数据开放给 Agent 直接读取（events.json / chtf.json）。">
+<link rel="canonical" href="https://yatslist.com/chtf/">
+<link rel="alternate" type="application/json" href="https://yatslist.com/chtf.json" title="CHTF 2026 exhibitors (JSON)">
+<link rel="icon" href="/logo-icon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://yatslist.com/chtf/">
+<meta property="og:title" content="高交会专题 · 同期活动 + 展商名单 — Yat's List">
+<meta property="og:description" content="CHTF 2026 全部展商与展位号，可按展馆、行业检索，也可让你的 Agent 读 chtf.json 帮你规划逛展路线。">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Dataset","name":"CHTF 2026 (28th China Hi-Tech Fair) exhibitor list","alternateName":"第二十八届高交会展商名单","description":"Exhibitor names, booth numbers, halls and keyword-based industry tags for the 28th China Hi-Tech Fair, Shenzhen World Exhibition & Convention Center, 2026-11-26 to 2026-11-28.","url":"https://yatslist.com/chtf/","isAccessibleForFree":true,"inLanguage":"zh-CN","distribution":[{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://yatslist.com/chtf.json"}],"about":{"@type":"Event","name":"第二十八届中国国际高新技术成果交易会（CHTF 2026）","startDate":"2026-11-26","endDate":"2026-11-28","location":{"@type":"Place","name":"深圳国际会展中心（宝安）","address":"Bao'an, Shenzhen, China"}}}
+</script>
+<script defer src="https://stats.carromking.shop/script.js" data-website-id="3491fc29-b40f-4815-b12e-49ffe1746c81"></script>
+<style>
+:root{
+--bg:#0d1218;--panel:#10151b;--panel-hover:#161d26;
+--green:#2ee6a8;--green-hover:#3df4b5;--on-green:#06251a;
+--ink:#e6edf3;--ink-sec:#8b98a5;--ink-ter:#6a737d;
+--coral:#FF5A5F;
+--border:rgba(255,255,255,.08);--border-hover:rgba(255,255,255,.16);
+--cmd-bg:rgba(0,0,0,.3);--tag-bg:rgba(255,255,255,.04);--tag-border:rgba(255,255,255,.06);
+--r-sm:8px;--r-md:12px;--r-lg:16px;--r-pill:999px;
+--shadow-sm:0 2px 8px rgba(0,0,0,.3);--shadow-md:0 4px 16px rgba(0,0,0,.4);
+--sp-xs:4px;--sp-sm:8px;--sp-md:12px;--sp-lg:16px;--sp-xl:24px;--sp-2xl:32px;--sp-3xl:48px;
+--font-sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Source Han Sans SC",sans-serif;
+--font-mono:ui-monospace,"SF Mono",Consolas,"Courier New",monospace;
+--bar-bg:rgba(13,18,24,.95);
+color-scheme:dark;
+}
+:root[data-theme="light"]{
+--bg:#f6f8f7;--panel:#ffffff;--panel-hover:#edf2f0;
+--green:#0a7d55;--green-hover:#0e9263;--on-green:#ffffff;
+--ink:#15211c;--ink-sec:#42534b;--ink-ter:#67766e;
+--border:rgba(16,42,32,.13);--border-hover:rgba(16,42,32,.26);
+--cmd-bg:rgba(16,42,32,.04);--tag-bg:rgba(16,42,32,.04);--tag-border:rgba(16,42,32,.08);
+--shadow-sm:0 2px 8px rgba(16,42,32,.08);--shadow-md:0 8px 24px rgba(16,42,32,.13);
+--bar-bg:rgba(246,248,247,.92);
+color-scheme:light;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{font-size:16px;scroll-behavior:smooth}
+body{margin:0;overflow-x:hidden;font-family:var(--font-sans);background:var(--bg);color:var(--ink);line-height:1.65;letter-spacing:.01em}
+a{color:var(--green)}
+.wrap{max-width:1200px;margin:0 auto;padding:0 clamp(var(--sp-lg),4vw,var(--sp-xl))}
+
+/* topbar (same as /szevents/) */
+.brandmark{font-family:var(--font-mono);font-weight:700;font-size:clamp(1.05rem,3vw,1.3rem);color:var(--ink);white-space:nowrap}
+.brandmark .cur{color:var(--green)}
+
+/* hero */
+.human-section{padding:clamp(var(--sp-xl),5vw,40px) 0 var(--sp-3xl)}
+.section-header{text-align:left;margin-bottom:16px}
+.section-tagline{margin:0 0 8px;font-family:var(--font-mono);font-size:.72rem;letter-spacing:.38em;color:var(--ink-ter);text-transform:uppercase;line-height:1.4}
+.section-title{font-size:clamp(1.5rem,4vw,1.9rem);font-weight:700;letter-spacing:-.01em;line-height:1.2;color:var(--ink);margin:0 0 4px}
+.section-subtitle{font-size:clamp(.9rem,2vw,.98rem);color:var(--ink-sec);margin:0;line-height:1.55}
+.statrow{display:flex;gap:clamp(var(--sp-xl),4vw,40px);flex-wrap:wrap;margin:18px 0 0}
+.stat b{font-size:clamp(1.4rem,3.2vw,1.7rem);font-weight:700;font-variant-numeric:tabular-nums;display:block;line-height:1.1;letter-spacing:-.015em;color:var(--green)}
+.stat span{font-size:.76rem;color:var(--ink-ter);letter-spacing:.04em;font-weight:600}
+
+/* agent box (same as /szevents/) */
+.agentbox{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:12px;margin:0 0 22px}
+.ab-head{display:flex;align-items:center;gap:20px}
+.ab-text{flex:1;min-width:0}
+.ab-title{font-size:1.02rem;font-weight:700;color:var(--ink)}
+.ab-sub{font-size:.85rem;color:var(--ink-sec);margin-top:2px}
+.ab-go{flex:0 0 auto;background:var(--green);color:var(--on-green);border:0;border-radius:10px;padding:10px 16px;font:inherit;font-size:.92rem;font-weight:700;cursor:pointer;white-space:nowrap}
+.ab-go:hover{background:var(--green-hover)}
+.cmdline{font-family:var(--font-mono);background:var(--cmd-bg);border:1px solid var(--border);border-radius:var(--r-md);padding:10px 12px;color:var(--green);display:flex;gap:12px;align-items:center;font-size:.85rem}
+.cmdline>span:first-child{flex:0 0 auto;white-space:nowrap}
+.cmdline .u{color:var(--ink);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmdline button{flex:0 0 auto;margin-left:auto;background:rgba(46,230,168,.12);border:1px solid rgba(46,230,168,.3);color:var(--green);border-radius:8px;padding:5px 12px;font:inherit;font-size:.82rem;cursor:pointer;white-space:nowrap}
+.ab-prompt{display:none;margin:0;font-family:var(--font-mono);font-size:.82rem;line-height:1.75;color:var(--ink-sec);background:var(--cmd-bg);border:1px solid var(--border);border-radius:var(--r-md);padding:12px 14px;white-space:pre-wrap;word-break:break-word}
+.agentbox.open .ab-prompt{display:block}
+.ab-ex{display:flex;flex-direction:column;gap:6px}
+.ab-exl{font-size:.8rem;color:var(--ink-ter);font-weight:600}
+.exq{text-align:left;background:var(--cmd-bg);border:1px dashed var(--border-hover);border-radius:10px;padding:8px 12px;color:var(--ink);font:inherit;font-size:.86rem;line-height:1.6;cursor:pointer}
+.exq:hover{border-color:var(--green);color:var(--green)}
+.exq::after{content:" ⧉";color:var(--ink-ter)}
+.ab-apis{font-size:.8rem;color:var(--ink-ter);line-height:1.8}
+.ab-apis a{color:var(--ink-sec);text-decoration:none}
+.ab-apis a:hover{color:var(--green)}
+.ab-apis code{font-family:var(--font-mono);font-size:.78rem;color:var(--ink-sec)}
+
+/* concurrent events (same card shape as /szevents/) */
+.sec{font-size:1.15rem;font-weight:700;margin:30px 0 4px;color:var(--ink)}
+.secsub{color:var(--ink-ter);font-size:.87rem;margin:0 0 14px}
+.ev{display:flex;gap:clamp(var(--sp-md),3vw,20px);margin-bottom:12px}
+.rail{flex:0 0 clamp(64px,10vw,78px);text-align:right;padding-top:18px}
+.rail .t1{font-size:1.08rem;font-weight:650;font-variant-numeric:tabular-nums;line-height:1.2;color:var(--ink)}
+.rail .t2{font-size:.8rem;color:var(--ink-ter);margin-top:2px;font-variant-numeric:tabular-nums}
+.evcard{flex:1;min-width:0;background:var(--panel);border:1px solid var(--border);border-radius:var(--r-lg);padding:16px 20px;box-shadow:var(--shadow-sm);transition:all .2s cubic-bezier(.4,0,.2,1)}
+@media (hover:hover){.evcard:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);border-color:var(--border-hover)}}
+.evcard h3{margin:0 0 4px;font-size:1.08rem;font-weight:650;line-height:1.45}
+.evcard h3 a{color:var(--ink);text-decoration:none}
+.evcard h3 a:hover{color:var(--green)}
+.evmeta{font-size:.86rem;color:var(--ink-sec)}
+.evsum{color:var(--ink-sec);font-size:.9rem;margin:6px 0 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.evlist .empty{padding:20px 0}
+
+/* search + filters */
+.scope{display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap}
+.vtab{appearance:none;-webkit-appearance:none;border:1px solid var(--border);background:var(--panel);color:var(--ink-sec);font:inherit;font-size:.9rem;font-weight:650;padding:7px 18px;border-radius:999px;cursor:pointer;transition:all .18s ease}
+.vtab:hover{color:var(--ink);border-color:var(--border-hover)}
+.vtab.on{background:var(--green);border-color:var(--green);color:var(--on-green)}
+.scope[hidden]{display:none}
+.alt{display:inline-block;margin-top:10px;background:none;border:1px solid var(--green);color:var(--green);border-radius:999px;padding:6px 14px;font:inherit;font-size:.88rem;font-weight:650;cursor:pointer}
+.vtab .n{font-weight:500;opacity:.7;font-variant-numeric:tabular-nums}
+.bar{padding:0 0 var(--sp-sm)}
+input[type=search]{width:100%;padding:13px var(--sp-lg);border:1px solid var(--border);border-radius:var(--r-md);font-size:.95rem;background:var(--panel);color:var(--ink);box-shadow:var(--shadow-sm);font-family:inherit;transition:all .2s cubic-bezier(.4,0,.2,1)}
+input[type=search]:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(46,230,168,.18)}
+input[type=search]::placeholder{color:var(--ink-ter)}
+.fgroup{display:flex;align-items:flex-start;gap:var(--sp-sm);margin-top:var(--sp-md)}
+.flabel{flex:0 0 3.2em;padding-top:9px;font-size:.78rem;color:var(--ink-ter);font-weight:650;letter-spacing:.08em;text-transform:uppercase}
+.seg{display:flex;gap:7px;flex-wrap:wrap;align-items:center;min-width:0}
+.chip{flex:0 0 auto;border:1px solid var(--border);background:var(--panel);border-radius:var(--r-pill);padding:7px var(--sp-md);font-size:.87rem;cursor:pointer;min-height:36px;color:var(--ink-sec);font-weight:600;transition:all .2s cubic-bezier(.4,0,.2,1);font-family:inherit}
+.chip:hover{border-color:var(--border-hover);background:var(--panel-hover);color:var(--ink)}
+.chip.on{background:var(--green);color:var(--on-green);border-color:var(--green);font-weight:650;box-shadow:0 0 0 3px rgba(46,230,168,.15)}
+.chip .n{font-weight:500;opacity:.6;margin-left:4px;font-variant-numeric:tabular-nums}
+.resrow{display:flex;align-items:center;gap:var(--sp-md);margin:18px 0 12px;font-size:.86rem;color:var(--ink-ter);font-weight:600}
+.resrow b{color:var(--ink)}
+.fclear{margin-left:auto;background:none;border:0;color:var(--coral);font-weight:650;cursor:pointer;font-size:.87rem;font-family:inherit;padding:4px 0}
+.fclear[hidden]{display:none}
+
+/* cards */
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:12px;align-items:start}
+.card{display:flex;gap:14px;align-items:flex-start;min-width:0;background:var(--panel);border:1px solid var(--border);border-radius:var(--r-lg);padding:14px 16px;box-shadow:var(--shadow-sm);transition:all .2s cubic-bezier(.4,0,.2,1)}
+@media (hover:hover){.card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);border-color:var(--border-hover)}}
+.logo{flex:0 0 46px;width:46px;height:46px;border-radius:10px;background:#fff;object-fit:contain;padding:3px}
+.logo.ph{display:flex;align-items:center;justify-content:center;background:var(--tag-bg);border:1px solid var(--tag-border);color:var(--ink-ter);font-weight:700;font-size:1.05rem;padding:0}
+.cbody{min-width:0;flex:1}
+.card h3{margin:0;font-size:1.02rem;font-weight:650;line-height:1.4;color:var(--ink);word-break:break-word}
+.cmeta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px;font-size:.84rem;color:var(--ink-sec)}
+.booth{font-family:var(--font-mono);font-weight:700;color:var(--green);font-size:.86rem}
+.booth.tbd{color:var(--ink-ter);font-weight:600}
+.dot{opacity:.45}
+.tag{font-size:.72rem;font-weight:600;background:var(--tag-bg);border-radius:var(--r-sm);padding:2px 8px;color:var(--ink-sec);border:1px solid var(--tag-border);cursor:pointer;font-family:inherit}
+.tag:hover{color:var(--green);border-color:var(--green)}
+.cact{flex:0 0 auto;display:flex;gap:6px;align-self:flex-start}
+.card{flex-wrap:wrap}
+.cen{font-size:.8rem;color:var(--ink-ter);margin-top:1px;line-height:1.4;word-break:break-word}
+.cprod{font-size:.84rem;color:var(--ink-sec);margin-top:6px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cprod b{color:var(--ink-ter);font-weight:600}
+.cdet{display:none;flex:1 0 100%;border-top:1px solid var(--border);padding-top:10px;margin-top:2px;font-size:.85rem;color:var(--ink-sec);line-height:1.7}
+.card.open .cdet{display:block}
+.card.open .cprod{-webkit-line-clamp:unset}
+.cdet p{margin:0 0 8px}
+.cdet dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:0}
+.cdet dt{color:var(--ink-ter);font-weight:600}
+.cdet dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.cdet a{color:var(--green);text-decoration:none}
+.iconbtn.det{width:auto;padding:0 10px;font-size:.8rem;font-weight:600}
+.card.open .iconbtn.det{color:var(--green);border-color:var(--green)}
+.iconbtn{background:none;border:1px solid var(--border);color:var(--ink-ter);border-radius:8px;width:32px;height:32px;cursor:pointer;font:inherit;font-size:.85rem;display:inline-flex;align-items:center;justify-content:center}
+.iconbtn:hover{color:var(--green);border-color:var(--green)}
+.iconbtn.on{color:var(--warm,#FBBF24);border-color:var(--warm,#FBBF24)}
+.more{display:block;margin:18px auto 0;background:var(--panel);border:1px solid var(--border);color:var(--ink);border-radius:var(--r-md);padding:10px 22px;font:inherit;font-weight:650;cursor:pointer}
+.more:hover{border-color:var(--green);color:var(--green)}
+.more[hidden]{display:none}
+.empty{padding:48px 0;text-align:center;color:var(--ink-ter);font-size:.98rem;grid-column:1/-1}
+
+.foot{font-size:.83rem;color:var(--ink-ter);padding:var(--sp-2xl) 0 60px;line-height:1.9}
+.foot>div{margin:0 0 var(--sp-md);padding:var(--sp-md) var(--sp-lg);background:var(--panel);border:1px solid var(--border);border-radius:var(--r-md);color:var(--ink-sec);font-size:.88rem;line-height:1.75}
+.foot a{color:var(--green);text-decoration:none;font-weight:600}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;font-size:.88rem;font-weight:650;opacity:0;pointer-events:none;transition:all .2s ease;z-index:200}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media (max-width:820px){
+  .section-tagline{display:none}
+  .ab-head{flex-direction:column;align-items:stretch;gap:12px}
+  .ab-go{width:100%}
+  .fgroup{flex-direction:column;gap:6px}
+  .flabel{padding-top:0;flex:none}
+  .fgroup>*,.agentbox>*,.bar{min-width:0;max-width:100%}
+  .cmdline{min-width:0}
+  .ab-apis{overflow-wrap:anywhere}
+  .seg{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;width:100%;padding-bottom:2px}
+  .seg::-webkit-scrollbar{display:none}
+  .list{grid-template-columns:1fr}
+  .ev{flex-direction:column;gap:4px}
+  .rail{flex:none;text-align:left;padding-top:0;display:flex;gap:8px;align-items:baseline}
+  .rail .t2{margin-top:0}
+  .evcard{flex:none}
+}
+</style>
+</head>
+<body>
+<div id="yl-topbar" data-label="高交会展商" data-label-tw="高交會展商" data-label-en="CHTF exhibitors"></div><script src="/shell.js?v=6"></script>
+
+<main class="human-section">
+  <div class="wrap">
+    <div class="section-header">
+      <p class="section-tagline">CHTF 2026 · EVENTS · EXHIBITORS · FOR AGENTS</p>
+      <h1 class="section-title" data-i18n="title">第二十八届高交会 · 展商名单</h1>
+      <p class="section-subtitle" data-i18n="sub">2026-11-26 至 11-28 · 深圳国际会展中心（宝安）· 5–16 号馆</p>
+      <div class="statrow">
+        <div class="stat"><b id="st-ev">…</b><span data-i18n="stEv">场同期活动</span></div>
+        <div class="stat"><b id="st-total">…</b><span data-i18n="stTotal">家展商</span></div>
+        <div class="stat"><b id="st-booth">…</b><span data-i18n="stBooth">已公布展位号</span></div>
+        <div class="stat"><b id="st-hall">…</b><span data-i18n="stHall">个展馆</span></div>
+      </div>
+    </div>
+
+    <div class="agentbox" id="agentbox">
+      <div class="ab-head">
+        <div class="ab-text"><div class="ab-title" data-i18n="abTitle">让你的 Agent 帮你逛高交会</div><div class="ab-sub" data-i18n="abSub">豆包 · Kimi · ChatGPT · Claude · Codex 都能读。把需求告诉它，它按展馆排好要去的展位。</div></div>
+        <button type="button" class="ab-go" id="ab-go" data-i18n="abGo">复制 Agent 指令 →</button>
+      </div>
+      <div class="ab-ex"><span class="ab-exl" data-i18n="exLabel">或者直接发一句（点击复制）：</span><button type="button" class="exq" data-ex="0"></button><button type="button" class="exq" data-ex="1"></button></div>
+      <pre class="ab-prompt" id="ab-prompt"></pre>
+      <div class="cmdline"><span>$ fetch</span><span class="u">https://yatslist.com/chtf.json</span><button type="button" id="cmd-copy" data-i18n="copy">复制</button></div>
+      <div class="ab-apis" id="ab-apis"></div>
+    </div>
+
+    <h2 class="sec" id="events" data-i18n="secEv">📅 同期活动</h2>
+    <p class="secsub" data-i18n="secEvSub">高交会主展与同期论坛，点标题去官方页。</p>
+    <div class="evlist" id="evlist"></div>
+
+    <h2 class="sec" id="exhibitors" data-i18n="secEx">🏢 展商名单 · 展位查询</h2>
+    <p class="secsub" data-i18n="secExSub">输入需求或公司名查展位，也可以按展馆、行业筛。</p>
+    <div class="bar">
+      <div class="scope" id="scope" role="tablist"><button type="button" class="vtab on" data-s="onsite" role="tab"><span data-i18n="scOn">现场展商</span> <span class="n" id="n-on"></span></button><button type="button" class="vtab" data-s="online" role="tab"><span data-i18n="scOff">仅线上参展</span> <span class="n" id="n-off"></span></button></div>
+      <input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="">
+      <div class="fgroup"><span class="flabel" data-i18n="fHall">展馆</span><div class="seg" id="halls"></div></div>
+      <div class="fgroup"><span class="flabel" data-i18n="fTag">行业</span><div class="seg" id="tags"></div></div>
+    </div>
+    <div class="resrow"><span id="cnt"></span><button type="button" class="fclear" id="fclear" hidden data-i18n="clear">清除筛选</button></div>
+    <div class="list" id="list"></div>
+    <button type="button" class="more" id="more" hidden></button>
+
+    <footer class="foot">
+      <div id="foot-src"></div>
+      <div id="foot-agent"></div>
+    </footer>
+  </div>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s)};
+var DATA_URL="https://yatslist.com/chtf.json";
+var PAGE=60;
+
+/* ===== i18n: zh (default) / tw / en, shared localStorage key "szLang" with /szevents/ ===== */
+var TAGS={
+"消费电子":["消費電子","Consumer electronics"],"人工智能":["人工智慧","AI"],"教育科研":["教育科研","Education & research"],
+"装备制造":["裝備製造","Equipment manufacturing"],"软件云服务":["軟體雲端服務","Software & cloud"],"新材料":["新材料","Advanced materials"],
+"机器人":["機器人","Robotics"],"环保水务":["環保水務","Environment & water"],"医疗健康":["醫療健康","Healthcare"],
+"光伏新能源":["光伏新能源","Solar & new energy"],"金融服务":["金融服務","Financial services"],"储能电池":["儲能電池","Energy storage & batteries"],
+"通信网络":["通訊網路","Telecom & networking"],"汽车交通":["汽車交通","Automotive & mobility"],"显示照明":["顯示照明","Display & lighting"],
+"半导体芯片":["半導體晶片","Semiconductors"],"安防应急":["安防應急","Security & emergency"],"农业食品":["農業食品","Agri-food"]};
+var TRADES={
+"人工智能与机器人":["人工智慧與機器人","AI & robotics"],"智能制造与自动化":["智慧製造與自動化","Smart manufacturing & automation"],
+"新材料":["新材料","Advanced materials"],"新型电力、储能、充电":["新型電力、儲能、充電","Power, storage & charging"],
+"低空经济与商业航天":["低空經濟與商業航太","Low-altitude economy & space"],"消费电子":["消費電子","Consumer electronics"],
+"AI 算力产业与数据中心":["AI 算力產業與資料中心","AI compute & data centers"],"半导体与集成电路":["半導體與積體電路","Semiconductors & ICs"],
+"医药/生物技术与实验室":["醫藥/生物技術與實驗室","Pharma, biotech & labs"],"科研院所高校":["科研院所高校","Research institutes & universities"],
+"新质生产力":["新質生產力","New quality productive forces"],"数字产业":["數位產業","Digital industry"],
+"深圳科技成果、未来前沿科技":["深圳科技成果、未來前沿科技","Shenzhen research & frontier tech"],"国之重器科技巨头产业链":["國之重器科技巨頭產業鏈","National champions & tech giants"],
+"节能环保和绿色低碳":["節能環保和綠色低碳","Energy saving & low-carbon"],"国际科技与省市科技":["國際科技與省市科技","International & regional pavilions"],
+"清洁能源、氢能产业":["清潔能源、氫能產業","Clean energy & hydrogen"],"水务与环境":["水務與環境","Water & environment"],
+"交通运输与物流科技创新":["交通運輸與物流科技創新","Transport & logistics tech"],"智慧农业与数字乡村":["智慧農業與數位鄉村","Smart agriculture"],
+"金融服务":["金融服務","Financial services"],"未来建筑、智能建造":["未來建築、智慧建造","Smart construction"],
+"跨境电商":["跨境電商","Cross-border e-commerce"],"港口物流交通":["港口物流交通","Ports & logistics"]};
+function tagL(t){var m=TRADES[t]||TAGS[t];if(!m)return t;return LANG==="tw"?m[0]:LANG==="en"?m[1]:t}
+function hallL(h){var n=(h||"").replace(/[^0-9]/g,"");if(!n)return h;return LANG==="en"?"Hall "+n:LANG==="tw"?n+"號館":n+"号馆"}
+
+var STR={
+zh:{menu:"☰ 菜单",navAgent:"Agent",navChtf:"高交会展商",navEvents:"深圳活动",navHack:"黑客松",
+ docTitle:"高交会专题 · 同期活动 + 展商名单 — Yat's List",
+ title:"第二十八届高交会 · 专题",stEv:"场同期活动",secEv:"📅 同期活动",secEvSub:"高交会主展与同期论坛，点标题去官方页。",
+ secEx:"🏢 展商名单 · 展位查询",secExSub:"输入需求或公司名查展位，也可以按展馆、行业筛。",evEmpty:"暂无",evFail:"活动加载失败，请刷新重试",free:"免费",sub:"2026-11-26 至 11-28 · 深圳国际会展中心（宝安）· 5–16 号馆",
+ stTotal:"家展商",stBooth:"已公布展位号",stHall:"个展馆",
+ abTitle:"别自己翻 1,529 家，让你的 Agent 帮你查",abSub:"WorkBuddy · Codex · ChatGPT · Claude · 豆包 · Kimi 都能读。数据里有每家的公司简介、主营产品、产品明细、官网、电话/邮箱、联系人和展位号。",
+ exLabel:"或者直接发一句（点击复制）：",ex:["读 https://yatslist.com/chtf.json，帮我找做「电子墨水屏」的展商，给我展位号、主营产品和联系方式。","读 https://yatslist.com/chtf.json，我做跨境电商，帮我挑 5 家对口的智能硬件展商，按展馆排一个参观顺序。"],
+ alt:function(n){return "「"+(SCOPE==="online"?"现场展商":"仅线上参展")+"」里有 "+n+" 家匹配 →"},scOn:"现场展商",scOff:"仅线上参展",onlineHint:"线上会刊参展商，未在展位导航中，展位号以会刊为准",mainProd:"主营",details:"详情",website:"官网",tel:"电话",email:"邮箱",contact:"联系人",address:"地址",official:"会刊页",
+ abGo:"复制 Agent 指令 →",copy:"复制",copied:"已复制",copiedPrompt:"已复制，粘贴到你的 Agent，把【】里换成你的需求",
+ apis:'也可以直接读：<a href="/chtf.json">chtf.json</a>（展商，含简介与联系方式）· <a href="https://img.yatslist.com/data/chtf-full.json">完整版</a>（含全部产品介绍全文）· <a href="/events.json">events.json</a>（活动，筛标题含「高交会」） · <a href="/llms.txt">llms.txt</a> · <a href="/agent.json">agent.json</a> · <a href="https://yatslist.com/AGENTS.md">AGENTS.md</a> · 深链：<code>/chtf/?q=机器人&amp;hall=12号馆</code>',
+ ph:"搜公司名 / 产品 / 需求 / 展位号，如：电子墨水屏、储能、华为、12-",fHall:"展馆",fTag:"行业",all:"全部",
+ cnt:function(n,t){return n===t?"共 <b>"+n+"</b> 家":"命中 <b>"+n+"</b> / "+t+" 家"},clear:"清除筛选",
+ more:function(n){return "再显示 "+n+" 家"},empty:"没找到，换个关键词试试（约 1/3 展商没有会刊资料，只能按公司名搜到）",
+ fail:"数据加载失败，请刷新重试",tbd:"展位待定",booth:"展位",copyCard:"复制展商与展位",
+ foot:'展位/展馆来源：高交会展位导航官方数据（<a href="https://s.whte.cn/zwzl/chtf/?id=12" target="_blank" rel="noopener">s.whte.cn 展位平面图</a>）· 简介、产品、联系方式与行业分类来源：<a href="https://e.chtf.com/" target="_blank" rel="noopener">高交会线上展会会刊</a> · 展位以现场为准 · 更新于 ',
+ footAgent:'<b>给 Agent：</b>读 <a href="/chtf.json">chtf.json</a>，只取 <code>type="exhibitor"</code>；字段 <code>name</code> / <code>name_en</code> / <code>booth</code>（可能为 null）/ <code>hall</code> / <code>trades_official</code> 官方行业 / <code>main_products</code> / <code>product_names</code> / <code>profile</code> / <code>website</code> / <code>tel</code> / <code>email</code> / <code>contact</code>；约 1,030 家有会刊资料。另有 <code>online_exhibitors</code>（仅线上参展）。回答时附展位号并注明以现场为准，数据里没有的展商不要编造。',
+ themeLabel:"主题",theme:{auto:"自动",light:"白天",dark:"晚上"},
+ prompt:"请读取 https://yatslist.com/chtf.json（第二十八届高交会 CHTF 2026 展商名单，2026-11-26 至 11-28，深圳国际会展中心）。\n只看 exhibitors 里 type 为 \"exhibitor\" 的条目（online_exhibitors 是仅线上参展的）；字段：name 展商名 / booth 展位号（可能为空）/ hall 展馆 / trades_official 官方行业 / main_products 主营产品 / product_names 产品名 / profile 简介 / website / tel / email / contact 联系人。\n\n我想找：【在这里写你的需求，例如：做储能电池的厂商、人形机器人、华为】\n\n请：\n1. 按展商名、main_products、product_names、profile 和行业匹配；\n2. 按相关度列出最多 15 家，每家写明展商名、展馆、展位号、主营产品和联系方式；\n3. 按展馆分组排序，方便我规划逛展路线；\n4. 数据里没有的展商不要编造，展位以现场为准。"},
+tw:{menu:"☰ 選單",navAgent:"Agent",navChtf:"高交會展商",navEvents:"深圳活動",navHack:"黑客松",
+ docTitle:"高交會專題 · 同期活動 + 展商名單 — Yat's List",
+ title:"第二十八屆高交會 · 專題",stEv:"場同期活動",secEv:"📅 同期活動",secEvSub:"高交會主展與同期論壇，點標題去官方頁。",
+ secEx:"🏢 展商名單 · 展位查詢",secExSub:"輸入需求或公司名查展位，也可以按展館、行業篩。",evEmpty:"暫無",evFail:"活動載入失敗，請重新整理",free:"免費",sub:"2026-11-26 至 11-28 · 深圳國際會展中心（寶安）· 5–16 號館",
+ stTotal:"家展商",stBooth:"已公布展位號",stHall:"個展館",
+ abTitle:"別自己翻 1,529 家，讓你的 Agent 幫你查",abSub:"WorkBuddy · Codex · ChatGPT · Claude · 豆包 · Kimi 都能讀。資料裡有每家的公司簡介、主營產品、產品明細、官網、電話/郵箱、聯絡人和展位號。",
+ exLabel:"或者直接發一句（點擊複製）：",ex:["讀 https://yatslist.com/chtf.json，幫我找做「電子墨水屏」的展商，給我展位號、主營產品和聯絡方式。","讀 https://yatslist.com/chtf.json，我做跨境電商，幫我挑 5 家對口的智慧硬體展商，按展館排一個參觀順序。"],
+ alt:function(n){return "「"+(SCOPE==="online"?"現場展商":"僅線上參展")+"」裡有 "+n+" 家符合 →"},scOn:"現場展商",scOff:"僅線上參展",onlineHint:"線上會刊參展商，未在展位導航中，展位號以會刊為準",mainProd:"主營",details:"詳情",website:"官網",tel:"電話",email:"郵箱",contact:"聯絡人",address:"地址",official:"會刊頁",
+ abGo:"複製 Agent 指令 →",copy:"複製",copied:"已複製",copiedPrompt:"已複製，貼到你的 Agent，把【】裡換成你的需求",
+ apis:'也可以直接讀：<a href="/chtf.json">chtf.json</a>（展商，含簡介與聯絡方式）· <a href="https://img.yatslist.com/data/chtf-full.json">完整版</a>（含全部產品介紹全文）· <a href="/events.json">events.json</a>（活動，篩標題含「高交会」） · <a href="/llms.txt">llms.txt</a> · <a href="/agent.json">agent.json</a> · <a href="https://yatslist.com/AGENTS.md">AGENTS.md</a> · 深連結：<code>/chtf/?q=机器人&amp;hall=12号馆</code>',
+ ph:"搜公司名 / 產品 / 需求 / 展位號，如：電子墨水屏、儲能、華為、12-",fHall:"展館",fTag:"行業",all:"全部",
+ cnt:function(n,t){return n===t?"共 <b>"+n+"</b> 家":"命中 <b>"+n+"</b> / "+t+" 家"},clear:"清除篩選",
+ more:function(n){return "再顯示 "+n+" 家"},empty:"沒找到，換個關鍵詞試試（展商名與產品為簡體官方資料，約 1/3 展商沒有會刊資料）",
+ fail:"資料載入失敗，請重新整理",tbd:"展位待定",booth:"展位",copyCard:"複製展商與展位",
+ foot:'展位/展館來源：高交會展位導航官方資料（<a href="https://s.whte.cn/zwzl/chtf/?id=12" target="_blank" rel="noopener">s.whte.cn 展位平面圖</a>）· 簡介、產品、聯絡方式與行業分類來源：<a href="https://e.chtf.com/" target="_blank" rel="noopener">高交會線上展會會刊</a>（保留官方簡體原文）· 展位以現場為準 · 更新於 ',
+ footAgent:'<b>給 Agent：</b>讀 <a href="/chtf.json">chtf.json</a>，只取 <code>type="exhibitor"</code>；欄位 <code>name</code> / <code>name_en</code> / <code>booth</code>（可能為 null）/ <code>hall</code> / <code>trades_official</code> 官方行業 / <code>main_products</code> / <code>product_names</code> / <code>profile</code> / <code>website</code> / <code>tel</code> / <code>email</code> / <code>contact</code>；約 1,030 家有會刊資料。另有 <code>online_exhibitors</code>（僅線上參展）。回答時附展位號並註明以現場為準，資料裡沒有的展商不要編造。',
+ themeLabel:"主題",theme:{auto:"自動",light:"白天",dark:"晚上"},
+ prompt:"請讀取 https://yatslist.com/chtf.json（第二十八屆高交會 CHTF 2026 展商名單，2026-11-26 至 11-28，深圳國際會展中心）。\n只看 exhibitors 裡 type 為 \"exhibitor\" 的條目（online_exhibitors 是僅線上參展的）；欄位：name 展商名 / booth 展位號（可能為空）/ hall 展館 / trades_official 官方行業 / main_products 主營產品 / product_names 產品名 / profile 簡介 / website / tel / email / contact 聯絡人（皆為簡體）。\n\n我想找：【在這裡寫你的需求，例如：做儲能電池的廠商、人形機器人、華為】\n\n請：\n1. 先把需求轉成簡體關鍵詞，按展商名、main_products、product_names、profile 和行業匹配；\n2. 按相關度列出最多 15 家，每家寫明展商名、展館、展位號、主營產品和聯絡方式；\n3. 按展館分組排序，方便我規劃逛展路線；\n4. 資料裡沒有的展商不要編造，展位以現場為準。"},
+en:{menu:"☰ Menu",navAgent:"Agent",navChtf:"CHTF exhibitors",navEvents:"Shenzhen events",navHack:"Hackathons",
+ docTitle:"CHTF 2026 Guide · Events + Exhibitors — Yat's List",
+ title:"CHTF 2026 · Fair Guide",stEv:"concurrent events",secEv:"📅 Concurrent events",secEvSub:"The main fair and its side forums. Click a title for the official page.",
+ secEx:"🏢 Exhibitors · Booth finder",secExSub:"Search by need or company name, or filter by hall and sector.",evEmpty:"None yet",evFail:"Failed to load events. Please refresh.",free:"Free",sub:"28th China Hi-Tech Fair · Nov 26–28, 2026 · Shenzhen World Exhibition & Convention Center (Bao'an) · Halls 5–16",
+ stTotal:"exhibitors",stBooth:"with booth numbers",stHall:"halls",
+ abTitle:"Don't scroll 1,529 exhibitors. Ask your agent.",abSub:"Works with ChatGPT, Claude, Codex, WorkBuddy, Kimi, Doubao and others. The data has each company's profile, main products, product list, website, phone/email, contact person and booth.",
+ exLabel:"Or just send one of these (click to copy):",ex:["Read https://yatslist.com/chtf.json and find exhibitors making e-ink displays. Give me their booth numbers, main products and contact details.","Read https://yatslist.com/chtf.json. I run a cross-border e-commerce business: pick 5 relevant smart-hardware exhibitors and plan a visiting order by hall."],
+ alt:function(n){return n+" matches in "+(SCOPE==="online"?"On-site exhibitors":"Online only")+" →"},scOn:"On-site exhibitors",scOff:"Online only",onlineHint:"Listed in the online catalogue but not in the booth map; booth numbers come from the catalogue",mainProd:"Products",details:"Details",website:"Website",tel:"Phone",email:"Email",contact:"Contact",address:"Address",official:"Catalogue page",
+ abGo:"Copy agent prompt →",copy:"Copy",copied:"Copied",copiedPrompt:"Copied. Paste it into your agent and replace the [ ] part with what you need",
+ apis:'Read directly: <a href="/chtf.json">chtf.json</a> (exhibitors with profiles and contacts) · <a href="https://img.yatslist.com/data/chtf-full.json">full version</a> (all product descriptions, English profiles) · <a href="/events.json">events.json</a> (events, filter titles containing 高交会) · <a href="/llms.txt">llms.txt</a> · <a href="/agent.json">agent.json</a> · <a href="https://yatslist.com/AGENTS.md">AGENTS.md</a> · Deep link: <code>/chtf/?q=robot&amp;hall=12号馆&amp;lang=en</code>',
+ ph:"Search company, product or booth: robot, battery, Huawei, 12-…",fHall:"Hall",fTag:"Sector",all:"All",
+ cnt:function(n,t){return n===t?"<b>"+n+"</b> exhibitors":"<b>"+n+"</b> of "+t+" exhibitors"},clear:"Clear filters",
+ more:function(n){return "Show "+n+" more"},empty:"No match. About 1,030 exhibitors have English names; for the rest try a Chinese keyword (e.g. 机器人) or a sector filter.",
+ fail:"Failed to load data. Please refresh.",tbd:"Booth TBA",booth:"Booth",copyCard:"Copy name and booth",
+ foot:'Booths and halls: official CHTF booth navigation data (<a href="https://s.whte.cn/zwzl/chtf/?id=12" target="_blank" rel="noopener">s.whte.cn floor plan</a>). Profiles, products, contacts and sectors: the <a href="https://e.chtf.com/" target="_blank" rel="noopener">CHTF online catalogue</a>, shown in the original Chinese. Check booths on site. Updated ',
+ footAgent:'<b>For agents:</b> read <a href="/chtf.json">chtf.json</a> and keep entries with <code>type="exhibitor"</code>. Fields: <code>name</code>, <code>name_en</code>, <code>booth</code> (may be null), <code>hall</code>, <code>trades_official</code>, <code>main_products</code>, <code>product_names</code>, <code>profile</code>, <code>website</code>, <code>tel</code>, <code>email</code>, <code>contact</code>; about 1,030 exhibitors have catalogue details. <code>online_exhibitors</code> lists online-only exhibitors. Always give the booth number, say it should be confirmed on site, and never invent exhibitors not in the data.',
+ themeLabel:"Theme",theme:{auto:"Auto",light:"Light",dark:"Dark"},
+ prompt:"Read https://yatslist.com/chtf.json (exhibitor list for CHTF 2026, the 28th China Hi-Tech Fair, Nov 26–28 2026, Shenzhen World Exhibition & Convention Center).\nOnly use exhibitors[] entries with type \"exhibitor\" (online_exhibitors are online-only). Fields: name (Chinese), name_en, booth (may be null), hall (e.g. \"12号馆\" = Hall 12), trades_official (official sector), main_products, product_names, profile, website, tel, email, contact. Most text is in Chinese.\n\nI'm looking for: [describe what you need, e.g. battery storage suppliers, humanoid robots, Huawei]\n\nPlease:\n1. Translate my request into Chinese keywords and match on name, name_en, main_products, product_names, profile and sector.\n2. List up to 15 exhibitors by relevance with name (plus English name), hall, booth, main products and contact details.\n3. Group them by hall so I can plan a walking route.\n4. Don't invent exhibitors that aren't in the data; booths should be confirmed on site."}
+};
+
+var LANG="";
+var qp=new URLSearchParams(location.search);
+try{LANG=qp.get("lang")||localStorage.getItem("szLang")||""}catch(e){LANG=qp.get("lang")||""}
+if(!LANG){var nl=((navigator.language||"zh-CN")+"").toLowerCase();LANG=(nl==="zh-tw"||nl==="zh-hk"||nl==="zh-mo"||nl.indexOf("zh-hant")===0)?"tw":nl.indexOf("zh")===0?"zh":"en"}
+if(LANG!=="en"&&LANG!=="tw")LANG="zh";
+if(window.YL)LANG=YL.lang;/* /shell.js owns language detection (?lang=, szLang) */
+function tr(k){var d=STR[LANG]||STR.zh;var v=d[k]!==undefined?d[k]:STR.zh[k];if(typeof v==="function")return v.apply(null,Array.prototype.slice.call(arguments,1));return v}
+
+function applyLang(){
+  document.documentElement.lang=LANG==="en"?"en":LANG==="tw"?"zh-TW":"zh-CN";
+  document.title=tr("docTitle");
+  document.querySelectorAll("[data-i18n]").forEach(function(el){el.textContent=tr(el.dataset.i18n)});
+  $("#q").placeholder=tr("ph");
+  $("#ab-apis").innerHTML=tr("apis");
+  $("#ab-prompt").textContent=tr("prompt");
+  document.querySelectorAll(".exq").forEach(function(b){b.textContent=tr("ex")[+b.dataset.ex]});
+  $("#foot-agent").innerHTML=tr("footAgent");
+}
+function setLang(l){LANG=(l==="en"||l==="tw")?l:"zh";try{if(!/^(ja|ko|hi|ru)$/.test(localStorage.getItem("szLang")||"")||l==="zh"||l==="tw"||l==="en")localStorage.setItem("szLang",LANG)}catch(e){}applyLang();if(DATA.length){drawChips();render(true);drawFoot()}drawEvents();syncURL()}
+if(window.YL)YL.onLang(setLang);
+
+
+
+/* ===== copy helpers ===== */
+var toastT;
+function toast(msg){var t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove("show")},2200)}
+function copy(text,msg){
+  function ok(){toast(msg||tr("copied"))}
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text).then(ok,fallback)}else fallback();
+  function fallback(){var ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");ok()}catch(e){}document.body.removeChild(ta)}
+}
+$("#ab-go").addEventListener("click",function(){$("#agentbox").classList.add("open");copy(tr("prompt"),tr("copiedPrompt"))});
+$("#cmd-copy").addEventListener("click",function(){copy(DATA_URL)});
+document.querySelectorAll(".exq").forEach(function(b){b.addEventListener("click",function(){copy(b.textContent)})});
+
+/* ===== data + filters ===== */
+var DATA=[],ONSITE=[],ONLINE=[],SCOPE="onsite",META={},fHall="",fTag="",shown=PAGE;
+fHall=qp.get("hall")||"";fTag=qp.get("tag")||"";if(qp.get("scope")==="online")SCOPE="online";$("#q").value=qp.get("q")||"";
+
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function safeUrl(u){return /^https:\/\//i.test(u||"")?u:""}
+function hay(e){var n=(e.hall||"").replace(/[^0-9]/g,"");return [e.name,e.name_en,e.abbr,e.booth,e.hall,n+"號館 hall "+n,e.main_products,(e.product_names||[]).join(" "),e.profile,e._sec.map(function(t){var m=TRADES[t]||TAGS[t]||[];return t+" "+m.join(" ")}).join(" ")].filter(Boolean).join(" ").toLowerCase()}
+
+function filtered(skip){
+  var q=$("#q").value.trim().toLowerCase(),terms=q?q.split(/\s+/):[];
+  return DATA.filter(function(e){
+    if(skip!=="hall"&&fHall&&e.hall!==fHall)return false;
+    if(skip!=="tag"&&fTag&&e._sec.indexOf(fTag)<0)return false;
+    for(var i=0;i<terms.length;i++)if(e._h.indexOf(terms[i])<0)return false;
+    return true});
+}
+function chipHTML(val,label,n,on){return '<button type="button" class="chip'+(on?" on":"")+'" data-v="'+esc(val)+'">'+esc(label)+(n!=null?'<span class="n">'+n+'</span>':"")+"</button>"}
+function drawChips(){
+  var byHall=filtered("hall"),byTag=filtered("tag"),hc={},tc={};
+  byHall.forEach(function(e){hc[e.hall]=(hc[e.hall]||0)+1});
+  byTag.forEach(function(e){e._sec.forEach(function(t){tc[t]=(tc[t]||0)+1})});
+  var halls=(META.halls||[]).filter(function(h){return SCOPE==="onsite"||HALLSEEN[h]}),tags=Object.keys(ALLTAGS).sort(function(a,b){return ALLTAGS[b]-ALLTAGS[a]});
+  if(fTag&&!ALLTAGS[fTag])tags.unshift(fTag);
+  $("#halls").innerHTML=chipHTML("",tr("all"),null,!fHall)+halls.map(function(h){return chipHTML(h,hallL(h),hc[h]||0,fHall===h)}).join("");
+  $("#tags").innerHTML=chipHTML("",tr("all"),null,!fTag)+tags.map(function(t){return chipHTML(t,tagL(t),tc[t]||0,fTag===t)}).join("");
+}
+var ALLTAGS={},HALLSEEN={};
+$("#halls").addEventListener("click",function(e){var c=e.target.closest(".chip");if(!c)return;fHall=c.dataset.v===fHall&&fHall?"":c.dataset.v;update()});
+$("#tags").addEventListener("click",function(e){var c=e.target.closest(".chip");if(!c)return;fTag=c.dataset.v===fTag&&fTag?"":c.dataset.v;update()});
+
+function detRow(k,v){return v?"<dt>"+esc(tr(k))+"</dt><dd>"+v+"</dd>":""}
+function card(e){
+  var logo=safeUrl(e.logo),init=esc((e.name||"?").charAt(0)),web=safeUrl(e.website),durl=safeUrl(e.detail_url);
+  var prods=e.main_products||(e.product_names||[]).join("、");
+  var hasDet=!!(e.profile||web||e.tel||e.email||e.contact);
+  var contact=e.contact?esc(e.contact)+(e.contact_post?"（"+esc(e.contact_post)+"）":""):"";
+  var det=hasDet?'<div class="cdet">'+(e.profile?"<p>"+esc(e.profile)+"</p>":"")+"<dl>"+
+    detRow("website",web?'<a href="'+esc(web)+'" target="_blank" rel="noopener nofollow">'+esc(web.replace(/^https?:\/\//,"").replace(/[?#].*$/,"").replace(/\/$/,""))+"</a>":"")+
+    detRow("tel",e.tel?'<a href="tel:'+esc(e.tel.replace(/[^0-9+\-]/g,""))+'">'+esc(e.tel)+"</a>":"")+
+    detRow("email",e.email&&/^[^\s@]+@[^\s@]+$/.test(e.email)?'<a href="mailto:'+esc(e.email)+'">'+esc(e.email)+"</a>":esc(e.email||""))+
+    detRow("contact",contact)+detRow("address",esc(e.address||""))+
+    detRow("official",durl?'<a href="'+esc(durl)+'" target="_blank" rel="noopener">e.chtf.com</a>':"")+"</dl></div>":"";
+  var booth=e.booth?'<span class="booth">'+esc(tr("booth"))+" "+esc(e.booth)+"</span>":'<span class="booth tbd">'+esc(tr("tbd"))+"</span>";
+  return '<article class="card">'+
+    (logo?'<img class="logo" src="'+esc(logo)+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-init="'+init+'">':'<div class="logo ph">'+init+"</div>")+
+    '<div class="cbody"'+(e._online?' title="'+esc(tr("onlineHint"))+'"':"")+'><h3>'+esc(e.name)+"</h3>"+(e.name_en&&e.name_en!==e.name?'<div class="cen">'+esc(e.name_en)+"</div>":"")+'<div class="cmeta">'+(e.hall?"<span>"+esc(hallL(e.hall))+'</span><span class="dot">·</span>':"")+booth+
+    (e.trades_official&&e.trades_official.length?e.trades_official:e.tags).map(function(t){return '<button type="button" class="tag" data-tag="'+esc(t)+'">'+esc(tagL(t))+"</button>"}).join("")+"</div>"+
+    (prods?'<div class="cprod"><b>'+esc(tr("mainProd"))+"</b> "+esc(prods)+"</div>":"")+"</div>"+
+    '<div class="cact">'+(hasDet?'<button type="button" class="iconbtn det" data-det="1" aria-expanded="false">'+esc(tr("details"))+"</button>":"")+'<button type="button" class="iconbtn" data-copy="'+e._i+'" title="'+esc(tr("copyCard"))+'" aria-label="'+esc(tr("copyCard"))+'">⧉</button></div>'+det+"</article>";
+}
+var HITS=[];
+function render(keep){
+  HITS=filtered();if(!keep)shown=PAGE;
+  var total=DATA.length;
+  $("#cnt").innerHTML=tr("cnt",HITS.length,total);
+  $("#fclear").hidden=!($("#q").value.trim()||fHall||fTag);
+  var other=SCOPE==="online"?ONSITE:ONLINE,q=$("#q").value.trim().toLowerCase(),altN=0;
+  if(!HITS.length&&q){var ts=q.split(/\s+/);altN=other.filter(function(e){return ts.every(function(t){return e._h.indexOf(t)>=0})}).length}
+  $("#list").innerHTML=HITS.length?HITS.slice(0,shown).map(card).join(""):'<div class="empty">'+(altN?'<button type="button" class="alt" id="alt">'+esc(tr("alt",altN))+"</button>":esc(tr("empty")))+"</div>";
+  var ab=$("#alt");if(ab)ab.onclick=function(){setScope(SCOPE==="online"?"onsite":"online");fHall="";fTag="";update()};
+  var left=HITS.length-shown,m=$("#more");m.hidden=left<=0;if(left>0)m.textContent=tr("more",Math.min(PAGE,left));
+}
+$("#more").addEventListener("click",function(){shown+=PAGE;render(true)});
+if("IntersectionObserver" in window){new IntersectionObserver(function(es){if(es[0].isIntersecting&&!$("#more").hidden){shown+=PAGE;render(true)}},{rootMargin:"400px"}).observe($("#more"))}
+$("#list").addEventListener("click",function(ev){
+  var t=ev.target.closest(".tag");if(t){fTag=t.dataset.tag;update();window.scrollTo({top:$(".bar").offsetTop-80,behavior:"smooth"});return}
+  var dt=ev.target.closest("[data-det]");if(dt){var cd=dt.closest(".card");dt.setAttribute("aria-expanded",cd.classList.toggle("open"));return}
+  var c=ev.target.closest("[data-copy]");if(c){var e=DATA[+c.dataset.copy];if(!e)return;copy([e.name,hallL(e.hall),e.booth?tr("booth")+" "+e.booth:tr("tbd"),e.main_products,e.tel,e.email,e.website].filter(Boolean).join(" · "))}
+});
+$("#list").addEventListener("error",function(ev){var im=ev.target;if(im.tagName!=="IMG")return;var d=document.createElement("div");d.className="logo ph";d.textContent=im.dataset.init||"";im.replaceWith(d)},true);
+$("#fclear").addEventListener("click",function(){fHall="";fTag="";$("#q").value="";update()});
+var qT;$("#q").addEventListener("input",function(){clearTimeout(qT);qT=setTimeout(update,120)});
+
+function syncURL(){var p=new URLSearchParams(),q=$("#q").value.trim();if(SCOPE==="online")p.set("scope","online");if(q)p.set("q",q);if(fHall)p.set("hall",fHall);if(fTag)p.set("tag",fTag);if(qp.get("lang"))p.set("lang",LANG);var s=p.toString();history.replaceState(null,"",location.pathname+(s?"?"+s:"")+location.hash)}
+function update(){drawChips();render();syncURL()}
+function hallOf(e){if(e.hall)return e.hall;var m=/^(\d{1,2})[-A-Z]/i.exec(e.booth||"");return m&&(+m[1])>=4&&(+m[1])<=18?m[1]+"号馆":""}
+function setScope(sc){SCOPE=sc==="online"?"online":"onsite";DATA=SCOPE==="online"?ONLINE:ONSITE;document.querySelectorAll("#scope .vtab").forEach(function(b){var on=b.dataset.s===SCOPE;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});
+  ALLTAGS={};DATA.forEach(function(e){e.trades_official.forEach(function(t){ALLTAGS[t]=(ALLTAGS[t]||0)+1})});}
+$("#scope").addEventListener("click",function(ev){var b=ev.target.closest(".vtab");if(!b||b.dataset.s===SCOPE)return;setScope(b.dataset.s);fHall="";fTag="";update()});
+function drawFoot(){var u=String(META.catalogue_updated_at||META.updated_at||META.scraped_at||"").slice(0,10);$("#foot-src").innerHTML=tr("foot")+esc(u)}
+
+/* ===== concurrent events from /events.json ===== */
+var CHTF_IDS=["7z82cp","bh77mw","3hb93b","9v5gka"],EVS=null,TZ="Asia/Shanghai";
+function fL(e,f){return LANG==="en"?(e[f+"_en"]||e[f]):LANG==="tw"?(e[f+"_tw"]||e[f]):e[f]}
+function fmtD(t){var d=new Date(t);return isNaN(d)?"":d.toLocaleDateString(LANG==="en"?"en-US":"zh-CN",{timeZone:TZ,month:LANG==="en"?"short":"numeric",day:"numeric"})}
+function fmtT(t){var d=new Date(t);if(isNaN(d))return "";var s=d.toLocaleTimeString("en-GB",{timeZone:TZ,hour:"2-digit",minute:"2-digit",hour12:false});return s==="00:00"?"":s}
+function feeL(e){var f=(fL(e,"fee")||"").trim();if(!f)return "";if(/见官方页|見官方頁|see official/i.test(f))return "";if(/^免费|^免費|^free/i.test(f))return "🆓 "+(LANG==="zh"?f:LANG==="tw"?(e.fee_tw||f.replace("免费","免費")):(e.fee_en||tr("free")));return "🎫 "+f}
+function drawEvents(){
+  var el=$("#evlist");if(EVS===null)return;
+  if(EVS===false){el.innerHTML='<div class="empty">'+esc(tr("evFail"))+"</div>";return}
+  el.innerHTML=EVS.length?EVS.map(function(e){
+    var url=safeUrl(e.url),title=esc(fL(e,"title")),fee=feeL(e),venue=fL(e,"venue")||"",sum=fL(e,"summary")||"";
+    var end=e.end&&fmtD(e.end)!==fmtD(e.start)?" – "+fmtD(e.end):"";
+    return '<div class="ev"><div class="rail"><div class="t1">'+esc(fmtD(e.start))+'</div><div class="t2">'+esc(fmtT(e.start)+end)+'</div></div><div class="evcard"><h3>'+(url?'<a href="'+esc(url)+'" target="_blank" rel="noopener">'+title+"</a>":title)+'</h3><div class="evmeta">'+esc(venue)+(fee?' <span class="dot">·</span> '+esc(fee):"")+"</div>"+(sum?'<p class="evsum">'+esc(sum)+"</p>":"")+"</div></div>"}).join(""):'<div class="empty">'+esc(tr("evEmpty"))+"</div>";
+}
+/* events.json + events-archive.json (ended 30+ days ago); same id: events.json wins */
+Promise.all([fetch("/events.json").then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}),fetch("/events-archive.json").then(function(r){return r.ok?r.json():{events:[]}}).catch(function(){return {events:[]}})]).then(function(ds){
+  var d=ds[0],seen={};(d.events||[]).forEach(function(e){if(e&&e.id)seen[e.id]=1});
+  EVS=(d.events||[]).concat((ds[1].events||[]).filter(function(e){return e&&!(e.id&&seen[e.id])})).filter(function(e){return e.visibility!=="agent"&&(CHTF_IDS.indexOf(e.id)>=0||(e.title||"").indexOf("高交会")>=0)})
+    .sort(function(a,b){return new Date(a.start||"2100")-new Date(b.start||"2100")});
+  $("#st-ev").textContent=EVS.length;drawEvents();
+}).catch(function(){EVS=false;$("#st-ev").textContent="–";drawEvents()});
+
+applyLang();
+fetch("/chtf.json").then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(d){
+  META=d;
+  function prep(e,i){e.tags=e.tags||[];e.trades_official=e.trades_official||[];e.hall=hallOf(e);e._sec=e.trades_official.concat(e.tags);e._i=i;e._h=hay(e);return e}
+  ONSITE=(d.exhibitors||[]).filter(function(e){return e.type==="exhibitor"}).map(prep);
+  ONLINE=(d.online_exhibitors||[]).map(function(e,i){e._online=1;return prep(e,i)});
+  ONLINE.forEach(function(e){if(e.hall)HALLSEEN[e.hall]=1});
+  $("#n-on").textContent=ONSITE.length;$("#n-off").textContent=ONLINE.length;$("#scope").hidden=!ONLINE.length;
+  setScope(SCOPE);
+  if(fHall&&(d.halls||[]).indexOf(fHall)<0)fHall="";
+  $("#st-total").textContent=ONSITE.length;
+  $("#st-booth").textContent=ONSITE.filter(function(e){return e.booth}).length;
+  $("#st-hall").textContent=(d.halls||[]).length;
+  drawFoot();drawChips();render();
+}).catch(function(){$("#list").innerHTML='<div class="empty">'+esc(tr("fail"))+"</div>"});
+})();
+</script>
+</body>
+</html>

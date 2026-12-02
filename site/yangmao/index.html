@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<script>(function(){try{var t=localStorage.getItem("szTheme")||"auto";if(t!=="light"&&t!=="dark")t="auto";var d=t==="dark"||(t==="auto"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.setAttribute("data-theme",d?"dark":"light");document.documentElement.setAttribute("data-theme-mode",t)}catch(e){document.documentElement.setAttribute("data-theme","dark")}})();</script>
+<title>羊毛看板 · 免费 / 限免 / 低价情报 — Yat's List</title>
+<meta name="description" content="羊毛看板：聚合 V2EX、linux.do、NodeSeek、小众软件、Epic、果核剥壳、异次元软件世界的免费白嫖、限免与低价情报，每 2 小时刷新，结构化发布，人和 Agent 都能订阅。">
+<link rel="stylesheet" href="/events.css?v=2">
+<link rel="stylesheet" href="/detail.css?v=1">
+<link rel="icon" type="image/svg+xml" href="/logo-icon.svg">
+<meta name="theme-color" content="#0d1218">
+<link rel="canonical" href="https://yatslist.com/yangmao/">
+<!-- Umami -->
+<script defer src="https://stats.carromking.shop/script.js" data-website-id="3491fc29-b40f-4815-b12e-49ffe1746c81"></script>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="https://img.yatslist.com/pwa/apple-touch-icon.png">
+<style>
+/* yangmao-only (shared layout comes from /events.css + /detail.css, same as /szu/) */
+.ym-meta{display:flex;gap:6px 16px;flex-wrap:wrap;margin-top:10px;font-size:.85rem;color:var(--ink-sec);font-variant-numeric:tabular-nums}
+.ym-meta b{color:var(--ink);font-weight:700;margin-right:3px}
+.ym-meta .upd{color:var(--ink-ter)}
+.dlist .ev{position:relative}
+.dlist .card h3 a::after{content:"";position:absolute;inset:0}
+.dlist .ev:hover{background:var(--panel-hover)}
+.dlist .ev:first-child{border-radius:12px 12px 0 0}.dlist .ev:last-child{border-radius:0 0 12px 12px}.dlist .ev:only-child{border-radius:12px}
+.dlist .ev:hover h3 a{color:var(--green)}
+.dlist .cact{z-index:1}
+.dlist .rail .t1{font-family:var(--font-mono);font-size:.86rem}
+.ctag{display:inline-block;font-size:.74rem;font-weight:600;color:var(--green);background:var(--tint);border-radius:6px;padding:0 7px;margin-right:8px;line-height:1.7}
+.ctag.ai{color:#d9363e;background:rgba(255,90,95,.12)}
+[data-theme="dark"] .ctag.ai{color:#ff8a8e}
+.ctag.exp{color:#b45309;background:rgba(251,191,36,.14)}
+[data-theme="dark"] .ctag.exp{color:var(--warm)}
+.ctag.gone{color:var(--ink-ter);background:var(--panel-hover)}
+.scoperow .chip[disabled]{opacity:.4;cursor:default}
+mark{background:rgba(251,191,36,.3);color:inherit;border-radius:2px}
+.sec{margin-top:40px}
+.sec h2{font-size:1.15rem;font-weight:700;margin:0}
+.sec .note{font-size:.85rem;color:var(--ink-sec);margin:4px 0 12px}
+.agentbox .prompt-t{font-size:.84rem;color:var(--ink-sec);line-height:1.75;background:var(--cmd-bg);border-radius:10px;padding:10px 12px;display:none}
+.agentbox .prompt-t.open{display:block}
+.ab-more{background:none;border:0;padding:0;color:var(--ink-sec);font:inherit;font-size:.8rem;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+/* detail panel (layout from /detail.css) */
+.ydp-art .ydp-desc{font-size:.95rem;line-height:1.8;color:var(--ink-sec);margin:0;white-space:pre-line}
+.ydp-rel{list-style:none;margin:0;padding:0;border-top:1px solid var(--border)}
+.ydp-rel li{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--border);font-size:.9rem;line-height:1.5}
+.ydp-rel .d{flex:0 0 auto;font-family:var(--font-mono);font-size:.78rem;color:var(--ink-ter);padding-top:2px}
+.ydp-art .ydp-rel a{color:var(--ink)}
+.ydp-art .ydp-rel a:hover{color:var(--green);text-decoration:none}
+</style>
+</head>
+<body>
+<a id="top"></a>
+<div id="yl-topbar" data-i18n="none" data-agent="#agentbox"></div><script src="/shell.js?v=6"></script>
+
+<section class="human-section" id="human-section">
+  <div class="wrap">
+    <div class="section-header">
+      <p class="section-tagline">DEALS · EVERY 2H · FOR AGENTS</p>
+      <h1 class="section-title">羊毛看板</h1>
+      <p class="section-subtitle">V2EX、linux.do、NodeSeek、小众软件、Epic、果核剥壳、异次元软件世界的免费、限免与低价帖，聚成一个流。每 2 小时刷新，只看最近 7 天；内容是原帖标题与摘要，点开看详情，回原文核实。</p>
+      <div class="ym-meta" id="ym-meta"><span>加载中…</span></div>
+    </div>
+
+    <div class="agentbox" id="agentbox">
+      <div class="ab-head">
+        <div class="ab-text"><div class="ab-title">让你的 Agent 替你盯羊毛</div><div class="ab-sub">豆包工作 · WorkBuddy · Codex · Claude Code 都能订阅。设置一次，有对口的新羊毛才提醒你。</div></div>
+        <button type="button" class="ab-go" id="ab-go">复制订阅话术</button>
+      </div>
+      <div class="cmdline"><span>$ subscribe</span><span class="u">https://yatslist.com/yangmao.json</span><button type="button" id="cmd-copy">复制</button></div>
+      <div class="ab-apis">每 2 小时更新，无需登录。<button type="button" class="ab-more" id="ab-more">看话术全文</button> · <a href="/yangmao.json">yangmao.json</a> · <a href="/AGENTS.md">AGENTS.md</a></div>
+      <div class="prompt-t" id="prompt-t"></div>
+    </div>
+
+    <div class="bar" id="feedbar">
+      <div class="scoperow" id="cats" role="tablist"></div>
+      <div class="srow"><input type="search" id="q" placeholder="搜标题、摘要、来源…" aria-label="搜索"></div>
+      <div class="qchips" id="srcs"></div>
+    </div>
+
+    <div id="feed"><div class="empty">加载中…</div></div>
+
+    <div class="foot">
+      <div>数据来自各社区公开订阅源（V2EX · linux.do · NodeSeek · 小众软件 · Epic · 果核剥壳 · 异次元软件世界），每 2 小时自动刷新 · 条目均回链原文，优惠是否仍有效以原文为准</div>
+      Yat's List 出品 · Yat Protocol 节点 · <a href="/szevents/">深圳活动清单</a> · <a href="#top">回到顶部 ↑</a>
+    </div>
+  </div>
+</section>
+
+<script>
+(function () {
+var CATS = [["all", "全部"], ["baipiao", "免费白嫖"], ["xianmian", "限免"], ["dijia", "低价"], ["ai", "AI 羊毛"]];
+var SRC_ORDER = ["v2ex", "linuxdo", "nodeseek", "appinn", "epic", "ghxi", "iplaysoft"];
+var WK = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+var PROMPT = "请订阅「Yat's List · 羊毛看板」并给我羊毛提醒：数据源 https://yatslist.com/yangmao.json（每 2 小时更新，无需登录）。每 2 小时读取一次，只看最近 7 天内的新条目，按我的关注筛选（类别：免费白嫖 / 限免 / 低价；可再限定只看 AI 相关或某个来源）；带截止时间的条目（expires_at），截止前 1 天提醒我一次；其余有高度相关的新条目当天告诉我。每条一行：时间 + 标题 + 来源，并附原文链接。不要编造数据源里没有的信息，优惠是否还有效以原文为准。";
+var FEED = [], cat = "all", src = "", kw = "";
+var $ = function (s) { return document.getElementById(s); };
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+function hl(s) { s = esc(s); if (!kw) return s; var k = esc(kw).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); return s.replace(new RegExp(k, "gi"), "<mark>$&</mark>"); }
+function safeUrl(u) { return /^https?:\/\//i.test(u || "") ? u : "#"; }
+function copy(text, btn, done) {
+  var ok = function () { var t = btn.textContent; btn.textContent = done || "已复制 ✓"; setTimeout(function () { btn.textContent = t; }, 1500); };
+  if (navigator.clipboard) navigator.clipboard.writeText(text).then(ok, function () { prompt("复制下面的内容", text); });
+  else prompt("复制下面的内容", text);
+}
+
+/* Times: published_at / expires_at are ISO (often UTC "Z"); show them in Asia/Shanghai */
+var FMT = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Shanghai", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+function parts(iso) { var p = {}; FMT.formatToParts(new Date(iso)).forEach(function (x) { p[x.type] = x.value; }); p.d = p.year + "-" + p.month + "-" + p.day; p.t = p.hour + ":" + p.minute; return p; }
+var today = parts(new Date().toISOString()).d;
+function dayDiff(d) { return Math.round((Date.parse(d + "T00:00:00Z") - Date.parse(today + "T00:00:00Z")) / 864e5); }
+function rel(d) { var n = dayDiff(d); return n === 0 ? "今天" : n === -1 ? "昨天" : n === 1 ? "明天" : n === -2 ? "前天" : ""; }
+function md(d) { return +d.slice(5, 7) + "月" + +d.slice(8, 10) + "日"; }
+function wd(d) { return WK[new Date(d + "T00:00:00Z").getUTCDay()]; }
+function ago(iso) {
+  var m = Math.floor((Date.now() - Date.parse(iso)) / 6e4);
+  if (!(m >= 0)) return ""; if (m < 60) return (m || 1) + " 分钟前发布"; if (m < 1440) return Math.floor(m / 60) + " 小时前发布"; return Math.floor(m / 1440) + " 天前发布";
+}
+/* expiry: null = none; {gone:true} = already past; else label + hours left */
+function expiry(x) {
+  if (!x.expires_at) return null; var ms = Date.parse(x.expires_at); if (isNaN(ms)) return null;
+  var p = parts(x.expires_at), left = (ms - Date.now()) / 36e5;
+  return { gone: left <= 0, soon: left > 0 && left <= 24, label: +p.month + "月" + +p.day + "日 " + p.t, short: p.month + "-" + p.day + " " + p.t };
+}
+
+/* URL state: ?c=分类&s=来源&q=关键词, so a filtered view can be shared */
+(function () { var p = new URLSearchParams(location.search); if (p.get("c")) cat = p.get("c"); if (p.get("s")) src = p.get("s"); if (p.get("q")) kw = p.get("q"); $("q").value = kw; })();
+function syncUrl() {
+  var p = new URLSearchParams(); if (cat !== "all") p.set("c", cat); if (src) p.set("s", src); if (kw) p.set("q", kw);
+  var qs = p.toString(); history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash);
+}
+
+function inCat(x, c) { return c === "all" || (c === "ai" ? !!x.is_ai : x.category === c); }
+function match(x, ignoreCat, ignoreSrc) {
+  return (ignoreCat || inCat(x, cat)) && (ignoreSrc || !src || x.source === src) &&
+    (!kw || (x.title + " " + (x.summary || "") + " " + x.source_label).toLowerCase().indexOf(kw.toLowerCase()) >= 0);
+}
+var SRCLABEL = {};
+function chips() {
+  var base = FEED.filter(function (x) { return match(x, true, false); });
+  $("cats").innerHTML = CATS.map(function (c) {
+    var n = base.filter(function (x) { return inCat(x, c[0]); }).length;
+    return '<button type="button" class="chip' + (c[0] === cat ? " on" : "") + '" data-c="' + c[0] + '" role="tab" aria-selected="' + (c[0] === cat) + '"' + (n || c[0] === cat ? "" : " disabled") + ">" + esc(c[1]) + '<span class="scnt">' + n + "</span></button>";
+  }).join("");
+  var sc = {}; FEED.filter(function (x) { return match(x, false, true); }).forEach(function (x) { sc[x.source] = (sc[x.source] || 0) + 1; });
+  var names = Object.keys(sc).sort(function (a, b) { return sc[b] - sc[a] || SRC_ORDER.indexOf(a) - SRC_ORDER.indexOf(b); });
+  if (src && !sc[src]) names.push(src);
+  $("srcs").innerHTML = names.length > 1 || src ? ['<button type="button" class="chip' + (!src ? " on" : "") + '" data-s="">全部来源</button>'].concat(names.map(function (s) {
+    return '<button type="button" class="chip' + (s === src ? " on" : "") + '" data-s="' + esc(s) + '">' + esc(SRCLABEL[s] || s) + " " + (sc[s] || 0) + "</button>";
+  })).join("") : "";
+}
+
+function tags(x) {
+  var h = '<span class="ctag">' + esc(x.category_label) + "</span>";
+  if (x.is_ai) h += '<span class="ctag ai">AI' + (x.ai_subtype_label ? " · " + esc(x.ai_subtype_label) : "") + "</span>";
+  var e = expiry(x); if (e) h += '<span class="ctag ' + (e.gone ? "gone" : "exp") + '">' + (e.gone ? "已过截止 " : "") + esc(e.short) + (e.gone ? "" : " 截止") + "</span>";
+  return h;
+}
+function row(x) {
+  var p = parts(x.published_at), fresh = Date.now() - Date.parse(x.published_at) < 2 * 36e5;
+  return '<div class="ev"><div class="rail"><div class="t1">' + p.t + '</div></div><div class="card"><div class="cmain"><h3>' + (fresh ? '<span class="live">新</span>' : "") +
+    '<a href="?open=' + encodeURIComponent(x.id) + '" data-open="' + esc(x.id) + '">' + hl(x.title) + "</a></h3>" +
+    '<div class="cmeta">' + tags(x) + hl(x.source_label) + "</div>" +
+    (x.summary ? '<p class="sum">' + hl(x.summary) + "</p>" : "") + "</div>" +
+    '<div class="cact"><a class="reg" href="' + esc(safeUrl(x.url)) + '" target="_blank" rel="noopener">原文</a></div></div></div>';
+}
+
+function render() {
+  chips(); syncUrl();
+  var rows = FEED.filter(function (x) { return match(x); });
+  if (!rows.length) { $("feed").innerHTML = '<div class="empty">' + (kw || src || cat !== "all" ? '没有符合条件的条目。<a href="#" id="reset" style="color:var(--green)">清除筛选</a>' : "这一类暂时没有条目。") + "</div>"; return; }
+  var g = {}, order = [];
+  rows.forEach(function (x) { var d = parts(x.published_at).d; if (!g[d]) { g[d] = []; order.push(d); } g[d].push(x); });
+  $("feed").innerHTML = order.sort().reverse().map(function (d) {
+    var r = rel(d);
+    return '<div class="dayhead"><span class="dnum">' + (r || md(d)) + '</span><span class="dmeta">' + (r ? md(d) + " · " : "") + wd(d) + '</span><span class="dcnt">' + g[d].length + " 条</span></div>" +
+      '<div class="dlist">' + g[d].map(row).join("") + "</div>";
+  }).join("");
+}
+
+/* ---------- detail panel: same markup / classes as /detail-panel.js (#ydp, .ydp-*), styled by /detail.css, same behaviour as /szu/ ----------
+   Title click opens it and pushes ?open=<id> (shareable); Back / Esc / ✕ / backdrop close it. */
+var ov = null, curId = null, pushed = false, savedY = 0, opener = null, afterClose = null, TITLE = document.title;
+function host(u) { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return ""; } }
+function findItem(id) { for (var i = 0; i < FEED.length; i++) if (String(FEED[i].id) === String(id)) return FEED[i]; return null; }
+function drow(k, v) { return v ? "<dt>" + esc(k) + "</dt><dd>" + v + "</dd>" : ""; }
+function detailHTML(x) {
+  var p = parts(x.published_at), r = rel(p.d), e = expiry(x), u = safeUrl(x.url);
+  var same = FEED.filter(function (y) { return y.source === x.source && y.id !== x.id; }).slice(0, 5);
+  var status = '<span class="ydp-st">' + esc(ago(x.published_at)) + "</span>";
+  if (e) status += e.gone ? '<span class="ydp-closed">已过截止时间</span>' : '<span class="ydp-warn">' + (e.soon ? "24 小时内截止 · " : "") + esc(e.label) + " 截止</span>";
+  var h = ['<ul class="ydp-kicker"><li class="ydp-chip">' + esc(x.category_label) + "</li>" + (x.is_ai ? '<li class="ydp-chip">AI' + (x.ai_subtype_label ? " · " + esc(x.ai_subtype_label) : "") + "</li>" : "") + '<li class="ydp-chip">' + esc(x.source_label) + "</li></ul>",
+    '<h2 class="ydp-title" id="ydp-title">' + esc(x.title) + "</h2>",
+    '<div class="ydp-status">' + status + "</div>",
+    '<dl class="ydp-facts">' + drow("发布", esc(md(p.d) + " " + wd(p.d) + " " + p.t + (r ? " · " + r : "")) + '<span class="ydp-sub">北京时间</span>') +
+      drow("截止", e ? esc(e.label) + '<span class="ydp-sub">' + (e.gone ? "已过截止，可能已失效" : "以原文为准") + "</span>" : "") +
+      drow("来源", esc(x.source_label)) +
+      drow("分类", esc(x.category_label) + (x.is_ai ? '<span class="ydp-sub">AI 相关' + (x.ai_subtype_label ? " · " + esc(x.ai_subtype_label) : "") + "</span>" : "")) +
+      drow("原文", u !== "#" ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(host(u) || "打开") + " ↗</a>" : "") + "</dl>",
+    '<div class="ydp-actions">' + (u !== "#" ? '<a class="ydp-btn ydp-primary" href="' + esc(u) + '" target="_blank" rel="noopener">看原帖 →</a>' : "") +
+      '<button type="button" class="ydp-btn" data-act="copy">复制链接</button>' +
+      '<button type="button" class="ydp-btn" data-act="src">只看「' + esc(x.source_label) + "」</button></div>"];
+  if (x.summary) h.push('<section class="ydp-sec"><h3>原帖摘要</h3><p class="ydp-desc">' + esc(x.summary) + "</p></section>");
+  if (same.length) h.push('<section class="ydp-sec"><h3>同一来源的其他条目</h3><ul class="ydp-rel">' + same.map(function (y) {
+    var q = parts(y.published_at);
+    return '<li><span class="d">' + esc(q.d.slice(5) + " " + q.t) + '</span><a href="?open=' + encodeURIComponent(y.id) + '" data-open="' + esc(y.id) + '">' + esc(y.title) + "</a></li>";
+  }).join("") + "</ul></section>");
+  h.push('<p class="ydp-foot">来源：' + esc(x.source_label) + " · 内容为原帖标题与摘要，优惠是否仍有效以原文为准 · Yat's List · 羊毛看板</p>");
+  return '<article class="ydp-art" lang="zh-CN">' + h.join("") + "</article>";
+}
+function buildPanel() {
+  ov = document.createElement("div"); ov.id = "ydp";
+  ov.innerHTML = '<div class="ydp-bd" data-close></div><div class="ydp-sheet" role="dialog" aria-modal="true" aria-labelledby="ydp-title" tabindex="-1">' +
+    '<div class="ydp-head"><span class="ydp-hl">详情</span><button type="button" class="ydp-x" data-close aria-label="关闭" title="关闭">✕</button></div><div class="ydp-body"></div></div>';
+  document.body.appendChild(ov);
+  ov.addEventListener("click", function (e) {
+    if (e.target.closest("[data-close]")) { e.preventDefault(); requestClose(); return; }
+    var o = e.target.closest("a[data-open]"); if (o && !e.metaKey && !e.ctrlKey && !e.shiftKey) { e.preventDefault(); openItem(o.getAttribute("data-open"), { replace: true }); return; }
+    var b = e.target.closest("[data-act]"); if (!b) return;
+    var act = b.getAttribute("data-act"), x = findItem(curId); if (!x) return;
+    if (act === "copy") copy(location.origin + "/yangmao/?open=" + encodeURIComponent(x.id), b);
+    else if (act === "src") { src = x.source; cat = "all"; kw = ""; $("q").value = ""; afterClose = function () { render(); $("feedbar").scrollIntoView({ behavior: "smooth" }); }; requestClose(); }
+  });
+  ov.addEventListener("keydown", function (e) {
+    if (e.key !== "Tab") return;
+    var f = [].slice.call(ov.querySelectorAll(".ydp-sheet a[href],.ydp-sheet button")).filter(function (n) { return n.offsetParent !== null; });
+    if (!f.length) return;
+    if (e.shiftKey && (document.activeElement === f[0] || document.activeElement === ov.querySelector(".ydp-sheet"))) { e.preventDefault(); f[f.length - 1].focus(); }
+    else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+  });
+}
+function isOpen() { return !!ov && ov.classList.contains("open"); }
+function openItem(id, o) {
+  o = o || {}; var x = findItem(id); if (!x) return false;
+  if (!ov) buildPanel();
+  if (!isOpen()) { savedY = window.scrollY || 0; opener = o.opener || document.activeElement; }
+  curId = String(x.id);
+  ov.querySelector(".ydp-body").innerHTML = detailHTML(x); ov.querySelector(".ydp-body").scrollTop = 0;
+  document.title = x.title + " · 羊毛看板 — Yat's List";
+  if (!o.fromPop) {
+    var p = new URLSearchParams(location.search); p.set("open", curId);
+    try { history[o.replace && pushed ? "replaceState" : "pushState"]({ ym: curId }, "", location.pathname + "?" + p.toString()); pushed = true; } catch (e) { pushed = false; }
+  } else pushed = true;
+  document.documentElement.classList.add("ydp-lock"); ov.classList.add("open");
+  requestAnimationFrame(function () { requestAnimationFrame(function () { if (isOpen()) ov.classList.add("in"); }); });
+  try { ov.querySelector(".ydp-sheet").focus({ preventScroll: true }); } catch (e) {}
+  return true;
+}
+function closePanel() {
+  if (!ov) return;
+  ov.classList.remove("in", "open"); document.documentElement.classList.remove("ydp-lock");
+  curId = null; pushed = false; document.title = TITLE;
+  try { window.scrollTo({ top: savedY, behavior: "instant" }); } catch (e) { window.scrollTo(0, savedY); }
+  if (opener && opener.focus && document.contains(opener)) { try { opener.focus({ preventScroll: true }); } catch (e) {} }
+  opener = null;
+  if (afterClose) { var f = afterClose; afterClose = null; setTimeout(f, 0); }
+}
+function requestClose() {
+  if (pushed && history.state && history.state.ym) { history.back(); setTimeout(function () { if (isOpen() && !(history.state && history.state.ym)) closePanel(); }, 400); }
+  else { closePanel(); syncUrl(); }
+}
+window.addEventListener("popstate", function (e) {
+  var st = e.state;
+  if (st && st.ym) { if (curId !== st.ym) openItem(st.ym, { fromPop: true }); }
+  else if (isOpen()) closePanel();
+});
+document.addEventListener("keydown", function (e) { if (e.key === "Escape" && isOpen()) { e.preventDefault(); requestClose(); } }, true);
+
+/* events */
+$("feed").addEventListener("click", function (e) {
+  if (e.target.id === "reset") { e.preventDefault(); cat = "all"; src = ""; kw = ""; $("q").value = ""; render(); return; }
+  var a = e.target.closest("a[data-open]"); if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  if (openItem(a.getAttribute("data-open"), { opener: a })) e.preventDefault();
+});
+$("cats").addEventListener("click", function (e) { var b = e.target.closest("[data-c]"); if (!b || b.disabled) return; cat = b.getAttribute("data-c"); render(); });
+$("srcs").addEventListener("click", function (e) { var b = e.target.closest("[data-s]"); if (!b) return; src = b.getAttribute("data-s"); render(); });
+var t; $("q").addEventListener("input", function () { clearTimeout(t); t = setTimeout(function () { kw = $("q").value.trim(); render(); }, 120); });
+$("cmd-copy").addEventListener("click", function () { copy("https://yatslist.com/yangmao.json", this); });
+$("ab-go").addEventListener("click", function () { copy(PROMPT, this, "已复制，粘贴给你的 Agent"); });
+$("prompt-t").textContent = PROMPT;
+$("ab-more").addEventListener("click", function () { var p = $("prompt-t"); p.classList.toggle("open"); this.textContent = p.classList.contains("open") ? "收起话术" : "看话术全文"; });
+
+fetch("/yangmao.json").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
+  FEED = (d.deals || []).filter(function (x) { return x && x.title && x.published_at && !isNaN(Date.parse(x.published_at)); })
+    .sort(function (a, b) { return Date.parse(b.published_at) - Date.parse(a.published_at); });
+  FEED.forEach(function (x) { if (x.source && !SRCLABEL[x.source]) SRCLABEL[x.source] = x.source_label || x.source; if (!x.source_label) x.source_label = x.source || ""; });
+  var c = d.counts || {}, day = FEED.filter(function (x) { return Date.now() - Date.parse(x.published_at) < 864e5; }).length;
+  var upd = d.updated_at && !isNaN(Date.parse(d.updated_at)) ? parts(d.updated_at) : null;
+  $("ym-meta").innerHTML = "<span><b>" + (c.all || FEED.length) + "</b>条</span><span><b>" + day + "</b>条近 24 小时</span><span>免费 " + (c.baipiao || 0) + " · 限免 " + (c.xianmian || 0) + " · 低价 " + (c.dijia || 0) + " · AI " + (c.ai || 0) + "</span>" +
+    (upd ? '<span class="upd">更新于 ' + +upd.month + "月" + +upd.day + "日 " + upd.t + "</span>" : "");
+  var deep = new URLSearchParams(location.search).get("open");
+  render(); /* syncUrl() drops ?open=, so Back from the detail lands on the plain list */
+  if (deep) openItem(deep);
+}).catch(function () { $("feed").innerHTML = '<div class="empty">数据加载失败，<a href="" style="color:var(--green)">刷新试试</a>。</div>'; $("ym-meta").textContent = ""; });
+})();
+</script>
+<script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script>
+</body>
+</html>

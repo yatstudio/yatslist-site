@@ -1,0 +1,112 @@
+# Publish yatslist.com from two repos:
+#   yatstudio/yatslist-site    (this repo)  site code: site/ (pages, scripts, templates, docs) + tools/
+#   yatstudio/shenzhen-events  (data repo)  data, written by the maintainer agent; new list pages too
+#
+# 1. process: run tools/ against the data checkout (what stats.yml did in the data repo) and push the
+#    generated data back to the data repo ([skip ci]), so the data repo stays a complete mirror.
+# 2. build: data checkout + site/ on top (ours win) -> templates + /e/<id>/ pages -> checks -> Jekyll.
+#    Owned files that the data repo changed are listed in a ::warning (they are not published).
+# 3. deploy to GitHub Pages. If any step fails nothing is deployed and the last good version stays up.
+#
+# The schedule runs every 10 minutes but stops early unless the data repo's main moved, or the Shanghai
+# date changed (stats.json "new today" resets at midnight), since the last successful deploy.
+name: deploy
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "*/10 * * * *"
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+env:
+  DATA_REPO: yatstudio/shenzhen-events
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.decide.outputs.run }}
+    steps:
+      - id: head
+        name: Data repo HEAD
+        run: |
+          sha=$(git ls-remote "https://github.com/$DATA_REPO.git" refs/heads/main | cut -f1)
+          [ -n "$sha" ] || { echo "::error::could not read $DATA_REPO main"; exit 1; }
+          echo "key=deployed-$sha-${GITHUB_SHA}-$(TZ=Asia/Shanghai date +%F)" >> "$GITHUB_OUTPUT"
+          echo "data repo main: $sha"
+      - id: seen
+        if: github.event_name == 'schedule'
+        uses: actions/cache/restore@v4
+        with:
+          path: .deployed
+          key: ${{ steps.head.outputs.key }}
+          lookup-only: true
+      - id: decide
+        run: |
+          if [ "${{ github.event_name }}" = schedule ] && [ "${{ steps.seen.outputs.cache-hit }}" = true ]; then
+            echo "already deployed this data commit today; nothing to do"
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  build:
+    needs: check
+    if: needs.check.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    outputs:
+      key: ${{ steps.done.outputs.key }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: site-repo
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ env.DATA_REPO }}
+          ref: main
+          path: data-repo
+          ssh-key: ${{ secrets.DATA_DEPLOY_KEY }}
+          # build_stats.mjs counts new items per day from git history
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Process data and push generated files to the data repo
+        run: bash site-repo/ci/process.sh data-repo --push
+      - name: Assemble site and run checks
+        run: bash site-repo/ci/build.sh data-repo build
+      - id: done
+        name: Deployed-state key
+        run: echo "key=deployed-$(git -C data-repo rev-parse HEAD)-${GITHUB_SHA}-$(TZ=Asia/Shanghai date +%F)" >> "$GITHUB_OUTPUT"
+      - uses: actions/configure-pages@v5
+      - name: Build with Jekyll
+        uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./build
+          destination: ./_site
+      - uses: actions/upload-pages-artifact@v3
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+  remember:
+    needs: [build, deploy]
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "${{ needs.build.outputs.key }}" > .deployed
+      - uses: actions/cache/save@v4
+        with:
+          path: .deployed
+          key: ${{ needs.build.outputs.key }}

@@ -1,0 +1,74 @@
+/* Yat's List · 量化纸面盘看板样式。index.html 由生成器每 4 小时重写；样式只放这里，生成器保留 head 里的引用和顶栏即可。 */
+:root{
+--bg:#0d1218;--panel:#10151b;--panel-hover:#161d26;
+--green:#2ee6a8;--ink:#e6edf3;--ink-sec:#8b98a5;--ink-ter:#6a737d;
+--border:rgba(255,255,255,.08);--border-hover:rgba(255,255,255,.16);
+--tint:rgba(46,230,168,.10);--bar-bg:rgba(13,18,24,.92);
+--good:#2ee6a8;--bad:#F87171;
+--font-sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Source Han Sans SC",sans-serif;
+--font-mono:ui-monospace,"SF Mono",Consolas,"Courier New",monospace;
+color-scheme:dark}
+:root[data-theme="light"]{
+--bg:#f6f8f7;--panel:#ffffff;--panel-hover:#edf2f0;
+--green:#0a7d55;--ink:#15211c;--ink-sec:#42534b;--ink-ter:#67766e;
+--border:rgba(16,42,32,.13);--border-hover:rgba(16,42,32,.26);
+--tint:rgba(10,125,85,.07);--bar-bg:rgba(246,248,247,.92);
+--good:#0a7d55;--bad:#c2410c;
+color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{font-size:16px}
+body{margin:0;font-family:var(--font-sans);background:var(--bg);color:var(--ink);line-height:1.6;letter-spacing:.01em}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+b{color:var(--ink)}
+/* topbar: same as the other lists */
+.brandmark{font-family:var(--font-mono);font-weight:700;font-size:clamp(1.05rem,3vw,1.3rem);color:var(--ink);white-space:nowrap}
+.brandmark .cur{color:var(--green)}
+/* page */
+.wrap{max-width:880px;margin:0 auto;padding:0 20px 48px}
+.section-tagline{margin:28px 0 6px;font-size:.74rem;letter-spacing:.14em;color:var(--green);font-weight:600}
+h1{font-size:clamp(1.5rem,4vw,1.9rem);margin:0 0 6px;line-height:1.25}
+h2{font-size:1.08rem;margin:34px 0 10px;line-height:1.4}
+.sub{font-size:.88rem;color:var(--ink-sec);margin:6px 0 0;line-height:1.7}
+.dim{color:var(--ink-ter);font-size:.8rem}
+.pos{color:var(--good)}.neg{color:var(--bad)}
+/* stat cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:18px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px 16px;min-width:0}
+.card .k{font-size:.82rem;color:var(--ink-sec);font-weight:600}
+.card .v{font-size:1.65rem;font-weight:800;letter-spacing:-.01em;line-height:1.25;margin-top:2px;font-variant-numeric:tabular-nums}
+.card .v.pos{color:var(--good)}.card .v.neg{color:var(--bad)}
+.card .d{font-size:.78rem;color:var(--ink-ter);margin-top:2px}
+/* progress */
+.bar{background:var(--tint);border:1px solid var(--border);border-radius:999px;height:12px;overflow:hidden}
+.bar>div{background:var(--green);height:100%;border-radius:999px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{background:var(--panel);border:1px solid var(--border);border-radius:999px;padding:4px 12px;font-size:.8rem;color:var(--ink-sec);font-variant-numeric:tabular-nums}
+/* tables */
+.tblwrap{overflow-x:auto;background:var(--panel);border:1px solid var(--border);border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:.86rem;font-variant-numeric:tabular-nums}
+th,td{padding:9px 14px;text-align:right;border-top:1px solid var(--border);white-space:nowrap}
+tr:first-child>*{border-top:0}
+th{font-size:.74rem;color:var(--ink-ter);font-weight:600}
+td:first-child,th:first-child{text-align:left;font-weight:700}
+th:first-child{font-weight:600}
+td.dim{font-size:.8rem}
+/* text panels */
+.note{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px 16px;font-size:.88rem;line-height:1.75;color:var(--ink-sec)}
+.note ul{margin:0;padding-left:1.2em}
+.note li{margin:3px 0}
+.note li::marker{color:var(--ink-ter)}
+.note svg{display:block}
+.note svg line{stroke:var(--border-hover)}
+.note svg polyline[stroke="#4ade80"]{stroke:var(--good)}
+.note svg polyline[stroke="#f87171"]{stroke:var(--bad)}
+.foot{font-size:.8rem;color:var(--ink-ter);margin-top:34px;padding-top:14px;border-top:1px solid var(--border);line-height:1.8}
+@media (max-width:640px){
+  .brandmark{font-size:1rem}
+  .wrap{padding:0 16px 40px}
+  .section-tagline{margin-top:18px}
+  .cards{grid-template-columns:1fr 1fr}
+  .card{padding:12px}
+  .card .v{font-size:1.3rem}
+  th,td{padding:8px 10px}
+}

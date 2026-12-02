@@ -1,0 +1,83 @@
+{
+ "about": "Yat's List 城市表（城市目录）。所有城市的活动都在一份总表 events.json 里，每条带 city_id（由 city 字段按 match 推导，tools/normalize_city.mjs）；按 events_url + events_filter 筛即可。slice=true 的城市另有只含该城市的切片 slice_url（tools/build_slices.mjs 生成）；page_url 是该城市的网页。香港例外：全量香港清单在 hk.data_url（/hkevents.json），总表只含香港精选，hk 的 slice_url 合并两者（见 hk.slice_note）。新增城市只会出现在这里，订阅地址不变。已结束超过 30 天的活动在 https://yatslist.com/events-archive.json 。hk.areas 把香港 district 归入 港岛 / 九龙 / 新界；未列出的 district 不归区。all_url（/all/events.json）= 所有城市合并去重后的未结束活动；categories_url（/categories.json）= 主题目录，每个主题 /categories/<slug>/events.json 含所有城市的未结束活动，某城市某主题按 city_id 筛。新城市的数据源是 /data/events/<city_id>.json（结构同 events.json）。",
+ "cities": [
+  {
+   "id": "sz",
+   "name": "深圳",
+   "name_tw": "深圳",
+   "name_en": "Shenzhen",
+   "match": ["深圳", "Shenzhen"],
+   "tz": "Asia/Shanghai",
+   "currency": "CNY",
+   "events_url": "https://yatslist.com/events.json",
+   "events_filter": "city_id=sz",
+   "slice": true,
+   "slice_url": "https://yatslist.com/sz/events.json",
+   "page_url": "https://yatslist.com/szevents/"
+  },
+  {
+   "id": "hk",
+   "name": "香港",
+   "name_tw": "香港",
+   "name_en": "Hong Kong",
+   "match": ["香港", "Hong Kong"],
+   "tz": "Asia/Hong_Kong",
+   "currency": "HKD",
+   "events_url": "https://yatslist.com/events.json",
+   "events_filter": "city_id=hk",
+   "data_url": "https://yatslist.com/hkevents.json",
+   "slice": true,
+   "slice_url": "https://yatslist.com/hk/events.json",
+   "slice_note": "香港全量清单在 data_url（/hkevents.json，Eventbrite / Meetup / Luma 等平台聚合）；events.json 里 city_id=hk 的只是另行核实收录的精选。slice_url（/hk/events.json，老订阅地址，继续有效）= hkevents.json 全部 + events.json 里 hkevents.json 没有的香港活动（按 id / url / 标题+开始时间去重）。",
+   "page_url": "https://yatslist.com/hkevents/",
+   "areas": [
+    {
+     "id": "hki",
+     "name": "港岛",
+     "name_tw": "港島",
+     "name_en": "HK Island",
+     "districts": ["中环", "上环", "金钟", "湾仔", "铜锣湾", "銅鑼灣", "香港岛", "港岛", "天后", "北角", "鲗鱼涌", "太古", "半山区", "半山", "西营盘", "坚尼地城", "西环", "跑马地", "薄扶林", "数码港", "香港仔", "黄竹坑", "中環", "上環", "金鐘", "灣仔", "香港島", "港島"]
+    },
+    {
+     "id": "kln",
+     "name": "九龙",
+     "name_tw": "九龍",
+     "name_en": "Kowloon",
+     "districts": ["尖沙咀", "九龙", "九龍", "旺角", "长沙湾", "九龙塘", "油麻地", "佐敦", "红磡", "观塘", "九龙湾", "深水埗", "启德", "西九龙", "太子", "黄大仙", "土瓜湾", "何文田", "長沙灣", "九龍塘", "觀塘"]
+    },
+    {
+     "id": "nt",
+     "name": "新界",
+     "name_tw": "新界",
+     "name_en": "New Territories",
+     "districts": ["新界", "西贡", "清水湾", "清水灣", "沙田", "荃湾", "东涌", "大屿山", "将军澳", "大埔", "屯门", "元朗", "葵涌", "上水", "粉岭", "马鞍山", "白石角", "科学园", "西貢", "荃灣", "東涌", "將軍澳"]
+    }
+   ]
+  },
+  {
+   "id": "online",
+   "name": "线上",
+   "name_tw": "線上",
+   "name_en": "Online",
+   "match": ["线上", "線上", "Online"],
+   "tz": "Asia/Shanghai",
+   "currency": "CNY",
+   "events_url": "https://yatslist.com/events.json",
+   "events_filter": "city_id=online"
+  },
+  {
+   "id": "jm",
+   "name": "江门",
+   "name_tw": "江門",
+   "name_en": "Jiangmen",
+   "match": ["江门", "江門", "Jiangmen"],
+   "tz": "Asia/Shanghai",
+   "currency": "CNY",
+   "events_url": "https://yatslist.com/events.json",
+   "events_filter": "city_id=jm"
+  }
+ ],
+ "archive_url": "https://yatslist.com/events-archive.json",
+ "all_url": "https://yatslist.com/all/events.json",
+ "categories_url": "https://yatslist.com/categories.json"
+}

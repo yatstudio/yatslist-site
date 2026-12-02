@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<script>(function(){try{var t=localStorage.getItem("szTheme")||"auto";if(t!=="light"&&t!=="dark")t="auto";var d=t==="dark"||(t==="auto"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.setAttribute("data-theme",d?"dark":"light");document.documentElement.setAttribute("data-theme-mode",t)}catch(e){document.documentElement.setAttribute("data-theme","dark")}})();</script>
+<title>深大聚合 · 深圳大学信息聚合 — Yat's List</title>
+<meta name="description" content="深圳大学信息聚合：把散在几十个公众号和官网里的竞赛截止、讲座、实习内推、学生福利与官方通知聚成一个信息流，结构化发布，人和 Agent 都能订阅。">
+<link rel="stylesheet" href="/events.css?v=2">
+<link rel="stylesheet" href="/detail.css?v=1">
+<link rel="icon" type="image/svg+xml" href="/logo-icon.svg">
+<meta name="theme-color" content="#0d1218">
+<link rel="canonical" href="https://yatslist.com/szu/">
+<!-- Umami -->
+<script defer src="https://stats.carromking.shop/script.js" data-website-id="3491fc29-b40f-4815-b12e-49ffe1746c81"></script>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="https://img.yatslist.com/pwa/apple-touch-icon.png">
+<style>
+/* szu-only */
+.su-meta{display:flex;gap:6px 16px;flex-wrap:wrap;margin-top:10px;font-size:.85rem;color:var(--ink-sec);font-variant-numeric:tabular-nums}
+.su-meta b{color:var(--ink);font-weight:700;margin-right:3px}
+.su-meta .upd{color:var(--ink-ter)}
+.dlist .ev{position:relative}
+.dlist .card h3 a::after{content:"";position:absolute;inset:0}
+.dlist .ev:hover{background:var(--panel-hover)}
+.dlist .ev:first-child{border-radius:12px 12px 0 0}.dlist .ev:last-child{border-radius:0 0 12px 12px}.dlist .ev:only-child{border-radius:12px}
+.dlist .ev:hover h3 a{color:var(--green)}
+.dlist .cact{z-index:1}
+.ctag{display:inline-block;font-size:.74rem;font-weight:600;color:var(--green);background:var(--tint);border-radius:6px;padding:0 7px;margin-right:8px;line-height:1.7}
+.ctag.dl{color:#b45309;background:rgba(251,191,36,.14)}
+[data-theme="dark"] .ctag.dl{color:var(--warm)}
+.scoperow .chip[disabled]{opacity:.4;cursor:default}
+mark{background:rgba(251,191,36,.3);color:inherit;border-radius:2px}
+.sec{margin-top:40px}
+.sec h2{font-size:1.15rem;font-weight:700;margin:0}
+.sec .note{font-size:.85rem;color:var(--ink-sec);margin:4px 0 12px}
+.agentbox .prompt-t{font-size:.84rem;color:var(--ink-sec);line-height:1.75;background:var(--cmd-bg);border-radius:10px;padding:10px 12px;display:none}
+.agentbox .prompt-t.open{display:block}
+.ab-more{background:none;border:0;padding:0;color:var(--ink-sec);font:inherit;font-size:.8rem;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.dir{background:var(--panel);border:1px solid var(--border);border-radius:12px}
+.dir details{border-top:1px solid var(--border);padding:0 16px}
+.dir details:first-child{border-top:0}
+.dir summary{cursor:pointer;padding:11px 0;font-size:.9rem;font-weight:600;color:var(--ink);list-style:none;display:flex;justify-content:space-between}
+.dir summary::-webkit-details-marker{display:none}
+.dir summary span{color:var(--ink-ter);font-weight:400;font-size:.8rem}
+.dir summary::after{content:"▾";color:var(--ink-ter);margin-left:8px;transition:transform .2s}
+.dir details[open] summary::after{transform:rotate(180deg)}
+.dir summary b{flex:1;font-weight:600}
+.accs{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 14px}
+.acc{border:1px solid var(--border);border-radius:8px;padding:4px 10px;font-size:.84rem;color:var(--ink);text-decoration:none;background:none;font-family:inherit;cursor:pointer;text-align:left}
+.acc:hover{border-color:var(--green);color:var(--green)}
+.acc small{color:var(--ink-ter);font-family:var(--font-mono);font-size:.74rem;margin-left:5px}
+.acc.ok small{color:var(--green)}
+#dirq{width:100%;margin-bottom:10px}
+/* detail panel (layout from /detail.css) */
+.ydp-rel{list-style:none;margin:0;padding:0;border-top:1px solid var(--border)}
+.ydp-rel li{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--border);font-size:.9rem;line-height:1.5}
+.ydp-rel .d{flex:0 0 auto;font-family:var(--font-mono);font-size:.78rem;color:var(--ink-ter);padding-top:2px}
+.ydp-art .ydp-rel a{color:var(--ink)}
+.ydp-art .ydp-rel a:hover{color:var(--green);text-decoration:none}
+</style>
+</head>
+<body>
+<a id="top"></a>
+<div id="yl-topbar" data-i18n="none" data-agent="#agentbox"></div><script src="/shell.js?v=6"></script>
+
+<section class="human-section" id="human-section">
+  <div class="wrap">
+    <div class="section-header">
+      <p class="section-tagline">SZU · DAILY · FOR AGENTS</p>
+      <h1 class="section-title">深圳大学信息聚合</h1>
+      <p class="section-subtitle">几十个公众号和官网里的通知、竞赛、讲座、招聘，聚成一个信息流。条目均回链官方原文。</p>
+      <div class="su-meta" id="su-meta"><span>加载中…</span></div>
+    </div>
+
+    <div class="agentbox" id="agentbox">
+      <div class="ab-head">
+        <div class="ab-text"><div class="ab-title">让你的 Agent 替你盯深大</div><div class="ab-sub">豆包工作 · WorkBuddy · Codex · Claude Code 都能订阅。设置一次，有新消息和临近截止才提醒你。</div></div>
+        <button type="button" class="ab-go" id="ab-go">复制订阅话术</button>
+      </div>
+      <div class="cmdline"><span>$ subscribe</span><span class="u">https://yatslist.com/szu.json</span><button type="button" id="cmd-copy">复制</button></div>
+      <div class="ab-apis">每天更新，无需登录。<button type="button" class="ab-more" id="ab-more">看话术全文</button> · <a href="/szu.json">szu.json</a> · <a href="/AGENTS.md">AGENTS.md</a></div>
+      <div class="prompt-t" id="prompt-t"></div>
+    </div>
+
+    <div class="bar">
+      <div class="scoperow" id="cats" role="tablist"></div>
+      <div class="srow"><input type="search" id="q" placeholder="搜标题、来源…" aria-label="搜索"></div>
+      <div class="qchips" id="srcs"></div>
+    </div>
+
+    <div id="feed"><div class="empty">加载中…</div></div>
+
+    <div class="sec" id="sources">
+      <h2>信源目录</h2>
+      <p class="note">按主管单位分组的公众号，和各学院、职能部门官网，均已核实。点公众号复制微信号。</p>
+      <input type="search" id="dirq" placeholder="找公众号 / 学院 / 部门…" aria-label="搜索信源">
+      <div class="dir" id="accdir"></div>
+      <h2 style="margin-top:24px">网站</h2>
+      <p class="note">各学院、职能部门与直属单位官网。</p>
+      <div class="dir" id="sitedir"></div>
+    </div>
+
+    <div class="foot">
+      <div>数据来自深圳大学各官方公众号与官方网站，学生共建。漏了信源或有误？发邮件到 <a href="mailto:event.submit@yatslist.com">event.submit@yatslist.com</a></div>
+      Yat's List 出品 · <a href="/szevents/">深圳活动清单</a> · <a href="#top">回到顶部 ↑</a>
+    </div>
+  </div>
+</section>
+
+<script>
+(function () {
+var CATS = ["竞赛截止", "讲座报告", "实习内推", "学生福利", "官方通知"];
+var WK = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+var FOLD_DAYS = 14;
+var PROMPT = "请订阅「Yat's List · 深大聚合」并给我校园信息提醒：数据源 https://yatslist.com/szu.json（每天更新，无需登录）。每天读取一次，只看最近 7 天内的新条目，按我的关注类别筛选（竞赛截止 / 讲座报告 / 实习内推 / 学生福利 / 官方通知，可多选）；「竞赛截止」类里带明确截止日期的，提前 3 天和提前 1 天各提醒我一次；其余类别有高度相关的新条目时当天告诉我。每条一行：日期 + 标题 + 来源，并附原文链接。不要编造数据源里没有的信息，涉及时间以官方原文为准。";
+var FEED = [], cat = "全部", src = "", kw = "", showOld = false;
+var $ = function (s) { return document.getElementById(s); };
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+function hl(s) { s = esc(s); if (!kw) return s; var k = esc(kw).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); return s.replace(new RegExp(k, "gi"), "<mark>$&</mark>"); }
+function safeUrl(u) { return /^https?:\/\//i.test(u || "") ? u : "#"; }
+var today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Shanghai", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+function dayDiff(d) { return Math.round((Date.parse(d + "T00:00:00Z") - Date.parse(today + "T00:00:00Z")) / 864e5); }
+function rel(d) { var n = dayDiff(d); return n === 0 ? "今天" : n === -1 ? "昨天" : n === 1 ? "明天" : n === -2 ? "前天" : ""; }
+function md(d) { return +d.slice(5, 7) + "月" + +d.slice(8, 10) + "日"; }
+function copy(text, btn, done) {
+  var ok = function () { var t = btn.textContent; btn.textContent = done || "已复制 ✓"; setTimeout(function () { btn.textContent = t; }, 1500); };
+  if (navigator.clipboard) navigator.clipboard.writeText(text).then(ok, function () { prompt("复制下面的内容", text); });
+  else prompt("复制下面的内容", text);
+}
+
+/* URL state: ?c=分类&s=来源&q=关键词, so a filtered view can be shared */
+(function () { var p = new URLSearchParams(location.search); if (p.get("c")) cat = p.get("c"); if (p.get("s")) src = p.get("s"); if (p.get("q")) kw = p.get("q"); $("q").value = kw; })();
+function syncUrl() {
+  var p = new URLSearchParams(); if (cat !== "全部") p.set("c", cat); if (src) p.set("s", src); if (kw) p.set("q", kw);
+  var qs = p.toString(); history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash);
+}
+
+function match(x, ignoreCat, ignoreSrc) {
+  return (ignoreCat || cat === "全部" || x.category === cat) && (ignoreSrc || !src || x.source === src) &&
+    (!kw || (x.title + " " + x.source).toLowerCase().indexOf(kw.toLowerCase()) >= 0);
+}
+
+function chips() {
+  var base = FEED.filter(function (x) { return match(x, true, false); });
+  var cnt = {}; base.forEach(function (x) { cnt[x.category] = (cnt[x.category] || 0) + 1; });
+  $("cats").innerHTML = ["全部"].concat(CATS).map(function (c) {
+    var n = c === "全部" ? base.length : (cnt[c] || 0);
+    return '<button type="button" class="chip' + (c === cat ? " on" : "") + '" data-c="' + esc(c) + '" role="tab" aria-selected="' + (c === cat) + '"' + (n || c === cat ? "" : " disabled") + ">" + esc(c) + '<span class="scnt">' + n + "</span></button>";
+  }).join("");
+  var sc = {}; FEED.filter(function (x) { return match(x, false, true); }).forEach(function (x) { sc[x.source] = (sc[x.source] || 0) + 1; });
+  var names = Object.keys(sc).sort(function (a, b) { return sc[b] - sc[a]; });
+  $("srcs").innerHTML = names.length > 1 || src ? ['<button type="button" class="chip' + (!src ? " on" : "") + '" data-s="">全部来源</button>'].concat(names.map(function (s) {
+    return '<button type="button" class="chip' + (s === src ? " on" : "") + '" data-s="' + esc(s) + '">' + esc(s) + " " + sc[s] + "</button>";
+  })).join("") : "";
+}
+
+function row(x) {
+  var isDl = x.category === "竞赛截止";
+  return '<div class="ev"><div class="card"><div class="cmain"><h3>' + (dayDiff(x.date) >= -1 && dayDiff(x.date) <= 0 ? '<span class="live">新</span>' : "") +
+    '<a href="?open=' + encodeURIComponent(x.id) + '" data-open="' + esc(x.id) + '">' + hl(x.title) + "</a></h3>" +
+    '<div class="cmeta"><span class="ctag' + (isDl ? " dl" : "") + '">' + esc(x.category) + "</span>" + hl(x.source) + ' <i class="sep">·</i> ' + esc(x.source_type) + "</div></div>" +
+    '<div class="cact"><a class="reg" href="' + esc(safeUrl(x.url)) + '" target="_blank" rel="noopener">原文</a></div></div></div>';
+}
+
+function render() {
+  chips(); syncUrl();
+  var rows = FEED.filter(function (x) { return match(x); });
+  if (!rows.length) { $("feed").innerHTML = '<div class="empty">' + (kw || src || cat !== "全部" ? '没有符合条件的条目。<a href="#" id="reset" style="color:var(--green)">清除筛选</a>' : "暂时没有条目。") + "</div>"; return; }
+  var g = {}; rows.forEach(function (x) { (g[x.date] = g[x.date] || []).push(x); });
+  var html = "", old = "", oldN = 0, folding = !kw;
+  Object.keys(g).sort().reverse().forEach(function (d) {
+    var r = rel(d), w = WK[new Date(d + "T00:00:00Z").getUTCDay()];
+    var block = '<div class="dayhead"><span class="dnum">' + (r || md(d)) + '</span><span class="dmeta">' + (r ? md(d) + " · " : "") + w + '</span><span class="dcnt">' + g[d].length + " 条</span></div>" +
+      '<div class="dlist">' + g[d].map(row).join("") + "</div>";
+    if (folding && dayDiff(d) < -FOLD_DAYS) { old += block; oldN += g[d].length; } else html += block;
+  });
+  if (oldN) html += '<button type="button" class="foldhead' + (showOld ? " open" : "") + '" id="fold"><span>' + FOLD_DAYS + " 天前的 " + oldN + ' 条</span><span class="chev">▾</span></button><div class="foldbody' + (showOld ? " open" : "") + '">' + old + "</div>";
+  $("feed").innerHTML = html;
+}
+
+function groupDir(el, rows, key, one) {
+  var g = {}; rows.forEach(function (r) { (g[r[key]] = g[r[key]] || []).push(r); });
+  var keys = Object.keys(g).sort(function (a, b) { return g[b].length - g[a].length || a.localeCompare(b, "zh"); });
+  el.innerHTML = keys.map(function (k, i) {
+    return "<details" + (i < 1 ? " open" : "") + ' data-k="' + esc(k) + '"><summary><b>' + esc(k) + "</b><span>" + g[k].length + '</span></summary><div class="accs">' + g[k].map(one).join("") + "</div></details>";
+  }).join("");
+}
+function filterDir() {
+  var q = $("dirq").value.trim().toLowerCase();
+  document.querySelectorAll(".dir details").forEach(function (det) {
+    var hit = 0, grp = det.getAttribute("data-k").toLowerCase().indexOf(q) >= 0;
+    det.querySelectorAll(".acc").forEach(function (a) { var on = !q || grp || a.textContent.toLowerCase().indexOf(q) >= 0; a.hidden = !on; hit += on; });
+    det.hidden = !hit; if (q) det.open = hit > 0; 
+  });
+}
+
+/* ---------- detail panel: same markup / classes as /detail-panel.js (#ydp, .ydp-*), styled by /detail.css ----------
+   Title click opens it and pushes ?open=<id> (shareable); Back / Esc / ✕ / backdrop close it. */
+var ACCBY = {}, SITEBY = {}, ov = null, curId = null, pushed = false, savedY = 0, opener = null;
+function host(u) { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return ""; } }
+function findItem(id) { for (var i = 0; i < FEED.length; i++) if (FEED[i].id === id) return FEED[i]; return null; }
+function drow(k, v) { return v ? "<dt>" + esc(k) + "</dt><dd>" + v + "</dd>" : ""; }
+function detailHTML(x) {
+  var r = rel(x.date), n = dayDiff(x.date), acc = ACCBY[x.source], site = SITEBY[x.source], u = safeUrl(x.url);
+  var when = (n > 0 ? "" : n === 0 ? "今天发布" : n === -1 ? "昨天发布" : n >= -6 ? -n + " 天前发布" : "");
+  var srcSub = [esc(x.source_type)];
+  if (acc && acc.wechat_id) srcSub.push('微信号 <button type="button" class="ydp-link" data-act="wx" data-wx="' + esc(acc.wechat_id) + '">' + esc(acc.wechat_id) + "</button>");
+  if (site && site.url) srcSub.push('<a href="' + esc(safeUrl(site.url)) + '" target="_blank" rel="noopener">官网 ↗</a>');
+  var same = FEED.filter(function (y) { return y.source === x.source && y.id !== x.id; }).slice(0, 5);
+  var h = ['<ul class="ydp-kicker"><li class="ydp-chip">' + esc(x.category) + '</li><li class="ydp-chip">' + esc(x.source_type) + "</li></ul>",
+    '<h2 class="ydp-title" id="ydp-title">' + esc(x.title) + "</h2>",
+    '<div class="ydp-status">' + (when ? '<span class="ydp-st">' + when + "</span>" : "") + (x.category === "竞赛截止" ? '<span class="ydp-warn">截止时间以官方原文为准</span>' : "") + "</div>",
+    '<dl class="ydp-facts">' + drow("发布", esc(md(x.date) + " " + WK[new Date(x.date + "T00:00:00Z").getUTCDay()] + (r ? " · " + r : "")) + '<span class="ydp-sub">' + esc(x.date) + "</span>") +
+      drow("来源", esc(x.source) + '<span class="ydp-sub">' + srcSub.join('<span class="ydp-dot">·</span>') + "</span>") +
+      drow("分类", esc(x.category)) +
+      drow("原文", u !== "#" ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(host(u) || "打开") + " ↗</a>" : "") + "</dl>",
+    '<div class="ydp-actions">' + (u !== "#" ? '<a class="ydp-btn ydp-primary" href="' + esc(u) + '" target="_blank" rel="noopener">看官方原文 →</a>' : "") +
+      '<button type="button" class="ydp-btn" data-act="copy">复制链接</button>' +
+      '<button type="button" class="ydp-btn" data-act="src">只看「' + esc(x.source) + "」</button></div>"];
+  if (same.length) h.push('<section class="ydp-sec"><h3>同一来源的其他条目</h3><ul class="ydp-rel">' + same.map(function (y) {
+    return '<li><span class="d">' + esc(y.date.slice(5)) + '</span><a href="?open=' + encodeURIComponent(y.id) + '" data-open="' + esc(y.id) + '">' + esc(y.title) + "</a></li>";
+  }).join("") + "</ul></section>");
+  h.push('<p class="ydp-foot">来源：' + esc(x.source) + " · 内容以官方原文为准 · Yat's List · 深大聚合</p>");
+  return '<article class="ydp-art" lang="zh-CN">' + h.join("") + "</article>";
+}
+function buildPanel() {
+  ov = document.createElement("div"); ov.id = "ydp";
+  ov.innerHTML = '<div class="ydp-bd" data-close></div><div class="ydp-sheet" role="dialog" aria-modal="true" aria-labelledby="ydp-title" tabindex="-1">' +
+    '<div class="ydp-head"><span class="ydp-hl">详情</span><button type="button" class="ydp-x" data-close aria-label="关闭" title="关闭">✕</button></div><div class="ydp-body"></div></div>';
+  document.body.appendChild(ov);
+  ov.addEventListener("click", function (e) {
+    if (e.target.closest("[data-close]")) { e.preventDefault(); requestClose(); return; }
+    var o = e.target.closest("a[data-open]"); if (o && !e.metaKey && !e.ctrlKey && !e.shiftKey) { e.preventDefault(); openItem(o.getAttribute("data-open"), { replace: true }); return; }
+    var b = e.target.closest("[data-act]"); if (!b) return;
+    var act = b.getAttribute("data-act"), x = findItem(curId); if (!x) return;
+    if (act === "copy") copy(location.origin + "/szu/?open=" + encodeURIComponent(x.id), b);
+    else if (act === "wx") copy(b.getAttribute("data-wx"), b);
+    else if (act === "src") { src = x.source; cat = "全部"; kw = ""; $("q").value = ""; afterClose = function () { render(); $("feed").scrollIntoView({ behavior: "smooth" }); }; requestClose(); }
+  });
+  ov.addEventListener("keydown", function (e) {
+    if (e.key !== "Tab") return;
+    var f = [].slice.call(ov.querySelectorAll(".ydp-sheet a[href],.ydp-sheet button")).filter(function (n) { return n.offsetParent !== null; });
+    if (!f.length) return;
+    if (e.shiftKey && (document.activeElement === f[0] || document.activeElement === ov.querySelector(".ydp-sheet"))) { e.preventDefault(); f[f.length - 1].focus(); }
+    else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+  });
+}
+function isOpen() { return !!ov && ov.classList.contains("open"); }
+function openItem(id, o) {
+  o = o || {}; var x = findItem(id); if (!x) return false;
+  if (!ov) buildPanel();
+  if (!isOpen()) { savedY = window.scrollY || 0; opener = o.opener || document.activeElement; }
+  curId = id;
+  ov.querySelector(".ydp-body").innerHTML = detailHTML(x); ov.querySelector(".ydp-body").scrollTop = 0;
+  document.title = x.title + " · 深大聚合 — Yat's List";
+  if (!o.fromPop) {
+    var p = new URLSearchParams(location.search); p.set("open", id);
+    try { history[o.replace && pushed ? "replaceState" : "pushState"]({ szu: id }, "", location.pathname + "?" + p.toString()); pushed = true; } catch (e) { pushed = false; }
+  } else pushed = true;
+  document.documentElement.classList.add("ydp-lock"); ov.classList.add("open");
+  requestAnimationFrame(function () { requestAnimationFrame(function () { if (isOpen()) ov.classList.add("in"); }); });
+  try { ov.querySelector(".ydp-sheet").focus({ preventScroll: true }); } catch (e) {}
+  return true;
+}
+function closePanel() {
+  if (!ov) return;
+  ov.classList.remove("in", "open"); document.documentElement.classList.remove("ydp-lock");
+  curId = null; pushed = false; document.title = TITLE;
+  try { window.scrollTo({ top: savedY, behavior: "instant" }); } catch (e) { window.scrollTo(0, savedY); }
+  if (opener && opener.focus && document.contains(opener)) { try { opener.focus({ preventScroll: true }); } catch (e) {} }
+  opener = null;
+  if (afterClose) { var f = afterClose; afterClose = null; setTimeout(f, 0); }
+}
+var afterClose = null;
+function requestClose() {
+  if (pushed && history.state && history.state.szu) { history.back(); setTimeout(function () { if (isOpen() && !(history.state && history.state.szu)) closePanel(); }, 400); }
+  else { closePanel(); syncUrl(); }
+}
+var TITLE = document.title;
+window.addEventListener("popstate", function (e) {
+  var st = e.state;
+  if (st && st.szu) { if (curId !== st.szu) openItem(st.szu, { fromPop: true }); }
+  else if (isOpen()) closePanel();
+});
+document.addEventListener("keydown", function (e) { if (e.key === "Escape" && isOpen()) { e.preventDefault(); requestClose(); } }, true);
+
+/* events */
+$("feed").addEventListener("click", function (e) {
+  var a = e.target.closest("a[data-open]"); if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  if (openItem(a.getAttribute("data-open"), { opener: a })) e.preventDefault();
+});
+$("cats").addEventListener("click", function (e) { var b = e.target.closest("[data-c]"); if (!b || b.disabled) return; cat = b.getAttribute("data-c"); render(); });
+$("srcs").addEventListener("click", function (e) { var b = e.target.closest("[data-s]"); if (!b) return; src = b.getAttribute("data-s"); render(); });
+var t; $("q").addEventListener("input", function () { clearTimeout(t); t = setTimeout(function () { kw = $("q").value.trim(); render(); }, 120); });
+$("feed").addEventListener("click", function (e) {
+  if (e.target.id === "reset") { e.preventDefault(); cat = "全部"; src = ""; kw = ""; $("q").value = ""; render(); }
+  var f = e.target.closest("#fold"); if (f) { showOld = !showOld; f.classList.toggle("open", showOld); f.nextElementSibling.classList.toggle("open", showOld); }
+});
+$("dirq").addEventListener("input", filterDir);
+$("accdir").addEventListener("click", function (e) { var a = e.target.closest("button.acc"); if (!a) return; copy(a.getAttribute("data-wx"), a.querySelector("small"), "已复制 ✓"); });
+$("cmd-copy").addEventListener("click", function () { copy("https://yatslist.com/szu.json", this); });
+$("ab-go").addEventListener("click", function () { copy(PROMPT, this, "已复制，粘贴给你的 Agent"); });
+$("prompt-t").textContent = PROMPT;
+$("ab-more").addEventListener("click", function () { var p = $("prompt-t"); p.classList.toggle("open"); this.textContent = p.classList.contains("open") ? "收起话术" : "看话术全文"; });
+
+fetch("/szu.json").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
+  FEED = (d.items || []).filter(function (x) { return x && x.title && x.date; });
+  if (d.categories && d.categories.length) CATS = d.categories;
+  var ACC = (d.sources && d.sources.wechat_accounts) || [], SITE = (d.sources && d.sources.websites) || [];
+  var wk = FEED.filter(function (x) { var n = dayDiff(x.date); return n <= 0 && n > -7; }).length;
+  $("su-meta").innerHTML = "<span><b>" + FEED.length + "</b>条</span><span><b>" + wk + "</b>条近 7 天</span><span><b>" + ACC.length + "</b>个公众号</span><span><b>" + SITE.length + "</b>个官网</span>" +
+    (d.updated_at ? '<span class="upd">更新于 ' + esc(String(d.updated_at).slice(5, 16).replace("T", " ").replace("-", "月").replace(" ", "日 ")) + "</span>" : "");
+  ACC.forEach(function (a) { if (a.name && !ACCBY[a.name]) ACCBY[a.name] = a; });
+  SITE.forEach(function (w) { if (w.name && !SITEBY[w.name]) SITEBY[w.name] = w; });
+  var deep = new URLSearchParams(location.search).get("open");
+  render(); /* syncUrl() drops ?open=, so Back from the detail lands on the plain list */
+  if (deep) openItem(deep);
+  groupDir($("accdir"), ACC, "unit", function (a) { return '<button type="button" class="acc" data-wx="' + esc(a.wechat_id) + '" title="点击复制微信号">' + esc(a.name) + "<small>" + esc(a.wechat_id) + "</small></button>"; });
+  groupDir($("sitedir"), SITE, "group", function (w) { return '<a class="acc" href="' + esc(safeUrl(w.url)) + '" target="_blank" rel="noopener">' + esc(w.name) + "</a>"; });
+}).catch(function () { $("feed").innerHTML = '<div class="empty">数据加载失败，<a href="" style="color:var(--green)">刷新试试</a>。</div>'; $("su-meta").textContent = ""; });
+})();
+</script>
+<script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script>
+</body>
+</html>

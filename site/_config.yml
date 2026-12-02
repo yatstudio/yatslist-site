@@ -1,0 +1,7 @@
+# Jekyll only renders the Markdown docs (README / AGENTS / SUBMIT / notes *.md) with the default theme.
+# These keep their titles, canonical URLs and links the same as before the split; without them
+# github-metadata derives them from this repo (yatslist-site) and its Pages URL.
+url: http://yatslist.com
+baseurl: ""
+title: shenzhen-events
+description: 深圳 AI·创业·科技·跨境·Web3·加密活动日报 + 黑客松/硬件 + X Space，每天自动更新

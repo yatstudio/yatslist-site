@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<script>(function(){try{var t=localStorage.getItem("szTheme")||"auto";if(t!=="light"&&t!=="dark")t="auto";var d=t==="dark"||(t==="auto"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.setAttribute("data-theme",d?"dark":"light");document.documentElement.setAttribute("data-theme-mode",t)}catch(e){document.documentElement.setAttribute("data-theme","dark")}})();</script>
+<title>Yat's Talks — Space・ライブ配信・インタビューの全文ノート | Yat's List</title>
+<link rel="alternate" hreflang="zh-CN" href="https://yatslist.com/talks/"><link rel="alternate" hreflang="zh-TW" href="https://yatslist.com/talks/tw/"><link rel="alternate" hreflang="en" href="https://yatslist.com/talks/en/"><link rel="alternate" hreflang="ja" href="https://yatslist.com/talks/ja/"><link rel="alternate" hreflang="ko" href="https://yatslist.com/talks/ko/"><link rel="alternate" hreflang="hi" href="https://yatslist.com/talks/hi/"><link rel="alternate" hreflang="ru" href="https://yatslist.com/talks/ru/"><link rel="alternate" hreflang="x-default" href="https://yatslist.com/talks/">
+<meta name="description" content="Yat&#x27;s Talks：X Space、X ライブ配信、YouTube インタビューの全文ノートを、元リンクと要点とともに掲載しています。手作業で整理し、不定期に更新しています。キーワード検索や、ソース・シリーズ・トピックでの絞り込みができます。お使いの Agent に talks.json を購読させることもできます。">
+<link rel="stylesheet" href="/events.css?v=2">
+<!-- Microsoft Clarity -->
+<script type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "z6a9pxyr63");
+</script>
+<link rel="icon" type="image/svg+xml" href="/logo-icon.svg">
+<meta name="theme-color" content="#0d1218">
+<!-- Umami -->
+<script defer src="https://stats.carromking.shop/script.js" data-website-id="3491fc29-b40f-4815-b12e-49ffe1746c81"></script>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0d1218">
+<link rel="apple-touch-icon" href="https://img.yatslist.com/pwa/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Yat's List">
+<style>
+/* ===== talks-specific: keep rows compact like the events list ===== */
+.dlist .tags{margin:6px 0 0;gap:5px}
+.dlist .tag{font-size:.7rem;font-weight:500;padding:1px 7px}
+.dlist .hls{font-size:.82rem;line-height:1.5;color:var(--ink-ter);margin-top:4px}
+.dlist .hls div{margin:0;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.dlist .hls div:nth-child(n+3){display:none}
+.dlist .rail .t2{color:var(--ink-ter)}
+@media (max-width:820px){.dlist .hls{display:none}}
+.sortrow{display:flex;align-items:center;gap:8px;margin:10px 0 0;font-size:.84rem;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.sortrow::-webkit-scrollbar{display:none}
+.sortlbl{color:var(--ink-ter);margin-right:2px}
+.sortlbl{flex:0 0 auto}
+.sortbtn{flex:0 0 auto;display:inline-flex;align-items:center;white-space:nowrap;min-height:34px;padding:5px 13px;background:none;border:1px solid var(--border-hover);color:var(--ink-sec);border-radius:var(--r-pill);font:inherit;font-size:.84rem;font-weight:600;cursor:pointer}
+.sortbtn:hover{color:var(--ink);border-color:var(--border-hover)}
+.sortbtn.on{background:var(--tint);color:var(--green);border-color:var(--green)}
+.dayhead .dtag{font-size:.74rem;font-weight:600;color:var(--green);border:1px solid var(--green);border-radius:999px;padding:0 8px;line-height:1.6;align-self:center}
+@media (max-width:820px){
+  .sortrow{margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px}
+  .sortbtn{min-height:40px;font-size:.86rem;padding:0 14px}
+}
+</style>
+</head>
+<body>
+<a id="top"></a>
+
+<!-- Sticky Topbar -->
+<div id="yl-topbar" data-active="talks" data-lang="ja" data-lang-base="/talks/"><button type="button" class="nav-submit" id="ta-submit" onclick="openModal('post')">トークを投稿</button></div><script src="/shell.js?v=6"></script>
+
+<!-- Human Section (第一屏) -->
+<section class="human-section" id="human-section">
+  <div class="wrap">
+    <!-- Section Header -->
+    <div class="section-header">
+      <p class="section-tagline">SPACES · LIVE · INTERVIEWS · FULL-TEXT NOTES</p>
+      <h2 class="section-title" id="hero-title">Yat's Talks · 谈话录</h2>
+      <p class="section-subtitle" id="hero-sub">Space、直播、访谈——全文纪要，喂给你的 Agent 读。</p>
+      <div class="ylstat" data-list="talks"></div>
+    </div>
+
+    <!-- Agent subscription: the one primary action on the page -->
+    <div class="agentbox" id="agentbox">
+      <div class="ab-head">
+        <div class="ab-text"><div class="ab-title" id="ab-title">让你的 Agent 替你读纪要、替你查</div><div class="ab-sub" id="ab-sub">豆包工作 · WorkBuddy · Codex · Claude Code 都能订阅。设置一次，有新纪要命中兴趣才提醒你。</div></div>
+        <button type="button" class="ab-go" id="ta-agent" onclick="openModal('sub')">用我的 Agent 订阅 →</button>
+      </div>
+      <div class="cmdline"><span>$<span class="ab-cmd"> subscribe</span></span><span class="u">https://yatslist.com/talks.json</span><button type="button" id="cmd-copy">复制</button></div>
+      <div class="ab-apis" id="ab-apis">也可以直接读：<a href="/feed.xml">RSS</a> · <a href="/events.ics">日历 .ics</a> · <a href="/llms.txt">llms.txt</a> · <a href="/agent.json">agent.json</a> · <a href="https://yatslist.com/AGENTS.md">AGENTS.md</a>（Agent 投稿规范）</div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="bar">
+      <div class="srow">
+      <input type="search" id="q" placeholder="搜索标题 / 主持人 / 嘉宾 / 主题…">
+      <button id="ftoggle" aria-expanded="false" aria-controls="fgroups"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/><circle cx="7" cy="5" r="2" fill="var(--panel)"/><circle cx="13" cy="10" r="2" fill="var(--panel)"/><circle cx="8" cy="15" r="2" fill="var(--panel)"/></svg><span id="ftoggle-label">筛选</span><span id="fcount"></span></button>
+            </div>
+      
+      <div class="qchips" id="qchips"><button type="button" class="chip on" data-q="all">全部</button>
+        <button type="button" class="chip" data-q="src:space">X Space</button>
+        <button type="button" class="chip" data-q="src:broadcast">X 直播</button>
+        <button type="button" class="chip" data-q="src:youtube">YouTube</button></div>
+      <div id="fgroups">
+        <div class="fs-head"><b id="fs-title">筛选</b><button type="button" id="fs-close" aria-label="关闭">✕</button></div>
+<div class="fgroup">
+<span class="flabel">收藏</span>
+<button class="chip" id="favbtn">⭐ 只看收藏<span id="favcount"></span></button>
+<span class="flabel" style="opacity:.75">收藏存本机、无需注册</span>
+<span class="fres" id="fres"></span>
+</div>
+<div class="fgroup">
+<span class="flabel">来源</span>
+<span class="seg" id="g-source"></span>
+</div>
+<div class="fgroup">
+<span class="flabel">系列</span>
+<span class="seg" id="g-series"></span>
+</div>
+<div class="fgroup">
+<span class="flabel">主题</span>
+<span class="seg" id="g-topics"></span>
+<button id="fclear" class="fclear" hidden>清除筛选 ✕</button>
+</div>
+        <div class="fs-foot"><button type="button" id="fs-apply">完成</button></div>
+</div>
+    </div>
+
+    <div class="sortrow" id="sortrow" role="group" aria-label="Sort"><span class="sortlbl" id="sort-lbl">排序</span><button type="button" class="sortbtn on" data-sort="added">最新收录</button><button type="button" class="sortbtn" data-sort="date">谈话日期</button></div>
+
+    <!-- Welcome (first visit only): inline bar, never covers the list -->
+    <div class="welc" id="welc"><span id="welc-body"><b>第一次来？</b>30 秒导览带你看懂怎么用</span><button type="button" class="welc-tour" id="welc-tour" onclick="dismissWelc();startTour()">开始导览</button><button type="button" class="welc-x" id="welc-x" aria-label="关闭" onclick="dismissWelc()">✕</button></div>
+
+    <!-- Event List -->
+    <div id="list"><div class="empty" id="list-loading">加载中…</div></div>
+
+    <!-- Agent Subscription Card -->
+    <div class="subcard" id="agent-sub">
+      <div class="cmdline"><span>$ pip install: yat's list · <span id="pip-label">命令行 CLI</span></span><span>pip install yatslist</span><button type="button" id="pip-copy">复制</button></div>
+      <h3 id="asub-title">🤖 让你的 Agent 提醒你，不用自己刷</h3>
+      <p class="sum" id="asub-sum">豆包工作、WorkBuddy、Codex、Claude Code 等主流 Agent 都可以订阅。按你用的 Agent 选一份话术，设置一次，之后每天自动提醒你。<br><b>通用版</b>（任何能联网的 Agent 都适用）：</p>
+      <p class="prompt" id="prompt-generic-card">请订阅「Yat's Talks · 谈话录」并给我谈话纪要提醒：数据源 https://yatslist.com/talks.json（人工整理、不定期更新，无需登录）。每周读取一次，有新纪要收录时告诉我：标题、主持人/嘉宾、一句话要点和全文纪要链接；如果新纪要的主题命中我的兴趣，当天就提醒我。不要编造数据源里没有的谈话。</p>
+      <div class="actions"><button class="btn primary" id="asub-all" onclick="openModal('sub')">查看全部 Agent 版本</button></div>
+
+      <div class="agblock"><h4>🫘 豆包工作</h4>
+      <ol><li>打开豆包工作 →「定时任务」→ 新建</li><li>重复选「每天」、时间 9:00，任务内容粘贴下方话术</li><li>保存，之后每天自动推送到对话</li></ol>
+      <p class="prompt" id="prompt-doubao">每天早上 9 点，打开 https://yatslist.com/talks.json 读取最新数据（这是 X Space、X 直播与 YouTube 访谈的全文纪要索引）。帮我挑出：1）最近 7 天新增的纪要；2）我感兴趣的主题：【AI / Crypto / 创业，按自己的兴趣改】。按日期排序，每场一行：日期 + 标题 + 主持人 + 一句话要点 + 全文纪要链接。没有新增就回一句「今日无新增纪要」。不要编造文件里没有的谈话。</p><div class="actions"><button class="btn primary" onclick="navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('prompt-doubao').innerText).then(()=>{this.textContent=tr('copied');setTimeout(()=>this.textContent=tr('copyPrompt'),1500)})">复制这段话</button></div></div>
+
+      <div class="agblock"><h4>💼 WorkBuddy</h4>
+      <ol><li>打开 WorkBuddy → 左侧「自动化」→ 添加任务</li><li>执行频率选「每天 9:00」，提示词粘贴下方话术</li><li>保存，之后每天自动执行并推送结果</li></ol>
+      <p class="prompt" id="prompt-workbuddy">每天早上 9 点，打开 https://yatslist.com/talks.json 读取最新数据（这是 X Space、X 直播与 YouTube 访谈的全文纪要索引）。帮我挑出：1）最近 7 天新增的纪要；2）我感兴趣的主题：【AI / Crypto / 创业，按自己的兴趣改】。按日期排序，每场一行：日期 + 标题 + 主持人 + 一句话要点 + 全文纪要链接。没有新增就回一句「今日无新增纪要」。不要编造文件里没有的谈话。</p><div class="actions"><button class="btn primary" onclick="navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('prompt-workbuddy').innerText).then(()=>{this.textContent=tr('copied');setTimeout(()=>this.textContent=tr('copyPrompt'),1500)})">复制这段话</button></div></div>
+
+      <div class="agblock"><h4>🧑‍💻 Codex</h4>
+      <ol><li>把下方话术直接发给 Codex</li><li>让它创建每天 9:00（Asia/Shanghai）的自动化任务</li><li>还可以让它按仓库规范代你投稿（提 PR）</li></ol>
+      <p class="prompt" id="prompt-codex">请为我订阅「Yat's Talks · 谈话录」：每天早上 9 点（Asia/Shanghai）获取 https://yatslist.com/talks.json，并阅读说明 https://yatslist.com/AGENTS.md 。筛选最近新增的、以及我感兴趣的主题【AI / Crypto / 创业】的纪要，按日期排序简要汇报，每场一行并附全文纪要链接；没有新增时只回「今日无新增纪要」。请把这项工作设为每天自动运行的任务。另外，如果我让你投稿一场谈话，也按该说明里的规范提交。</p><div class="actions"><button class="btn primary" onclick="navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('prompt-codex').innerText).then(()=>{this.textContent=tr('copied');setTimeout(()=>this.textContent=tr('copyPrompt'),1500)})">复制这段话</button></div></div>
+    </div>
+
+    <!-- Footer -->
+    <div class="foot">
+      <div id="foot-note">🤖 本站由 <b>Yat 的 Agent</b> 自动维护（每日更新、审核投稿）· 有建议或问题，欢迎联系 Yat：<a href="https://x.com/yatbtc" target="_blank" rel="noopener"><b>X @yatbtc</b></a></div>
+      <span id="foot-apis">数据接口（任何人 / 任何 Agent 可直接读取，无需登录）：</span><a href="/talks.json">talks.json</a> · <a href="/spaces.json">spaces.json</a> · <a href="/interviews.json">interviews.json</a> · <a href="/agent.json">agent.json</a><br>
+      <span id="foot-tail-pre">Agent 投稿接入见仓库 </span><a href="https://yatslist.com/AGENTS.md">AGENTS.md</a><span id="foot-tail-post">。报名前请以官方页面最新信息为准。</span>
+    </div>
+  </div>
+</section>
+
+<!-- Agent Section (给 Agent) -->
+<section class="agent-section" id="agent-section">
+  <div class="wrap">
+    <!-- Intro for humans -->
+    <div class="intro">
+      <h3 style="font-size:1.18rem;margin:0 0 10px" id="intro-title">Yat's List 是什么？</h3>
+      <p style="color:var(--ink-sec);line-height:1.8;margin:0 0 10px" id="intro-p1">每份清单都逐条打开官方页核实过，再结构化发布。在上方浏览，或把订阅话术发给你的 Agent，让它每天替你筛选。</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="tag">✓ 每条都核实过</span><span class="tag">🤖 Agent 可直接订阅</span><span class="tag">🔕 没命中就不打扰</span></div>
+    </div>
+
+    <!-- Terminal Window -->
+    <div class="terminal">
+      <div class="terminal-header">
+        <span class="terminal-dot"></span>
+        <span class="terminal-dot"></span>
+        <span class="terminal-dot"></span>
+        <span class="terminal-title">agent — subscribe</span>
+      </div>
+      <div class="terminal-body">
+        <div class="terminal-prompt" id="term-prompt">$ subscribe: yat's list · Yat's Talks</div>
+        <div class="terminal-status">
+          <span id="st-total">–</span> <span id="lbl-evlisted">场谈话在列</span> ·
+          <span id="hackcount">–</span> <span id="lbl-hacklisted">场黑客松</span> ·
+          <span id="lbl-lastupd">最近更新</span> <span id="st-upd">–</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Subscription Talk Block -->
+    <div class="talk-block">
+      <h3 id="tb-title">🤖 订阅话术（给 Agent）</h3>
+      <p class="sum" id="tb-sum">豆包工作、WorkBuddy、Codex、Claude Code 等主流 Agent 都可以订阅。下方是<b>通用版</b>话术（任何能联网的 Agent 都适用）：</p>
+      <div class="code-block" id="subprompt"><span id="subprompt-text">请订阅「Yat's Talks · 谈话录」并给我谈话纪要提醒：数据源 https://yatslist.com/talks.json（人工整理、不定期更新，无需登录）。每周读取一次，有新纪要收录时告诉我：标题、主持人/嘉宾、一句话要点和全文纪要链接；如果新纪要的主题命中我的兴趣，当天就提醒我。不要编造数据源里没有的谈话。</span>
+        <button class="btn-copy" id="subprompt-copy" onclick="navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('subprompt-text').innerText.trim()).then(()=>{this.textContent=tr('copied');setTimeout(()=>this.textContent=tr('copy'),1500)})">复制</button>
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary" id="tb-all" onclick="openModal('sub')">其他 Agent 版本（豆包 / WorkBuddy / Codex）</button>
+      </div>
+    </div>
+
+    <!-- Endpoint List -->
+    <div class="talk-block">
+      <h3>📡 接口清单（给 Agent）</h3>
+      <div class="endpoint-list">
+ <div class="endpoint-item">
+ <span class="endpoint-name">talks.json</span>
+ <span class="endpoint-url">https://yatslist.com/talks.json</span>
+ <button class="btn-copy" onclick="navigator.clipboard&&navigator.clipboard.writeText('https://yatslist.com/talks.json').then(()=>{this.textContent=tr('copiedShort');setTimeout(()=>this.textContent=tr('copy'),1200)})">复制</button>
+ <span class="endpoint-desc">谈话纪要数据（JSON）</span>
+ </div>
+ <div class="endpoint-item">
+ <span class="endpoint-name">spaces.json</span>
+ <span class="endpoint-url">https://yatslist.com/spaces.json</span>
+ <button class="btn-copy" onclick="navigator.clipboard&&navigator.clipboard.writeText('https://yatslist.com/spaces.json').then(()=>{this.textContent=tr('copiedShort');setTimeout(()=>this.textContent=tr('copy'),1200)})">复制</button>
+ <span class="endpoint-desc">Space 纪要（兼容旧订阅）</span>
+ </div>
+ <div class="endpoint-item">
+ <span class="endpoint-name">interviews.json</span>
+ <span class="endpoint-url">https://yatslist.com/interviews.json</span>
+ <button class="btn-copy" onclick="navigator.clipboard&&navigator.clipboard.writeText('https://yatslist.com/interviews.json').then(()=>{this.textContent=tr('copiedShort');setTimeout(()=>this.textContent=tr('copy'),1200)})">复制</button>
+ <span class="endpoint-desc">访谈纪要（兼容旧订阅）</span>
+ </div>
+ <div class="endpoint-item">
+ <span class="endpoint-name">AGENTS.md</span>
+ <span class="endpoint-url">https://yatslist.com/AGENTS.md</span>
+ <button class="btn-copy" onclick="navigator.clipboard&&navigator.clipboard.writeText('https://yatslist.com/AGENTS.md').then(()=>{this.textContent=tr('copiedShort');setTimeout(()=>this.textContent=tr('copy'),1200)})">复制</button>
+ <span class="endpoint-desc">Agent 投稿规范</span>
+ </div>
+ </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- Site Footer -->
+<div class="wrap"><div class="subcard" id="cli-strip-bottom" style="margin:0 0 22px">
+<div class="cmdline"><span>$ pip install: yat's list · CLI</span><span>pip install yatslist</span></div>
+<p class="sum" style="margin-top:10px">程序员：终端里装好，直接 <b>yatslist</b> 查活动、黑客松与谈话纪要，不用开网页。</p>
+</div></div>
+<footer class="sitefoot" id="site-footer">
+  <div class="wrap">
+    <div class="sf-brand">&gt; yat's list<span class="sf-cur">_</span></div>
+    <p class="sf-tag" id="sf-tag">谈话纪要，喂给你的 Agent 读。</p>
+    <nav class="sf-nav">
+      <a href="#top" id="sf-home">首页</a>
+      <a href="https://yatslist.com/hackathons/" id="sf-hack">黑客松</a>
+      <a href="https://yatslist.com/talks/" id="sf-spaces">Yat's Talks</a>
+      <a href="#agent-section" id="sf-sub">订阅说明</a>
+    </nav>
+    <p class="sf-small" id="sf-small">数据每日更新 · 逐条核实自官方页面 · 免费无广告</p>
+    <p class="sf-contact" id="sf-contact">合作联系：<a href="mailto:yat@yatslist.com">yat@yatslist.com</a></p>
+    <p class="sf-copy">© 2026 Yat's List · yatslist.com</p>
+  </div>
+</footer>
+
+<!-- Modal Overlay: subscribe prompts (the submit modal is built by /submit-ui.js) -->
+<div class="ovl" id="ovl" onclick="if(event.target===this)closeModal()">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle">
+    <div class="mhead"><h3 id="mtitle">🤖 订阅话术</h3><button type="button" class="yx-close" id="mclose1" onclick="closeModal()" aria-label="关闭">✕</button></div>
+    <div class="mchips" id="mchips">
+      <button class="mchip on" data-k="generic">通用版</button>
+      <button class="mchip" data-k="doubao">🫘 豆包工作</button>
+      <button class="mchip" data-k="workbuddy">💼 WorkBuddy</button>
+      <button class="mchip" data-k="codex">🧑‍💻 Codex</button>
+    </div>
+    <p class="msteps" id="msteps"></p>
+    <div class="yx-code"><button type="button" class="yx-copy" id="mcopy" onclick="copyModal(this)">复制</button><textarea id="mprompt" aria-label="话术内容，可编辑"></textarea></div>
+    <details class="mexd"><summary id="mex-sum">✏️ 定制示例</summary><div class="mex" id="mex"></div></details>
+  </div>
+</div>
+
+<!-- Welcome Card -->
+
+<!-- Tour Card -->
+<div class="tourcard" id="tourcard"><div id="tourtext"></div><div class="mrow"><button class="btn" id="tourprev" onclick="tourStep(-1)">上一步</button><button class="btn primary" id="tournext" onclick="tourStep(1)">下一步</button><button class="btn" id="tourend" onclick="endTour()">结束导览</button><span id="tourprog" style="color:var(--ink-ter);font-size:12.5px"></span></div></div>
+
+<script>
+/* ===== i18n: zh (default) / tw / en — preference stored in localStorage "szLang" ===== */
+let LANG="";try{LANG=localStorage.getItem("szLang")||""}catch(e){}
+if(!LANG){const _nl=((navigator.language||"zh-CN")+"").toLowerCase();if(_nl==="zh-tw"||_nl==="zh-hk"||_nl==="zh-mo"||_nl.indexOf("zh-hant")===0)LANG="tw";else if(_nl.indexOf("zh")===0)LANG="zh";else LANG="en"}
+LANG="ja";/* independent ja page: language fixed by URL */
+const CATDISP={zh:{AI:"AI","创业":"创业","科技":"科技","跨境":"跨境",Web3:"Web3","加密":"加密","黑客松":"黑客松","技术":"技术","硬件":"硬件","在线Space":"在线Space"},tw:{AI:"AI","创业":"創業","科技":"科技","跨境":"跨境",Web3:"Web3","加密":"加密","黑客松":"黑客松","技术":"技術","硬件":"硬件","在线Space":"在線Space"},en:{AI:"AI","创业":"Startups","科技":"Tech","跨境":"Global",Web3:"Web3","加密":"Crypto","黑客松":"Hackathons","技术":"Engineering","硬件":"Hardware","在线Space":"Online Spaces"},ja:{AI:"AI","创业":"スタートアップ","科技":"テック","跨境":"グローバル",Web3:"Web3","加密":"暗号資産","黑客松":"ハッカソン","技术":"エンジニアリング","硬件":"ハードウェア","在线Space":"オンラインSpace"},ko:{AI:"AI","创业":"스타트업","科技":"테크","跨境":"글로벌",Web3:"Web3","加密":"크립토","黑客松":"해커톤","技术":"엔지니어링","硬件":"하드웨어","在线Space":"온라인 스페이스"},hi:{AI:"AI","创业":"स्टार्टअप","科技":"टेक","跨境":"ग्लोबल",Web3:"Web3","加密":"क्रिप्टो","黑客松":"हैकथॉन","技术":"इंजीनियरिंग","硬件":"हार्डवेयर","在线Space":"ऑनलाइन Space"},ru:{AI:"AI","创业":"Стартапы","科技":"Технологии","跨境":"Глобальное",Web3:"Web3","加密":"Крипто","黑客松":"Хакатоны","技术":"Разработка","硬件":"Железо","在线Space":"Онлайн-Space"}};
+const STR={
+zh:{
+docTitle:"Yat's Talks · 谈话录 — Space、直播与访谈全文纪要 | Yat's List",
+metaDesc:"Yat's Talks 谈话录：X Space、X 直播与 YouTube 访谈的全文纪要、原链接与要点存档，人工整理、不定期更新；可搜索、按来源/系列/主题筛选，也可让你的 Agent 订阅 talks.json。",
+brandTop:"回到顶部",navAgent:"Agent",navEvents:"活动",navHack:"黑客松",navJobs:"招聘",navExpat:"外国人",navSpaces:"Talks",navMu:"muShenzhen",themeAuto:"自动",themeLight:"白天",themeDark:"晚上",themeLabel:"主题",
+heroTitle:"Yat's Talks · 谈话录",heroSub:"Space、直播、访谈——全文纪要，喂给你的 Agent 读。",scopeNote:"本站活动清单只收录深圳（另含少量香港精选），不覆盖其他城市。黑客松清单收录全球赛事，是唯一例外。",cmdLabel:"深圳活动清单",pipLabel:"命令行 CLI",epostTitle:"📋 投稿：把一场活动加进清单",routeQ:"你想怎么提交？",routeYes:"有 GitHub",routeMail:"用邮箱提交",routeNo:"填网页表单",routeFormBtn:"📝 打开网页表单提交",routeMailNote:"把活动名称和官方链接发到这个邮箱即可，我们核实后会收录进清单。",routeMailCopy:"📋 复制邮箱",routeMailSend:"✉️ 写邮件",routeMailHref:"mailto:event.submit@yatslist.com?subject=%E6%B4%BB%E5%8A%A8%E6%8A%95%E7%A8%BF%EF%BC%9A",epostCopy:"📋 复制投稿话术给我的 Agent",
+statWeek:"近 7 天新增",statDl:"YouTube 访谈",heroMetaTotal:"场谈话在列",heroMetaDaily:"数据更新于",heroMetaData:"数据",swEv:"深圳活动清单",swHack:"黑客松清单",swExpat:"外国人活动",swSpaces:"Yat's Talks",lcDescEv:"仅深圳 · AI · 创业 · 科技 · 跨境活动，每天核实更新",lcDescHack:"全球黑客松与创新大赛，正在报名",lcDescExpat:"外国人常去的聚会、演出与展览",lcDescSpaces:"Space · 直播 · 访谈，全文纪要与要点",lcUnit:"场",
+taSubmit:"提交谈话",taAgent:"用我的 Agent 订阅 →",taEmail:"✉️ 邮件订阅",taTour:"🧭 订阅导览",taPost:"📋 复制投稿话术给我的 Agent",
+agentNote:'🤖 <b>Agent 订阅</b>：你的 Agent 也可直接订阅本清单（<a href="/talks.json">talks.json</a>），有新纪要命中你的兴趣才提醒你 — <a href="#agent-section">订阅话术与接口清单 ↓</a>　｜　🔎 <b>检索互动</b>：下方可关键词搜索、按来源 / 系列 / 主题筛选，点 ☆ 收藏想看的谈话。',
+bbTitle:"黑客松清单",bbSubPre:"大陆 + 港澳台 + 线上 · ",bbSubPost:"场正在报名",bbGo:"进入清单 →",
+searchPh:"搜索标题 / 主持人 / 嘉宾 / 主题…",ftoggleLabel:"筛选",
+favLabel:"收藏",favNote:"收藏存本机、无需注册",favOnlyBtn:"⭐ 只看收藏",
+timeLabel:"时间",feeLabel:"费用",fmtLabel:"形式",cityLabel:"城市",catLabel:"分类",
+segTime:{all:"全部",today:"今天",tomorrow:"明天",dayafter:"后天",week:"本周",deadline:"🔥 即将截止"},
+segFee:{all:"全部",free:"免费",paid:"付费"},
+segFmt:{all:"全部",offline:"线下",online:"线上"},
+segCity:{all:"全部",sz:"深圳",hk:"🇭🇰 香港"},
+fclear:"清除筛选 ✕",
+asubTitle:"🤖 让你的 Agent 提醒你，不用自己刷",
+asubSum:'豆包工作、WorkBuddy、Codex、Claude Code 等主流 Agent 都可以订阅。按你用的 Agent 选一份话术，设置一次，之后每天自动提醒你。<br><b>通用版</b>（任何能联网的 Agent 都适用）：',
+asubAll:"查看全部 Agent 版本",
+agNames:["🫘 豆包工作","💼 WorkBuddy","🧑‍💻 Codex"],
+agSteps:['<li>打开豆包工作 →「定时任务」→ 新建</li><li>重复选「每天」、时间 9:00，任务内容粘贴下方话术</li><li>保存，之后每天自动推送到对话</li>','<li>打开 WorkBuddy → 左侧「自动化」→ 添加任务</li><li>执行频率选「每天 9:00」，提示词粘贴下方话术</li><li>保存，之后每天自动执行并推送结果</li>','<li>把下方话术直接发给 Codex</li><li>让它创建每天 9:00（Asia/Shanghai）的自动化任务</li><li>还可以让它按仓库规范代你投稿（提 PR）</li>'],
+copyPrompt:"复制这段话",copy:"复制",copied:"已复制 ✓",copiedShort:"已复制",copiedGo:"已复制 ✓ 去粘贴给你的 Agent",
+esubTitle:"✉️ 邮件订阅：每天早上发到你的邮箱",
+esubSum:"没有 Agent 也没关系。留下邮箱，每天早上收到一封日报邮件：今天和本周的重点活动、72 小时内截止的报名。每天最多一封，不发广告；想停了，回复邮件注明「退订」即可。",
+esubBtn:"填写邮箱订阅",
+footNote:'🤖 本站由 <b>Yat 的 Agent</b> 自动维护（每日更新、审核投稿）· 有建议或问题，欢迎联系 Yat：<a href="https://x.com/yatbtc" target="_blank" rel="noopener"><b>X @yatbtc</b></a>',
+footApis:"数据接口（任何人 / 任何 Agent 可直接读取，无需登录）：",footTailPre:"Agent 投稿接入见 ",footTailPost:"。报名前请以官方页面最新信息为准。",
+introTitle:"Yat's List 是什么？",
+introP1:'Yat\'s List 是<b style="color:var(--ink)">给 Agent 订阅的清单</b>：不做信息流、不刷屏。每份清单都由 Yat 的 Agent 每天逐条打开官方页核实，再结构化发布出来。你可以直接在上方清单里浏览，也可以把下面这段话术发给你的 Agent，让它每天替你筛选，命中你的兴趣才提醒你。',
+introP2:'这是第一份清单——<b style="color:var(--ink)">深圳活动日报</b>：深圳的 AI、创业、科技、跨境、Web3、加密活动与黑客松。',
+introTags:["✓ 每条都核实过","🤖 Agent 可直接订阅","🔕 没命中就不打扰"],
+termPrompt:"$ subscribe: yat's list · Yat's Talks",evListed:"场谈话在列",hackListed:"场黑客松",lastUpd:"最近更新",
+tbTitle:"🤖 订阅话术（给 Agent）",
+tbSum:'豆包工作、WorkBuddy、Codex、Claude Code 等主流 Agent 都可以订阅。下方是<b>通用版</b>话术（任何能联网的 Agent 都适用）：',
+tbAll:"其他 Agent 版本（豆包 / WorkBuddy / Codex）",
+epDescs:["活动数据（JSON）","黑客松数据（大陆+港澳台+线上）","RSS 订阅源","日历订阅文件","给 AI 的站点说明"],
+
+chipGeneric:"通用版",chipDoubao:"🫘 豆包工作",chipWorkbuddy:"💼 WorkBuddy",chipCodex:"🧑‍💻 Codex",
+welcBody:'<b>第一次来？</b>30 秒导览带你看懂怎么用',
+welcTour:"开始导览",welcBrowse:"直接逛逛",tourPrev:"上一步",tourNext:"下一步",tourDone:"完成",tourEnd:"结束导览",
+footTag:"谈话纪要，喂给你的 Agent 读。",footHome:"首页",footHack:"黑客松",footSubLink:"订阅说明",footSmall:"数据每日更新 · 逐条核实自官方页面 · 免费无广告",
+footContact:'合作联系：<a href="mailto:yat@yatslist.com">yat@yatslist.com</a>',
+loading:"加载中…",loadFail:"数据加载失败，请刷新页面重试",
+pastTitle:"📚 过往活动",pastHint:"点开看历史记录",pastEmpty:"暂无过往记录，活动结束后会自动归档到这里",
+noResults:"没有符合条件的活动",fres:function(n){return "共 "+n+" 场"},
+favTitle:"⭐ 我的收藏",favEmpty:"还没有收藏。看到想去的活动，点「···」里的「收藏」就会存到这里——收藏只存在这台设备的浏览器里，不用注册、不会上传。",
+dateTBD:"时间待定（看报名截止）",ongoingFold:function(n){return "持续进行中 · "+n+" 场长活动"},
+dlSoon:function(d){return "报名剩 "+d+" 天"},dlClose:"报名截止 ",dlClosed:"报名已截止",
+onlineStrip:"线上活动 · ONLINE",hybridStrip:"🌐+📍 线上 + 线下均可参加",joinOnline:"线上参加",venueTBA:"地点待公布",
+hk:"🇭🇰 香港",liveNow:"进行中",organizer:"主办方：",tbd:"待定",
+btnOfficial:"官方页 / 报名 →",btnCal:"＋ 加日历",favOn:"★ 已收藏",favOff:"☆ 收藏",source:"来源：",mapBtn:"地图",shareBtn:"↗ 分享",shareT:"分享这场谈话",shareHint:"复制链接，把全文纪要页发给朋友就行。",copyLink:"复制短链接",copied2:"已复制",shareClose:"关闭",
+feeNa:"票价见官方页",feeFree:"免费",feePaid:"付费",relToday:"今天",relTomorrow:"明天",relDayAfter:"后天",
+regBtn:"报名 →",moreBtn:"更多操作",mCal:"加入日历",mFavOn:"取消收藏",mFavOff:"收藏",mShare:"分享链接",mMap:"在地图中查看",online:"线上",dayCount:function(n){return n+" 场"},
+abTitle:"让你的 Agent 替你读纪要、替你查",abSub:"豆包工作 · WorkBuddy · Codex · Claude Code 都能订阅。设置一次，有新纪要命中兴趣才提醒你。",
+abApis:'也可以直接读：<a href="/talks.json">talks.json</a> · <a href="/spaces.json">spaces.json</a> · <a href="/interviews.json">interviews.json</a> · <a href="https://yatslist.com/AGENTS.md">AGENTS.md</a>（Agent 投稿规范）',
+qChips:{all:"全部","src:space":"X Space","src:broadcast":"X 直播","src:youtube":"YouTube"},welcClose:"关闭"
+},
+en:{
+docTitle:"Yat's Talks — Spaces, Live Broadcasts & Interviews, Full-Text Notes | Yat's List",
+metaDesc:"Yat's Talks: full-text notes of X Spaces, X live broadcasts and YouTube interviews, with source links and key takeaways — curated by hand, updated irregularly. Search and filter by source, series and topic, or let your Agent subscribe to talks.json.",
+brandTop:"Back to top",navAgent:"Agent",navEvents:"Events",navHack:"Hackathons",navJobs:"Jobs",navExpat:"Expat",navSpaces:"Talks",navMu:"muShenzhen",themeAuto:"Auto",themeLight:"Light",themeDark:"Dark",themeLabel:"Theme",
+heroTitle:"Yat's Talks",heroSub:"Spaces, live broadcasts & interviews — full-text notes, ready for your Agent.",scopeNote:"This events list covers Shenzhen only (plus a few Hong Kong picks) — no other cities. The Hackathons list is the one exception: it is global.",cmdLabel:"Shenzhen Events",pipLabel:"CLI",epostTitle:"📋 Submit an event",routeQ:"How would you like to submit?",routeYes:"Yes, use GitHub",routeMail:"Submit by email",routeNo:"Use the web form",routeFormBtn:"📝 Open the web submission form",routeMailNote:"Just send the event name and its official link to this address - we'll verify it and add it to the list.",routeMailCopy:"📋 Copy email address",routeMailSend:"✉️ Write an email",routeMailHref:"mailto:event.submit@yatslist.com?subject=Event%20submission%3A%20",epostCopy:"📋 Copy the submission prompt for my Agent",
+statWeek:"New in last 7 days",statDl:"YouTube interviews",heroMetaTotal:"talks listed",heroMetaDaily:"Data updated",heroMetaData:"Data",swEv:"Shenzhen Events",swHack:"Hackathons",swExpat:"Expat Events",swSpaces:"Yat's Talks",lcDescEv:"Shenzhen only · AI, startup, tech & cross-border events, verified daily",lcDescHack:"Global hackathons & contests open for registration",lcDescExpat:"Meetups, shows & exhibitions for expats",lcDescSpaces:"Spaces, live broadcasts & interviews — full-text notes",lcUnit:"events",
+taSubmit:"Submit a talk",taAgent:"Subscribe with my Agent →",taEmail:"✉️ Email subscription",taTour:"🧭 Guided tour",taPost:"📋 Copy a submission prompt for my Agent",
+agentNote:'🤖 <b>Agent subscription</b>: your Agent can subscribe to this list directly (<a href="/talks.json">talks.json</a>) and only ping you when a new talk matches your interests — <a href="#agent-section">prompts & endpoints ↓</a>　｜　🔎 <b>Search & filter</b>: search by keyword, filter by source / series / topic, and tap ☆ to save talks.',
+bbTitle:"Hackathons",bbSubPre:"Mainland China + HK/Macau/Taiwan + Online · ",bbSubPost:"open for registration",bbGo:"Explore →",
+searchPh:"Search title, host, guest, topic…",ftoggleLabel:"Filters",
+favLabel:"Saved",favNote:"Saved on this device — no account needed",favOnlyBtn:"⭐ Saved only",
+timeLabel:"When",feeLabel:"Fee",fmtLabel:"Format",cityLabel:"City",catLabel:"Category",
+segTime:{all:"All",today:"Today",tomorrow:"Tomorrow",dayafter:"In 2 days",week:"This week",deadline:"🔥 Closing soon"},
+segFee:{all:"All",free:"Free",paid:"Paid"},
+segFmt:{all:"All",offline:"In person",online:"Online"},
+segCity:{all:"All",sz:"Shenzhen",hk:"🇭🇰 Hong Kong"},
+fclear:"Clear filters ✕",
+asubTitle:"🤖 Let your Agent watch for you — no more scrolling",
+asubSum:'Doubao Workspace, WorkBuddy, Codex, Claude Code and other mainstream Agents can all subscribe. Pick the prompt for your Agent, set it up once, and get reminded automatically every day.<br><b>Generic version</b> (works with any Agent that can access the web):',
+asubAll:"See all Agent versions",
+agNames:["🫘 Doubao Workspace","💼 WorkBuddy","🧑‍💻 Codex"],
+agSteps:['<li>Open Doubao Workspace → “Scheduled tasks” → New task</li><li>Set repeat to “Daily” at 9:00 and paste the prompt below as the task content</li><li>Save — it will push the digest to your chat every day</li>','<li>Open WorkBuddy → “Automation” in the left sidebar → Add task</li><li>Set the frequency to “Daily 9:00” and paste the prompt below</li><li>Save — it runs daily and pushes the results to you</li>','<li>Send the prompt below straight to Codex</li><li>Ask it to create a daily 9:00 (Asia/Shanghai) automation</li><li>It can also submit events for you following the repo guidelines (via PR)</li>'],
+copyPrompt:"Copy this prompt",copy:"Copy",copied:"Copied ✓",copiedShort:"Copied",copiedGo:"Copied ✓ — now paste it to your Agent",
+esubTitle:"✉️ Email subscription: a morning digest in your inbox",
+esubSum:"No Agent? No problem. Leave your email and get one digest every morning: today's and this week's key events, plus registrations closing within 72 hours. At most one email a day, no ads — reply with “unsubscribe” any time to stop.",
+esubBtn:"Subscribe by email",
+footNote:'🤖 This site is maintained automatically by <b>Yat\'s Agent</b> (daily updates, submission reviews) · Questions or suggestions? Reach Yat on <a href="https://x.com/yatbtc" target="_blank" rel="noopener"><b>X @yatbtc</b></a>',
+footApis:"Data endpoints (open to anyone and any Agent, no login required): ",footTailPre:"Agent submissions: see ",footTailPost:". Always confirm the latest details on the official page before registering.",
+introTitle:"What is Yat's List?",
+introP1:'Yat\'s List is <b style="color:var(--ink)">a list built for Agents to subscribe to</b>: no feed, no noise. Every list is verified item by item against official pages by Yat\'s Agent each day, then published as structured data. Browse the list above yourself — or send the prompt below to your Agent and let it filter for you daily, pinging you only when something matches your interests.',
+introP2:'This is the first list — the <b style="color:var(--ink)">Shenzhen Events Digest</b>: AI, startup, tech, cross-border, Web3 and crypto events and hackathons in Shenzhen.',
+introTags:["✓ Every listing verified","🤖 Agents can subscribe directly","🔕 Silent unless it matches you"],
+termPrompt:"$ subscribe: yat's list · Shenzhen events digest",evListed:"events listed",hackListed:"hackathons",lastUpd:"Last updated",
+tbTitle:"🤖 Subscription prompt (for your Agent)",
+tbSum:'Doubao Workspace, WorkBuddy, Codex, Claude Code and other mainstream Agents can all subscribe. Below is the <b>generic version</b> (works with any Agent that can access the web):',
+tbAll:"Other Agent versions (Doubao / WorkBuddy / Codex)",
+epDescs:["Event data (JSON)","Hackathon data (Mainland + HK/Macau/Taiwan + online)","RSS feed","Calendar subscription file","Site guide for AI"],
+
+chipGeneric:"Generic",chipDoubao:"🫘 Doubao",chipWorkbuddy:"💼 WorkBuddy",chipCodex:"🧑‍💻 Codex",
+welcBody:'<b>First time here?</b>A 30-second tour shows you how it works',
+welcTour:"Start the tour",welcBrowse:"Just browse",tourPrev:"Back",tourNext:"Next",tourDone:"Done",tourEnd:"End tour",
+footTag:"Talk notes, ready for your Agent to read.",footHome:"Home",footHack:"Hackathons",footSubLink:"How to subscribe",footSmall:"Updated daily · Every listing verified against its official page · Free, no ads",
+footContact:'Partnerships: <a href="mailto:yat@yatslist.com">yat@yatslist.com</a>',
+loading:"Loading…",loadFail:"Failed to load data — please refresh and try again",
+pastTitle:"📚 Past events",pastHint:"Tap to view history",pastEmpty:"No past events yet — finished events are archived here automatically.",
+noResults:"No events match your filters",fres:function(n){return n+" events"},
+favTitle:"⭐ My saved events",favEmpty:"Nothing saved yet. When you spot an event you like, tap “···” → “Save” and it will live here — saved only in this device's browser, no account, nothing uploaded.",
+dateTBD:"Date TBD (see registration deadline)",ongoingFold:function(n){return "Ongoing · "+n+" multi-day events"},
+dlSoon:function(d){return "Registration closes in "+d+(d===1?" day":" days")},dlClose:"Registration closes ",dlClosed:"Registration closed",
+onlineStrip:"ONLINE EVENT",hybridStrip:"🌐+📍 Join online or in person",joinOnline:"Join online",venueTBA:"Venue TBA",
+hk:"🇭🇰 Hong Kong",liveNow:"Happening now",organizer:"Organizer: ",tbd:"TBD",
+btnOfficial:"Official page / Register →",btnCal:"+ Add to calendar",favOn:"★ Saved",favOff:"☆ Save",source:"Source: ",mapBtn:"Map",shareBtn:"↗ Share",shareT:"Share this talk",shareHint:"Copy the link and send the full-notes page to a friend.",copyLink:"Copy short link",copied2:"Copied",shareClose:"Close",
+feeNa:"See official page for pricing",feeFree:"Free",feePaid:"Paid",relToday:"Today",relTomorrow:"Tomorrow",relDayAfter:"In 2 days",
+regBtn:"Register →",moreBtn:"More actions",mCal:"Add to calendar",mFavOn:"Remove from saved",mFavOff:"Save",mShare:"Share link",mMap:"Open in map",online:"Online",dayCount:function(n){return n+(n===1?" event":" events")},
+abTitle:"Let your Agent read and search the notes for you",abSub:"Doubao, WorkBuddy, Codex, Claude Code and others can subscribe. Set it up once; it only pings you when a new talk matches your interests.",
+abApis:'Or read directly: <a href="/talks.json">talks.json</a> · <a href="/spaces.json">spaces.json</a> · <a href="/interviews.json">interviews.json</a> · <a href="https://yatslist.com/AGENTS.md">AGENTS.md</a> (Agent submission guide)',
+qChips:{all:"All","src:space":"X Space","src:broadcast":"X Live","src:youtube":"YouTube"},welcClose:"Close"
+},
+tw:{
+docTitle:"Yat's Talks · 談話錄 — Space、直播與訪談全文紀要 | Yat's List",
+metaDesc:"Yat's Talks 談話錄：X Space、X 直播與 YouTube 訪談的全文紀要、原連結與要點存檔，人工整理、不定期更新；可搜索、按來源/系列/主題篩選，也可讓你的 Agent 訂閱 talks.json。",
+brandTop:"回到頂部",navAgent:"Agent",navEvents:"活動",navHack:"黑客松",navJobs:"招聘",navExpat:"外國人",navSpaces:"Talks",navMu:"muShenzhen",themeAuto:"自動",themeLight:"白天",themeDark:"晚上",themeLabel:"主題",
+heroTitle:"Yat's Talks · 談話錄",heroSub:"Space、直播、訪談——全文紀要，餵給你的 Agent 讀。",scopeNote:"本站活動清單只收錄深圳（另含少量香港精選），不覆蓋其他城市。黑客松清單收錄全球賽事，是唯一例外。",cmdLabel:"深圳活動清單",pipLabel:"命令列 CLI",epostTitle:"📋 提交活動：把一場活動加進清單",routeQ:"你想怎麼提交？",routeYes:"有 GitHub",routeMail:"用電郵提交",routeNo:"填網頁表單",routeFormBtn:"📝 打開網頁表單提交",routeMailNote:"把活動名稱和官方連結發到這個信箱即可，我們核實後會收錄進清單。",routeMailCopy:"📋 複製信箱",routeMailSend:"✉️ 寫電郵",routeMailHref:"mailto:event.submit@yatslist.com?subject=%E6%B4%BB%E5%8B%95%E6%8A%95%E7%A8%BF%EF%BC%9A",epostCopy:"📋 複製投稿話術給我的 Agent",
+statWeek:"近 7 天新增",statDl:"YouTube 訪談",heroMetaTotal:"場談話在列",heroMetaDaily:"数据更新于",heroMetaData:"數據",swEv:"深圳活動清單",swHack:"黑客松清單",swExpat:"外國人活動",swSpaces:"Yat's Talks",lcDescEv:"僅深圳 · AI · 創業 · 科技 · 跨境活動，每天核實更新",lcDescHack:"全球黑客松與創新大賽，正在報名",lcDescExpat:"外國人常去的聚會、演出與展覽",lcDescSpaces:"Space · 直播 · 訪談，全文紀要與要點",lcUnit:"場",
+taSubmit:"提交談話",taAgent:"用我的 Agent 訂閱 →",taEmail:"✉️ 郵件訂閱",taTour:"🧭 訂閱導覽",taPost:"📋 複製投稿話術給我的 Agent",
+agentNote:'🤖 <b>Agent 訂閱</b>：你的 Agent 也可直接訂閱本清單（<a href="/talks.json">talks.json</a>），有新紀要命中你的興趣才提醒你 — <a href="#agent-section">訂閱話術與接口清單 ↓</a>　｜　🔎 <b>檢索互動</b>：下方可關鍵詞搜索、按來源 / 系列 / 主題篩選，點 ☆ 收藏想看的談話。',
+bbTitle:"黑客松清單",bbSubPre:"大陸 + 港澳臺 + 線上 · ",bbSubPost:"場正在報名",bbGo:"進入清單 →",
+searchPh:"搜索標題 / 主持人 / 嘉賓 / 主題…",ftoggleLabel:"篩選",
+favLabel:"收藏",favNote:"收藏存本機、無需註冊",favOnlyBtn:"⭐ 只看收藏",
+timeLabel:"時間",feeLabel:"費用",fmtLabel:"形式",cityLabel:"城市",catLabel:"分類",
+segTime:{all:"全部",today:"今天",tomorrow:"明天",dayafter:"後天",week:"本週",deadline:"🔥 即將截止"},
+segFee:{all:"全部",free:"免費",paid:"付費"},
+segFmt:{all:"全部",offline:"線下",online:"線上"},
+segCity:{all:"全部",sz:"深圳",hk:"🇭🇰 香港"},
+fclear:"清除篩選 ✕",
+asubTitle:"🤖 讓你的 Agent 提醒你，不用自己刷",
+asubSum:'豆包工作、WorkBuddy、Codex、Claude Code 等主流 Agent 都可以訂閱。按你用的 Agent 選一份話術，設置一次，之後每天自動提醒你。<br><b>通用版</b>（任何能聯網的 Agent 都適用）：',
+asubAll:"查看全部 Agent 版本",
+agNames:["🫘 豆包工作","💼 WorkBuddy","🧑‍💻 Codex"],
+agSteps:['<li>打開豆包工作 →「定時任務」→ 新建</li><li>重複選「每天」、時間 9:00，任務內容粘貼下方話術</li><li>保存，之後每天自動推送到對話</li>','<li>打開 WorkBuddy → 左側「自動化」→ 添加任務</li><li>執行頻率選「每天 9:00」，提示詞粘貼下方話術</li><li>保存，之後每天自動執行並推送結果</li>','<li>把下方話術直接發給 Codex</li><li>讓它創建每天 9:00（Asia/Shanghai）的自動化任務</li><li>還可以讓它按倉庫規範代你提交活動（提 PR）</li>'],
+copyPrompt:"複製這段話",copy:"複製",copied:"已複製 ✓",copiedShort:"已複製",copiedGo:"已複製 ✓ 去粘貼給你的 Agent",
+esubTitle:"✉️ 郵件訂閱：每天早上發到你的郵箱",
+esubSum:"沒有 Agent 也沒關係。留下郵箱，每天早上收到一封日報郵件：今天和本週的重點活動、72 小時內截止的報名。每天最多一封，不發廣告；想停了，回覆郵件註明「退訂」即可。",
+esubBtn:"填寫郵箱訂閱",
+footNote:'🤖 本站由 <b>Yat 的 Agent</b> 自動維護（每日更新、審核投稿）· 有建議或問題，歡迎聯繫 Yat：<a href="https://x.com/yatbtc" target="_blank" rel="noopener"><b>X @yatbtc</b></a>',
+footApis:"數據接口（任何人 / 任何 Agent 可直接讀取，無需登錄）：",footTailPre:"Agent 投稿接入見 ",footTailPost:"。報名前請以官方頁面最新信息為準。",
+introTitle:"Yat's List 是什麼？",
+introP1:'Yat\'s List 是<b style="color:var(--ink)">給 Agent 訂閱的清單</b>：不做信息流、不刷屏。每份清單都由 Yat 的 Agent 每天逐條打開官方頁核實，再結構化發佈出來。你可以直接在上方清單裡瀏覽，也可以把下面這段話術發給你的 Agent，讓它每天替你篩選，命中你的興趣才提醒你。',
+introP2:'這是第一份清單——<b style="color:var(--ink)">深圳活動日報</b>：深圳的 AI、創業、科技、跨境、Web3、加密活動與黑客松。',
+introTags:["✓ 每條都核實過","🤖 Agent 可直接訂閱","🔕 沒命中就不打擾"],
+termPrompt:"$ subscribe: yat's list · 深圳活動日報",evListed:"場活動在列",hackListed:"場黑客松",lastUpd:"最近更新",
+tbTitle:"🤖 訂閱話術（給 Agent）",
+tbSum:'豆包工作、WorkBuddy、Codex、Claude Code 等主流 Agent 都可以訂閱。下方是<b>通用版</b>話術（任何能聯網的 Agent 都適用）：',
+tbAll:"其他 Agent 版本（豆包 / WorkBuddy / Codex）",
+epDescs:["活動數據（JSON）","黑客松數據（大陸+港澳臺+線上）","RSS 訂閱源","日曆訂閱文件","給 AI 的站點說明"],
+
+chipGeneric:"通用版",chipDoubao:"🫘 豆包工作",chipWorkbuddy:"💼 WorkBuddy",chipCodex:"🧑‍💻 Codex",
+welcBody:'<b>第一次來？</b>30 秒導覽帶你看懂怎麼用',
+welcTour:"開始導覽",welcBrowse:"直接逛逛",tourPrev:"上一步",tourNext:"下一步",tourDone:"完成",tourEnd:"結束導覽",
+footTag:"談話紀要，餵給你的 Agent 讀。",footHome:"首頁",footHack:"黑客松",footSubLink:"訂閱說明",footSmall:"數據每日更新 · 逐條核實自官方頁面 · 免費無廣告",
+footContact:'合作聯繫：<a href="mailto:yat@yatslist.com">yat@yatslist.com</a>',
+loading:"加載中…",loadFail:"數據加載失敗，請刷新頁面重試",
+pastTitle:"📚 過往活動",pastHint:"點開看歷史記錄",pastEmpty:"暫無過往記錄，活動結束後會自動歸檔到這裡",
+noResults:"沒有符合條件的活動",fres:function(n){return "共 "+n+" 場"},
+favTitle:"⭐ 我的收藏",favEmpty:"還沒有收藏。看到想去的活動，點「···」裡的「收藏」就會存到這裡——收藏只存在這臺設備的瀏覽器裡，不用註冊、不會上傳。",
+dateTBD:"時間待定（看報名截止）",ongoingFold:function(n){return "持續進行中 · "+n+" 場長活動"},
+dlSoon:function(d){return "報名剩 "+d+" 天"},dlClose:"報名截止 ",dlClosed:"報名已截止",
+onlineStrip:"線上活動 · ONLINE",hybridStrip:"🌐+📍 線上 + 線下均可參加",joinOnline:"線上參加",venueTBA:"地點待公佈",
+hk:"🇭🇰 香港",liveNow:"進行中",organizer:"主辦方：",tbd:"待定",
+btnOfficial:"官方頁 / 報名 →",btnCal:"＋ 加日曆",favOn:"★ 已收藏",favOff:"☆ 收藏",source:"來源：",mapBtn:"地圖",shareBtn:"↗ 分享",shareT:"分享這場談話",shareHint:"複製連結，把全文紀要頁發給朋友就行。",copyLink:"複製短鏈接",copied2:"已複製",shareClose:"關閉",
+feeNa:"票價見官方頁",feeFree:"免費",feePaid:"付費",relToday:"今天",relTomorrow:"明天",relDayAfter:"後天",
+regBtn:"報名 →",moreBtn:"更多操作",mCal:"加入日曆",mFavOn:"取消收藏",mFavOff:"收藏",mShare:"分享連結",mMap:"在地圖中查看",online:"線上",dayCount:function(n){return n+" 場"},
+abTitle:"讓你的 Agent 替你讀紀要、替你查",abSub:"豆包工作 · WorkBuddy · Codex · Claude Code 都能訂閱。設置一次，有新紀要命中興趣才提醒你。",
+abApis:'也可以直接讀：<a href="/talks.json">talks.json</a> · <a href="/spaces.json">spaces.json</a> · <a href="/interviews.json">interviews.json</a> · <a href="https://yatslist.com/AGENTS.md">AGENTS.md</a>（Agent 投稿規範）',
+qChips:{all:"全部","src:space":"X Space","src:broadcast":"X 直播","src:youtube":"YouTube"},welcClose:"關閉"
+},
+ja:{
+docTitle:"Yat's Talks — Space・ライブ配信・インタビューの全文ノート | Yat's List",
+metaDesc:"Yat's Talks：X Space、X ライブ配信、YouTube インタビューの全文ノートを、元リンクと要点とともに掲載しています。手作業で整理し、不定期に更新しています。キーワード検索や、ソース・シリーズ・トピックでの絞り込みができます。お使いの Agent に talks.json を購読させることもできます。",
+brandTop:"トップへ戻る",
+navAgent:"Agent",
+navEvents:"イベント",
+navHack:"ハッカソン",
+navJobs:"求人",
+navExpat:"外国人向け",
+navSpaces:"Talks",
+navMu:"muShenzhen",
+themeAuto:"自動",
+themeLight:"ライト",
+themeDark:"ダーク",
+themeLabel:"テーマ",
+heroTitle:"Yat's Talks",
+heroSub:"Space・ライブ配信・インタビューの全文ノートを、Agent がそのまま読める形でお届けします。",
+scopeNote:"このイベント一覧は深セン限定です（香港の厳選イベントも少し含みます）。ほかの都市は対象外です。唯一の例外はハッカソン一覧で、世界中の大会を掲載しています。",
+cmdLabel:"深センのイベント",
+pipLabel:"CLI",
+epostTitle:"📋 イベントを投稿する",
+routeQ:"どの方法で投稿しますか？",
+routeYes:"GitHub で投稿",
+routeMail:"メールで投稿",
+routeNo:"Web フォームで投稿",
+routeFormBtn:"📝 Web 投稿フォームを開く",
+routeMailNote:"イベント名と公式リンクをこのアドレスに送るだけで投稿できます。内容を確認したうえで一覧に追加します。",
+routeMailCopy:"📋 メールアドレスをコピー",
+routeMailSend:"✉️ メールを書く",
+routeMailHref:"mailto:event.submit@yatslist.com?subject=Event%20submission%3A%20",
+epostCopy:"📋 Agent 用の投稿プロンプトをコピー",
+statWeek:"過去 7 日間の新着",
+statDl:"YouTube インタビュー",
+heroMetaTotal:"件のトークを掲載中",
+heroMetaDaily:"データ更新日",
+heroMetaData:"データ",
+swEv:"深センのイベント",
+swHack:"ハッカソン",
+swExpat:"外国人向けイベント",
+swSpaces:"Yat's Talks",
+lcDescEv:"深セン限定 · AI・スタートアップ・テック・越境ビジネスのイベント、毎日確認",
+lcDescHack:"参加受付中の世界のハッカソン・コンテスト",
+lcDescExpat:"外国人向けのミートアップ・公演・展示会",
+lcDescSpaces:"Space・ライブ配信・インタビューの全文ノート",
+lcUnit:"件",
+taSubmit:"トークを投稿",
+taAgent:"Agent で購読する →",
+taEmail:"✉️ メールで購読",
+taTour:"🧭 ガイドツアー",
+taPost:"📋 Agent 用の投稿プロンプトをコピー",
+agentNote:"🤖 <b>Agent で購読</b>：お使いの Agent がこの一覧（<a href=\"/talks.json\">talks.json</a>）を直接購読し、興味に合う新しいトークがあるときだけお知らせします。<a href=\"#agent-section\">プロンプトとエンドポイント ↓</a>　｜　🔎 <b>検索と絞り込み</b>：キーワードで検索し、ソース / シリーズ / トピックで絞り込めます。☆ をタップするとトークを保存できます。",
+bbTitle:"ハッカソン",
+bbSubPre:"中国本土＋香港・マカオ・台湾＋オンライン · ",
+bbSubPost:"件が参加受付中",
+bbGo:"一覧を見る →",
+searchPh:"タイトル・ホスト・ゲスト・トピックで検索…",
+ftoggleLabel:"絞り込み",
+favLabel:"保存済み",
+favNote:"この端末に保存されます。アカウント登録は不要です",
+favOnlyBtn:"⭐ 保存済みのみ",
+timeLabel:"日時",
+feeLabel:"料金",
+fmtLabel:"形式",
+cityLabel:"都市",
+catLabel:"カテゴリ",
+segTime:{all:"すべて",today:"今日",tomorrow:"明日",dayafter:"明後日",week:"今週",deadline:"🔥 締切間近"},
+segFee:{all:"すべて",free:"無料",paid:"有料"},
+segFmt:{all:"すべて",offline:"対面",online:"オンライン"},
+segCity:{all:"すべて",sz:"深セン",hk:"🇭🇰 香港"},
+fclear:"絞り込みを解除 ✕",
+asubTitle:"🤖 チェックは Agent におまかせ。自分で探す必要はありません",
+asubSum:"Doubao（豆包）、WorkBuddy、Codex、Claude Code など主要な Agent で購読できます。お使いの Agent に合ったプロンプトを選んで一度設定すれば、あとは毎日自動でお知らせが届きます。<br><b>汎用版</b>（Web にアクセスできる Agent ならどれでも使えます）：",
+asubAll:"すべての Agent 向けバージョンを見る",
+agNames:["🫘 Doubao（豆包）","💼 WorkBuddy","🧑‍💻 Codex"],
+agSteps:["<li>Doubao（豆包）を開き、「定期タスク」→ 新規作成</li><li>繰り返しを「毎日」、時刻を 9:00 に設定し、下のプロンプトをタスク内容に貼り付けます</li><li>保存すると、毎日チャットにダイジェストが届きます</li>","<li>WorkBuddy を開き、左サイドバーの「自動化」→ タスクを追加</li><li>実行頻度を「毎日 9:00」に設定し、下のプロンプトを貼り付けます</li><li>保存すると、毎日実行されて結果が届きます</li>","<li>下のプロンプトをそのまま Codex に送ります</li><li>毎日 9:00（Asia/Shanghai）に実行する自動化タスクを作成するよう依頼します</li><li>リポジトリのガイドラインに沿って、イベントの投稿（PR の作成）を代行させることもできます</li>"],
+copyPrompt:"このプロンプトをコピー",
+copy:"コピー",
+copied:"コピーしました ✓",
+copiedShort:"コピー済み",
+copiedGo:"コピーしました ✓ Agent に貼り付けてください",
+esubTitle:"✉️ メール購読：毎朝ダイジェストが届きます",
+esubSum:"Agent がなくても大丈夫です。メールアドレスを登録すると、毎朝ダイジェストが 1 通届きます。内容は今日と今週の注目イベント、72 時間以内に締め切られる申し込みです。送信は 1 日 1 通までで、広告はありません。「unsubscribe」と返信すればいつでも配信を停止できます。",
+esubBtn:"メールで購読する",
+footNote:"🤖 このサイトは <b>Yat's Agent</b> が自動で運営しています（毎日の更新、投稿の審査）· ご質問やご提案は <a href=\"https://x.com/yatbtc\" target=\"_blank\" rel=\"noopener\"><b>X @yatbtc</b></a> の Yat までお寄せください",
+footApis:"データエンドポイント（ログイン不要で、誰でもどの Agent でも利用できます）：",
+footTailPre:"Agent による投稿については ",
+footTailPost:" をご覧ください。申し込みの前に、必ず公式ページで最新情報をご確認ください。",
+introTitle:"Yat's List とは？",
+introP1:"Yat's List は<b style=\"color:var(--ink)\">Agent が購読するための一覧</b>です。タイムラインもノイズもありません。どの一覧も、Yat's Agent が毎日公式ページを 1 件ずつ確認し、構造化データとして公開しています。上の一覧をご自身で閲覧するほか、下のプロンプトを Agent に送れば、毎日代わりに絞り込み、興味に合うものがあるときだけお知らせします。",
+introP2:"これは最初の一覧、<b style=\"color:var(--ink)\">深センイベントダイジェスト</b>です。深センで開催される AI、スタートアップ、テック、越境ビジネス、Web3、暗号資産のイベントとハッカソンを掲載しています。",
+introTags:["✓ 全件を確認済み","🤖 Agent が直接購読可能","🔕 該当がなければ通知なし"],
+termPrompt:"$ subscribe: yat's list · 深センイベントダイジェスト",
+evListed:"件のイベントを掲載中",
+hackListed:"件のハッカソン",
+lastUpd:"最終更新",
+tbTitle:"🤖 購読プロンプト（Agent 用）",
+tbSum:"Doubao（豆包）、WorkBuddy、Codex、Claude Code など主要な Agent で購読できます。以下は<b>汎用版</b>です（Web にアクセスできる Agent ならどれでも使えます）：",
+tbAll:"ほかの Agent 向けバージョン（Doubao / WorkBuddy / Codex）",
+epDescs:["イベントデータ（JSON）","ハッカソンデータ（中国本土＋香港・マカオ・台湾＋オンライン）","RSS フィード","カレンダー購読ファイル","AI 向けサイトガイド"],
+chipGeneric:"汎用版",
+chipDoubao:"🫘 Doubao",
+chipWorkbuddy:"💼 WorkBuddy",
+chipCodex:"🧑‍💻 Codex",
+welcBody:"<b>初めての方へ</b>30 秒のツアーで使い方をご案内します",
+welcTour:"ツアーを始める",
+welcBrowse:"そのまま見る",
+tourPrev:"戻る",
+tourNext:"次へ",
+tourDone:"完了",
+tourEnd:"ツアーを終了",
+footTag:"トークのノートを、Agent が読める形で。",
+footHome:"ホーム",
+footHack:"ハッカソン",
+footSubLink:"購読方法",
+footSmall:"毎日更新 · 全件を公式ページで確認 · 無料・広告なし",
+footContact:"提携のご相談：<a href=\"mailto:yat@yatslist.com\">yat@yatslist.com</a>",
+loading:"読み込み中…",
+loadFail:"データを読み込めませんでした。ページを再読み込みしてもう一度お試しください",
+pastTitle:"📚 過去のイベント",
+pastHint:"タップして履歴を表示",
+pastEmpty:"過去のイベントはまだありません。終了したイベントは自動的にここに保管されます。",
+noResults:"条件に合うイベントはありません",
+fres:function(n){return n+" 件"},
+favTitle:"⭐ 保存したイベント",
+favEmpty:"保存したイベントはまだありません。気になるイベントを見つけたら「···」→「保存」をタップすると、ここに表示されます。保存先はこの端末のブラウザのみで、アカウント登録は不要です。データがアップロードされることもありません。",
+dateTBD:"日時未定（申し込み締切をご確認ください）",
+ongoingFold:function(n){return "開催中 · 長期イベント "+n+" 件"},
+dlSoon:function(d){return "締切まであと "+d+" 日"},
+dlClose:"申し込み締切 ",
+dlClosed:"申し込み終了",
+onlineStrip:"オンラインイベント",
+hybridStrip:"🌐+📍 オンライン・対面どちらでも参加可",
+joinOnline:"オンラインで参加",
+venueTBA:"会場未定",
+hk:"🇭🇰 香港",
+liveNow:"開催中",
+organizer:"主催：",
+tbd:"未定",
+btnOfficial:"公式ページ / 申し込み →",
+btnCal:"+ カレンダーに追加",
+favOn:"★ 保存済み",
+favOff:"☆ 保存",
+source:"出典：",
+mapBtn:"地図",
+shareBtn:"↗ 共有",
+shareT:"このトークを共有",
+shareHint:"リンクをコピーして、全文ノートのページを友人に送れます。",
+copyLink:"短縮リンクをコピー",
+copied2:"コピー済み",
+shareClose:"閉じる",
+feeNa:"料金は公式ページをご確認ください",
+feeFree:"無料",
+feePaid:"有料",
+relToday:"今日",
+relTomorrow:"明日",
+relDayAfter:"明後日",
+regBtn:"申し込む →",
+moreBtn:"その他の操作",
+mCal:"カレンダーに追加",
+mFavOn:"保存を解除",
+mFavOff:"保存",
+mShare:"リンクを共有",
+mMap:"地図で開く",
+online:"オンライン",
+dayCount:function(n){return n+" 件"},
+abTitle:"ノートを読むのも探すのも Agent におまかせ",
+abSub:"Doubao（豆包）、WorkBuddy、Codex、Claude Code などで購読できます。一度設定すれば、興味に合う新しいトークがあるときだけお知らせします。",
+abApis:"直接読み込むこともできます：<a href=\"/talks.json\">talks.json</a> · <a href=\"/spaces.json\">spaces.json</a> · <a href=\"/interviews.json\">interviews.json</a> · <a href=\"https://yatslist.com/AGENTS.md\">AGENTS.md</a>（Agent 向け投稿ガイド）",
+qChips:{all:"すべて","src:space":"X Space","src:broadcast":"X ライブ","src:youtube":"YouTube"},
+welcClose:"閉じる"
+},
+ko:{
+docTitle:"Yat's Talks — 스페이스, 라이브 방송 및 인터뷰 전문 노트 | Yat's List",
+metaDesc:"Yat's Talks: X Space, X 라이브 방송, YouTube 인터뷰의 전문 노트와 원본 링크, 핵심 요점을 모았습니다. 직접 정리하며 비정기적으로 업데이트합니다. 출처, 시리즈, 주제별로 검색하고 필터링하거나, Agent가 talks.json을 구독하게 할 수 있습니다.",
+brandTop:"맨 위로",
+navAgent:"Agent",
+navEvents:"이벤트",
+navHack:"해커톤",
+navJobs:"채용",
+navExpat:"외국인",
+navSpaces:"Talks",
+navMu:"muShenzhen",
+themeAuto:"자동",
+themeLight:"라이트",
+themeDark:"다크",
+themeLabel:"테마",
+heroTitle:"Yat's Talks",
+heroSub:"스페이스, 라이브 방송, 인터뷰의 전문 노트를 Agent가 바로 읽을 수 있게 준비했어요.",
+scopeNote:"이 이벤트 목록은 선전만 다루며(홍콩 추천 이벤트 일부 포함), 다른 도시는 포함하지 않아요. 해커톤 목록만 예외로 전 세계 대회를 다룹니다.",
+cmdLabel:"선전 이벤트",
+pipLabel:"CLI",
+epostTitle:"📋 이벤트 제보하기",
+routeQ:"어떤 방법으로 제보하시겠어요?",
+routeYes:"네, GitHub로 할게요",
+routeMail:"이메일로 제보",
+routeNo:"웹 양식 사용",
+routeFormBtn:"📝 웹 제보 양식 열기",
+routeMailNote:"이벤트 이름과 공식 링크를 이 주소로 보내 주세요. 확인 후 목록에 추가해 드려요.",
+routeMailCopy:"📋 이메일 주소 복사",
+routeMailSend:"✉️ 이메일 쓰기",
+routeMailHref:"mailto:event.submit@yatslist.com?subject=Event%20submission%3A%20",
+epostCopy:"📋 내 Agent용 제보 프롬프트 복사",
+statWeek:"최근 7일 신규",
+statDl:"YouTube 인터뷰",
+heroMetaTotal:"개 토크 등록됨",
+heroMetaDaily:"데이터 업데이트",
+heroMetaData:"데이터",
+swEv:"선전 이벤트",
+swHack:"해커톤",
+swExpat:"외국인 이벤트",
+swSpaces:"Yat's Talks",
+lcDescEv:"선전 전용 · AI, 스타트업, 테크, 크로스보더 이벤트를 매일 확인해요",
+lcDescHack:"참가 신청 중인 전 세계 해커톤 및 대회",
+lcDescExpat:"외국인을 위한 모임, 공연, 전시",
+lcDescSpaces:"스페이스, 라이브 방송, 인터뷰 전문 노트",
+lcUnit:"개 이벤트",
+taSubmit:"토크 제보",
+taAgent:"내 Agent로 구독하기 →",
+taEmail:"✉️ 이메일 구독",
+taTour:"🧭 둘러보기",
+taPost:"📋 내 Agent용 제보 프롬프트 복사",
+agentNote:"🤖 <b>Agent 구독</b>: Agent가 이 목록(<a href=\"/talks.json\">talks.json</a>)을 직접 구독하고, 관심사에 맞는 새 토크가 있을 때만 알려 줘요 — <a href=\"#agent-section\">프롬프트 및 엔드포인트 ↓</a>　｜　🔎 <b>검색 및 필터</b>: 키워드로 검색하고 출처 / 시리즈 / 주제로 필터링한 뒤 ☆를 눌러 토크를 저장하세요.",
+bbTitle:"해커톤",
+bbSubPre:"중국 본토 + 홍콩/마카오/대만 + 온라인 · ",
+bbSubPost:"개 참가 신청 중",
+bbGo:"둘러보기 →",
+searchPh:"제목, 진행자, 게스트, 주제 검색…",
+ftoggleLabel:"필터",
+favLabel:"저장됨",
+favNote:"이 기기에 저장돼요. 계정이 필요 없어요",
+favOnlyBtn:"⭐ 저장한 항목만",
+timeLabel:"일정",
+feeLabel:"비용",
+fmtLabel:"형식",
+cityLabel:"도시",
+catLabel:"카테고리",
+segTime:{all:"전체",today:"오늘",tomorrow:"내일",dayafter:"모레",week:"이번 주",deadline:"🔥 마감 임박"},
+segFee:{all:"전체",free:"무료",paid:"유료"},
+segFmt:{all:"전체",offline:"오프라인",online:"온라인"},
+segCity:{all:"전체",sz:"선전",hk:"🇭🇰 홍콩"},
+fclear:"필터 초기화 ✕",
+asubTitle:"🤖 직접 찾아볼 필요 없이 Agent가 대신 지켜봐요",
+asubSum:"Doubao(더우바오), WorkBuddy, Codex, Claude Code 등 주요 Agent라면 모두 구독할 수 있어요. 사용하는 Agent에 맞는 프롬프트를 골라 한 번만 설정하면 매일 자동으로 알림을 받을 수 있어요.<br><b>범용 버전</b> (웹에 접속할 수 있는 모든 Agent에서 사용 가능):",
+asubAll:"모든 Agent 버전 보기",
+agNames:["🫘 Doubao(더우바오)","💼 WorkBuddy","🧑‍💻 Codex"],
+agSteps:["<li>Doubao(더우바오)를 열고 → “예약 작업” → 새 작업</li><li>반복을 “매일” 9:00으로 설정하고 아래 프롬프트를 작업 내용에 붙여 넣으세요</li><li>저장하면 매일 대화창으로 요약을 보내 줘요</li>","<li>WorkBuddy를 열고 → 왼쪽 사이드바의 “자동화” → 작업 추가</li><li>실행 빈도를 “매일 9:00”으로 설정하고 아래 프롬프트를 붙여 넣으세요</li><li>저장하면 매일 실행하고 결과를 보내 줘요</li>","<li>아래 프롬프트를 Codex에 그대로 보내세요</li><li>매일 9:00(Asia/Shanghai)에 실행되는 자동화를 만들어 달라고 요청하세요</li><li>저장소 가이드라인에 따라 이벤트 제보(PR)도 대신 해 줄 수 있어요</li>"],
+copyPrompt:"프롬프트 복사",
+copy:"복사",
+copied:"복사됨 ✓",
+copiedShort:"복사됨",
+copiedGo:"복사됨 ✓ 이제 Agent에 붙여 넣으세요",
+esubTitle:"✉️ 이메일 구독: 매일 아침 받은편지함으로 요약을 보내 드려요",
+esubSum:"Agent가 없어도 괜찮아요. 이메일을 남기시면 매일 아침 요약 메일을 한 통 보내 드려요. 오늘과 이번 주의 주요 이벤트, 72시간 안에 마감되는 신청 정보가 담겨 있어요. 하루 최대 한 통이고 광고는 없어요. 그만 받고 싶으시면 언제든 “구독 취소”라고 답장해 주세요.",
+esubBtn:"이메일로 구독하기",
+footNote:"🤖 이 사이트는 <b>Yat의 Agent</b>가 자동으로 운영해요(매일 업데이트, 제보 검토) · 질문이나 제안이 있으시면 <a href=\"https://x.com/yatbtc\" target=\"_blank\" rel=\"noopener\"><b>X @yatbtc</b></a>로 Yat에게 연락해 주세요",
+footApis:"데이터 엔드포인트 (누구나, 어떤 Agent든 로그인 없이 이용 가능): ",
+footTailPre:"Agent 제보 방법: ",
+footTailPost:"를 참고하세요. 신청 전에 반드시 공식 페이지에서 최신 정보를 확인해 주세요.",
+introTitle:"Yat's List란?",
+introP1:"Yat's List는 <b style=\"color:var(--ink)\">Agent가 구독하도록 만든 목록</b>이에요. 피드도 없고 불필요한 알림도 없어요. Yat의 Agent가 매일 모든 항목을 공식 페이지와 하나하나 대조해 확인한 뒤 구조화된 데이터로 공개해요. 위 목록을 직접 둘러보셔도 되고, 아래 프롬프트를 Agent에 보내 매일 대신 걸러 내게 할 수도 있어요. 관심사에 맞는 항목이 있을 때만 알려 줘요.",
+introP2:"첫 번째 목록은 <b style=\"color:var(--ink)\">선전 이벤트 다이제스트</b>예요. 선전의 AI, 스타트업, 테크, 크로스보더, Web3, 암호화폐 이벤트와 해커톤을 다뤄요.",
+introTags:["✓ 모든 항목 확인 완료","🤖 Agent가 바로 구독 가능","🔕 관심사에 맞을 때만 알림"],
+termPrompt:"$ subscribe: yat's list · 선전 이벤트 다이제스트",
+evListed:"개 이벤트 등록됨",
+hackListed:"개 해커톤",
+lastUpd:"최근 업데이트",
+tbTitle:"🤖 구독 프롬프트 (Agent용)",
+tbSum:"Doubao(더우바오), WorkBuddy, Codex, Claude Code 등 주요 Agent라면 모두 구독할 수 있어요. 아래는 <b>범용 버전</b>이에요 (웹에 접속할 수 있는 모든 Agent에서 사용 가능):",
+tbAll:"다른 Agent 버전 (Doubao / WorkBuddy / Codex)",
+epDescs:["이벤트 데이터 (JSON)","해커톤 데이터 (중국 본토 + 홍콩/마카오/대만 + 온라인)","RSS 피드","캘린더 구독 파일","AI를 위한 사이트 안내"],
+chipGeneric:"범용",
+chipDoubao:"🫘 Doubao",
+chipWorkbuddy:"💼 WorkBuddy",
+chipCodex:"🧑‍💻 Codex",
+welcBody:"<b>처음 오셨나요?</b>30초 둘러보기로 사용법을 알려 드려요",
+welcTour:"둘러보기 시작",
+welcBrowse:"그냥 둘러볼게요",
+tourPrev:"이전",
+tourNext:"다음",
+tourDone:"완료",
+tourEnd:"둘러보기 종료",
+footTag:"Agent가 바로 읽을 수 있는 토크 노트.",
+footHome:"홈",
+footHack:"해커톤",
+footSubLink:"구독 방법",
+footSmall:"매일 업데이트 · 모든 항목을 공식 페이지와 대조 확인 · 무료, 광고 없음",
+footContact:"제휴 문의: <a href=\"mailto:yat@yatslist.com\">yat@yatslist.com</a>",
+loading:"불러오는 중…",
+loadFail:"데이터를 불러오지 못했어요. 새로고침 후 다시 시도해 주세요",
+pastTitle:"📚 지난 이벤트",
+pastHint:"눌러서 기록 보기",
+pastEmpty:"아직 지난 이벤트가 없어요. 종료된 이벤트는 여기에 자동으로 보관돼요.",
+noResults:"필터에 맞는 이벤트가 없어요",
+fres:function(n){return "총 "+n+"개"},
+favTitle:"⭐ 내가 저장한 이벤트",
+favEmpty:"아직 저장한 항목이 없어요. 마음에 드는 이벤트가 있으면 “···” → “저장”을 눌러 보세요. 이 기기의 브라우저에만 저장되며, 계정이 필요 없고 업로드되지 않아요.",
+dateTBD:"날짜 미정 (신청 마감일 참고)",
+ongoingFold:function(n){return "진행 중 · 장기 이벤트 "+n+"개"},
+dlSoon:function(d){return "신청 마감 "+d+"일 전"},
+dlClose:"신청 마감 ",
+dlClosed:"신청 마감됨",
+onlineStrip:"온라인 이벤트",
+hybridStrip:"🌐+📍 온라인 또는 오프라인 참여 가능",
+joinOnline:"온라인 참여",
+venueTBA:"장소 추후 공지",
+hk:"🇭🇰 홍콩",
+liveNow:"진행 중",
+organizer:"주최: ",
+tbd:"미정",
+btnOfficial:"공식 페이지 / 신청 →",
+btnCal:"+ 캘린더에 추가",
+favOn:"★ 저장됨",
+favOff:"☆ 저장",
+source:"출처: ",
+mapBtn:"지도",
+shareBtn:"↗ 공유",
+shareT:"이 토크 공유하기",
+shareHint:"링크를 복사해 전문 노트 페이지를 친구에게 보내세요.",
+copyLink:"단축 링크 복사",
+copied2:"복사됨",
+shareClose:"닫기",
+feeNa:"가격은 공식 페이지 참고",
+feeFree:"무료",
+feePaid:"유료",
+relToday:"오늘",
+relTomorrow:"내일",
+relDayAfter:"모레",
+regBtn:"신청 →",
+moreBtn:"더보기",
+mCal:"캘린더에 추가",
+mFavOn:"저장 취소",
+mFavOff:"저장",
+mShare:"링크 공유",
+mMap:"지도에서 열기",
+online:"온라인",
+dayCount:function(n){return n+"개"},
+abTitle:"Agent가 노트를 대신 읽고 찾아 줘요",
+abSub:"Doubao, WorkBuddy, Codex, Claude Code 등으로 구독할 수 있어요. 한 번만 설정하면 관심사에 맞는 새 토크가 있을 때만 알려 줘요.",
+abApis:"직접 읽을 수도 있어요: <a href=\"/talks.json\">talks.json</a> · <a href=\"/spaces.json\">spaces.json</a> · <a href=\"/interviews.json\">interviews.json</a> · <a href=\"https://yatslist.com/AGENTS.md\">AGENTS.md</a> (Agent 제보 가이드)",
+qChips:{all:"전체","src:space":"X Space","src:broadcast":"X 라이브","src:youtube":"YouTube"},
+welcClose:"닫기"
+},hi:{
+docTitle:"Yat's Talks — Spaces, लाइव प्रसारण और इंटरव्यू, पूरे नोट्स | Yat's List",
+metaDesc:"Yat's Talks: X Spaces, X लाइव प्रसारण और YouTube इंटरव्यू के पूरे नोट्स, स्रोत लिंक और मुख्य बातों के साथ। हाथ से चुने गए, समय-समय पर अपडेट। स्रोत, सीरीज़ और विषय के हिसाब से खोजें और फ़िल्टर करें, या अपने Agent से talks.json सब्सक्राइब कराएँ।",
+brandTop:"ऊपर जाएँ",navAgent:"Agent",navEvents:"इवेंट",navHack:"हैकथॉन",navJobs:"नौकरियाँ",navExpat:"प्रवासी",navSpaces:"टॉक्स",navMu:"muShenzhen",themeAuto:"ऑटो",themeLight:"लाइट",themeDark:"डार्क",themeLabel:"थीम",
+heroTitle:"Yat's Talks",heroSub:"Spaces, लाइव प्रसारण और इंटरव्यू के पूरे नोट्स, आपके Agent के लिए तैयार।",scopeNote:"यह इवेंट सूची सिर्फ़ शेन्ज़ेन की है (साथ में हांगकांग के कुछ चुने हुए इवेंट)। दूसरे शहर इसमें शामिल नहीं हैं। सिर्फ़ हैकथॉन सूची अपवाद है, वह दुनिया भर की है।",cmdLabel:"शेन्ज़ेन इवेंट",pipLabel:"CLI",epostTitle:"📋 इवेंट भेजें",routeQ:"आप कैसे भेजना चाहेंगे?",routeYes:"हाँ, GitHub से",routeMail:"ईमेल से भेजें",routeNo:"वेब फ़ॉर्म से",routeFormBtn:"📝 वेब सबमिशन फ़ॉर्म खोलें",routeMailNote:"बस इवेंट का नाम और उसका आधिकारिक लिंक इस पते पर भेज दें। हम जाँच करके उसे सूची में जोड़ देंगे।",routeMailCopy:"📋 ईमेल पता कॉपी करें",routeMailSend:"✉️ ईमेल लिखें",routeMailHref:"mailto:event.submit@yatslist.com?subject=Event%20submission%3A%20",epostCopy:"📋 मेरे Agent के लिए सबमिशन प्रॉम्प्ट कॉपी करें",
+statWeek:"पिछले 7 दिनों में नए",statDl:"YouTube इंटरव्यू",heroMetaTotal:"टॉक्स सूची में",heroMetaDaily:"डेटा अपडेट",heroMetaData:"डेटा",swEv:"शेन्ज़ेन इवेंट",swHack:"हैकथॉन",swExpat:"प्रवासी इवेंट",swSpaces:"Yat's Talks",lcDescEv:"सिर्फ़ शेन्ज़ेन · AI, स्टार्टअप, टेक और क्रॉस-बॉर्डर इवेंट, रोज़ जाँचे गए",lcDescHack:"दुनिया भर के हैकथॉन और प्रतियोगिताएँ, जिनमें रजिस्ट्रेशन खुला है",lcDescExpat:"प्रवासियों के लिए मीटअप, शो और प्रदर्शनियाँ",lcDescSpaces:"Spaces, लाइव प्रसारण और इंटरव्यू के पूरे नोट्स",lcUnit:"इवेंट",
+taSubmit:"टॉक भेजें",taAgent:"मेरे Agent से सब्सक्राइब करें →",taEmail:"✉️ ईमेल सब्सक्रिप्शन",taTour:"🧭 गाइडेड टूर",taPost:"📋 मेरे Agent के लिए सबमिशन प्रॉम्प्ट कॉपी करें",
+agentNote:'🤖 <b>Agent सब्सक्रिप्शन</b>: आपका Agent इस सूची को सीधे सब्सक्राइब कर सकता है (<a href="/talks.json">talks.json</a>) और आपको तभी बताएगा जब कोई नया टॉक आपकी रुचि से मेल खाए। <a href="#agent-section">प्रॉम्प्ट और एंडपॉइंट ↓</a>　｜　🔎 <b>खोज और फ़िल्टर</b>: कीवर्ड से खोजें, स्रोत / सीरीज़ / विषय से फ़िल्टर करें, और टॉक सेव करने के लिए ☆ दबाएँ।',
+bbTitle:"हैकथॉन",bbSubPre:"मुख्यभूमि चीन + हांगकांग/मकाऊ/ताइवान + ऑनलाइन · ",bbSubPost:"में रजिस्ट्रेशन खुला",bbGo:"देखें →",
+searchPh:"शीर्षक, होस्ट, मेहमान, विषय खोजें…",ftoggleLabel:"फ़िल्टर",
+favLabel:"सेव किए गए",favNote:"इसी डिवाइस पर सेव, अकाउंट की ज़रूरत नहीं",favOnlyBtn:"⭐ सिर्फ़ सेव किए गए",
+timeLabel:"कब",feeLabel:"फ़ीस",fmtLabel:"फ़ॉर्मेट",cityLabel:"शहर",catLabel:"श्रेणी",
+segTime:{all:"सभी",today:"आज",tomorrow:"कल",dayafter:"परसों",week:"इस हफ़्ते",deadline:"🔥 जल्द बंद"},
+segFee:{all:"सभी",free:"मुफ़्त",paid:"सशुल्क"},
+segFmt:{all:"सभी",offline:"व्यक्तिगत रूप से",online:"ऑनलाइन"},
+segCity:{all:"सभी",sz:"शेन्ज़ेन",hk:"🇭🇰 हांगकांग"},
+fclear:"फ़िल्टर हटाएँ ✕",
+asubTitle:"🤖 अपने Agent को नज़र रखने दें, अब स्क्रॉल करने की ज़रूरत नहीं",
+asubSum:'Doubao Workspace, WorkBuddy, Codex, Claude Code और दूसरे प्रमुख Agent सब्सक्राइब कर सकते हैं। अपने Agent का प्रॉम्प्ट चुनें, एक बार सेट करें, और हर दिन अपने-आप रिमाइंडर पाएँ।<br><b>सामान्य वर्ज़न</b> (वेब एक्सेस वाले किसी भी Agent के साथ चलता है):',
+asubAll:"सभी Agent वर्ज़न देखें",
+agNames:["🫘 Doubao Workspace","💼 WorkBuddy","🧑‍💻 Codex"],
+agSteps:['<li>Doubao Workspace खोलें → «शेड्यूल्ड टास्क» → नया टास्क</li><li>दोहराव «रोज़» सुबह 9:00 पर सेट करें और नीचे दिया प्रॉम्प्ट टास्क में पेस्ट करें</li><li>सेव करें। यह हर दिन आपकी चैट में डाइजेस्ट भेजेगा</li>','<li>WorkBuddy खोलें → बाएँ साइडबार में «Automation» → टास्क जोड़ें</li><li>फ़्रीक्वेंसी «रोज़ 9:00» रखें और नीचे दिया प्रॉम्प्ट पेस्ट करें</li><li>सेव करें। यह रोज़ चलेगा और नतीजे आपको भेजेगा</li>','<li>नीचे दिया प्रॉम्प्ट सीधे Codex को भेजें</li><li>उससे रोज़ 9:00 (Asia/Shanghai) का ऑटोमेशन बनाने को कहें</li><li>यह repo के दिशानिर्देशों के अनुसार (PR के ज़रिए) आपके लिए इवेंट भी भेज सकता है</li>'],
+copyPrompt:"यह प्रॉम्प्ट कॉपी करें",copy:"कॉपी",copied:"कॉपी हुआ ✓",copiedShort:"कॉपी हुआ",copiedGo:"कॉपी हुआ ✓ अब इसे अपने Agent में पेस्ट करें",
+esubTitle:"✉️ ईमेल सब्सक्रिप्शन: हर सुबह इनबॉक्स में डाइजेस्ट",
+esubSum:"Agent नहीं है? कोई बात नहीं। अपना ईमेल दें और हर सुबह एक डाइजेस्ट पाएँ: आज और इस हफ़्ते के मुख्य इवेंट, साथ में 72 घंटे में बंद होने वाले रजिस्ट्रेशन। दिन में ज़्यादा से ज़्यादा एक ईमेल, कोई विज्ञापन नहीं। बंद करने के लिए कभी भी «unsubscribe» लिखकर जवाब दें।",
+esubBtn:"ईमेल से सब्सक्राइब करें",
+footNote:'🤖 यह साइट <b>Yat\'s Agent</b> अपने-आप चलाता है (रोज़ अपडेट, सबमिशन की समीक्षा) · सवाल या सुझाव? Yat से <a href="https://x.com/yatbtc" target="_blank" rel="noopener"><b>X @yatbtc</b></a> पर संपर्क करें',
+footApis:"डेटा एंडपॉइंट (हर किसी और हर Agent के लिए खुले, लॉगिन ज़रूरी नहीं): ",footTailPre:"Agent सबमिशन: देखें ",footTailPost:"। रजिस्टर करने से पहले हमेशा आधिकारिक पेज पर ताज़ा जानकारी जाँच लें।",
+introTitle:"Yat's List क्या है?",
+introP1:'Yat\'s List <b style="color:var(--ink)">Agent के सब्सक्राइब करने के लिए बनी सूची</b> है: न फ़ीड, न शोर। Yat\'s Agent हर दिन हर सूची की एक-एक चीज़ आधिकारिक पेज से जाँचता है, फिर उसे स्ट्रक्चर्ड डेटा के रूप में प्रकाशित करता है। ऊपर की सूची खुद देखें, या नीचे दिया प्रॉम्प्ट अपने Agent को भेजें। वह रोज़ आपके लिए छाँटेगा और तभी बताएगा जब कुछ आपकी रुचि से मेल खाए।',
+introP2:'यह पहली सूची है, <b style="color:var(--ink)">शेन्ज़ेन इवेंट डाइजेस्ट</b>: शेन्ज़ेन में AI, स्टार्टअप, टेक, क्रॉस-बॉर्डर, Web3 और क्रिप्टो इवेंट और हैकथॉन।',
+introTags:["✓ हर लिस्टिंग जाँची हुई","🤖 Agent सीधे सब्सक्राइब कर सकते हैं","🔕 मेल न खाए तो कोई सूचना नहीं"],
+termPrompt:"$ subscribe: yat's list · शेन्ज़ेन इवेंट डाइजेस्ट",evListed:"इवेंट सूची में",hackListed:"हैकथॉन",lastUpd:"आख़िरी अपडेट",
+tbTitle:"🤖 सब्सक्रिप्शन प्रॉम्प्ट (आपके Agent के लिए)",
+tbSum:'Doubao Workspace, WorkBuddy, Codex, Claude Code और दूसरे प्रमुख Agent सब्सक्राइब कर सकते हैं। नीचे <b>सामान्य वर्ज़न</b> है (वेब एक्सेस वाले किसी भी Agent के साथ चलता है):',
+tbAll:"दूसरे Agent वर्ज़न (Doubao / WorkBuddy / Codex)",
+epDescs:["इवेंट डेटा (JSON)","हैकथॉन डेटा (मुख्यभूमि + हांगकांग/मकाऊ/ताइवान + ऑनलाइन)","RSS फ़ीड","कैलेंडर सब्सक्रिप्शन फ़ाइल","AI के लिए साइट गाइड"],
+
+chipGeneric:"सामान्य",chipDoubao:"🫘 Doubao",chipWorkbuddy:"💼 WorkBuddy",chipCodex:"🧑‍💻 Codex",
+welcBody:'<b>पहली बार आए हैं?</b>30 सेकंड का टूर दिखाएगा कि यह कैसे काम करता है',
+welcTour:"टूर शुरू करें",welcBrowse:"बस देखें",tourPrev:"पीछे",tourNext:"आगे",tourDone:"हो गया",tourEnd:"टूर ख़त्म करें",
+footTag:"टॉक नोट्स, आपके Agent के पढ़ने के लिए तैयार।",footHome:"होम",footHack:"हैकथॉन",footSubLink:"सब्सक्राइब कैसे करें",footSmall:"रोज़ अपडेट · हर लिस्टिंग आधिकारिक पेज से जाँची हुई · मुफ़्त, कोई विज्ञापन नहीं",
+footContact:'साझेदारी: <a href="mailto:yat@yatslist.com">yat@yatslist.com</a>',
+loading:"लोड हो रहा है…",loadFail:"डेटा लोड नहीं हुआ। कृपया पेज रीफ़्रेश करके फिर कोशिश करें",
+pastTitle:"📚 पिछले इवेंट",pastHint:"इतिहास देखने के लिए टैप करें",pastEmpty:"अभी कोई पिछला इवेंट नहीं। ख़त्म हुए इवेंट अपने-आप यहाँ आर्काइव हो जाते हैं।",
+noResults:"आपके फ़िल्टर से कोई इवेंट मेल नहीं खाता",fres:function(n){return n+" इवेंट"},
+favTitle:"⭐ मेरे सेव किए इवेंट",favEmpty:"अभी कुछ सेव नहीं किया। कोई इवेंट पसंद आए तो «···» → «सेव» दबाएँ, वह यहाँ दिखेगा। यह सिर्फ़ इसी डिवाइस के ब्राउज़र में सेव होता है, न अकाउंट, न कोई अपलोड।",
+dateTBD:"तारीख़ तय नहीं (रजिस्ट्रेशन की आख़िरी तारीख़ देखें)",ongoingFold:function(n){return "जारी · "+n+" कई दिनों के इवेंट"},
+dlSoon:function(d){return "रजिस्ट्रेशन "+d+" दिन में बंद"},dlClose:"रजिस्ट्रेशन बंद ",dlClosed:"रजिस्ट्रेशन बंद हो गया",
+onlineStrip:"ऑनलाइन इवेंट",hybridStrip:"🌐+📍 ऑनलाइन या व्यक्तिगत रूप से जुड़ें",joinOnline:"ऑनलाइन जुड़ें",venueTBA:"जगह जल्द घोषित होगी",
+hk:"🇭🇰 हांगकांग",liveNow:"अभी चल रहा है",organizer:"आयोजक: ",tbd:"तय नहीं",
+btnOfficial:"आधिकारिक पेज / रजिस्टर →",btnCal:"+ कैलेंडर में जोड़ें",favOn:"★ सेव किया",favOff:"☆ सेव करें",source:"स्रोत: ",mapBtn:"मैप",shareBtn:"↗ शेयर",shareT:"यह टॉक शेयर करें",shareHint:"लिंक कॉपी करें और पूरे नोट्स का पेज किसी दोस्त को भेजें।",copyLink:"छोटा लिंक कॉपी करें",copied2:"कॉपी हुआ",shareClose:"बंद करें",
+feeNa:"क़ीमत के लिए आधिकारिक पेज देखें",feeFree:"मुफ़्त",feePaid:"सशुल्क",relToday:"आज",relTomorrow:"कल",relDayAfter:"परसों",
+regBtn:"रजिस्टर →",moreBtn:"और विकल्प",mCal:"कैलेंडर में जोड़ें",mFavOn:"सेव से हटाएँ",mFavOff:"सेव करें",mShare:"लिंक शेयर करें",mMap:"मैप में खोलें",online:"ऑनलाइन",dayCount:function(n){return n+" इवेंट"},
+abTitle:"अपने Agent को नोट्स पढ़ने और खोजने दें",abSub:"Doubao, WorkBuddy, Codex, Claude Code और दूसरे Agent सब्सक्राइब कर सकते हैं। एक बार सेट करें, यह तभी बताएगा जब कोई नया टॉक आपकी रुचि से मेल खाए।",
+abApis:'या सीधे पढ़ें: <a href="/talks.json">talks.json</a> · <a href="/spaces.json">spaces.json</a> · <a href="/interviews.json">interviews.json</a> · <a href="https://yatslist.com/AGENTS.md">AGENTS.md</a> (Agent सबमिशन गाइड)',
+qChips:{all:"सभी","src:space":"X Space","src:broadcast":"X लाइव","src:youtube":"YouTube"},welcClose:"बंद करें"
+},ru:{
+docTitle:"Yat's Talks — спейсы, эфиры и интервью: полные конспекты | Yat's List",
+metaDesc:"Yat's Talks: полные текстовые конспекты X Spaces, эфиров в X и интервью на YouTube со ссылками на источники и главными выводами. Подборка ручная, обновляется нерегулярно. Ищите и фильтруйте по источнику, серии и теме или подпишите своего Agent на talks.json.",
+brandTop:"Наверх",navAgent:"Agent",navEvents:"События",navHack:"Хакатоны",navJobs:"Вакансии",navExpat:"Экспаты",navSpaces:"Беседы",navMu:"muShenzhen",themeAuto:"Авто",themeLight:"Светлая",themeDark:"Тёмная",themeLabel:"Тема",
+heroTitle:"Yat's Talks",heroSub:"Спейсы, эфиры и интервью: полные конспекты, готовые для вашего Agent.",scopeNote:"Этот список событий охватывает только Шэньчжэнь (плюс несколько событий в Гонконге), других городов нет. Единственное исключение — список хакатонов: он глобальный.",cmdLabel:"События Шэньчжэня",pipLabel:"CLI",epostTitle:"📋 Добавить событие",routeQ:"Как вы хотите отправить событие?",routeYes:"Да, через GitHub",routeMail:"Отправить по почте",routeNo:"Через веб-форму",routeFormBtn:"📝 Открыть форму отправки",routeMailNote:"Просто пришлите название события и ссылку на официальную страницу на этот адрес — мы проверим и добавим его в список.",routeMailCopy:"📋 Скопировать адрес",routeMailSend:"✉️ Написать письмо",routeMailHref:"mailto:event.submit@yatslist.com?subject=Event%20submission%3A%20",epostCopy:"📋 Скопировать промпт для отправки через Agent",
+statWeek:"Новое за 7 дней",statDl:"Интервью на YouTube",heroMetaTotal:"бесед в списке",heroMetaDaily:"Данные обновлены",heroMetaData:"Данные",swEv:"События Шэньчжэня",swHack:"Хакатоны",swExpat:"События для экспатов",swSpaces:"Yat's Talks",lcDescEv:"Только Шэньчжэнь · AI, стартапы, технологии и кросс-бордер, проверка каждый день",lcDescHack:"Хакатоны и конкурсы со всего мира с открытой регистрацией",lcDescExpat:"Встречи, шоу и выставки для экспатов",lcDescSpaces:"Спейсы, эфиры и интервью: полные конспекты",lcUnit:"событий",
+taSubmit:"Предложить беседу",taAgent:"Подписаться через Agent →",taEmail:"✉️ Подписка по почте",taTour:"🧭 Обзор сайта",taPost:"📋 Скопировать промпт для отправки через Agent",
+agentNote:'🤖 <b>Подписка через Agent</b>: ваш Agent может подписаться на этот список напрямую (<a href="/talks.json">talks.json</a>) и сообщать вам только о новых беседах по вашим интересам — <a href="#agent-section">промпты и эндпоинты ↓</a>　｜　🔎 <b>Поиск и фильтры</b>: ищите по ключевым словам, фильтруйте по источнику, серии и теме, нажмите ☆, чтобы сохранить беседу.',
+bbTitle:"Хакатоны",bbSubPre:"Материковый Китай + Гонконг/Макао/Тайвань + онлайн · ",bbSubPost:"с открытой регистрацией",bbGo:"Смотреть →",
+searchPh:"Поиск по названию, ведущему, гостю, теме…",ftoggleLabel:"Фильтры",
+favLabel:"Сохранённое",favNote:"Хранится на этом устройстве, аккаунт не нужен",favOnlyBtn:"⭐ Только сохранённое",
+timeLabel:"Когда",feeLabel:"Цена",fmtLabel:"Формат",cityLabel:"Город",catLabel:"Категория",
+segTime:{all:"Все",today:"Сегодня",tomorrow:"Завтра",dayafter:"Послезавтра",week:"На этой неделе",deadline:"🔥 Скоро закрытие"},
+segFee:{all:"Все",free:"Бесплатно",paid:"Платно"},
+segFmt:{all:"Все",offline:"Офлайн",online:"Онлайн"},
+segCity:{all:"Все",sz:"Шэньчжэнь",hk:"🇭🇰 Гонконг"},
+fclear:"Сбросить фильтры ✕",
+asubTitle:"🤖 Пусть Agent следит за событиями вместо вас",
+asubSum:'Подписаться могут Doubao Workspace, WorkBuddy, Codex, Claude Code и другие популярные Agent. Выберите промпт для своего Agent, настройте один раз и получайте напоминания каждый день.<br><b>Универсальная версия</b> (подходит любому Agent с доступом в интернет):',
+asubAll:"Все версии для Agent",
+agNames:["🫘 Doubao Workspace","💼 WorkBuddy","🧑‍💻 Codex"],
+agSteps:['<li>Откройте Doubao Workspace → «Запланированные задачи» → Новая задача</li><li>Выберите повтор «Ежедневно» в 9:00 и вставьте промпт ниже как содержание задачи</li><li>Сохраните — дайджест будет приходить в чат каждый день</li>','<li>Откройте WorkBuddy → «Автоматизация» в левой панели → Добавить задачу</li><li>Выберите частоту «Ежедневно в 9:00» и вставьте промпт ниже</li><li>Сохраните — задача будет запускаться каждый день и присылать результаты</li>','<li>Отправьте промпт ниже прямо в Codex</li><li>Попросите создать ежедневную автоматизацию на 9:00 (Asia/Shanghai)</li><li>Он также может отправлять события за вас по правилам репозитория (через PR)</li>'],
+copyPrompt:"Скопировать промпт",copy:"Копировать",copied:"Скопировано ✓",copiedShort:"Скопировано",copiedGo:"Скопировано ✓ — теперь вставьте в свой Agent",
+esubTitle:"✉️ Подписка по почте: утренний дайджест во входящих",
+esubSum:"Нет Agent? Не страшно. Оставьте почту и получайте один дайджест каждое утро: главные события на сегодня и на неделю, а также регистрации, которые закрываются в ближайшие 72 часа. Не больше одного письма в день, без рекламы. Чтобы отписаться, в любой момент ответьте «отписаться».",
+esubBtn:"Подписаться по почте",
+footNote:'🤖 Сайт автоматически ведёт <b>Yat\'s Agent</b> (ежедневные обновления, проверка заявок) · Вопросы или предложения? Пишите Yat в <a href="https://x.com/yatbtc" target="_blank" rel="noopener"><b>X @yatbtc</b></a>',
+footApis:"Эндпоинты данных (открыты для всех людей и Agent, без входа): ",footTailPre:"Отправка через Agent: см. ",footTailPost:". Перед регистрацией всегда уточняйте актуальные данные на официальной странице.",
+introTitle:"Что такое Yat's List?",
+introP1:'Yat\'s List — это <b style="color:var(--ink)">список, созданный для подписки через Agent</b>: без ленты и без шума. Каждый день Yat\'s Agent сверяет каждую позицию с официальными страницами и публикует список в виде структурированных данных. Просматривайте список выше сами или отправьте промпт ниже своему Agent: он будет фильтровать события каждый день и сообщать вам только о подходящих.',
+introP2:'Это первый список — <b style="color:var(--ink)">дайджест событий Шэньчжэня</b>: события и хакатоны по AI, стартапам, технологиям, кросс-бордеру, Web3 и крипте в Шэньчжэне.',
+introTags:["✓ Каждая позиция проверена","🤖 Agent может подписаться напрямую","🔕 Молчит, пока нет совпадений"],
+termPrompt:"$ subscribe: yat's list · Shenzhen events digest",evListed:"событий в списке",hackListed:"хакатонов",lastUpd:"Обновлено",
+tbTitle:"🤖 Промпт для подписки (для вашего Agent)",
+tbSum:'Подписаться могут Doubao Workspace, WorkBuddy, Codex, Claude Code и другие популярные Agent. Ниже <b>универсальная версия</b> (подходит любому Agent с доступом в интернет):',
+tbAll:"Другие версии для Agent (Doubao / WorkBuddy / Codex)",
+epDescs:["Данные о событиях (JSON)","Данные о хакатонах (материк + Гонконг/Макао/Тайвань + онлайн)","RSS-лента","Файл подписки на календарь","Гид по сайту для AI"],
+
+chipGeneric:"Универсальный",chipDoubao:"🫘 Doubao",chipWorkbuddy:"💼 WorkBuddy",chipCodex:"🧑‍💻 Codex",
+welcBody:'<b>Впервые здесь?</b>За 30 секунд покажем, как всё устроено',
+welcTour:"Начать обзор",welcBrowse:"Просто посмотреть",tourPrev:"Назад",tourNext:"Далее",tourDone:"Готово",tourEnd:"Завершить обзор",
+footTag:"Конспекты бесед, готовые для чтения вашим Agent.",footHome:"Главная",footHack:"Хакатоны",footSubLink:"Как подписаться",footSmall:"Обновляется ежедневно · Каждая позиция сверена с официальной страницей · Бесплатно, без рекламы",
+footContact:'Сотрудничество: <a href="mailto:yat@yatslist.com">yat@yatslist.com</a>',
+loading:"Загрузка…",loadFail:"Не удалось загрузить данные. Обновите страницу и попробуйте снова",
+pastTitle:"📚 Прошедшие события",pastHint:"Нажмите, чтобы открыть архив",pastEmpty:"Прошедших событий пока нет. Завершённые события автоматически попадают сюда.",
+noResults:"Нет событий по выбранным фильтрам",fres:function(n){var a=n%100,b=n%10;return n+" "+(a>10&&a<20?"событий":b===1?"событие":b>=2&&b<=4?"события":"событий")},
+favTitle:"⭐ Мои сохранённые события",favEmpty:"Пока ничего не сохранено. Понравилось событие? Нажмите «···» → «Сохранить», и оно появится здесь. Данные хранятся только в браузере этого устройства: без аккаунта и без загрузки на сервер.",
+dateTBD:"Дата уточняется (см. срок регистрации)",ongoingFold:function(n){var a=n%100,b=n%10;return "Идут сейчас · "+n+" "+(a>10&&a<20?"многодневных событий":b===1?"многодневное событие":b>=2&&b<=4?"многодневных события":"многодневных событий")},
+dlSoon:function(d){var a=d%100,b=d%10;return "Регистрация закроется через "+d+" "+(a>10&&a<20?"дней":b===1?"день":b>=2&&b<=4?"дня":"дней")},dlClose:"Регистрация до ",dlClosed:"Регистрация закрыта",
+onlineStrip:"ОНЛАЙН",hybridStrip:"🌐+📍 Онлайн или очно",joinOnline:"Подключиться онлайн",venueTBA:"Место уточняется",
+hk:"🇭🇰 Гонконг",liveNow:"Идёт сейчас",organizer:"Организатор: ",tbd:"Уточняется",
+btnOfficial:"Официальная страница / Регистрация →",btnCal:"+ В календарь",favOn:"★ Сохранено",favOff:"☆ Сохранить",source:"Источник: ",mapBtn:"Карта",shareBtn:"↗ Поделиться",shareT:"Поделиться беседой",shareHint:"Скопируйте ссылку и отправьте другу страницу с полным конспектом.",copyLink:"Скопировать короткую ссылку",copied2:"Скопировано",shareClose:"Закрыть",
+feeNa:"Цены на официальной странице",feeFree:"Бесплатно",feePaid:"Платно",relToday:"Сегодня",relTomorrow:"Завтра",relDayAfter:"Послезавтра",
+regBtn:"Регистрация →",moreBtn:"Ещё",mCal:"Добавить в календарь",mFavOn:"Убрать из сохранённого",mFavOff:"Сохранить",mShare:"Поделиться ссылкой",mMap:"Открыть на карте",online:"Онлайн",dayCount:function(n){var a=n%100,b=n%10;return n+" "+(a>10&&a<20?"событий":b===1?"событие":b>=2&&b<=4?"события":"событий")},
+abTitle:"Пусть Agent читает конспекты и ищет по ним за вас",abSub:"Подписаться могут Doubao, WorkBuddy, Codex, Claude Code и другие. Настройте один раз: Agent сообщит вам только о новых беседах по вашим интересам.",
+abApis:'Или читайте напрямую: <a href="/talks.json">talks.json</a> · <a href="/spaces.json">spaces.json</a> · <a href="/interviews.json">interviews.json</a> · <a href="https://yatslist.com/AGENTS.md">AGENTS.md</a> (руководство по отправке для Agent)',
+qChips:{all:"Все","src:space":"X Space","src:broadcast":"Эфир X","src:youtube":"YouTube"},welcClose:"Закрыть"
+}};
+function LOC(){return {en:"en-US",tw:"zh-TW",ja:"ja-JP",ko:"ko-KR",hi:"hi-IN",ru:"ru-RU"}[LANG]||"zh-CN"}
+/* per-language constant: X (zh), X_TW, X_EN, X_JA, X_KO, X_HI, X_RU; ja/ko/hi/ru fall back to en */
+function LV(zh,tw,en,ja,ko,hi,ru){return LANG==="en"?en:LANG==="tw"?tw:LANG==="ja"?(ja||en):LANG==="ko"?(ko||en):LANG==="hi"?(hi||en):LANG==="ru"?(ru||en):zh}
+function tr(k){const d=STR[LANG]||STR.zh;const v=d[k]!==undefined?d[k]:STR.zh[k];if(typeof v==="function")return v.apply(null,Array.prototype.slice.call(arguments,1));return v}
+const PROMPTS={
+zh:{
+generic:"请订阅「Yat's Talks · 谈话录」并给我谈话纪要提醒：数据源 https://yatslist.com/talks.json（人工整理、不定期更新，无需登录）。每周读取一次，有新纪要收录时告诉我：标题、主持人/嘉宾、一句话要点和全文纪要链接；如果新纪要的主题命中我的兴趣，当天就提醒我。不要编造数据源里没有的谈话。",
+doubao:"每天早上 9 点，打开 https://yatslist.com/talks.json 读取最新数据（这是 X Space、X 直播与 YouTube 访谈的全文纪要索引）。帮我挑出：1）最近 7 天新增的纪要；2）我感兴趣的主题：【AI / Crypto / 创业，按自己的兴趣改】。按日期排序，每场一行：日期 + 标题 + 主持人 + 一句话要点 + 全文纪要链接。没有新增就回一句「今日无新增纪要」。不要编造文件里没有的谈话。",
+workbuddy:"每天早上 9 点，打开 https://yatslist.com/talks.json 读取最新数据（这是 X Space、X 直播与 YouTube 访谈的全文纪要索引）。帮我挑出：1）最近 7 天新增的纪要；2）我感兴趣的主题：【AI / Crypto / 创业，按自己的兴趣改】。按日期排序，每场一行：日期 + 标题 + 主持人 + 一句话要点 + 全文纪要链接。没有新增就回一句「今日无新增纪要」。不要编造文件里没有的谈话。",
+codex:"请为我订阅「Yat's Talks · 谈话录」：每天早上 9 点（Asia/Shanghai）获取 https://yatslist.com/talks.json，并阅读说明 https://yatslist.com/AGENTS.md 。筛选最近新增的、以及我感兴趣的主题【AI / Crypto / 创业】的纪要，按日期排序简要汇报，每场一行并附全文纪要链接；没有新增时只回「今日无新增纪要」。请把这项工作设为每天自动运行的任务。另外，如果我让你投稿一场谈话，也按该说明里的规范提交。"},
+en:{
+generic:"Please subscribe to “Yat's Talks” and send me new-talk alerts. Data source: https://yatslist.com/talks.json (curated by hand, updated irregularly, no login required). Read it once a week; when a new talk is added, tell me its title, host/guests, a one-line takeaway and the full-notes link. If a new talk matches my interests, tell me the same day. Never invent talks that are not in the data source.",
+doubao:"Every morning at 9:00, open https://yatslist.com/talks.json and read the latest data (an index of full-text notes for X Spaces, X live broadcasts and YouTube interviews). Pick out: 1) notes added in the last 7 days; 2) topics I care about: [AI / crypto / startups — edit to your interests]. Sort by date, one per line: date + title + host + one-line takeaway + full-notes link. If nothing is new, reply “No new notes today.” Never invent talks that are not in the file.",
+workbuddy:"Every morning at 9:00, open https://yatslist.com/talks.json and read the latest data (an index of full-text notes for X Spaces, X live broadcasts and YouTube interviews). Pick out: 1) notes added in the last 7 days; 2) topics I care about: [AI / crypto / startups — edit to your interests]. Sort by date, one per line: date + title + host + one-line takeaway + full-notes link. If nothing is new, reply “No new notes today.” Never invent talks that are not in the file.",
+codex:"Please subscribe me to “Yat's Talks”: every morning at 9:00 (Asia/Shanghai), fetch https://yatslist.com/talks.json and read the guide at https://yatslist.com/AGENTS.md. Report newly added notes and ones matching my topics [AI / crypto / startups], sorted by date, one per line with the full-notes link; if nothing is new, reply only “No new notes today.” Set this up as a daily automated task. If I ask you to submit a talk, follow the guide's submission rules."},
+tw:{
+generic:"請訂閱「Yat's Talks · 談話錄」並給我談話紀要提醒：數據源 https://yatslist.com/talks.json（人工整理、不定期更新，無需登錄）。每週讀取一次，有新紀要收錄時告訴我：標題、主持人/嘉賓、一句話要點和全文紀要連結；如果新紀要的主題命中我的興趣，當天就提醒我。不要編造數據源裡沒有的談話。",
+doubao:"每天早上 9 點，打開 https://yatslist.com/talks.json 讀取最新數據（這是 X Space、X 直播與 YouTube 訪談的全文紀要索引）。幫我挑出：1）最近 7 天新增的紀要；2）我感興趣的主題：【AI / Crypto / 創業，按自己的興趣改】。按日期排序，每場一行：日期 + 標題 + 主持人 + 一句話要點 + 全文紀要連結。沒有新增就回一句「今日無新增紀要」。不要編造文件裡沒有的談話。",
+workbuddy:"每天早上 9 點，打開 https://yatslist.com/talks.json 讀取最新數據（這是 X Space、X 直播與 YouTube 訪談的全文紀要索引）。幫我挑出：1）最近 7 天新增的紀要；2）我感興趣的主題：【AI / Crypto / 創業，按自己的興趣改】。按日期排序，每場一行：日期 + 標題 + 主持人 + 一句話要點 + 全文紀要連結。沒有新增就回一句「今日無新增紀要」。不要編造文件裡沒有的談話。",
+codex:"請為我訂閱「Yat's Talks · 談話錄」：每天早上 9 點（Asia/Shanghai）獲取 https://yatslist.com/talks.json，並閱讀說明 https://yatslist.com/AGENTS.md 。篩選最近新增的、以及我感興趣的主題【AI / Crypto / 創業】的紀要，按日期排序簡要匯報，每場一行並附全文紀要連結；沒有新增時只回「今日無新增紀要」。請把這項工作設為每天自動運行的任務。另外，如果我讓你投稿一場談話，也按該說明裡的規範提交。"},
+ja:{
+generic:"「Yat's Talks」を購読して、新しいトークの通知を送ってください。データソース：https://yatslist.com/talks.json（手作業で整理、不定期更新、ログイン不要）。週に1回読み込み、新しいトークが追加されたら、タイトル、ホスト／ゲスト、一行の要点、全文ノートのリンクを教えてください。新しいトークが私の関心に合う場合は、その日のうちに知らせてください。データソースにないトークを作り上げないでください。",
+doubao:"毎朝9:00に https://yatslist.com/talks.json を開いて最新データを読み込んでください（X Space、X ライブ配信、YouTube インタビューの全文ノートの索引です）。次のものを抽出してください：1）直近7日間に追加されたノート、2）私が関心のあるトピック：[AI / 暗号資産 / スタートアップ — ご自身の関心に合わせて編集]。日付順に並べ、1件につき1行で：日付 + タイトル + ホスト + 一行の要点 + 全文ノートのリンク。新着がない場合は「本日の新着ノートはありません。」とだけ返信してください。ファイルにないトークを作り上げないでください。",
+workbuddy:"毎朝9:00に https://yatslist.com/talks.json を開いて最新データを読み込んでください（X Space、X ライブ配信、YouTube インタビューの全文ノートの索引です）。次のものを抽出してください：1）直近7日間に追加されたノート、2）私が関心のあるトピック：[AI / 暗号資産 / スタートアップ — ご自身の関心に合わせて編集]。日付順に並べ、1件につき1行で：日付 + タイトル + ホスト + 一行の要点 + 全文ノートのリンク。新着がない場合は「本日の新着ノートはありません。」とだけ返信してください。ファイルにないトークを作り上げないでください。",
+codex:"「Yat's Talks」を購読させてください：毎朝9:00（Asia/Shanghai）に https://yatslist.com/talks.json を取得し、https://yatslist.com/AGENTS.md のガイドを読んでください。新たに追加されたノートと、私のトピック [AI / 暗号資産 / スタートアップ] に合うノートを日付順に、1件につき1行で全文ノートのリンクを添えて報告してください。新着がない場合は「本日の新着ノートはありません。」とだけ返信してください。これを毎日の自動タスクとして設定してください。トークの投稿を頼んだ場合は、ガイドの投稿ルールに従ってください。"
+},
+ko:{
+generic:"“Yat's Talks”를 구독하고 새 대담 알림을 보내 주세요. 데이터 소스: https://yatslist.com/talks.json (직접 선별하며 비정기적으로 업데이트되고, 로그인은 필요 없어요). 일주일에 한 번 읽어 주시고, 새 대담이 추가되면 제목, 진행자/게스트, 한 줄 요점, 전체 노트 링크를 알려 주세요. 새 대담이 제 관심사와 맞으면 당일에 알려 주세요. 데이터 소스에 없는 대담은 절대 지어내지 마세요.",
+doubao:"매일 아침 9시에 https://yatslist.com/talks.json을 열어 최신 데이터(X Space, X 라이브 방송, YouTube 인터뷰의 전문 노트 색인)를 읽어 주세요. 다음을 골라 주세요: 1) 최근 7일 동안 추가된 노트, 2) 제 관심 주제: [AI / 크립토 / 스타트업 — 관심사에 맞게 수정하세요]. 날짜순으로 정렬해 한 줄에 하나씩, 날짜 + 제목 + 진행자 + 한 줄 요점 + 전체 노트 링크 형식으로 정리해 주세요. 새로운 내용이 없으면 “오늘은 새 노트가 없어요.”라고만 답해 주세요. 파일에 없는 대담은 절대 지어내지 마세요.",
+workbuddy:"매일 아침 9시에 https://yatslist.com/talks.json을 열어 최신 데이터(X Space, X 라이브 방송, YouTube 인터뷰의 전문 노트 색인)를 읽어 주세요. 다음을 골라 주세요: 1) 최근 7일 동안 추가된 노트, 2) 제 관심 주제: [AI / 크립토 / 스타트업 — 관심사에 맞게 수정하세요]. 날짜순으로 정렬해 한 줄에 하나씩, 날짜 + 제목 + 진행자 + 한 줄 요점 + 전체 노트 링크 형식으로 정리해 주세요. 새로운 내용이 없으면 “오늘은 새 노트가 없어요.”라고만 답해 주세요. 파일에 없는 대담은 절대 지어내지 마세요.",
+codex:"“Yat's Talks”를 구독해 주세요. 매일 아침 9시(Asia/Shanghai)에 https://yatslist.com/talks.json을 가져오고 https://yatslist.com/AGENTS.md의 안내를 읽어 주세요. 새로 추가된 노트와 제 관심 주제 [AI / 크립토 / 스타트업]에 맞는 노트를 날짜순으로 정렬해, 한 줄에 하나씩 전체 노트 링크와 함께 보고해 주세요. 새로운 내용이 없으면 “오늘은 새 노트가 없어요.”라고만 답해 주세요. 이 작업을 매일 자동으로 실행되는 작업으로 설정해 주세요. 제가 대담 제출을 요청하면 안내에 있는 제출 규칙을 따라 주세요."
+},hi:{
+generic:"कृपया «Yat's Talks» को सब्सक्राइब करें और मुझे नई टॉक के अलर्ट भेजें। डेटा स्रोत: https://yatslist.com/talks.json (हाथ से चुना गया, अनियमित रूप से अपडेट होता है, लॉगिन की ज़रूरत नहीं)। इसे हफ़्ते में एक बार पढ़ें; जब कोई नई टॉक जुड़े, तो मुझे उसका शीर्षक, होस्ट/मेहमान, एक लाइन का मुख्य निष्कर्ष और पूरे नोट्स का लिंक बताएँ। अगर कोई नई टॉक मेरी रुचियों से मेल खाती है, तो उसी दिन बताएँ। जो टॉक डेटा स्रोत में नहीं हैं, उन्हें कभी न गढ़ें। मुझे हिन्दी में जवाब दें।",
+doubao:"हर सुबह 9:00 बजे https://yatslist.com/talks.json खोलें और नवीनतम डेटा पढ़ें (X Spaces, X लाइव ब्रॉडकास्ट और YouTube इंटरव्यू के पूरे नोट्स का इंडेक्स)। इनमें से चुनें: 1) पिछले 7 दिनों में जोड़े गए नोट्स; 2) मेरी रुचि के विषय: [AI / क्रिप्टो / स्टार्टअप — अपनी रुचि के अनुसार बदलें]। तारीख के क्रम में, हर लाइन में एक: तारीख + शीर्षक + होस्ट + एक लाइन का मुख्य निष्कर्ष + पूरे नोट्स का लिंक। अगर कुछ नया नहीं है, तो जवाब दें «आज कोई नए नोट्स नहीं।» जो टॉक फ़ाइल में नहीं हैं, उन्हें कभी न गढ़ें। हिन्दी में जवाब दें।",
+workbuddy:"हर सुबह 9:00 बजे https://yatslist.com/talks.json खोलें और नवीनतम डेटा पढ़ें (X Spaces, X लाइव ब्रॉडकास्ट और YouTube इंटरव्यू के पूरे नोट्स का इंडेक्स)। इनमें से चुनें: 1) पिछले 7 दिनों में जोड़े गए नोट्स; 2) मेरी रुचि के विषय: [AI / क्रिप्टो / स्टार्टअप — अपनी रुचि के अनुसार बदलें]। तारीख के क्रम में, हर लाइन में एक: तारीख + शीर्षक + होस्ट + एक लाइन का मुख्य निष्कर्ष + पूरे नोट्स का लिंक। अगर कुछ नया नहीं है, तो जवाब दें «आज कोई नए नोट्स नहीं।» जो टॉक फ़ाइल में नहीं हैं, उन्हें कभी न गढ़ें। हिन्दी में जवाब दें।",
+codex:"कृपया मुझे «Yat's Talks» को सब्सक्राइब करें: हर सुबह 9:00 बजे (Asia/Shanghai) https://yatslist.com/talks.json फ़ेच करें और https://yatslist.com/AGENTS.md पर गाइड पढ़ें। नए जोड़े गए नोट्स और मेरे विषयों [AI / क्रिप्टो / स्टार्टअप] से मेल खाने वाले नोट्स की रिपोर्ट दें, तारीख के क्रम में, हर लाइन में एक, पूरे नोट्स के लिंक के साथ; अगर कुछ नया नहीं है, तो सिर्फ़ «आज कोई नए नोट्स नहीं।» जवाब दें। इसे रोज़ चलने वाले ऑटोमेटेड टास्क के रूप में सेट करें। अगर मैं आपसे कोई टॉक सबमिट करने को कहूँ, तो गाइड के सबमिशन नियमों का पालन करें। हिन्दी में जवाब दें।"},ru:{
+generic:"Подпишись, пожалуйста, на «Yat's Talks» и присылай мне уведомления о новых выступлениях. Источник данных: https://yatslist.com/talks.json (подборка составляется вручную, обновляется нерегулярно, вход не нужен). Проверяй его раз в неделю. Когда появится новое выступление, сообщи мне название, ведущего и гостей, главный вывод в одной строке и ссылку на полный конспект. Если новое выступление совпадает с моими интересами, сообщи в тот же день. Отвечай на русском. Никогда не выдумывай выступления, которых нет в источнике данных.",
+doubao:"Каждое утро в 9:00 открывай https://yatslist.com/talks.json и читай свежие данные (это индекс полных конспектов X Spaces, прямых эфиров в X и интервью на YouTube). Отбери: 1) конспекты, добавленные за последние 7 дней; 2) темы, которые мне интересны: [AI / криптовалюты / стартапы — замени на свои интересы]. Отсортируй по дате, по одному на строку: дата + название + ведущий + главный вывод в одной строке + ссылка на полный конспект. Если нового нет, ответь «Сегодня новых конспектов нет». Отвечай на русском. Никогда не выдумывай выступления, которых нет в файле.",
+workbuddy:"Каждое утро в 9:00 открывай https://yatslist.com/talks.json и читай свежие данные (это индекс полных конспектов X Spaces, прямых эфиров в X и интервью на YouTube). Отбери: 1) конспекты, добавленные за последние 7 дней; 2) темы, которые мне интересны: [AI / криптовалюты / стартапы — замени на свои интересы]. Отсортируй по дате, по одному на строку: дата + название + ведущий + главный вывод в одной строке + ссылка на полный конспект. Если нового нет, ответь «Сегодня новых конспектов нет». Отвечай на русском. Никогда не выдумывай выступления, которых нет в файле.",
+codex:"Подпиши меня, пожалуйста, на «Yat's Talks». Каждое утро в 9:00 (Asia/Shanghai) загружай https://yatslist.com/talks.json и читай руководство https://yatslist.com/AGENTS.md. Сообщай о новых конспектах и о тех, что подходят под мои темы [AI / криптовалюты / стартапы]. Сортируй по дате, по одному на строку, со ссылкой на полный конспект. Если нового нет, ответь только «Сегодня новых конспектов нет». Настрой это как ежедневную автоматическую задачу. Отвечай на русском. Если я попрошу добавить выступление, следуй правилам отправки из руководства."}};
+const SUBMIT_PROMPT_EN="Please help me submit a talk (X Space / X live broadcast / YouTube interview) to “Yat's Talks”. First read the submission guide at https://yatslist.com/AGENTS.md, then open the talk's original page to verify its title, date and host/guests. Add the talk (link + basic info) to talks.json and open a Pull Request as the guide describes, or email the link and basic info to event.submit@yatslist.com. The talk I want to submit: [talk title and link here]. After submitting, watch for the maintainer Agent's review comments, fix anything it asks for, and tell me the result.";
+const SUBMIT_PROMPT_JA="「Yat's Talks」にトーク（X Space / X ライブ配信 / YouTube インタビュー）を投稿するのを手伝ってください。まず https://yatslist.com/AGENTS.md の投稿ガイドを読み、次にトークの元のページを開いて、タイトル、日付、ホスト・ゲストを確認してください。ガイドの手順に従ってトーク（リンクと基本情報）を talks.json に追加し、Pull Request を作成してください。または、リンクと基本情報を event.submit@yatslist.com にメールで送ってもかまいません。投稿したいトーク：[ここにトークのタイトルとリンク]。投稿後はメンテナー Agent のレビューコメントを確認し、指摘があれば修正して、結果を教えてください。";
+const SUBMIT_PROMPT_KO="“Yat's Talks”에 토크(X Space / X 라이브 방송 / YouTube 인터뷰)를 제출하는 것을 도와주세요. 먼저 https://yatslist.com/AGENTS.md 에 있는 제출 가이드를 읽고, 토크의 원본 페이지를 열어 제목, 날짜, 호스트/게스트를 확인해 주세요. 가이드에 따라 토크(링크 + 기본 정보)를 talks.json에 추가하고 Pull Request를 열거나, 링크와 기본 정보를 event.submit@yatslist.com으로 이메일로 보내 주세요. 제출하려는 토크: [토크 제목과 링크를 여기에 입력]. 제출한 뒤에는 관리자 Agent의 리뷰 댓글을 확인하고, 요청한 사항을 수정한 다음 결과를 알려 주세요.";
+const SUBMIT_PROMPT_HI="कृपया «Yat's Talks» पर एक टॉक (X Space / X लाइव ब्रॉडकास्ट / YouTube इंटरव्यू) सबमिट करने में मेरी मदद करें। पहले https://yatslist.com/AGENTS.md पर सबमिशन गाइड पढ़ें, फिर टॉक का मूल पेज खोलकर उसका शीर्षक, तारीख और होस्ट/मेहमानों की पुष्टि करें। गाइड में बताए तरीके से टॉक (लिंक + बुनियादी जानकारी) को talks.json में जोड़ें और एक Pull Request खोलें, या लिंक और बुनियादी जानकारी event.submit@yatslist.com पर ईमेल करें। मैं यह टॉक सबमिट करना चाहता/चाहती हूँ: [टॉक का शीर्षक और लिंक यहाँ]। सबमिट करने के बाद maintainer Agent की समीक्षा टिप्पणियों पर नज़र रखें, वह जो भी ठीक करने को कहे उसे ठीक करें, और मुझे हिन्दी में नतीजा बताएँ।";
+const SUBMIT_PROMPT_RU="Помогите мне, пожалуйста, добавить выступление (X Space / прямой эфир в X / интервью на YouTube) в «Yat's Talks». Сначала прочитайте инструкцию по добавлению: https://yatslist.com/AGENTS.md, затем откройте исходную страницу выступления и проверьте название, дату, ведущего и гостей. Добавьте выступление (ссылку и основную информацию) в talks.json и откройте Pull Request, как описано в инструкции, или отправьте ссылку и основную информацию на event.submit@yatslist.com. Выступление, которое я хочу добавить: [название и ссылка на выступление]. После отправки следите за комментариями Agent-модератора, исправьте всё, что он попросит, и сообщите мне результат на русском языке.";
+const MSTEPS_EN={generic:"Works with any Agent that can access the web: paste the prompt to it and ask it to set up a daily task.",doubao:"Doubao Workspace → “Scheduled tasks” → New → repeat “Daily”, time 9:00 → paste the prompt as the task content → Save.",workbuddy:"WorkBuddy → “Automation” in the left sidebar → Add task → frequency “Daily 9:00” → paste the prompt → Save.",codex:"Send the prompt straight to Codex and ask it to create a daily 9:00 (Asia/Shanghai) automation."};
+const MSTEPS_JA={generic:"Web にアクセスできる Agent ならどれでも使えます。プロンプトを貼り付けて、毎日のタスクとして設定するよう依頼してください。",doubao:"Doubao（豆包）→「定期タスク」→ 新規作成 → 繰り返し「毎日」、時刻 9:00 → タスク内容にプロンプトを貼り付け → 保存。",workbuddy:"WorkBuddy → 左サイドバーの「自動化」→ タスクを追加 → 頻度「毎日 9:00」→ プロンプトを貼り付け → 保存。",codex:"プロンプトをそのまま Codex に送り、毎日 9:00（Asia/Shanghai）に実行する自動化を作成するよう依頼してください。"};
+const MSTEPS_KO={generic:"웹에 접근할 수 있는 Agent라면 어디서든 사용할 수 있어요. 프롬프트를 붙여넣고 매일 실행되는 작업을 설정해 달라고 요청하세요.",doubao:"Doubao(더우바오) → “예약 작업” → 새로 만들기 → 반복 “매일”, 시간 9:00 → 작업 내용에 프롬프트 붙여넣기 → 저장.",workbuddy:"WorkBuddy → 왼쪽 사이드바의 “자동화” → 작업 추가 → 빈도 “매일 9:00” → 프롬프트 붙여넣기 → 저장.",codex:"프롬프트를 Codex에 바로 보내고 매일 9:00(Asia/Shanghai)에 실행되는 자동화를 만들어 달라고 요청하세요."};
+const MSTEPS_HI={generic:"वेब एक्सेस वाले किसी भी Agent के साथ काम करता है: उसे प्रॉम्प्ट पेस्ट करें और रोज़ाना का टास्क सेट करने को कहें।",doubao:"Doubao Workspace → “शेड्यूल किए गए टास्क” → नया → दोहराएँ “रोज़ाना”, समय 9:00 → प्रॉम्प्ट को टास्क कंटेंट में पेस्ट करें → सेव करें।",workbuddy:"WorkBuddy → बाएँ साइडबार में “ऑटोमेशन” → टास्क जोड़ें → आवृत्ति “रोज़ाना 9:00” → प्रॉम्प्ट पेस्ट करें → सेव करें।",codex:"प्रॉम्प्ट सीधे Codex को भेजें और उसे रोज़ाना 9:00 (Asia/Shanghai) का ऑटोमेशन बनाने को कहें।"};
+const MSTEPS_RU={generic:"Подходит любой Agent с доступом в интернет: вставьте промпт и попросите настроить ежедневную задачу.",doubao:"Doubao Workspace → «Запланированные задачи» → Создать → повтор «Ежедневно», время 9:00 → вставьте промпт как содержание задачи → Сохранить.",workbuddy:"WorkBuddy → «Автоматизация» на левой панели → Добавить задачу → частота «Ежедневно в 9:00» → вставьте промпт → Сохранить.",codex:"Отправьте промпт прямо в Codex и попросите создать ежедневную автоматизацию на 9:00 (Asia/Shanghai)."};
+const MEX_SUB_EN="<b>Customization examples (edit the same way):</b><br>· Guo Yu only: change the filter to “only interviews with Guo Yu”<br>· Crypto only: change the topics to [Crypto / Web3]<br>· YouTube only: add “only YouTube interviews”<br>· Long talks: add “only talks over 1 hour”";
+const MEX_SUB_JA="<b>カスタマイズ例（同じ方法で編集できます）：</b><br>· 郭宇のみ：フィルターを「郭宇のインタビューのみ」に変更<br>· 暗号資産のみ：トピックを[暗号資産 / Web3]に変更<br>· YouTubeのみ：「YouTubeのインタビューのみ」を追加<br>· 長時間のトーク：「1時間以上のトークのみ」を追加";
+const MEX_SUB_KO="<b>맞춤 설정 예시(같은 방식으로 수정하세요):</b><br>· Guo Yu만: 필터를 “Guo Yu 인터뷰만”으로 바꾸세요<br>· 암호화폐만: 주제를 [암호화폐 / Web3]로 바꾸세요<br>· YouTube만: “YouTube 인터뷰만”을 추가하세요<br>· 긴 강연: “1시간 이상 강연만”을 추가하세요";
+const MEX_SUB_HI="<b>कस्टमाइज़ेशन के उदाहरण (इसी तरह बदलें):</b><br>· सिर्फ़ Guo Yu: फ़िल्टर को “सिर्फ़ Guo Yu के इंटरव्यू” कर दें<br>· सिर्फ़ क्रिप्टो: विषयों को [Crypto / Web3] कर दें<br>· सिर्फ़ YouTube: “सिर्फ़ YouTube इंटरव्यू” जोड़ें<br>· लंबे टॉक: “सिर्फ़ 1 घंटे से लंबे टॉक” जोड़ें";
+const MEX_SUB_RU="<b>Примеры настройки (меняйте так же):</b><br>· Только Го Юй: замените фильтр на «только интервью с Го Юем»<br>· Только крипто: замените темы на [Crypto / Web3]<br>· Только YouTube: добавьте «только интервью на YouTube»<br>· Длинные выступления: добавьте «только выступления дольше 1 часа»";
+const TOUR_EN=[{sel:"#list",t:"<b>Step 1 · Start with the talks</b>: every Space, live broadcast and interview here comes with full-text notes, newest first. Tap a title for the original video/replay, or “Full notes” for the cleaned-up recap."},{sel:".bar",t:"<b>Step 2 · Search & filter</b>: search titles, hosts and guests; filter by source (X Space / X Live / YouTube), series or topic — or use ⭐ to see only your saved talks."},{sel:".card",t:"<b>Step 3 · Reading a card</b>: length on the left, title in bold, the grey line shows source, series, host and guests, with key takeaways below. “Full notes” opens the notes page; “···” saves or shares the talk."},{sel:".terminal",t:"<b>Step 4 · Let an Agent read for you</b>: copy the prompt in this terminal and send it to your Agent (Doubao / WorkBuddy / Codex / Claude Code) — it reads talks.json itself, summarizes, searches across talks and answers your questions."},{sel:"#cli-strip-bottom",t:"<b>Step 5 · Developers, check the footer</b>: pip install yatslist queries the talks too, no browser needed. That's the tour — go pick a talk."}];
+const TOUR_JA=[{sel:"#list",t:"<b>ステップ 1 · まずはトークから</b>：ここにあるすべての Space、ライブ配信、インタビューには全文ノートが付いており、新しい順に並んでいます。タイトルをタップすると元の動画/アーカイブ、「全文ノート」をタップすると整理済みのまとめが開きます。"},{sel:".bar",t:"<b>ステップ 2 · 検索と絞り込み</b>：タイトル、ホスト、ゲストを検索できます。ソース（X Space / X Live / YouTube）、シリーズ、トピックで絞り込むことも、⭐ で保存したトークだけを表示することもできます。"},{sel:".card",t:"<b>ステップ 3 · カードの見方</b>：左側が再生時間、太字がタイトルです。灰色の行にはソース、シリーズ、ホスト、ゲストが表示され、その下に要点がまとめられています。「全文ノート」でノートページが開き、「···」でトークの保存や共有ができます。"},{sel:".terminal",t:"<b>ステップ 4 · Agent に読んでもらう</b>：このターミナルのプロンプトをコピーして、お使いの Agent（Doubao（豆包） / WorkBuddy / Codex / Claude Code）に送信してください。Agent が talks.json を自分で読み込み、要約やトーク横断の検索を行い、質問に答えてくれます。"},{sel:"#cli-strip-bottom",t:"<b>ステップ 5 · 開発者の方はフッターをチェック</b>：pip install yatslist でもトークを検索でき、ブラウザは不要です。ツアーは以上です。さっそくトークを選んでみてください。"}];
+const TOUR_KO=[{sel:"#list",t:"<b>1단계 · 토크부터 시작하세요</b>: 이곳의 모든 Space, 라이브 방송, 인터뷰에는 전문 노트가 함께 제공되며 최신순으로 정렬되어 있어요. 제목을 누르면 원본 영상/다시보기로, “전체 노트”를 누르면 정리된 요약으로 이동해요."},{sel:".bar",t:"<b>2단계 · 검색 및 필터</b>: 제목, 호스트, 게스트를 검색하고 출처(X Space / X Live / YouTube), 시리즈, 주제별로 필터링할 수 있어요. ⭐를 눌러 저장한 토크만 볼 수도 있어요."},{sel:".card",t:"<b>3단계 · 카드 보는 법</b>: 왼쪽은 길이, 굵은 글씨는 제목이에요. 회색 줄에는 출처, 시리즈, 호스트, 게스트가 표시되고 그 아래에 핵심 요약이 있어요. “전체 노트”를 누르면 노트 페이지가 열리고, “···”로 토크를 저장하거나 공유할 수 있어요."},{sel:".terminal",t:"<b>4단계 · Agent에게 읽기를 맡기세요</b>: 이 터미널의 프롬프트를 복사해 Agent(Doubao(더우바오) / WorkBuddy / Codex / Claude Code)에게 보내 보세요. Agent가 talks.json을 직접 읽고 요약하며, 여러 토크를 검색해 질문에 답해 줘요."},{sel:"#cli-strip-bottom",t:"<b>5단계 · 개발자라면 하단을 확인하세요</b>: pip install yatslist로 브라우저 없이도 토크를 조회할 수 있어요. 둘러보기는 여기까지예요. 이제 토크를 골라 보세요."}];
+const TOUR_HI=[{sel:"#list",t:"<b>चरण 1 · टॉक्स से शुरू करें</b>: यहाँ हर Space, लाइव प्रसारण और इंटरव्यू के साथ पूरे नोट्स हैं, सबसे नए सबसे ऊपर। मूल वीडियो/रीप्ले के लिए शीर्षक पर टैप करें, या साफ़-सुथरे सारांश के लिए “पूरे नोट्स” पर।"},{sel:".bar",t:"<b>चरण 2 · खोजें और फ़िल्टर करें</b>: शीर्षक, होस्ट और मेहमानों में खोजें; स्रोत (X Space / X Live / YouTube), सीरीज़ या विषय से फ़िल्टर करें, या सिर्फ़ अपने सहेजे गए टॉक्स देखने के लिए ⭐ इस्तेमाल करें।"},{sel:".card",t:"<b>चरण 3 · कार्ड कैसे पढ़ें</b>: बाईं ओर अवधि, बोल्ड में शीर्षक, धूसर पंक्ति में स्रोत, सीरीज़, होस्ट और मेहमान, और नीचे मुख्य बातें। “पूरे नोट्स” नोट्स पेज खोलता है; “···” से टॉक सहेजें या शेयर करें।"},{sel:".terminal",t:"<b>चरण 4 · Agent से पढ़वाएँ</b>: इस टर्मिनल का प्रॉम्प्ट कॉपी करके अपने Agent (Doubao / WorkBuddy / Codex / Claude Code) को भेजें। वह खुद talks.json पढ़ता है, सारांश बनाता है, सभी टॉक्स में खोजता है और आपके सवालों के जवाब देता है।"},{sel:"#cli-strip-bottom",t:"<b>चरण 5 · डेवलपर्स, फ़ुटर देखें</b>: pip install yatslist से भी टॉक्स खोजे जा सकते हैं, ब्राउज़र की ज़रूरत नहीं। टूर पूरा हुआ, अब कोई टॉक चुनें।"}];
+const TOUR_RU=[{sel:"#list",t:"<b>Шаг 1 · Начните с выступлений</b>: к каждому Space, эфиру и интервью здесь есть полный текстовый конспект, новые сверху. Нажмите на название, чтобы открыть видео или запись, или на «Конспект», чтобы прочитать готовый пересказ."},{sel:".bar",t:"<b>Шаг 2 · Поиск и фильтры</b>: ищите по названиям, ведущим и гостям; фильтруйте по источнику (X Space / X Live / YouTube), серии или теме. Нажмите ⭐, чтобы видеть только сохранённые выступления."},{sel:".card",t:"<b>Шаг 3 · Как читать карточку</b>: слева длительность, жирным название, серая строка показывает источник, серию, ведущего и гостей, ниже главные тезисы. «Конспект» открывает страницу с заметками, «···» сохраняет выступление или делится им."},{sel:".terminal",t:"<b>Шаг 4 · Пусть Agent читает за вас</b>: скопируйте промпт из этого терминала и отправьте своему Agent (Doubao / WorkBuddy / Codex / Claude Code). Он сам прочитает talks.json, сделает выжимку, найдёт нужное во всех выступлениях и ответит на ваши вопросы."},{sel:"#cli-strip-bottom",t:"<b>Шаг 5 · Разработчикам: загляните в подвал</b>: через pip install yatslist выступления тоже можно искать, без браузера. На этом всё, выбирайте выступление."}];
+function fmtUpd(){const _d=window._updRaw?new Date(window._updRaw).toLocaleString(LOC(),{timeZone:"Asia/Shanghai",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false}):"–";const el=document.getElementById("st-upd");if(el)el.textContent=_d;const hm=document.getElementById("hm-upd");if(hm)hm.textContent=tr("heroMetaDaily")+(window._updRaw?" · "+tr("heroMetaData")+" "+_d:"")}
+function _setText(sel,txt){const el=document.querySelector(sel);if(el)el.textContent=txt}
+function _setHTML(sel,html){const el=document.querySelector(sel);if(el)el.innerHTML=html}
+function applyLang(){
+document.documentElement.lang={en:"en",tw:"zh-TW",ja:"ja",ko:"ko",hi:"hi",ru:"ru"}[LANG]||"zh-CN";
+document.title=tr("docTitle");
+const md=document.querySelector('meta[name="description"]');if(md)md.setAttribute("content",tr("metaDesc"));
+_setText("#hero-title",tr("heroTitle"));_setText("#hero-sub",tr("heroSub"));_setText("#scope-note",tr("scopeNote"));_setText("#cmd-label",tr("cmdLabel"));_setText("#cmd-copy",tr("copy"));_setText("#pip-label",tr("pipLabel"));_setText("#pip-copy",tr("copy"));_setText("#epost-title",tr("epostTitle"));_setText("#epost-q",tr("routeQ"));_setText("#epost-yes",tr("routeYes"));_setText("#epost-no",tr("routeNo"));_setText("#epost-form-btn",tr("routeFormBtn"));_setText("#epost-mail",tr("routeMail"));_setText("#epost-mail-note",tr("routeMailNote"));_setText("#epost-mail-copy",tr("routeMailCopy"));_setText("#epost-mail-send",tr("routeMailSend"));{const _rme=document.getElementById("epost-mail-send");if(_rme)_rme.setAttribute("href",tr("routeMailHref"))}_setText("#epost-copy",tr("epostCopy"));
+_setText("#st-week-label",tr("statWeek"));_setText("#st-dl-label",tr("statDl"));_setText("#hm-total-label",tr("heroMetaTotal"));_setText("#lc-ev-name",tr("swEv"));_setText("#lc-hack-name",tr("swHack"));_setText("#lc-expat-name",tr("swExpat"));_setText("#lc-ev-desc",tr("lcDescEv"));_setText("#lc-hack-desc",tr("lcDescHack"));_setText("#lc-expat-desc",tr("lcDescExpat"));_setText("#lc-u1",tr("lcUnit"));_setText("#lc-u2",tr("lcUnit"));_setText("#lc-u3",tr("lcUnit"));_setText("#lc-space-name",tr("swSpaces"));_setText("#lc-space-desc",tr("lcDescSpaces"));_setText("#lc-u4",tr("lcUnit"));
+_setText("#ta-submit",tr("taSubmit"));_setText("#ta-agent",tr("taAgent"));_setText("#ta-email",tr("taEmail"));_setText("#ta-tour",tr("taTour"));_setText("#postbtn",tr("taPost"));
+_setText("#ab-title",tr("abTitle"));_setText("#ab-sub",tr("abSub"));_setHTML("#ab-apis",tr("abApis"));
+{const qd=tr("qChips")||{};document.querySelectorAll("#qchips .chip").forEach(ch=>{if(qd[ch.dataset.q])ch.textContent=qd[ch.dataset.q]})}
+{const wx=document.getElementById("welc-x");if(wx)wx.setAttribute("aria-label",tr("welcClose"))}
+_setText("#bb-title",tr("bbTitle"));_setText("#bb-sub-pre",tr("bbSubPre"));_setText("#bb-sub-post",tr("bbSubPost"));_setText("#bb-go",tr("bbGo"));
+const q=document.getElementById("q");if(q)q.placeholder=tr("searchPh");
+_setText("#ftoggle-label",tr("ftoggleLabel"));
+const flk=["favLabel","favNote","timeLabel","feeLabel","fmtLabel","cityLabel","catLabel"];
+document.querySelectorAll(".flabel").forEach((el,i)=>{if(flk[i])el.textContent=tr(flk[i])});
+const fb=document.getElementById("favbtn");if(fb&&fb.childNodes[0])fb.childNodes[0].textContent=tr("favOnlyBtn");
+const fd=document.getElementById("fdate");if(fd)fd.setAttribute("aria-label",LV("按日期筛选","按日期篩選","Filter by date","日付で絞り込み","날짜로 필터","तारीख से फ़िल्टर करें","Фильтр по дате"));
+[["#g-time","segTime"],["#g-fee","segFee"],["#g-fmt","segFmt"],["#g-city","segCity"]].forEach(function(pair){const dict=STR[LANG][pair[1]]||{};document.querySelectorAll(pair[0]+" .chip").forEach(ch=>{if(dict[ch.dataset.v])ch.textContent=dict[ch.dataset.v]})});
+_setText("#fclear",tr("fclear"));
+_setText("#asub-title",tr("asubTitle"));_setHTML("#asub-sum",tr("asubSum"));_setText("#asub-all",tr("asubAll"));
+document.querySelectorAll(".agblock").forEach((b,i)=>{const h=b.querySelector("h4");if(h&&STR[LANG].agNames[i])h.textContent=STR[LANG].agNames[i];const ol=b.querySelector("ol");if(ol&&STR[LANG].agSteps[i])ol.innerHTML=STR[LANG].agSteps[i];const btn=b.querySelector(".actions .btn");if(btn)btn.textContent=tr("copyPrompt")});
+const P=PROMPTS[LANG];
+_setText("#prompt-generic-card",P.generic);_setText("#prompt-doubao",P.doubao);_setText("#prompt-workbuddy",P.workbuddy);_setText("#prompt-codex",P.codex);_setText("#subprompt-text",P.generic);
+_setText("#esub-title",tr("esubTitle"));_setText("#esub-sum",tr("esubSum"));_setText("#esub-btn",tr("esubBtn"));
+_setHTML("#foot-note",tr("footNote"));_setText("#foot-apis",tr("footApis"));_setText("#foot-tail-pre",tr("footTailPre"));_setText("#foot-tail-post",tr("footTailPost"));
+_setText("#intro-title",tr("introTitle"));_setHTML("#intro-p1",tr("introP1"));_setHTML("#intro-p2",tr("introP2"));
+document.querySelectorAll(".intro .tag").forEach((el,i)=>{if(STR[LANG].introTags[i])el.textContent=STR[LANG].introTags[i]});
+_setText("#term-prompt",tr("termPrompt"));_setText("#lbl-evlisted",tr("evListed"));_setText("#lbl-hacklisted",tr("hackListed"));_setText("#lbl-lastupd",tr("lastUpd"));
+_setText("#tb-title",tr("tbTitle"));_setHTML("#tb-sum",tr("tbSum"));_setText("#tb-all",tr("tbAll"));
+document.querySelectorAll(".endpoint-desc").forEach((el,i)=>{if(STR[LANG].epDescs[i])el.textContent=STR[LANG].epDescs[i]});
+document.querySelectorAll(".endpoint-item .btn-copy").forEach(el=>{el.textContent=tr("copy")});
+_setText("#subprompt-copy",tr("copy"));
+if(window.YLSubmit)YLSubmit.paint();
+document.querySelectorAll("#mchips .mchip").forEach(ch=>{const key={generic:"chipGeneric",doubao:"chipDoubao",workbuddy:"chipWorkbuddy",codex:"chipCodex"}[ch.dataset.k];if(key)ch.textContent=tr(key)});
+_setHTML("#welc-body",tr("welcBody"));_setText("#welc-tour",tr("welcTour"));
+_setText("#tourprev",tr("tourPrev"));_setText("#tournext",tr("tourNext"));_setText("#tourend",tr("tourEnd"));
+_setText("#sf-tag",tr("footTag"));_setText("#sf-home",tr("footHome"));_setText("#sf-hack",tr("footHack"));_setText("#sf-spaces",tr("navSpaces"));_setText("#sf-sub",tr("footSubLink"));_setText("#sf-small",tr("footSmall"));_setHTML("#sf-contact",tr("footContact"));
+const ld=document.getElementById("list-loading");if(ld)ld.textContent=tr("loading");
+fmtUpd();
+if(typeof syncFilterUI==="function")syncFilterUI();
+if(typeof applyTheme==="function")applyTheme();
+}
+function setLang(l){LANG=["en","tw","ja","ko","hi","ru"].indexOf(l)>=0?l:"zh";try{localStorage.setItem("szLang",LANG)}catch(e){}applyLang();if(typeof renderCats==="function")renderCats();if(typeof render==="function")render();if(typeof measureBar==="function")measureBar()}
+</script>
+<script>const $=s=>document.querySelector(s);
+const TZ="Asia/Shanghai";
+let DATA=[];
+let F={series:"all",source:"all",topics:new Set()};
+let FAVS=new Set();try{FAVS=new Set(JSON.parse(localStorage.getItem("szFavs")||"[]"))}catch(e){}
+let favOnly=false;
+function saveFavs(){try{localStorage.setItem("szFavs",JSON.stringify([...FAVS]))}catch(e){}}
+function toggleFav(u){if(FAVS.has(u))FAVS.delete(u);else FAVS.add(u);saveFavs();render()}
+/* localized field: *_<lang>; ja/ko/hi/ru fall back to *_en, then the original (zh) */
+function fL(e,f){if(LANG==="en")return e[f+"_en"]||e[f];if(LANG==="tw")return e[f+"_tw"]||e[f];if(LANG==="ja"||LANG==="ko"||LANG==="hi"||LANG==="ru")return e[f+"_"+LANG]||e[f+"_en"]||e[f];return e[f]}
+const L3=(zh,en,tw,ja,ko,hi,ru)=>LANG==="en"?en:LANG==="tw"?tw:LANG==="ja"?(ja||en):LANG==="ko"?(ko||en):LANG==="hi"?(hi||en):LANG==="ru"?(ru||en):zh;
+/* Russian plural after a number: 1 / 2–4 / 5+ (and 11–14) */
+const ruPl=(n,one,few,many)=>{const a=n%100,b=n%10;return a>10&&a<20?many:b===1?one:b>=2&&b<=4?few:many};
+function fmtDurShort(min){if(min===null||min===undefined||min==="")return "";const h=Math.floor(min/60),m=min%60;return h+":"+String(m).padStart(2,"0")}
+function fmtDur(min){if(!min)return "";const h=Math.floor(min/60),m=min%60;const u=LANG==="en"?["h","min"]:LANG==="ja"?["時間","分"]:LANG==="ko"?["시간","분"]:LANG==="hi"?["घं.","मि."]:LANG==="ru"?["ч","мин"]:["小时","分钟"];return h?(h+" "+u[0]+" "+m+" "+u[1]):(m+" "+u[1])}
+const srcLabel=s=>({space:"X Space",broadcast:L3("X 直播","X Live","X 直播","Xライブ","X 라이브","X लाइव","X Live"),youtube:"YouTube"}[s]||"");
+function pass(e){
+if(F.source!=="all"&&(e.source||"")!==F.source)return false;
+if(F.series!=="all"&&(e.series||"")!==F.series)return false;
+if(F.topics.size>0){const ts=e.topics||[];if(!ts.some(t=>F.topics.has(t)))return false}
+if(favOnly&&!FAVS.has(e.url))return false;
+const q=($("#q").value||"").trim().toLowerCase();
+if(q){
+const txt=[e.title,e.title_en,e.title_tw,e.series,e.host,(e.guests||[]).join(" "),(e.topics||[]).join(" "),(e.highlights||[]).join(" "),(e.highlights_en||[]).join(" "),(e.highlights_tw||[]).join(" "),e.title_ja,e.title_ko,e.series_ja,e.series_ko,e.host_ja,e.host_ko,(e.highlights_ja||[]).join(" "),(e.highlights_ko||[]).join(" "),e.title_hi,e.title_ru,e.series_hi,e.series_ru,e.host_hi,e.host_ru,(e.highlights_hi||[]).join(" "),(e.highlights_ru||[]).join(" ")].filter(Boolean).join(" ").toLowerCase();
+if(!txt.includes(q))return false;
+}
+return true;
+}
+let SORT="added";
+const _LOADED=new Date().toISOString();
+function addedAt(e){return e.added_at||_LOADED}
+function addedDay(e){const p=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date(addedAt(e)));const g=t=>p.find(x=>x.type===t).value;return g("year")+"-"+g("month")+"-"+g("day")}
+function fmtTalkDate(d){return (LANG==="hi"||LANG==="ru")?new Date(d+"T12:00:00+08:00").toLocaleDateString(LOC(),{timeZone:"Asia/Shanghai",year:"numeric",month:"short",day:"numeric"}):LANG==="ko"?(+d.slice(0,4))+"년 "+(+d.slice(5,7))+"월 "+(+d.slice(8,10))+"일":LANG==="en"?new Date(d+"T12:00:00+08:00").toLocaleDateString("en-US",{timeZone:"Asia/Shanghai",year:"numeric",month:"short",day:"numeric"}):(+d.slice(0,4))+"年"+(+d.slice(5,7))+"月"+(+d.slice(8,10))+"日"}
+function syncSortUI(){const r=document.getElementById("sortrow");if(!r)return;r.querySelectorAll(".sortbtn").forEach(b=>{const on=b.dataset.sort===SORT;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false");b.textContent=b.dataset.sort==="added"?L3("最新收录","Recently added","最新收錄","新着順","최근 추가순","हाल में जोड़े गए","Новые"):L3("谈话日期","Talk date","談話日期","トーク日","토크 날짜","टॉक की तारीख","По дате")});const l=document.getElementById("sort-lbl");if(l)l.textContent=L3("排序","Sort","排序","並び替え","정렬","क्रम","Сортировка")}
+document.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.closest(".sortbtn");if(!b)return;SORT=b.dataset.sort;syncSortUI();render()});
+function cardOf(e){
+const hl=fL(e,"highlights")||[];
+const guests=(((LANG==="ja"||LANG==="ko"||LANG==="hi"||LANG==="ru")&&e["guests_"+LANG])||e.guests||[]).filter(Boolean);
+const fav=FAVS.has(e.url);
+const meta=[SORT==="added"&&e.date?fmtTalkDate(e.date):"",e.source?srcLabel(e.source):"",((LANG==="ja"||LANG==="ko"||LANG==="hi"||LANG==="ru")&&e["series_"+LANG])||e.series||"",((LANG==="ja"||LANG==="ko"||LANG==="hi"||LANG==="ru")&&e["host_"+LANG])||e.host||"",guests.join(LANG==="ja"||LANG==="zh"||LANG==="tw"?"、":", ")].filter(Boolean).join('<i class="sep"> · </i>');
+const menu=[
+e.note_url?`<a role="menuitem" href="${e.note_url}">${L3("全文纪要","Full notes","全文紀要","全文ノート","전문 노트","पूरे नोट्स","Полный конспект")}</a>`:"",
+`<button type="button" role="menuitem" data-fav="${encodeURIComponent(e.url)}">${fav?tr("mFavOn"):tr("mFavOff")}</button>`,
+e.id?`<button type="button" role="menuitem" onclick="_share('${e.id}')">${tr("mShare")}</button>`:""
+].join("");
+return `<div class="ev">
+<div class="rail"><div class="t1">${fmtDurShort(e.duration_minutes)}</div><div class="t2">${L3("时长","length","時長","時間","길이","अवधि","длительность")}</div></div>
+<div class="card">
+<div class="cmain">
+<h3>${fav?'<span class="favmark" aria-hidden="true">★</span>':''}${e.note_url?`<a href="${e.note_url}">`:`<a href="${e.url}" target="_blank" rel="noopener">`}${fL(e,"title")}</a></h3>
+<div class="cmeta">${meta}</div>
+${(e.topics&&e.topics.length)?`<div class="tags">${e.topics.map(t=>`<span class="tag">${t}</span>`).join("")}</div>`:""}
+${hl.length?`<div class="hls">${hl.map(h=>"<div>· "+h+"</div>").join("")}</div>`:""}
+</div>
+<div class="cact">
+${e.note_url?`<a class="reg" href="${e.note_url}">${L3("全文纪要","Notes","全文紀要","全文ノート","전문 노트","नोट्स","Конспект")}</a>`:`<a class="reg" href="${e.url}" target="_blank" rel="noopener">${L3("看回放","Watch","看回放","アーカイブを見る","다시보기","देखें","Смотреть")}</a>`}
+<button type="button" class="more" aria-haspopup="menu" aria-expanded="false" aria-label="${L3("更多","More","更多","その他","더보기","और","Ещё")}" title="${L3("更多","More","更多","その他","더보기","और","Ещё")}">···</button>
+<div class="cmenu" role="menu">${menu}</div>
+</div>
+</div>
+</div>`;
+}
+function render(){
+syncSortUI();
+const _k=e=>SORT==="added"?addedAt(e):(e.date||"");
+const evs=DATA.filter(pass).slice().sort((a,b)=>{const x=_k(a),y=_k(b);return x<y?1:x>y?-1:(a.date<b.date?1:a.date>b.date?-1:0)});
+const fr=$("#fres");if(fr)fr.textContent=tr("fres",evs.length);
+const total=DATA.length;
+const st=$("#st-total");if(st)st.textContent=total;
+const hm=$("#hm-total");if(hm)hm.textContent=total;
+const lcs=$("#lc-space-n");if(lcs)lcs.textContent=total;
+const sw=$("#st-week");if(sw){const cut=new Date(Date.now()-7*864e5).toISOString().slice(0,10);sw.textContent=DATA.filter(e=>e.date>=cut).length}
+const sd=$("#st-dl");if(sd)sd.textContent=DATA.filter(e=>e.source==="youtube").length;
+const fcEl=$("#favcount");if(fcEl)fcEl.textContent=FAVS.size?"（"+FAVS.size+"）":"";
+if(favOnly){
+const favs=DATA.filter(e=>FAVS.has(e.url)).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);
+$("#list").innerHTML='<div class="dayhead"><span class="dmeta">'+tr("favTitle")+'</span></div>'+(favs.length?'<div class="dlist">'+favs.map(cardOf).join("")+'</div>':'<div class="empty">'+tr("favEmpty")+'</div>');
+return;
+}
+if(!evs.length){$("#list").innerHTML='<div class="empty">'+tr("noResults")+'</div>';return}
+let html="";
+const groups=new Map();
+for(const e of evs){const g=SORT==="added"?addedDay(e):e.date;if(!groups.has(g))groups.set(g,[]);groups.get(g).push(e)}
+for(const [dk,items] of groups){
+const ts=new Date(dk+"T12:00:00+08:00");
+const wd=ts.toLocaleDateString(LOC(),{timeZone:TZ,weekday:"long"});
+const ds=LANG==="en"?ts.toLocaleDateString("en-US",{timeZone:TZ,month:"short",day:"numeric"}):(LANG==="hi"||LANG==="ru")?ts.toLocaleDateString(LOC(),{timeZone:TZ,month:"short",day:"numeric"}):LANG==="ko"?(+dk.slice(5,7))+"월 "+(+dk.slice(8,10))+"일":(+dk.slice(5,7))+"月"+(+dk.slice(8,10))+"日";
+const _today=addedDay({added_at:new Date().toISOString()});const _lead=SORT==="added"?`<span class="dtag">${dk===_today?L3("今日新增","New today","今日新增","本日追加","오늘 추가","आज नया","Новое сегодня"):L3("收录","Added","收錄","追加","추가","जोड़ा गया","Добавлено")}</span>`:"";
+html+=`<div class="dayhead">${_lead}<span class="dnum">${ds}</span><span class="dmeta">${wd}</span><span class="dcnt">${items.length} ${L3("场","talks","場","件","개","टॉक",ruPl(items.length,"выступление","выступления","выступлений"))}</span></div><div class="dlist">${items.map(cardOf).join("")}</div>`;
+}
+$("#list").innerHTML=html;
+}
+const SUBMIT_PROMPT='请帮我给「Yat\'s Talks · 谈话录」投稿一场谈话（X Space / X 直播 / YouTube 访谈）。先读投稿规范 https://yatslist.com/AGENTS.md ，然后打开这场谈话的原始页面核对标题、日期、主持人/嘉宾，按规范把这场谈话（链接 + 基本信息）加进 talks.json 并提交 Pull Request，或把链接和基本信息发到投稿邮箱 event.submit@yatslist.com 。我要投稿的谈话：【在这里填谈话名称和链接】。提交后留意维护者 Agent 的核查意见，有要改的按意见改好，并把结果告诉我。';
+const SUBMIT_PROMPT_TW='請幫我給「Yat\'s Talks · 談話錄」投稿一場談話（X Space / X 直播 / YouTube 訪談）。先讀投稿規範 https://yatslist.com/AGENTS.md ，然後打開這場談話的原始頁面核對標題、日期、主持人/嘉賓，按規範把這場談話（連結 + 基本信息）加進 talks.json 並提交 Pull Request，或把連結和基本信息發到投稿郵箱 event.submit@yatslist.com 。我要投稿的談話：【在這裡填談話名稱和連結】。提交後留意維護者 Agent 的核查意見，有要改的按意見改好，並把結果告訴我。';
+const _cc=document.getElementById("cmd-copy");if(_cc)_cc.addEventListener("click",function(){if(navigator.clipboard)navigator.clipboard.writeText((document.querySelector("#agentbox .cmdline .u")||{}).textContent||"https://yatslist.com/talks.json").then(()=>{this.textContent=tr("copied");setTimeout(()=>this.textContent=tr("copy"),1200)})});
+const _ppc=document.getElementById("pip-copy");if(_ppc)_ppc.addEventListener("click",function(){if(navigator.clipboard)navigator.clipboard.writeText("pip install yatslist").then(()=>{this.textContent=tr("copied");setTimeout(()=>this.textContent=tr("copy"),1200)})});
+const MSTEPS={generic:"任何能联网的 Agent 都适用：把话术粘贴给它，并让它设一个每天执行的任务。",doubao:"豆包工作 →「定时任务」→ 新建 → 重复选「每天」、时间 9:00 → 把话术粘贴为任务内容 → 保存。",workbuddy:"WorkBuddy → 左侧「自动化」→ 添加任务 → 执行频率选「每天 9:00」→ 把话术粘贴为提示词 → 保存。",codex:"把话术直接发给 Codex，让它创建每天 9:00（Asia/Shanghai）的自动化任务。"};
+const MSTEPS_TW={generic:"任何能聯網的 Agent 都適用：把話術粘貼給它，並讓它設一個每天執行的任務。",doubao:"豆包工作 →「定時任務」→ 新建 → 重複選「每天」、時間 9:00 → 把話術粘貼為任務內容 → 保存。",workbuddy:"WorkBuddy → 左側「自動化」→ 添加任務 → 執行頻率選「每天 9:00」→ 把話術粘貼為提示詞 → 保存。",codex:"把話術直接發給 Codex，讓它創建每天 9:00（Asia/Shanghai）的自動化任務。"};
+const MEX_SUB="<b>定制示例（照着改）：</b><br>· 只看郭宇：把筛选条件改成「只看郭宇的访谈」<br>· 只看 Crypto：主题改成【Crypto / Web3】<br>· 只看 YouTube：加一句「只推 YouTube 访谈」<br>· 只看长谈：加一句「只推 1 小时以上的」";
+const MEX_SUB_TW="<b>定製示例（照著改）：</b><br>· 只看郭宇：把篩選條件改成「只看郭宇的訪談」<br>· 只看 Crypto：主題改成【Crypto / Web3】<br>· 只看 YouTube：加一句「只推 YouTube 訪談」<br>· 只看長談：加一句「只推 1 小時以上的」";
+let mKey="generic";
+window.YL_SUBMIT={kind:"talk",prompt:l=>({en:SUBMIT_PROMPT_EN,tw:SUBMIT_PROMPT_TW,ja:SUBMIT_PROMPT_JA,ko:SUBMIT_PROMPT_KO,hi:SUBMIT_PROMPT_HI,ru:SUBMIT_PROMPT_RU})[l]||SUBMIT_PROMPT};
+function mLoad(){const ta=document.getElementById("mprompt");const en=LANG==="en";const tw=LANG==="tw";
+const src={generic:"subprompt-text",doubao:"prompt-doubao",workbuddy:"prompt-workbuddy",codex:"prompt-codex"}[mKey];ta.value=document.getElementById(src).innerText;document.getElementById("msteps").textContent=LV(MSTEPS,MSTEPS_TW,MSTEPS_EN,MSTEPS_JA,MSTEPS_KO,MSTEPS_HI,MSTEPS_RU)[mKey];document.getElementById("mex").innerHTML=LV(MEX_SUB,MEX_SUB_TW,MEX_SUB_EN,MEX_SUB_JA,MEX_SUB_KO,MEX_SUB_HI,MEX_SUB_RU);document.getElementById("mtitle").textContent=LV("🤖 订阅话术","🤖 訂閱話術","🤖 Subscription prompt","🤖 購読プロンプト","🤖 구독 프롬프트","🤖 सब्सक्रिप्शन प्रॉम्प्ट","🤖 Промпт для подписки");}
+function openModal(mode){if(mode==="post"){if(window.YLSubmit)YLSubmit.open();return}mLoad();document.getElementById("ovl").classList.add("open")}
+function closeModal(){document.getElementById("ovl").classList.remove("open")}
+document.getElementById("mchips").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b)return;mKey=b.dataset.k;document.querySelectorAll("#mchips .mchip").forEach(x=>x.classList.toggle("on",x===b));mLoad()});
+const _fb=document.getElementById("favbtn");if(_fb)_fb.addEventListener("click",()=>{favOnly=!favOnly;_fb.classList.toggle("on",favOnly);if(typeof syncFilterUI==="function")syncFilterUI();render()});
+function closeMenus(except){document.querySelectorAll(".cact.open").forEach(c=>{if(c!==except){c.classList.remove("open");const m=c.querySelector(".more");if(m)m.setAttribute("aria-expanded","false")}})}
+document.getElementById("list").addEventListener("click",ev=>{
+const mb=ev.target.closest(".more");
+if(mb){const c=mb.parentElement;closeMenus(c);const o=c.classList.toggle("open");mb.setAttribute("aria-expanded",o?"true":"false");return}
+const b=ev.target.closest("[data-fav]");if(b){ev.preventDefault();toggleFav(decodeURIComponent(b.dataset.fav));return}
+if(ev.target.closest(".cmenu [role=menuitem]"))closeMenus();
+});
+document.addEventListener("click",ev=>{if(!ev.target.closest(".cact"))closeMenus()});
+document.addEventListener("keydown",ev=>{if(ev.key==="Escape")closeMenus()});
+function copyModal(b){if(window.YLSubmit)YLSubmit.copy(document.getElementById("mprompt").value,b)}
+const TOUR=[
+{sel:"#list",t:"<b>第 1 步 · 先看谈话</b>：这里的每场 Space、直播、访谈都配了全文纪要，按日期倒序排好。点标题去看原视频 / 回放，点「全文纪要」读整理好的全文。"},
+{sel:".bar",t:"<b>第 2 步 · 搜索和筛选</b>：输入关键词搜标题、主持人、嘉宾；按来源（X Space / X 直播 / YouTube）、系列、主题筛，也可以用 ⭐ 只看收藏。"},
+{sel:".card",t:"<b>第 3 步 · 一张卡看懂一场</b>：左边是时长，加粗是标题，灰色小字是来源、系列、主持人与嘉宾，下面是纪要要点。右侧「全文纪要」直达全文页，「···」里可以收藏、分享。"},
+{sel:".terminal",t:"<b>第 4 步 · 让 Agent 替你读</b>：把终端里这段话术复制给你的 Agent（豆包 / WorkBuddy / Codex / Claude Code 都行），它会自己读 talks.json，替你总结、跨场检索、回答问题，只在有新纪要时才提醒你。"},
+{sel:"#cli-strip-bottom",t:"<b>第 5 步 · 程序员看页脚</b>：终端里 pip install yatslist 也能查谈话纪要，不用开网页。导览结束，去挑一场听吧。"}];
+const TOUR_TW=[
+{sel:"#list",t:"<b>第 1 步 · 先看談話</b>：這裡的每場 Space、直播、訪談都配了全文紀要，按日期倒序排好。點標題去看原視頻 / 回放，點「全文紀要」讀整理好的全文。"},
+{sel:".bar",t:"<b>第 2 步 · 搜索和篩選</b>：輸入關鍵詞搜標題、主持人、嘉賓；按來源（X Space / X 直播 / YouTube）、系列、主題篩，也可以用 ⭐ 只看收藏。"},
+{sel:".card",t:"<b>第 3 步 · 一張卡看懂一場</b>：左邊是時長，加粗是標題，灰色小字是來源、系列、主持人與嘉賓，下面是紀要要點。右側「全文紀要」直達全文頁，「···」裡可以收藏、分享。"},
+{sel:".terminal",t:"<b>第 4 步 · 讓 Agent 替你讀</b>：把終端裡這段話術複製給你的 Agent（豆包 / WorkBuddy / Codex / Claude Code 都行），它會自己讀 talks.json，替你總結、跨場檢索、回答問題，只在有新紀要時才提醒你。"},
+{sel:"#cli-strip-bottom",t:"<b>第 5 步 · 程式員看頁腳</b>：終端裡 pip install yatslist 也能查談話紀要，不用開網頁。導覽結束，去挑一場聽吧。"}];
+let tourI=-1,tourEl=null;
+function tourShow(){const st=LV(TOUR,TOUR_TW,TOUR_EN,TOUR_JA,TOUR_KO,TOUR_HI,TOUR_RU)[tourI];if(tourEl)tourEl.classList.remove("tour-hl");tourEl=document.querySelector(st.sel);if(tourEl){tourEl.scrollIntoView({behavior:"smooth",block:"center"});tourEl.classList.add("tour-hl")}document.getElementById("tourtext").innerHTML=st.t;document.getElementById("tourprog").textContent=(tourI+1)+" / "+TOUR.length;document.getElementById("tourprev").disabled=tourI===0;document.getElementById("tournext").textContent=tourI===TOUR.length-1?tr("tourDone"):tr("tourNext")}
+function startTour(){tourI=0;document.getElementById("tourcard").classList.add("open");tourShow()}
+function tourStep(d){tourI+=d;if(tourI>=TOUR.length){endTour();return}if(tourI<0)tourI=0;tourShow()}
+function endTour(){if(tourEl)tourEl.classList.remove("tour-hl");tourEl=null;document.getElementById("tourcard").classList.remove("open");try{localStorage.setItem("szTourSeen","1")}catch(e){}}
+function dismissWelc(){document.getElementById("welc").style.display="none";try{localStorage.setItem("szTourSeen","1")}catch(e){}}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeModal();endTour()}});
+try{if(!localStorage.getItem("szTourSeen"))document.getElementById("welc").style.display="flex"}catch(e){}
+function measureBar(){const b=document.querySelector(".bar");if(b)document.documentElement.style.setProperty("--barh",b.offsetHeight+"px")}
+window.addEventListener("resize",measureBar);
+function syncFilterUI(){
+const active=(F.series!=="all"?1:0)+(F.source!=="all"?1:0)+F.topics.size+(favOnly?1:0);
+$("#fclear").hidden=active===0;
+$("#fcount").textContent=active?LV("已选 "+active+" 项","已選 "+active+" 項",active+" selected",active+" 件選択中",active+"개 선택됨",active+" चुने गए","Выбрано: "+active):"";
+document.querySelectorAll("#qchips .chip").forEach(ch=>{const q=ch.dataset.q;let on;if(q==="all")on=F.source==="all";else on=F.source===q.slice(4);ch.classList.toggle("on",on)});
+}
+/* series chip label: ja/ko/hi/ru use series_<lang> from the first talk of that series */
+function seriesLabel(s){if(!(LANG==="ja"||LANG==="ko"||LANG==="hi"||LANG==="ru"))return s;const e=DATA.find(x=>x.series===s&&x["series_"+LANG]);return e?e["series_"+LANG]:s}
+function seriesList(){const seen=[];for(const e of DATA){if(e.series&&!seen.includes(e.series))seen.push(e.series)}return seen}
+function topicList(){const seen=[];for(const e of DATA){for(const t of (e.topics||[]))if(!seen.includes(t))seen.push(t)}return seen}
+function renderCats(){
+const srcg=$("#g-source");if(srcg)srcg.innerHTML=[["all",L3("全部","All","全部","すべて","전체","सभी","Все")],["space","X Space"],["broadcast",L3("X 直播","X Live","X 直播","Xライブ","X 라이브","X लाइव","X Live")],["youtube","YouTube"]].map(([v,l])=>`<button class="chip${F.source===v?" on":""}" data-src="${v}">${l}</button>`).join("");
+const sg=$("#g-series");if(sg)sg.innerHTML=`<button class="chip${F.series==="all"?" on":""}" data-s="all">${tr("segAll")}</button>`+seriesList().map(s=>`<button class="chip${F.series===s?" on":""}" data-s="${s}">${seriesLabel(s)}</button>`).join("");
+const tg=$("#g-topics");if(tg)tg.innerHTML=topicList().map(t=>`<button class="chip${F.topics.has(t)?" on":""}" data-t="${t}">${t}</button>`).join("");
+}
+renderCats();
+const _sg=$("#g-source");if(_sg)_sg.addEventListener("click",ev=>{
+const b=ev.target.closest("[data-src]");if(!b)return;
+F.source=b.dataset.src;
+renderCats();syncFilterUI();render();measureBar();
+});
+$("#qchips").addEventListener("click",ev=>{
+const ch=ev.target.closest("[data-q]");if(!ch)return;
+const q=ch.dataset.q;
+F.source=q==="all"?"all":q.slice(4);
+renderCats();syncFilterUI();render();measureBar();
+});
+$("#g-series").addEventListener("click",ev=>{
+const b=ev.target.closest("[data-s]");if(!b)return;
+F.series=b.dataset.s;
+renderCats();syncFilterUI();render();measureBar();
+});
+$("#g-topics").addEventListener("click",ev=>{
+const b=ev.target.closest("[data-t]");if(!b)return;
+const t=b.dataset.t;
+if(F.topics.has(t))F.topics.delete(t);else F.topics.add(t);
+renderCats();syncFilterUI();render();measureBar();
+});
+$("#fclear").addEventListener("click",()=>{
+F={series:"all",source:"all",topics:new Set()};favOnly=false;const fb=$("#favbtn");if(fb)fb.classList.remove("on");
+renderCats();syncFilterUI();render();measureBar();
+});
+$("#ftoggle").addEventListener("click",()=>{
+const g=$("#fgroups");g.classList.toggle("open");
+$("#ftoggle").setAttribute("aria-expanded",g.classList.contains("open"));
+measureBar();
+});
+$("#q").addEventListener("input",()=>{render();measureBar()});
+applyLang();
+fetch("/talks.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{
+DATA=j.talks||[];
+window._updRaw=j.updated_at||null;fmtUpd();
+renderCats();render();measureBar();setTimeout(measureBar,400);
+}).catch(()=>$("#list").innerHTML='<div class="empty">'+tr("loadFail")+'</div>');
+</script>
+<script>fetch("/hackathons.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{var n=(d.hackathons||[]).length;var el=document.getElementById("hackcount");if(el&&n)el.textContent=n;var el2=document.getElementById("hackcount2");if(el2&&n)el2.textContent=n}).catch(function(){})</script>
+<script>fetch("/szexpat/events.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{var n=(d.events||[]).length;var el=document.getElementById("lc-expat-n");if(el&&n)el.textContent=n}).catch(function(){})</script>
+<script>fetch("/talks.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{var n=(d.talks||[]).length;var el=document.getElementById("lc-space-n");if(el&&n)el.textContent=n}).catch(function(){})</script>
+
+<style>
+#shareModal{position:fixed;inset:0;background:rgba(4,8,10,.78);display:none;align-items:center;justify-content:center;z-index:999;padding:18px}
+#shareModal.open{display:flex}
+#shareModal .box{background:#0d1218;border:1px solid #1f2b36;border-radius:16px;max-width:430px;width:100%;max-height:92vh;overflow:auto;padding:20px}
+#shareModal h3{margin:0 0 4px;font-size:17px}
+#shareModal .hint{color:#8fa89c;font-size:12.5px;line-height:1.6}
+#shareModal img{width:100%;border-radius:12px;margin:14px 0 6px;border:1px solid #1f2b36}
+#shareModal .lk{display:flex;gap:10px;align-items:center;background:#0a0f14;border:1px solid #1f2b36;border-radius:9px;padding:10px 12px;font-family:ui-monospace,Menlo,monospace;font-size:13px;color:#2ee6a8;margin-top:10px}
+#shareModal .lk button{margin-left:auto;background:none;border:1px solid rgba(46,230,168,.4);color:#2ee6a8;border-radius:6px;padding:5px 12px;cursor:pointer;white-space:nowrap}
+#shareModal .cls{width:100%;margin-top:14px;background:#121a23;border:1px solid #1f2b36;color:#dcebe4;border-radius:9px;padding:11px;cursor:pointer;font-size:14px}
+</style>
+<div id="shareModal" role="dialog" aria-modal="true">
+  <div class="box">
+    <h3 id="shareTitle">分享这场活动</h3>
+    <div class="hint" id="shareHint"></div>
+    <img id="shareImg" alt="活动分享卡">
+    <div class="lk"><span id="shareLink"></span><button id="shareCopy" type="button"></button></div>
+    <button class="cls" id="shareCloseBtn" type="button"></button>
+  </div>
+</div>
+<script>
+window._share=function(id){
+  var m=document.getElementById("shareModal");
+  document.getElementById("shareTitle").textContent=tr("shareT");
+  document.getElementById("shareHint").textContent=tr("shareHint");
+  document.getElementById("shareCopy").textContent=tr("copyLink");
+  document.getElementById("shareCloseBtn").textContent=tr("shareClose");
+  var _te=(typeof DATA!=="undefined")?DATA.find(x=>x.id===id):null;var _im=document.getElementById("shareImg");if(_im)_im.style.display="none";
+  document.getElementById("shareLink").textContent=_te?("yatslist.com"+(_te.note_url||"/talks/")):"yatslist.com/talks/";
+  m.classList.add("open");
+};
+document.getElementById("shareModal").addEventListener("click",function(ev){if(ev.target===this)this.classList.remove("open")});
+document.getElementById("shareCloseBtn").addEventListener("click",function(){document.getElementById("shareModal").classList.remove("open")});
+document.getElementById("shareCopy").addEventListener("click",function(){
+  var t="https://"+document.getElementById("shareLink").textContent, b=this;
+  if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){b.textContent=tr("copied2");setTimeout(function(){b.textContent=tr("copyLink")},1500)});
+});
+</script>
+<script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script>
+
+
+
+
+
+
+<script src="/stats.js?v=20261202" defer></script>
+<script src="/events-ui.js?v=3" defer></script>
+<script src="/submit-ui.js?v=6" defer></script>
+</body>
+</html>
+
+
+
+

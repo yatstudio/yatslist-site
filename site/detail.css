@@ -1,0 +1,101 @@
+/* Yat's List · shared detail layout.
+   Used by the in-page detail panel (/detail-panel.js injects this file on /szevents/, /hkevents/, /hackathons/)
+   and by the standalone detail pages /hkevents/e/<id>/ and /hackathons/h/<id>/ (tools/detail_common.py).
+   Colours come from the site variables (/events.css, or the inline copy on /hackathons/), so light / dark follow
+   :root[data-theme]. Everything is scoped to .ydp-* / #ydp so the list pages are not affected.
+   Bump ?v= in detail-panel.js (CSS_HREF) and tools/detail_common.py (CSS_HREF) when you change this file. */
+
+:root{--ydp-warn:#fbbf24;--ydp-backdrop:rgba(0,0,0,.55);--ydp-facts:rgba(0,0,0,.22)}
+:root[data-theme="light"]{--ydp-warn:#a15c07;--ydp-backdrop:rgba(16,42,32,.32);--ydp-facts:#f3f6f5}
+
+/* ---------- article (panel body and standalone page) ---------- */
+.ydp-art{color:var(--ink);font-family:var(--font-sans);font-size:16px;line-height:1.65;letter-spacing:.01em;overflow-wrap:anywhere;text-align:left}
+.ydp-art a{color:var(--green);text-decoration:none}
+.ydp-art a:hover{text-decoration:underline}
+.ydp-kicker{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;padding:0;list-style:none}
+.ydp-chip{display:inline-flex;align-items:center;border:1px solid var(--border-hover);border-radius:999px;padding:1px 10px;font-size:.76rem;font-weight:600;line-height:1.7;color:var(--ink-sec);white-space:nowrap}
+.ydp-title{font-size:clamp(1.3rem,3.4vw,1.7rem);line-height:1.32;font-weight:700;margin:0 0 8px;color:var(--ink);letter-spacing:0}
+.ydp-status{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:0 0 20px;font-size:.88rem;color:var(--ink-sec)}
+.ydp-status[hidden]{display:none}
+.ydp-st{font-weight:650;color:var(--green)}
+.ydp-st.ydp-end,.ydp-st.ydp-closed{color:var(--ink-ter)}
+.ydp-warn{font-weight:650;color:var(--ydp-warn)}
+
+/* key facts: 2-column definition grid */
+.ydp-facts{display:grid;grid-template-columns:minmax(4.5em,max-content) minmax(0,1fr);gap:12px 18px;margin:0 0 24px;padding:16px 18px;background:var(--ydp-facts);border:1px solid var(--border);border-radius:12px}
+.ydp-facts dt{margin:0;font-size:.82rem;font-weight:600;line-height:1.75;color:var(--ink-ter)}
+.ydp-facts dd{margin:0;font-size:.95rem;line-height:1.6;color:var(--ink);min-width:0}
+.ydp-sub{display:block;margin-top:2px;font-size:.82rem;color:var(--ink-sec)}
+.ydp-sub a,.ydp-link{font-weight:600}
+.ydp-sub .ydp-dot{margin:0 6px;color:var(--ink-ter)}
+.ydp-link{background:none;border:0;padding:0;font:inherit;font-weight:600;color:var(--green);cursor:pointer}
+.ydp-link:hover{text-decoration:underline}
+.ydp-tags{display:flex;flex-wrap:wrap;gap:6px}
+
+/* sections */
+.ydp-sec{margin:0 0 24px}
+.ydp-sec h2,.ydp-sec h3{margin:0 0 10px;font-size:.8rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-ter)}
+.ydp-sec h4{margin:16px 0 6px;font-size:.95rem;font-weight:650;color:var(--ink)}
+.ydp-sec p{margin:0 0 .75em;font-size:.97rem;line-height:1.8;color:var(--ink)}
+.ydp-sec p:last-child{margin-bottom:0}
+.ydp-kb{padding-top:16px;border-top:1px solid var(--border)}
+
+/* agenda: time column + title + who */
+.ydp-agenda{list-style:none;margin:0;padding:0;border-top:1px solid var(--border)}
+.ydp-agenda li{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:2px 14px;padding:10px 0;border-bottom:1px solid var(--border)}
+.ydp-agenda .ydp-at{font-family:var(--font-mono);font-size:.8rem;line-height:1.9;color:var(--ink-sec);white-space:nowrap}
+.ydp-agenda .ydp-ai{font-size:.93rem;font-weight:600;line-height:1.55;color:var(--ink)}
+.ydp-agenda .ydp-aw{display:block;margin-top:2px;font-size:.83rem;font-weight:400;color:var(--ink-sec)}
+
+/* action row */
+.ydp-actions{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 20px}
+.ydp-btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 16px;border:1px solid var(--border-hover);border-radius:999px;background:none;color:var(--ink-sec);font:inherit;font-size:.86rem;font-weight:600;line-height:1.2;text-decoration:none;white-space:nowrap;cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease}
+.ydp-art a.ydp-btn{color:var(--ink-sec);text-decoration:none}
+.ydp-btn:hover,.ydp-art a.ydp-btn:hover{border-color:var(--green);color:var(--green);text-decoration:none}
+.ydp-btn[hidden]{display:none}
+.ydp-btn.ydp-primary,.ydp-art a.ydp-btn.ydp-primary{border-color:var(--green);color:var(--green);background:var(--tint,rgba(46,230,168,.10));font-size:.92rem;padding:0 20px}
+.ydp-btn.ydp-primary:hover,.ydp-art a.ydp-btn.ydp-primary:hover{background:var(--green);color:var(--on-green,var(--bg))}
+.ydp-btn.ydp-ok{border-color:var(--green);color:var(--green)}
+.ydp-btn:focus-visible,.ydp-link:focus-visible,.ydp-x:focus-visible,.ydp-art a:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.ydp-foot{margin:0;padding-top:14px;border-top:1px solid var(--border);font-size:.8rem;line-height:1.7;color:var(--ink-ter)}
+
+/* ---------- in-page panel: right drawer (desktop), full-screen sheet (<= 640px) ---------- */
+html.ydp-lock,html.ydp-lock body{overflow:hidden}
+#ydp{position:fixed;inset:0;z-index:200;display:none}
+#ydp.open{display:block}
+#ydp .ydp-bd{position:absolute;inset:0;background:var(--ydp-backdrop);opacity:0;transition:opacity .22s ease}
+#ydp.in .ydp-bd{opacity:1}
+#ydp .ydp-sheet{position:absolute;top:0;right:0;bottom:0;width:min(560px,100%);display:flex;flex-direction:column;background:var(--panel);color:var(--ink);border-left:1px solid var(--border);box-shadow:-12px 0 40px rgba(0,0,0,.28);transform:translateX(100%);transition:transform .26s cubic-bezier(.2,.8,.2,1);outline:none}
+#ydp.in .ydp-sheet{transform:none}
+#ydp .ydp-head{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px 10px 24px;border-bottom:1px solid var(--border);font-family:var(--font-sans)}
+#ydp .ydp-hl{font-size:.8rem;font-weight:600;letter-spacing:.04em;color:var(--ink-ter);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ydp .ydp-x{flex:0 0 auto;width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;border:1px solid transparent;border-radius:10px;background:none;color:var(--ink-sec);font-size:18px;line-height:1;cursor:pointer}
+#ydp .ydp-x:hover{background:var(--panel-hover);border-color:var(--border)}
+#ydp .ydp-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:22px 24px calc(28px + env(safe-area-inset-bottom))}
+@media (max-width:640px){
+  #ydp .ydp-sheet{left:0;width:100%;border-left:0;box-shadow:none;transform:translateY(100%)}
+  #ydp .ydp-head{padding:calc(8px + env(safe-area-inset-top)) 8px 8px 16px}
+  #ydp .ydp-body{padding:18px 16px calc(24px + env(safe-area-inset-bottom))}
+}
+@media (prefers-reduced-motion:reduce){#ydp .ydp-bd,#ydp .ydp-sheet{transition:none}}
+
+/* ---------- small screens (panel sheet and standalone page) ---------- */
+@media (max-width:640px){
+  .ydp-facts{gap:10px 14px;padding:14px}
+  .ydp-agenda li{grid-template-columns:1fr}
+  .ydp-actions .ydp-primary{flex:1 1 100%}
+}
+
+/* ---------- standalone page ---------- */
+body.ydp-page{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-sans)}
+.ydp-page main{max-width:46rem;margin:0 auto;padding:clamp(16px,4vw,32px) clamp(14px,4vw,20px) 56px}
+.ydp-page .ydp-back{margin:0 0 14px;font-size:.88rem}
+.ydp-page .ydp-back a{color:var(--ink-sec);text-decoration:none;font-weight:600}
+.ydp-page .ydp-back a:hover{color:var(--green)}
+.ydp-page .ydp-card{background:var(--panel);border:1px solid var(--border);border-radius:var(--r-lg,16px);padding:clamp(18px,4.5vw,30px);box-shadow:var(--shadow-sm)}
+/* directory pages /hkevents/e/, /hackathons/h/ */
+.ydp-page .ydp-dir h1{font-size:clamp(1.4rem,4vw,1.9rem);line-height:1.3;margin:0 0 16px}
+.ydp-page .ydp-dir ul{margin:0;padding:0 0 0 1.1em}
+.ydp-page .ydp-dir li{margin:.45em 0;line-height:1.5}
+.ydp-page .ydp-dir a{color:var(--ink);text-decoration:none}
+.ydp-page .ydp-dir a:hover{color:var(--green)}

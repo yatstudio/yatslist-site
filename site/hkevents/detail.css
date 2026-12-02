@@ -1,0 +1,3 @@
+/* Moved to the shared /detail.css (used by /hkevents/e/<id>/, /hackathons/h/<id>/ and the in-page detail panel).
+   Kept so cached pages and old links that still load this path get the current styles. */
+@import url("/detail.css?v=1");

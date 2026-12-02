@@ -1,0 +1,239 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "YatsListEvents",
+ "description": "One event shape for every city and every view. Sources (written by maintainers / daily writers): /events.json (Shenzhen + online + curated others), /hkevents.json (Hong Kong), /data/events/<city_id>.json (one file per further city). Generated views with the same shape: /<city_id>/events.json, /all/events.json, /categories/<slug>/events.json. After the build every item has id and city_id. 同一套字段适用于所有城市、所有视图。",
+ "type": "object",
+ "properties": {
+  "updated_at": {
+   "format": "date-time",
+   "type": "string"
+  },
+  "city": {
+   "type": "string",
+   "description": "文件主城市名（汇总视图为「全部城市」）"
+  },
+  "events": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "categories": {
+      "items": {
+       "enum": [
+        "AI",
+        "创业",
+        "科技",
+        "跨境",
+        "Web3",
+        "加密",
+        "黑客松",
+        "技术",
+        "硬件",
+        "在线Space",
+        "生活",
+        "社交",
+        "金融",
+        "教育",
+        "艺文",
+        "美食",
+        "展览",
+        "音乐",
+        "亲子",
+        "运动"
+       ]
+      },
+      "minItems": 1,
+      "type": "array",
+      "description": "主题标签；/categories.json 把这些取值归入稳定的 slug（ai / web3 / startup / crossborder / tech / hackathon / finance / education / arts / food / lifestyle）"
+     },
+     "city": {
+      "default": "深圳",
+      "type": "string",
+      "description": "城市名（自由文本，如 深圳 / 香港 / 线上），city_id 由它推导"
+     },
+     "city_id": {
+      "description": "城市代码，见 https://yatslist.com/cities.json（sz 深圳 / hk 香港 / online 线上 / jm 江门 …，新城市只在 cities.json 里增加）。投稿可不填：events.json 由 city 推导，hkevents.json 一律 hk，data/events/<city_id>.json 一律该文件名（tools/normalize_city.mjs）。",
+      "type": "string",
+      "pattern": "^[a-z]+$"
+     },
+     "district": {
+      "description": "行政区或片区，如 南山区 / 中环；线上活动填 null",
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "end": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "fee": {
+      "description": "如 免费 / ¥99 / 报名审核制",
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "format": {
+      "enum": [
+       "线下",
+       "线上Space",
+       "线上",
+       "线上+线下"
+      ]
+     },
+     "layer": {
+      "description": "条目层级：verified = 维护者核实层（默认，缺省即此值）；open = 用户发布层（经 AI 初审、未经人工核实，页面会标注）",
+      "enum": [
+       "verified",
+       "open"
+      ],
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "visibility": {
+      "description": "可见范围：public = 网页/RSS/日历/落地页公开（默认，缺省即此值）；agent = 只保留在 events.json 数据中供 Agent 检索，不在网页等公开面展示",
+      "enum": [
+       "public",
+       "agent"
+      ],
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "organizer": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "registration_deadline": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "source": {
+      "description": "信息来源平台，如 Luma / 活动行 / HackerTrip / X",
+      "type": "string"
+     },
+     "start": {
+      "description": "ISO 8601 local time, e.g. 2026-10-31T10:00:00+08:00",
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "submitted_by": {
+      "description": "投稿者或投稿 Agent 的署名（可选）",
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "summary": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "title": {
+      "type": "string"
+     },
+     "url": {
+      "description": "官方活动/报名页，唯一去重键之一",
+      "format": "uri",
+      "type": "string"
+     },
+     "venue": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "id": {
+      "type": "string",
+      "pattern": "^[0-9a-z]{6}$",
+      "description": "冻结短码：由 url+start 生成，短链 yatslist.com/e/<id>/ 与分享图 img.yatslist.com/share/<id>.png 的键。投稿可不填，维护管线自动分配。"
+     },
+     "agenda": {
+      "type": "array",
+      "description": "Optional session agenda for the event landing page.",
+      "items": {
+       "type": "object",
+       "properties": {
+        "time": {
+         "type": "string"
+        },
+        "title": {
+         "type": "string"
+        },
+        "who": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "time",
+        "title"
+       ]
+      }
+     },
+     "link": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "uri",
+      "description": "站内落地页（如 https://yatslist.com/e/<id>/?ref=agent），给用户展示时用它作入口；由维护管线生成"
+     },
+     "merged_from": {
+      "type": "array",
+      "description": "同一活动在其他平台的报名页（去重时合并进来的）",
+      "items": {
+       "type": "object",
+       "properties": {
+        "platform": {
+         "type": "string"
+        },
+        "url": {
+         "type": "string",
+         "format": "uri"
+        }
+       },
+       "required": [
+        "url"
+       ]
+      }
+     }
+    },
+    "patternProperties": {
+     "^(title|summary|venue|organizer|district|fee)_(zh|tw|en|ja|ko|hi|ru)$": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "本地化字段：zh 简体 / tw 繁体 / en / ja / ko / hi / ru；缺失时回退到无后缀的原字段"
+     }
+    },
+    "required": [
+     "title",
+     "start",
+     "categories",
+     "format",
+     "url",
+     "source"
+    ]
+   }
+  }
+ },
+ "required": [
+  "updated_at",
+  "events"
+ ]
+}

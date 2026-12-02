@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<script>(function(){try{var t=localStorage.getItem("szTheme")||"auto";if(t!=="light"&&t!=="dark")t="auto";var d=t==="dark"||(t==="auto"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.setAttribute("data-theme",d?"dark":"light");document.documentElement.setAttribute("data-theme-mode",t)}catch(e){document.documentElement.setAttribute("data-theme","dark")}})();</script>
+<title>专题 · Yat's List</title>
+<meta name="description" content="Yat's List 专题合集：muShenzhen、Binance Blockchain Week、高交会等大型活动的完整日程、边会与名单，按进行中与已结束分开。">
+<link rel="stylesheet" href="/events.css?v=2">
+<link rel="icon" type="image/svg+xml" href="/logo-icon.svg">
+<meta name="theme-color" content="#0d1218">
+<link rel="canonical" href="https://yatslist.com/topics/">
+<!-- Umami -->
+<script defer src="https://stats.carromking.shop/script.js" data-website-id="3491fc29-b40f-4815-b12e-49ffe1746c81"></script>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="https://img.yatslist.com/pwa/apple-touch-icon.png">
+<style>
+/* topics-only: a topic row shows a date range in the rail, so it needs a little more width than a time */
+@media (min-width:641px){.dlist .rail{flex-basis:96px}}
+.dlist .rail .t1,.dlist .rail .t2{white-space:nowrap}
+.tp-cnt{margin-top:10px;font-size:.88rem;color:var(--ink-sec);font-variant-numeric:tabular-nums}
+.tp-cnt b{font-size:1.5rem;font-weight:800;color:var(--ink);margin-right:4px}
+.tp-cnt .live{margin-left:12px;font-size:.88rem}
+.dlist .card h3 a::after{content:"";position:absolute;inset:0}
+.dlist .ev{position:relative}
+.dlist .ev:hover h3 a{color:var(--green)}
+.dlist .cact{position:relative;z-index:1}
+</style>
+</head>
+<body>
+<a id="top"></a>
+<div id="yl-topbar" data-active="topics"><button type="button" class="nav-submit" id="tp-submit" onclick="if(window.YLSubmit)YLSubmit.open()">提交专题</button></div><script src="/shell.js?v=6"></script>
+
+<section class="human-section" id="human-section">
+  <div class="wrap">
+    <div class="section-header">
+      <p class="section-tagline">TOPICS · FULL SCHEDULES</p>
+      <h1 class="section-title" data-i18n="h1">专题</h1>
+      <p class="section-subtitle" data-i18n="sub">大型活动一页看完：完整日程、边会与相关名单。</p>
+      <div class="tp-cnt" id="tp-cnt"></div>
+    </div>
+
+    <div class="bar">
+      <div class="scoperow" role="tablist">
+        <button type="button" class="chip on" id="tab-live" role="tab" aria-selected="true"><span data-i18n="tab_live">进行中</span><span class="scnt" id="n-live"></span></button>
+        <button type="button" class="chip" id="tab-past" role="tab" aria-selected="false"><span data-i18n="tab_past">已结束</span><span class="scnt" id="n-past"></span></button>
+      </div>
+    </div>
+
+    <div id="list"></div>
+
+    <div class="foot">
+      <div data-i18n-html="foot">想把你的大型活动做成专题？联系 Yat：<a href="https://x.com/yatbtc" target="_blank" rel="noopener"><b>X @yatbtc</b></a> · <a href="mailto:yat@yatslist.com">yat@yatslist.com</a></div>
+      <a href="/szevents/" data-i18n="back">← 回到深圳活动清单</a>
+    </div>
+  </div>
+</section>
+
+<script>
+/* Public topics only. The list comes from /topics.json in yatstudio/shenzhen-events; tools/build_site.mjs inlines it here. */
+var TOPICS = __TOPICS_JSON__;
+
+var I18N = {
+  zh: { h1: "专题", sub: "大型活动一页看完：完整日程、边会与相关名单。", tab_live: "进行中", tab_past: "已结束",
+        count: function (n, l) { return "<b>" + n + "</b>个专题" + (l ? '<span class="live">' + l + " 个进行中</span>" : ""); },
+        empty_live: "暂时没有进行中的专题，看看已结束的。", empty_past: "还没有已结束的专题。",
+        now: "进行中", soon: "即将开始", open: "进入专题", back: "← 回到深圳活动清单", submit: "提交专题",
+        prompt: "请帮我给「Yat's List 专题」投稿一个大型活动专题。先打开官方页面核对以下信息：专题名称、日期（开始–结束）、城市、官方链接、完整日程链接（议程 / 边会 / 子活动列表）、主办方联系方式。然后把这些信息写成一封邮件发到 event.submit@yatslist.com ，邮件标题以「【专题投稿】」开头。我要投稿的专题：【在这里填专题名和官方链接】。发送后告诉我结果。",
+        foot: '想把你的大型活动做成专题？联系 Yat：<a href="https://x.com/yatbtc" target="_blank" rel="noopener"><b>X @yatbtc</b></a> · <a href="mailto:yat@yatslist.com">yat@yatslist.com</a>' },
+  tw: { h1: "專題", sub: "大型活動一頁看完：完整日程、邊會與相關名單。", tab_live: "進行中", tab_past: "已結束",
+        count: function (n, l) { return "<b>" + n + "</b>個專題" + (l ? '<span class="live">' + l + " 個進行中</span>" : ""); },
+        empty_live: "暫時沒有進行中的專題，看看已結束的。", empty_past: "還沒有已結束的專題。",
+        now: "進行中", soon: "即將開始", open: "進入專題", back: "← 回到深圳活動清單", submit: "提交專題",
+        prompt: "請幫我給「Yat's List 專題」投稿一個大型活動專題。先打開官方頁面核對以下資訊：專題名稱、日期（開始–結束）、城市、官方連結、完整日程連結（議程 / 邊會 / 子活動列表）、主辦方聯絡方式。然後把這些資訊寫成一封郵件發到 event.submit@yatslist.com ，郵件標題以「【专题投稿】」開頭。我要投稿的專題：【在這裡填專題名和官方連結】。發送後告訴我結果。",
+        foot: '想把你的大型活動做成專題？聯繫 Yat：<a href="https://x.com/yatbtc" target="_blank" rel="noopener"><b>X @yatbtc</b></a> · <a href="mailto:yat@yatslist.com">yat@yatslist.com</a>' },
+  en: { h1: "Topics", sub: "Major events on one page: full schedules, side events and directories.", tab_live: "Live & upcoming", tab_past: "Past",
+        count: function (n, l) { return "<b>" + n + "</b>topics" + (l ? '<span class="live">' + l + " live</span>" : ""); },
+        empty_live: "No live topics right now. See the past ones.", empty_past: "No past topics yet.",
+        now: "Live", soon: "Upcoming", open: "Open", back: "← Back to Shenzhen events", submit: "Submit a topic",
+        prompt: "Please submit a major-event topic to Yat's List Topics for me. First open the official pages and check: topic name, dates (start–end), city, official link, full schedule link (agenda / side events / sub-event list) and organizer contact. Then email these details to event.submit@yatslist.com with a subject line starting with \"【专题投稿】\". The topic I want to submit: [topic name and official link here]. Tell me the result after sending.",
+        foot: 'Want your major event as a topic? Reach Yat on <a href="https://x.com/yatbtc" target="_blank" rel="noopener"><b>X @yatbtc</b></a> · <a href="mailto:yat@yatslist.com">yat@yatslist.com</a>' },
+ja:{h1:"特集",sub:"大型イベントを1ページで：全日程、サイドイベント、関連リスト。",tab_live:"開催中・近日開催",tab_past:"終了",count:function (n, l) { return "<b>" + n + "</b>件の特集" + (l ? '<span class="live">開催中 ' + l + " 件</span>" : ""); },empty_live:"現在開催中の特集はありません。終了した特集をご覧ください。",empty_past:"終了した特集はまだありません。",now:"開催中",soon:"近日開催",open:"特集を見る",back:"← 深センのイベント一覧に戻る",submit:"特集を投稿",prompt:"Yat's List の「特集」に大型イベントの特集を投稿してください。まず公式ページを開いて、次の情報を確認してください：特集名、日程（開始〜終了）、都市、公式リンク、全日程のリンク（アジェンダ / サイドイベント / サブイベント一覧）、主催者の連絡先。次に、これらの情報をメールにまとめて event.submit@yatslist.com に送信してください。件名は「【专题投稿】」で始めてください。投稿したい特集：[ここに特集名と公式リンクを記入]。送信後、結果を教えてください。",foot:"あなたの大型イベントを特集にしませんか？Yat までご連絡ください：<a href=\"https://x.com/yatbtc\" target=\"_blank\" rel=\"noopener\"><b>X @yatbtc</b></a> · <a href=\"mailto:yat@yatslist.com\">yat@yatslist.com</a>"},
+ko:{h1:"토픽",sub:"대형 행사를 한 페이지에서 확인하세요: 전체 일정, 사이드 이벤트, 관련 목록까지.",tab_live:"진행 중",tab_past:"종료됨",count:function (n, l) { return "<b>" + n + "</b>개 특집" + (l ? '<span class="live">진행 중 ' + l + "개</span>" : ""); },empty_live:"지금 진행 중인 토픽이 없어요. 종료된 토픽을 둘러보세요.",empty_past:"아직 종료된 토픽이 없어요.",now:"진행 중",soon:"곧 시작",open:"토픽 보기",back:"← 선전 행사 목록으로 돌아가기",submit:"토픽 제출",prompt:"Yat's List 토픽에 대형 행사 토픽을 제출해 주세요. 먼저 공식 페이지를 열어 다음 정보를 확인해 주세요: 토픽 이름, 날짜(시작–종료), 도시, 공식 링크, 전체 일정 링크(아젠다 / 사이드 이벤트 / 하위 행사 목록), 주최 측 연락처. 그런 다음 이 정보를 이메일로 작성해 event.submit@yatslist.com 으로 보내 주세요. 이메일 제목은 \"【专题投稿】\"로 시작해야 합니다. 제출하려는 토픽: [여기에 토픽 이름과 공식 링크를 입력하세요]. 보낸 후 결과를 알려 주세요.",foot:"대형 행사를 토픽으로 만들고 싶으신가요? Yat에게 연락하세요: <a href=\"https://x.com/yatbtc\" target=\"_blank\" rel=\"noopener\"><b>X @yatbtc</b></a> · <a href=\"mailto:yat@yatslist.com\">yat@yatslist.com</a>"},
+hi:{h1:"विषय",sub:"बड़े इवेंट एक पेज पर: पूरा कार्यक्रम, साइड इवेंट और संबंधित सूचियाँ।",tab_live:"जारी और आगामी",tab_past:"समाप्त",count:function (n, l) { return "<b>" + n + "</b> विषय" + (l ? '<span class="live">' + l + " जारी</span>" : ""); },empty_live:"अभी कोई विषय जारी नहीं है। समाप्त विषय देखें।",empty_past:"अभी कोई समाप्त विषय नहीं है।",now:"जारी",soon:"जल्द शुरू",open:"विषय खोलें",back:"← शेन्ज़ेन इवेंट सूची पर वापस",submit:"विषय सबमिट करें",prompt:"कृपया मेरी ओर से Yat's List Topics में एक बड़े इवेंट का विषय सबमिट करें। पहले आधिकारिक पेज खोलकर ये जानकारी जाँचें: विषय का नाम, तारीखें (शुरू–समाप्त), शहर, आधिकारिक लिंक, पूरे कार्यक्रम का लिंक (एजेंडा / साइड इवेंट / उप-इवेंट सूची) और आयोजक से संपर्क। फिर यह जानकारी event.submit@yatslist.com पर ईमेल करें; ईमेल का विषय \"【专题投稿】\" से शुरू होना चाहिए। मैं यह विषय सबमिट करना चाहता हूँ: [यहाँ विषय का नाम और आधिकारिक लिंक लिखें]। भेजने के बाद मुझे नतीजा बताएँ।",foot:"अपने बड़े इवेंट को विषय बनाना चाहते हैं? Yat से संपर्क करें: <a href=\"https://x.com/yatbtc\" target=\"_blank\" rel=\"noopener\"><b>X @yatbtc</b></a> · <a href=\"mailto:yat@yatslist.com\">yat@yatslist.com</a>"},
+ru:{h1:"Темы",sub:"Крупные события на одной странице: полная программа, сайд-ивенты и каталоги.",tab_live:"Идут и скоро",tab_past:"Прошедшие",count:function (n, l) { var a = n % 100, b = n % 10; return "<b>" + n + "</b> " + (a > 10 && a < 20 ? "тем" : b === 1 ? "тема" : b >= 2 && b <= 4 ? "темы" : "тем") + (l ? '<span class="live">идут: ' + l + "</span>" : ""); },empty_live:"Сейчас активных тем нет. Посмотрите прошедшие.",empty_past:"Прошедших тем пока нет.",now:"Идёт",soon:"Скоро",open:"Открыть",back:"← К событиям Шэньчжэня",submit:"Предложить тему",prompt:"Пожалуйста, отправь за меня тему о крупном событии в раздел «Темы» Yat's List. Сначала открой официальные страницы и проверь: название темы, даты (начало–конец), город, официальную ссылку, ссылку на полную программу (повестка / сайд-ивенты / список подсобытий) и контакты организатора. Затем отправь эти данные письмом на event.submit@yatslist.com; тема письма должна начинаться с \"【专题投稿】\". Тема, которую я хочу предложить: [здесь название и официальная ссылка]. После отправки сообщи мне результат.",foot:"Хотите сделать тему о своём крупном событии? Напишите Yat: <a href=\"https://x.com/yatbtc\" target=\"_blank\" rel=\"noopener\"><b>X @yatbtc</b></a> · <a href=\"mailto:yat@yatslist.com\">yat@yatslist.com</a>"}
+};
+
+var lang = window.YL && I18N[YL.lang] ? YL.lang : "zh";
+/* topic text for the current language; ja/ko/hi/ru fall back to en, then zh */
+function pick(o) { return o[lang] || ((lang === "ja" || lang === "ko" || lang === "hi" || lang === "ru") && o.en) || o.zh; }
+var tab = "live";
+/* dates are Shanghai calendar days */
+var today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Shanghai", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+function isLive(t) { return t.end >= today; }
+function md(d) { var m = +d.slice(5, 7), dd = +d.slice(8, 10); return lang === "en" ? ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][m - 1] + " " + dd : lang === "ja" ? m + "月" + dd + "日" : lang === "ko" ? m + "월 " + dd + "일" : lang === "hi" || lang === "ru" ? new Date(Date.UTC(2000, m - 1, dd)).toLocaleDateString(lang === "hi" ? "hi-IN" : "ru-RU", { month: "short", day: "numeric", timeZone: "UTC" }) : m + "." + dd; }
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+
+function row(t) {
+  var L = I18N[lang], state = t.start <= today && t.end >= today ? L.now : (t.start > today ? L.soon : "");
+  return '<div class="ev"><div class="rail"><div class="t1">' + md(t.start) + '</div><div class="t2">' + (t.end !== t.start ? "– " + md(t.end) : "") + "</div></div>" +
+    '<div class="card"><div class="cmain"><h3>' + (state ? '<span class="live">' + state + "</span>" : "") +
+    '<a href="' + t.url + '">' + esc(pick(t.title)) + "</a></h3>" +
+    '<div class="cmeta">' + esc(pick(t.meta)) + "</div>" +
+    '<p class="sum">' + esc(pick(t.desc)) + "</p></div>" +
+    '<div class="cact"><a class="reg" href="' + t.url + '">' + L.open + "</a></div></div></div>";
+}
+
+function render() {
+  var L = I18N[lang];
+  document.documentElement.lang = { zh: "zh-CN", tw: "zh-TW", en: "en", ja: "ja", ko: "ko", hi: "hi", ru: "ru" }[lang];
+  document.querySelectorAll("[data-i18n]").forEach(function (el) { var k = el.getAttribute("data-i18n"); if (typeof L[k] === "string") el.textContent = L[k]; });
+  document.querySelectorAll("[data-i18n-html]").forEach(function (el) { el.innerHTML = L[el.getAttribute("data-i18n-html")]; });
+  var sb = document.getElementById("tp-submit"); if (sb) sb.textContent = L.submit;
+  var live = TOPICS.filter(isLive).sort(function (a, b) { return a.start < b.start ? -1 : 1; });
+  var past = TOPICS.filter(function (t) { return !isLive(t); }).sort(function (a, b) { return a.end < b.end ? 1 : -1; });
+  document.getElementById("tp-cnt").innerHTML = L.count(TOPICS.length, live.length);
+  document.getElementById("n-live").textContent = live.length;
+  document.getElementById("n-past").textContent = past.length;
+  var items = tab === "live" ? live : past;
+  document.getElementById("list").innerHTML = items.length
+    ? '<div class="dlist">' + items.map(row).join("") + "</div>"
+    : '<div class="empty">' + (tab === "live" ? L.empty_live : L.empty_past) + "</div>";
+  ["live", "past"].forEach(function (k) {
+    var b = document.getElementById("tab-" + k);
+    b.classList.toggle("on", tab === k); b.setAttribute("aria-selected", tab === k ? "true" : "false");
+  });
+}
+
+document.getElementById("tab-live").addEventListener("click", function () { tab = "live"; render(); });
+document.getElementById("tab-past").addEventListener("click", function () { tab = "past"; render(); });
+if (window.YL) YL.onLang(function (l) { lang = I18N[l] ? l : "zh"; render(); });
+/* 「提交专题」 modal from /submit-ui.js: Agent prompt tab + email tab (subject 【专题投稿】) */
+window.YL_SUBMIT = { kind: "topic", prompt: function (l) { return (I18N[l] || I18N.zh).prompt; } };
+render();
+</script>
+<script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script>
+<script src="/submit-ui.js?v=6" defer></script>
+</body>
+</html>
