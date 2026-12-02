@@ -45,7 +45,9 @@
       tglist: "TG-список", xlist: "X List", vps: "VPS", nomadlist: "NomadList", btc: "BTC", quant: "Квант", altruists: "The Altruists", remote: "Удалённая работа",
       lang: "Язык", themeLabel: "Тема", theme: { auto: "Авто", light: "Светлая", dark: "Тёмная" } }
   };
-  var MAIN = [["szevents", "/szevents/", "events"], ["hackathons", "/hackathons/", "hack"], ["topics", "/topics/", "topics"], ["talks", "/talks/", "talks"]];
+  var MAIN = [["szevents", "/szevents/", "events"], ["hackathons", "/hackathons/", "hack"], ["topics", "/topics/", "topics"]];
+  /* Talks is hidden from the nav for now (2026-12-02); the /talks/ pages stay online. To show it again, add
+     ["talks", "/talks/", "talks"] back to MAIN. */
   var LISTS = [["tglist", "/tglist/"], ["xlist", "/xlist/"], ["vps", "/vps/"], ["nomadlist", "/nomadlist/"], ["btc", "/btc/"],
     ["quant", "/quant/"], ["altruists", "/altruists/"], ["remote", "/remote/"]];
 
@@ -167,7 +169,7 @@
   function syncLabels() {
     var t = S[LANG];
     Array.prototype.forEach.call(bar.querySelectorAll("[data-yl]"), function (el) { el.textContent = t[el.getAttribute("data-yl")]; });
-    $('a[data-yl="talks"]').href = "/talks/" + (LANG === "zh" ? "" : LANG + "/");
+    var talksLink = $('a[data-yl="talks"]'); if (talksLink) talksLink.href = "/talks/" + (LANG === "zh" ? "" : LANG + "/");
     var lb = $(".yl-label"); if (lb) lb.textContent = labelText();
     sel.value = LANG; sel.setAttribute("aria-label", t.lang);
     syncThemeBtn();

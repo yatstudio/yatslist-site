@@ -26,7 +26,7 @@
 
 <!-- Sticky Topbar -->
 <!-- DO NOT REMOVE: shared topbar (shell.js) + city switch. Edit from latest main; see AGENTS.md -->
-<div id="yl-topbar" data-active="szevents" data-lang-default="tw"><button type="button" class="nav-submit" id="ta-submit" onclick="openModal('post')">提交活动</button></div><script src="/shell.js?v=6"></script>
+<div id="yl-topbar" data-active="szevents" data-lang-default="tw"><button type="button" class="nav-submit" id="ta-submit" onclick="openModal('post')">提交活动</button></div><script src="/shell.js?v=7"></script>
 
 <!-- Human Section (第一屏) -->
 <section class="human-section" id="human-section">
@@ -58,8 +58,8 @@
 <!-- Filter Bar -->
 <div class="bar">
 <div class="scoperow" id="scoperow">
-<button type="button" class="chip on" data-scope="all">全部活动</button>
-<button type="button" class="chip" data-scope="tech">科技活动</button>
+<button type="button" class="chip" data-scope="all">全部活动</button>
+<button type="button" class="chip on" data-scope="tech">科技活动</button>
 <button type="button" class="chip" data-scope="other">其他</button>
 </div>
 <div class="srow">
@@ -786,7 +786,7 @@ let DATA=[];
 const TECHCATS=new Set(["AI","创业","科技","跨境","Web3","加密","黑客松","技术","硬件","在线Space"]);
 /* 18 districts -> 港岛 / 九龙 / 新界 (离岛 counts as 新界, as in the Government's own grouping) */
 const REGION_OF={"中西区":"hki","湾仔区":"hki","东区":"hki","南区":"hki","油尖旺区":"kln","深水埗区":"kln","九龙城区":"kln","黄大仙区":"kln","观塘区":"kln","葵青区":"nt","荃湾区":"nt","屯门区":"nt","元朗区":"nt","北区":"nt","大埔区":"nt","沙田区":"nt","西贡区":"nt","离岛区":"nt"};
-let F={time:"all",date:"",fee:"all",fmt:"all",dist:"all",region:"all",cats:new Set(),scope:"all"};
+let F={time:"all",date:"",fee:"all",fmt:"all",dist:"all",region:"all",cats:new Set(),scope:"tech"};
 let FAVS=new Set();try{FAVS=new Set(JSON.parse(localStorage.getItem("hkFavs")||"[]"))}catch(e){}
 let favOnly=false;
 function saveFavs(){try{localStorage.setItem("hkFavs",JSON.stringify([...FAVS]))}catch(e){}}
@@ -1055,7 +1055,7 @@ if(F.date){F.time="all";document.querySelectorAll("#g-time .chip").forEach(x=>x.
 syncFilterUI();render();measureBar();
 });
 $("#fclear").addEventListener("click",()=>{
-F={time:"all",date:"",fee:"all",fmt:"all",dist:"all",region:"all",cats:new Set(),scope:"all"};
+F={time:"all",date:"",fee:"all",fmt:"all",dist:"all",region:"all",cats:new Set(),scope:"tech"};
 document.querySelectorAll(".seg").forEach(s=>s.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x.dataset.v==="all")));
 const d=$("#fdate");d.value="";d.classList.remove("on");
 renderCats();

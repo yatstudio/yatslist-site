@@ -108,7 +108,7 @@ def build(e):
     return f'''<!doctype html><html lang="zh-HK"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 {dc.head()}<title>{escape(name)} · 香港活動 · Yat's List</title><meta name="description" content="{escape(summary)}"><link rel="canonical" href="{url}">
 <meta property="og:title" content="{escape(name)}"><meta property="og:description" content="{escape(summary)}"><meta property="og:url" content="{url}">
-{alternates(url)}<script type="application/ld+json">{markup}</script></head><body class="ydp-page"><div id="yl-topbar" data-active="szevents" data-lang-default="tw"></div><script src="/shell.js?v=6"></script>
+{alternates(url)}<script type="application/ld+json">{markup}</script></head><body class="ydp-page"><div id="yl-topbar" data-active="szevents" data-lang-default="tw"></div><script src="/shell.js?v=7"></script>
 <main>{article(e,'tw')}</main>{translations}{dc.scripts()}</body></html>\n'''
 
 
