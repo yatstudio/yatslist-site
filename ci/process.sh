@@ -14,7 +14,7 @@ SITE_ROOT=$(cd "$(dirname "$0")/.." && pwd)
 DATA=$(cd "$1" && pwd)
 PUSH=${2:-}
 
-FILES="stats.json events.json events-archive.json hkevents.json hkevents/e hackathons.json hackathons-archive.json hackathons/h talks.json e sitemap.xml hk sz all categories categories.json szevents/index.html hkevents/index.html topics/index.html"
+FILES="stats.json events.json events-archive.json hkevents.json hkevents/e hackathons.json hackathons-archive.json hackathons/h talks.json e sitemap.xml hk sz all categories categories.json szevents/index.html hkevents/index.html topics/index.html notes"
 
 LIST=$(mktemp)
 trap 'rm -f "$LIST"' EXIT
@@ -42,6 +42,8 @@ unoverlay() {
 pipeline() {
   ( cd "$DATA"
     node tools/build_site.mjs
+    # Yat's Notes: Markdown full text, RSS, notes/llms.txt (was notes.yml in the data repo)
+    python3 tools/build_notes.py
     node tools/normalize_city.mjs
     node tools/apply_hk_i18n.mjs
     # ja / ko and hi / ru fields from the committed translation caches (no API calls)

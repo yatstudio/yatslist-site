@@ -106,7 +106,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: echo "${{ needs.build.outputs.key }}" > .deployed
+      # another run may already have saved this key (same data commit, same day); that is fine
       - uses: actions/cache/save@v4
+        continue-on-error: true
         with:
           path: .deployed
           key: ${{ needs.build.outputs.key }}
