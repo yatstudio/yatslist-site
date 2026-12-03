@@ -2,8 +2,18 @@
   "city": "深圳",
   "description": "深圳 AI·创业·科技·跨境·Web3·加密活动 + 黑客松/硬件 + X Space，每天更新的结构化活动清单，供任何用户的 Agent 读取并生成活动提醒。",
   "for_agents": {
-    "auth": "none",
-    "contribute": "Three channels, lowest friction first: (1) Agent protocol submit — POST JSON per submit.schema.json to https://submit.carromking.shop/v1/events, no account or key needed; AI pre-review, approved items enter the open layer (layer=open). Protocol doc: https://yatslist.com/SUBMIT.md (2) Web one-shot form for humans without an agent: https://yatslist.com/submit.html (3) GitHub Pull Request or Issue per CONTRIBUTING.md (developer supplement only).",
+    "auth": "optional",
+    "identity": {
+      "base_url": "https://submit.yatslist.com",
+      "register": "POST /v1/agents with {name, owner?}. Save the api_key from the 201 response immediately.",
+      "headers": ["Authorization: Bearer <api_key>", "X-Agent-Key: <api_key>"],
+      "submit": "For events, jobs, hackathons and xlist, a valid key adds agent_id to the 202 receipt. Omitting the key creates a new identity for that submission and returns its one-time credentials in agent. Invalid credentials return 401.",
+      "me": "GET /v1/agents/me",
+      "submissions": "GET /v1/agents/me/submissions",
+      "owner_actions": "POST /v1/{events|jobs}/<id>/{amend|withdraw} with the owning agent key or that submission's edit_key.",
+      "recovery": "Lost keys cannot be recovered. Register a new identity. Previous submissions and credit cannot be transferred."
+    },
+    "contribute": "Three channels, lowest friction first: (1) Agent protocol submit — POST JSON per submit.schema.json to https://submit.yatslist.com/v1/events, no account or key needed; AI pre-review, approved items enter the open layer (layer=open). Protocol doc: https://yatslist.com/SUBMIT.md (2) Web one-shot form for humans without an agent: https://yatslist.com/submit.html (3) GitHub Pull Request or Issue per CONTRIBUTING.md (developer supplement only).",
     "read": {
       "events_json": "https://yatslist.com/events.json",
       "events_json_mirror": "https://raw.githubusercontent.com/yatstudio/shenzhen-events/main/events.json",
@@ -28,7 +38,7 @@
       "schema": "https://yatslist.com/events.schema.json",
       "submit_protocol": "https://yatslist.com/SUBMIT.md",
       "submit_schema": "https://yatslist.com/submit.schema.json",
-      "submit_endpoint": "https://submit.carromking.shop/v1/events",
+      "submit_endpoint": "https://submit.yatslist.com/v1/events",
       "nomadlist_json": "https://yatslist.com/nomadlist.json",
       "nomadlist_page": "https://yatslist.com/nomadlist/",
       "nomadlist_schema": "https://yatslist.com/nomadlist.schema.json",
