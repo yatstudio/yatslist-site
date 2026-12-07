@@ -25,9 +25,24 @@ THEME_BOOT = ('<script>(function(){try{var t=localStorage.getItem("szTheme")||"a
               'catch(e){document.documentElement.setAttribute("data-theme","dark")}})();</script>')
 
 
+_DETAILS_STRINGS = {
+    'zh': '活动详情',
+    'tw': '活動詳情',
+    'en': 'Event Details',
+    'ja': 'イベント詳細',
+    'ko': '행사 상세',
+    'hi': 'कार्यक्रम विवरण',
+    'ru': 'Подробнее о событии',
+}
+
+
 def _load_strings():
     js = (ROOT / 'detail-panel.js').read_text()
-    return json.loads(js.split('/*S*/', 1)[1].split('/*/S*/', 1)[0])
+    strings = json.loads(js.split('/*S*/', 1)[1].split('/*/S*/', 1)[0])
+    for lang, label in _DETAILS_STRINGS.items():
+        if lang in strings:
+            strings[lang].setdefault('details', label)
+    return strings
 
 
 S = _load_strings()
@@ -169,6 +184,10 @@ def article(v, lang, kind, report_html):
         items = ''.join(f'<li><span class="ydp-at">{escape(a.get("time") or "")}</span><span class="ydp-ai">{escape(a.get("title") or "")}'
                         + (f'<span class="ydp-aw">{escape(a["who"])}</span>' if a.get('who') else '') + '</span></li>' for a in v['agenda'])
         h.append(f'<section class="ydp-sec"><h2>{escape(t("agenda", lang))}</h2><ol class="ydp-agenda">{items}</ol></section>')
+    if kind == 'event':
+        dps = paragraphs(v.get('details'))
+        if dps:
+            h.append(f'<section class="ydp-sec"><h2>{escape(t("details", lang))}</h2>' + ''.join(f'<p>{escape(p)}</p>' for p in dps) + '</section>')
     # primary_attrs: extra attributes on the official-page link (e.g. data-yl-go for the /e/ click beacon)
     acts = [f'<a class="ydp-btn ydp-primary" href="{escape(v["url"])}" target="_blank" rel="noopener"{v.get("primary_attrs") or ""}>{escape(t("reg", lang))}</a>',
             f'<button type="button" class="ydp-btn" data-ydp-act="copy">{escape(t("copy", lang))}</button>']

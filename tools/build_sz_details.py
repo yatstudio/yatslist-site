@@ -37,8 +37,8 @@ CATDISP = dc.load_catdisp('_src/pages/szevents/index.html')
 
 # fields kept in the page's JSON blob (enough to rebuild the page once the event has left the data files)
 FIELDS = ('id', 'title', 'start', 'end', 'venue', 'district', 'city', 'format', 'organizer', 'fee', 'registration_deadline',
-          'deadline_text', 'categories', 'url', 'source', 'summary', 'agenda', 'image')
-I18N_FIELDS = ('title', 'summary', 'venue', 'district', 'organizer', 'fee')
+          'deadline_text', 'categories', 'url', 'source', 'summary', 'agenda', 'details', 'image')
+I18N_FIELDS = ('title', 'summary', 'details', 'venue', 'district', 'organizer', 'fee')
 
 HOME = {'zh': '深圳活动', 'tw': '深圳活動', 'en': 'Shenzhen events', 'ja': '深センのイベント', 'ko': '선전 이벤트',
         'hi': 'शेन्ज़ेन के इवेंट', 'ru': 'События в Шэньчжэне'}
@@ -152,6 +152,7 @@ def content(r, lang):
         'district': dc.localized(r, 'district', lang) if r.get('district') else '', 'city': '' if online else r.get('city') or '',
         'online': online, 'hybrid': r.get('format') == '线上+线下', 'map_url': map_url(r),
         'organizer': dc.localized(r, 'organizer', lang) if r.get('organizer') else '', 'fee': fee_text(r, lang), 'agenda': r.get('agenda') or [],
+        'details': dc.localized(r, 'details', lang),
         'page': page, 'loc': ' '.join(filter(None, (r.get('venue'), r.get('district'), r.get('city')))),
         'back_href': '/szevents/' + ('' if lang == DEFAULT else f'?lang={lang}'), 'back_label': HOME[lang],
         'primary_attrs': ' data-yl-go',
