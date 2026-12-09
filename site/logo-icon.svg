@@ -1,5 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
-  <rect x="8" y="8" width="240" height="240" rx="52" fill="#10151b"/>
-  <text x="42" y="172" font-family="'SF Mono', Consolas, 'Courier New', monospace" font-size="150" font-weight="700" fill="#2ee6a8">&gt;</text>
-  <rect x="138" y="146" width="66" height="20" rx="6" fill="#2ee6a8"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <defs>
+    <linearGradient id="yl-bg" x1="20" y1="16" x2="236" y2="240" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#141c24"/>
+      <stop offset="100%" stop-color="#0b1015"/>
+    </linearGradient>
+    <linearGradient id="yl-mint" x1="48" y1="64" x2="208" y2="192" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#48f5bd"/>
+      <stop offset="100%" stop-color="#18c98f"/>
+    </linearGradient>
+  </defs>
+  <rect x="10" y="10" width="236" height="236" rx="56" fill="url(#yl-bg)" stroke="#2ee6a8" stroke-opacity="0.22" stroke-width="3"/>
+  <path d="M58 80 L106 128 L58 176" stroke="url(#yl-mint)" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="130" y="76" width="68" height="22" rx="11" fill="#e6edf3"/>
+  <rect x="142" y="117" width="44" height="22" rx="11" fill="#8b98a5"/>
+  <rect x="130" y="158" width="68" height="22" rx="11" fill="url(#yl-mint)"/>
 </svg>

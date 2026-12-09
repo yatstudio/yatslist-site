@@ -84,7 +84,8 @@
     P + " [hidden]{display:none!important}",
     P + " .wrap{position:relative;max-width:1200px;margin:0 auto;padding:0 clamp(16px,4vw,24px);display:grid;grid-template-columns:auto 1fr;gap:clamp(24px,4vw,32px);align-items:center}",
     P + " a," + P + " a:hover{text-decoration:none}",
-    P + " .topbar-brand{display:flex;align-items:center;gap:12px}",
+    P + " .topbar-brand{display:flex;align-items:center;gap:10px}",
+    P + " .brandicon{width:clamp(24px,4vw,28px);height:clamp(24px,4vw,28px);flex:none;display:block}",
     P + " .brandmark{font-family:var(--yl-mono);font-weight:700;font-size:clamp(1.05rem,3vw,1.3rem);color:var(--yl-ink);white-space:nowrap;line-height:1.25}",
     P + " .brandmark .cur{color:var(--yl-green)}",
     P + " .topbar-nav{display:flex;gap:clamp(16px,3vw,24px);align-items:center;justify-content:flex-end;flex-wrap:wrap;margin:0;padding:0;overflow:visible;width:auto}",
@@ -141,7 +142,7 @@
   var html =
     "<div class=\"topbar\" id=\"yl-topbar\">" +
     "<div class=\"wrap\">" +
-    "<a class=\"topbar-brand\" href=\"https://yatslist.com/szevents/\" aria-label=\"Yat's List\"><span class=\"brandmark\">&gt; yat's list<span class=\"cur\">_</span></span></a>" +
+    "<a class=\"topbar-brand\" href=\"https://yatslist.com/szevents/\" aria-label=\"Yat's List\"><svg class=\"brandicon\" viewBox=\"0 0 256 256\" fill=\"none\" aria-hidden=\"true\"><rect x=\"10\" y=\"10\" width=\"236\" height=\"236\" rx=\"56\" fill=\"var(--yl-panel)\" stroke=\"var(--yl-green)\" stroke-opacity=\"0.3\" stroke-width=\"10\"/><path d=\"M58 80 L106 128 L58 176\" stroke=\"var(--yl-green)\" stroke-width=\"24\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"130\" y=\"76\" width=\"68\" height=\"22\" rx=\"11\" fill=\"var(--yl-ink)\"/><rect x=\"142\" y=\"117\" width=\"44\" height=\"22\" rx=\"11\" fill=\"var(--yl-ink2)\"/><rect x=\"130\" y=\"158\" width=\"68\" height=\"22\" rx=\"11\" fill=\"var(--yl-green)\"/></svg><span class=\"brandmark\">yat's list<span class=\"cur\">_</span></span></a>" +
     "<button id=\"mnav-btn\" type=\"button\" aria-expanded=\"false\" aria-haspopup=\"true\" data-yl=\"menu\">" + esc(S[LANG].menu) + "</button>" +
     "<div id=\"mnav-panel\"><nav class=\"topbar-nav\">" +
     (cfg.label && SHOW_EXTRAS ? "<a href=\"" + esc(location.pathname) + "\" class=\"nav-on yl-label\" aria-current=\"page\">" + esc(cfg.label) + "</a>" : "") +
