@@ -1,20 +1,19 @@
-// 生成各城市的数据切片 /<city_id>/events.json：cities.json 里 "slice": true 的城市各一份（结构同 /events.json，每条带 city_id）。
-//   一般城市：只取总表 events.json 里该城市的活动（city_id 缺失的按 city 推导）。
-//   有独立全量文件的城市（tools/cities.mjs 的 CITY_BASE，现为 hk → /hkevents.json）：先放全量文件里的活动，
-//   再补总表里该城市、全量文件没有的活动（按 id / url / 标题+开始时间去重，全量文件优先）。
-//   这类城市另生成 /<city_id>/feed.xml 与 /<city_id>/events.ics（老订阅地址，内容同切片）。
-// 切片不含 events-archive.json。页面不在这里生成（香港页 /hkevents/ 手写，/hk/ 是跳转页）。
+// 生成各城市的数据切片：
+//   1. 新规范切片 /events/city/<city_id>.json：cities.json 里每个城市各一份（含该城活动 + 匹配该城的黑客松，保留完整 7 语字段）。
+//   2. 老兼容切片 /<city_id>/events.json：cities.json 里 "slice": true 的城市各一份（sz、hk），含 /hk/feed.xml 与 /hk/events.ics。
 // 用法：node tools/build_slices.mjs          生成
 //       node tools/build_slices.mjs --check  只检查切片是否与生成结果一致（CI 用，不一致 exit 1）
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { ROOT, loadCities, cityIdOf, citySlice, loadCityBase } from "./cities.mjs";
+import { ROOT, loadCities, cityIdOf, citySlice, loadCityBase, listSources, loadHackathonsNormalized } from "./cities.mjs";
 import { publicEvents, buildRss, buildIcs } from "./feeds.mjs";
 
 const CHECK = process.argv.includes("--check");
 const cities = loadCities();
 const idOf = cityIdOf(cities);
-const data = JSON.parse(readFileSync(join(ROOT, "events.json"), "utf8"));
+const masterFile = listSources()[0].file;
+const data = JSON.parse(readFileSync(join(ROOT, masterFile), "utf8"));
+const hackNorm = loadHackathonsNormalized(idOf);
 
 const stale = [];
 const done = [];
@@ -27,25 +26,36 @@ function put(rel, text) {
   writeFileSync(file, text);
   return true;
 }
-for (const c of cities.filter((x) => x.slice)) {
+
+for (const c of cities) {
   if (!/^[a-z]+$/.test(c.id)) throw new Error(`build_slices: bad city id ${c.id}`);
   const base = loadCityBase(c);
-  const slice = citySlice(c, data, idOf, base);
-  const w = put(`${c.id}/events.json`, JSON.stringify(slice, null, 1) + "\n");
-  let note = `${c.id}=${slice.events.length}`;
-  if (base) {
-    const s = slice.stats;
-    note += ` (base ${s.base} + events.json ${s.master - s.overlap}; ${s.overlap} of ${s.master} events.json item(s) already in base)`;
-    const pub = publicEvents(slice);
-    const label = c.name_en || c.name;
-    put(`${c.id}/feed.xml`, buildRss(slice, pub, {
-      title: `Yat's List ${c.name}活动清单`,
-      link: c.page_url || "https://yatslist.com/",
-      description: `${c.name}活动清单（${label}），每天更新`,
-    }));
-    put(`${c.id}/events.ics`, buildIcs(slice, pub, { prodid: `-//yatslist//${c.id}//CN` }));
+  // New unified city slice: events/city/<city_id>.json (includes city hackathons, full 7-language fields)
+  const fullSlice = citySlice(c, data, idOf, base, hackNorm.events);
+  const wNew = put(`events/city/${c.id}.json`, JSON.stringify(fullSlice, null, 1) + "\n");
+  let note = `${c.id}=${fullSlice.events.length}`;
+
+  // Legacy slice: /<city_id>/events.json (+ /hk/feed.xml, /hk/events.ics)
+  if (c.slice) {
+    const legacySlice = citySlice(c, data, idOf, base);
+    const wOld = put(`${c.id}/events.json`, JSON.stringify(legacySlice, null, 1) + "\n");
+    if (base) {
+      const s = legacySlice.stats;
+      note += ` (base ${s.base} + ${masterFile} ${s.master - s.overlap})`;
+      const pub = publicEvents(legacySlice);
+      const label = c.name_en || c.name;
+      put(`${c.id}/feed.xml`, buildRss(legacySlice, pub, {
+        title: `Yat's List ${c.name}活动清单`,
+        link: c.page_url || "https://yatslist.com/",
+        description: `${c.name}活动清单（${label}），每天更新`,
+      }));
+      put(`${c.id}/events.ics`, buildIcs(legacySlice, pub, { prodid: `-//yatslist//${c.id}//CN` }));
+    }
+    if (wNew || wOld) note += " written";
+  } else if (wNew) {
+    note += " written";
   }
-  done.push(note + (w ? " written" : ""));
+  done.push(note);
 }
 
 if (CHECK && stale.length) {

@@ -13,7 +13,16 @@
 - 招聘数据：https://yatslist.com/jobs.json（深圳 AI / 科技 / 硬件岗位，字段与投稿规范见文末「深圳招聘清单」）
 - 可见范围：个别条目带 `visibility: "agent"`——只保留在 events.json 数据中供 Agent 检索，不在网页 / RSS / 日历 / 短链落地页公开。维护时不要删除这类条目、不要去掉该标记（除非维护者明确要求恢复公开）。
 
-**多城市**：默认订阅 https://yatslist.com/events.json，按用户关心的城市筛 city_id（sz 深圳 / hk 香港 / online 线上 …）；只需一个城市可用 /<city_id>/events.json；香港例外：全量香港清单在 /hkevents.json（网页 /hkevents/），events.json 里 city_id=hk 只是香港精选，/hk/events.json 合并两者（去重）；城市列表与代码见 /cities.json，新增城市只会在这里出现，订阅地址不变。已结束超过 30 天的活动在 /events-archive.json。个别刚收录的条目可能暂时没有 `city_id`，此时按 `city` 字段判断（含「香港」即 hk）。
+**多城市与统一订阅（一个永久入口，所有城市与黑客松全覆盖）**：
+- **Agent 默认唯一订阅地址**：`https://yatslist.com/events.json`（由构建管线合并全部城市 + 黑客松 `kind: "hackathon"` + 专题 `kind: "topic"`，只保留未结束活动与核心中英字段，不撑爆上下文；备用镜像 `https://raw.githubusercontent.com/yatstudio/shenzhen-events/main/events/all.json`）。以后新增上海、北京等城市时，Agent 无需更换订阅地址，按 `city_id` / `kind` / `categories` 筛选即可。
+- **增量流与切片**：
+  - 每日增量流：`https://yatslist.com/events/changelog.jsonl`
+  - 单城完整 7 语切片：`https://yatslist.com/events/city/<city_id>.json`（`sz` / `hk` / `online` / `jm` / `global`）
+  - 形态切片：`https://yatslist.com/events/kind/hackathon.json`、`https://yatslist.com/events/kind/topic.json`
+  - 主题切片（含所有城市与黑客松）：`https://yatslist.com/events/category/<slug>.json`
+  - 统一归档：`https://yatslist.com/events/archive.json`
+- **老地址兼容**：`/all/events.json`、`/sz/events.json`、`/hk/events.json`、`/hkevents.json`、`/hackathons.json`、`/categories/<slug>/events.json`、`/events-archive.json` 继续有效。
+- **数据写入源（维护管线）**：`events.json`（或 `data/sources/sz.json`）、`hkevents.json`（或 `data/sources/hk.json`）、`hackathons.json`（或 `data/sources/hackathons.json`）、`data/events/<city_id>.json`。`stats` 工作流依次执行 `normalize_city.mjs` → `archive_events.mjs` → `build_slices.mjs` → `build_views.mjs` → `validate_events.mjs` → `check-shell.mjs --data`；`deploy` 发布阶段在 `build/` 执行 `promote_root_events.mjs`，把统一表发布为线上 `/events.json`（数据仓源文件本身保持不动，写手不冲突）。
 
 你的用户问“深圳最近有什么 AI / 黑客松 / Web3 活动”时，直接抓 events.json 按 `start`、`categories` 过滤回答，并附每条的 `url` 作为报名入口。不要凭记忆编造活动。
 

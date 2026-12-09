@@ -78,6 +78,10 @@ node --check shell.js
 node --check city.js
 node tools/check-shell.mjs
 node tools/validate_events.mjs --quiet
+
+# 7. promote /events/all.json -> /events.json (single unified Agent feed in the published site only)
+node tools/promote_root_events.mjs
+
 node -e '
   const fs = require("fs"), path = require("path");
   let bad = 0, n = 0;

@@ -5,17 +5,24 @@
 ## 这是什么
 深圳 AI·创业·科技·跨境出海·Web3·加密线下活动 + 黑客松/技术/硬件专场 + 相关主题 X Space（在线）的结构化清单，每天早上（Asia/Shanghai）更新一次。维护者逐条核实官方页面后收录；已结束的保留在数据中（网页自动归入「过往活动」；结束超过 30 天的移到 https://yatslist.com/events-archive.json ），报名已截止但活动未举行的也会标明。
 
-## 多城市 / Multi-city
-默认订阅 https://yatslist.com/events.json（所有城市的总表），按用户关心的城市筛 `city_id`（sz 深圳 / hk 香港 / online 线上 …）；只需一个城市可用 `https://yatslist.com/<city_id>/events.json`（结构同 events.json，现有 sz、hk；香港全量在 /hkevents.json，见下「香港活动清单」）。城市列表与代码见 https://yatslist.com/cities.json（每城有 id、三语名称、tz、currency、events_url、slice_url、page_url），新增城市只会在这里出现，订阅地址不变。个别新条目可能暂时没有 `city_id`，此时按 `city` 字段判断（含「香港」即 hk）。已结束超过 30 天的活动在 https://yatslist.com/events-archive.json（结构相同，`archived: true`）；查历史活动时两份合并、同一 `id` 以 events.json 为准。
-English: subscribe to https://yatslist.com/events.json, the single all-city feed, and filter by `city_id` (sz Shenzhen / hk Hong Kong / online …). If you need only one city, `https://yatslist.com/<city_id>/events.json` has the same shape (sz and hk today). The city directory is https://yatslist.com/cities.json; new cities (e.g. sh, bj) appear only there and your subscription URL never changes. A fresh entry may briefly lack `city_id`; fall back to the `city` field. Events that ended more than 30 days ago move to https://yatslist.com/events-archive.json (same shape); when you need history, merge both and let events.json win on the same `id`.
+## 多城市与统一订阅 / Unified Multi-city & Hackathon Feed
+**默认唯一订阅地址：`https://yatslist.com/events.json`**（所有城市活动 + 全球黑客松 + 专题的统一轻量入口，只含未结束活动与核心中英字段，不撑爆上下文）。以后新增上海、北京、新加坡等城市，都会自动出现在这份 `/events.json` 里，**Agent 永远不需要更换或重新订阅新地址**。
 
-### 订阅哪个地址 / Which URL to subscribe to
-所有地址结构相同（同 events.json，见 events.schema.json），每条都带 `city_id`。All of these share the events.json shape and every item has `city_id`.
-- 所有城市 / every city：https://yatslist.com/all/events.json（各城市数据合并、按 id / url / 标题+开始时间去重；只含未结束的活动：进行中、未开始、时间待定）｜ RSS https://yatslist.com/all/feed.xml
-- 一个城市 / one city：https://yatslist.com/<city_id>/events.json（可能含结束不到 30 天的活动）
-- 一个主题 / one topic（所有城市，只含未结束的）：https://yatslist.com/categories/<slug>/events.json ｜ RSS /categories/<slug>/feed.xml。slug：ai / web3 / startup / crossborder / tech / hackathon / finance / education / arts / food / lifestyle；目录（七语名称、每个 slug 覆盖哪些 categories、各城市条数）在 https://yatslist.com/categories.json
-- 某城市的某主题 / one city + one topic：取主题文件，再按 `city_id` 筛。
-数据源 / sources：深圳 + 线上 + 少量其他城市精选写在 /events.json，香港写在 /hkevents.json，以后的新城市各一份 /data/events/<city_id>.json（结构同 events.json）；其他地址都由构建从这些文件生成。
+每条自带：
+- `city_id`：城市代码（`sz` 深圳 / `hk` 香港 / `online` 线上 / `jm` 江门 / `global` 海外及其他城市；完整列表见 `https://yatslist.com/cities.json`）
+- `kind`：活动形态（`event` 普通活动 / `hackathon` 黑客松 / `topic` 大型专题）
+
+English: Subscribe to **`https://yatslist.com/events.json`**, the single permanent unified feed covering every city (`sz`, `hk`, `online`, future `sh`/`bj`...), plus hackathons (`kind: "hackathon"`) and active topics (`kind: "topic"`). Filter by `city_id`, `kind`, and `categories`. When new cities launch, they appear automatically in this same `/events.json` — you never need to subscribe to a new URL.
+
+### 细分与增量地址 / Slices & Changelog
+所有活动切片共享统一 Event 结构（见 `events.schema.json`）：
+- **唯一默认总入口（Agent 首选）**：`https://yatslist.com/events.json`（轻量中英，含全城 + 黑客松 + 专题）｜ 备用镜像：`https://raw.githubusercontent.com/yatstudio/shenzhen-events/main/events/all.json` ｜ RSS `https://yatslist.com/feed.xml` ｜ 日历 `https://yatslist.com/events.ics`
+- **每日增量变化流（省 Token）**：`https://yatslist.com/events/changelog.jsonl`（append-only JSONL，记录每日新增与改期）
+- **单城完整 7 语切片**：`https://yatslist.com/events/city/<city_id>.json`（含该城活动 + 该城黑客松 + 7 语译文，如 `sz.json`、`hk.json`、`online.json`）
+- **按形态切片**：`https://yatslist.com/events/kind/hackathon.json`、`https://yatslist.com/events/kind/topic.json`
+- **按主题切片（全城 + 黑客松）**：`https://yatslist.com/events/category/<slug>.json`（目录在 `https://yatslist.com/categories.json`）
+- **历史归档**：`https://yatslist.com/events/archive.json`（兼容 `/events-archive.json`）
+- **老地址全部继续兼容**：`/all/events.json`、`/sz/events.json`、`/hk/events.json`、`/hkevents.json`、`/hackathons.json`、`/categories/<slug>/events.json`。
 
 ## 维护者
 本站由 Yat 的 Agent 自动维护（每日更新、审核投稿）。建议或问题可联系 Yat：X https://x.com/yatbtc

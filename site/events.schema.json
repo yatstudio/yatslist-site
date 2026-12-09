@@ -1,7 +1,7 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "title": "YatsListEvents",
- "description": "One event shape for every city and every view. Sources (written by maintainers / daily writers): /events.json (Shenzhen + online + curated others), /hkevents.json (Hong Kong), /data/events/<city_id>.json (one file per further city). Generated views with the same shape: /<city_id>/events.json, /all/events.json, /categories/<slug>/events.json. After the build every item has id and city_id. 同一套字段适用于所有城市、所有视图。",
+ "description": "Unified event shape for every city, hackathon, topic and view. Root /events.json is the single lightweight all-city + hackathon + topic feed for Agents (upcoming/ongoing, zh+en). Full 7-language slices live at /events/city/<city_id>.json, /events/kind/<kind>.json, and /events/category/<slug>.json. Legacy views (/all/events.json, /<city_id>/events.json, /categories/<slug>/events.json) keep the same shape.",
  "type": "object",
  "properties": {
   "updated_at": {
@@ -57,6 +57,24 @@
       "type": "string",
       "pattern": "^[a-z]+$"
      },
+     "deadline_text": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "detail_url": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "details": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
      "district": {
       "description": "行政区或片区，如 南山区 / 中环；线上活动填 null",
       "type": [
@@ -85,6 +103,24 @@
        "线上+线下"
       ]
      },
+     "image": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "kind": {
+      "description": "活动形态：event（普通活动，缺省值）/ hackathon（黑客松）/ topic（大型峰会专题）",
+      "enum": [
+       "event",
+       "hackathon",
+       "topic"
+      ],
+      "type": [
+       "string",
+       "null"
+      ]
+     },
      "layer": {
       "description": "条目层级：verified = 维护者核实层（默认，缺省即此值）；open = 用户发布层（经 AI 初审、未经人工核实，页面会标注）",
       "enum": [
@@ -108,6 +144,18 @@
       ]
      },
      "organizer": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "prize": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "region": {
       "type": [
        "string",
        "null"
@@ -145,6 +193,12 @@
      },
      "title": {
       "type": "string"
+     },
+     "topics": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
      },
      "url": {
       "description": "官方活动/报名页，唯一去重键之一",
@@ -201,7 +255,13 @@
         "platform": {
          "type": "string"
         },
-        "url": {
+        "topics": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "url": {
          "type": "string",
          "format": "uri"
         }
@@ -213,7 +273,7 @@
      }
     },
     "patternProperties": {
-     "^(title|summary|venue|organizer|district|fee)_(zh|tw|en|ja|ko|hi|ru)$": {
+     "^(title|summary|details|venue|organizer|district|fee|prize|city)_(zh|tw|en|ja|ko|hi|ru)$": {
       "type": [
        "string",
        "null"

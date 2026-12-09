@@ -192,16 +192,16 @@
 <h3>📡 接口清单（给 Agent）</h3>
 <div class="endpoint-list">
 <div class="endpoint-item">
-<span class="endpoint-name">hkevents.json</span>
-<span class="endpoint-url">https://yatslist.com/hkevents.json</span>
-<button class="btn-copy" onclick="navigator.clipboard&&navigator.clipboard.writeText('https://yatslist.com/hkevents.json').then(()=>{this.textContent=tr('copiedShort');setTimeout(()=>this.textContent=tr('copy'),1200)})">复制</button>
-<span class="endpoint-desc">香港活动数据（JSON）</span>
-</div>
-<div class="endpoint-item">
 <span class="endpoint-name">events.json</span>
 <span class="endpoint-url">https://yatslist.com/events.json</span>
 <button class="btn-copy" onclick="navigator.clipboard&&navigator.clipboard.writeText('https://yatslist.com/events.json').then(()=>{this.textContent=tr('copiedShort');setTimeout(()=>this.textContent=tr('copy'),1200)})">复制</button>
-<span class="endpoint-desc">深圳活动数据（JSON）</span>
+<span class="endpoint-desc">统一活动总表（全城市+黑客松，JSON）</span>
+</div>
+<div class="endpoint-item">
+<span class="endpoint-name">events/city/hk.json</span>
+<span class="endpoint-url">https://yatslist.com/events/city/hk.json</span>
+<button class="btn-copy" onclick="navigator.clipboard&&navigator.clipboard.writeText('https://yatslist.com/events/city/hk.json').then(()=>{this.textContent=tr('copiedShort');setTimeout(()=>this.textContent=tr('copy'),1200)})">复制</button>
+<span class="endpoint-desc">香港完整切片（含 7 语，兼容 /hkevents.json）</span>
 </div>
 <div class="endpoint-item">
 <span class="endpoint-name">llms.txt</span>
@@ -292,7 +292,7 @@ termPrompt:"$ subscribe: yat's list · 香港活动清单",evListed:"场活动�
 tbTitle:"🤖 订阅话术（给 Agent）",
 tbSum:'豆包工作、WorkBuddy、Codex、Claude Code 等主流 Agent 都可以订阅。下方是<b>通用版</b>话术（任何能联网的 Agent 都适用）：',
 tbAll:"其他 Agent 版本（豆包 / WorkBuddy / Codex）",
-epDescs:["香港活动数据（JSON）","深圳活动数据（JSON）","给 AI 的站点说明"],
+epDescs:["统一活动总表（全城市+黑客松）","香港完整切片（含 7 语）","给 AI 的站点说明"],
 
 chipGeneric:"通用版",chipDoubao:"🫘 豆包工作",chipWorkbuddy:"💼 WorkBuddy",chipCodex:"🧑‍💻 Codex",
 copyPrompt:"复制这段话",copy:"复制",copied:"已复制 ✓",copiedShort:"已复制",copiedGo:"已复制 ✓ 去粘贴给你的 Agent",
@@ -335,7 +335,7 @@ termPrompt:"$ subscribe: yat's list · 香港活動清單",evListed:"場活動�
 tbTitle:"🤖 訂閱話術（給 Agent）",
 tbSum:'豆包工作、WorkBuddy、Codex、Claude Code 等主流 Agent 都可以訂閱。下方是<b>通用版</b>話術（任何能聯網的 Agent 都適用）：',
 tbAll:"其他 Agent 版本（豆包 / WorkBuddy / Codex）",
-epDescs:["香港活動數據（JSON）","深圳活動數據（JSON）","給 AI 的站點說明"],
+epDescs:["統一活動總表（全城市+黑客松）","香港完整切片（含 7 語）","給 AI 的站點說明"],
 
 chipGeneric:"通用版",chipDoubao:"🫘 豆包工作",chipWorkbuddy:"💼 WorkBuddy",chipCodex:"🧑‍💻 Codex",
 copyPrompt:"複製這段話",copy:"複製",copied:"已複製 ✓",copiedShort:"已複製",copiedGo:"已複製 ✓ 去粘貼給你的 Agent",
@@ -378,7 +378,7 @@ termPrompt:"$ subscribe: yat's list · Hong Kong events",evListed:"events listed
 tbTitle:"🤖 Subscription prompt (for your Agent)",
 tbSum:'Doubao Workspace, WorkBuddy, Codex, Claude Code and other mainstream Agents can all subscribe. Below is the <b>generic version</b> (works with any Agent that can access the web):',
 tbAll:"Other Agent versions (Doubao / WorkBuddy / Codex)",
-epDescs:["Hong Kong event data (JSON)","Shenzhen event data (JSON)","Site guide for AI"],
+epDescs:["Unified feed (all cities + hackathons)","Hong Kong 7-language slice","Site guide for AI"],
 
 chipGeneric:"Generic",chipDoubao:"🫘 Doubao",chipWorkbuddy:"💼 WorkBuddy",chipCodex:"🧑‍💻 Codex",
 copyPrompt:"Copy this prompt",copy:"Copy",copied:"Copied ✓",copiedShort:"Copied",copiedGo:"Copied ✓ — now paste it to your Agent",
@@ -1068,8 +1068,8 @@ measureBar();
 });
 $("#q").addEventListener("input",()=>{render();measureBar()});
 applyLang();
-fetch("/hkevents.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{
-DATA=j.events||[];
+fetch("/events/city/hk.json",{cache:"no-store"}).then(r=>r.ok?r.json():fetch("/hkevents.json",{cache:"no-store"}).then(x=>x.json())).then(j=>{
+DATA=(j.events||[]).filter(e=>e&&e.kind!=="hackathon");
 window._updRaw=j.updated_at||null;fmtUpd();
 renderDist();render();measureBar();setTimeout(measureBar,400);
 if(window.YLDetail)YLDetail.dataReady();
