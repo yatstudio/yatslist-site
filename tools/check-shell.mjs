@@ -17,6 +17,7 @@ const PAGES = [
   "hkevents/index.html",
   "hackathons/index.html",
   "topics/index.html",
+  "makerfaire/index.html",
   "chtf/index.html",
   "tglist/index.html",
   "mushenzhen/index.html",
