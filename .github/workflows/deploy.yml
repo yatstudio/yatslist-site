@@ -32,11 +32,17 @@ jobs:
     outputs:
       run: ${{ steps.decide.outputs.run }}
     steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ env.DATA_REPO }}
+          ref: main
+          path: data-repo
+          ssh-key: ${{ secrets.DATA_DEPLOY_KEY }}
+          fetch-depth: 1
       - id: head
         name: Data repo HEAD
         run: |
-          sha=$(git ls-remote "https://github.com/$DATA_REPO.git" refs/heads/main | cut -f1)
-          [ -n "$sha" ] || { echo "::error::could not read $DATA_REPO main"; exit 1; }
+          sha=$(git -C data-repo rev-parse HEAD)
           echo "key=deployed-$sha-${GITHUB_SHA}-$(TZ=Asia/Shanghai date +%F)" >> "$GITHUB_OUTPUT"
           echo "data repo main: $sha"
       - id: seen
