@@ -4,8 +4,8 @@
      window.YL_SUBMIT = { kind: "event" | "hackathon" | "talk" | "topic", city: "sz" | "hk", prompt: function (lang) { return "…"; } };
    API: YLSubmit.open() / YLSubmit.close() — the 「提交活动 / 提交黑客松 / 提交谈话 / 提交专题」 modal (Agent tab + email tab).
         Kinds event / hackathon / topic also get a second 「网页填写」 tab: a form that POSTs to https://submit.yatslist.com
-        (/v1/events, /v1/hackathons; topics go to /v1/events with event.kind = "topic"), channel "web". The success view shows
-        id + edit_key once; with 「保存在这个浏览器」 ticked it appends {id, edit_key, title, kind, ts} to localStorage "yl_submissions".
+        (/v1/web/events, /v1/web/hackathons; topics go to /v1/web/events with event.kind = "topic"), channel "web". The success view shows
+        id + edit_token once, in memory only.
         Talks stay Agent / email only (no talk endpoint on the server).
         YLSubmit.copy(text, button) — copy with 「复制 → 已复制」 feedback on the button.
    It also upgrades the page's own subscribe modal (#ovl): mobile bottom sheet, body scroll lock, back button closes it,
@@ -51,13 +51,11 @@
       format: "形式", fmtOnline: "线上", fmtOffline: "线下", fmtHybrid: "线上+线下", hcity: "举办城市", hcityPh: "如 深圳 / San Francisco",
       prize: "奖金（选填）", prizePh: "如 总奖金 $10,000", schedule: "完整日程链接（选填）", schedulePh: "议程 / 边会 / 子活动列表的页面",
       email: "联系邮箱（选填）", emailNote: "只用于就这条投稿联系你，不会公开。",
-      save: "把编号和 edit_key 保存在这个浏览器", saveNote: "保存在本机（localStorage），以后修改或撤回时用得上。公用电脑请取消勾选。",
       send: "提交", sending: "提交中…",
       e: { required: "请填写这一项", url: "请填 http:// 或 https:// 开头的链接", email: "邮箱格式不对", endBefore: "结束要晚于开始", fix: "请先修改标红的项" },
       err: { rate: "提交太频繁了（每小时最多 10 次）。请过一会儿再试，或改用邮件提交。", net: "网络出错，没有提交成功。请稍后再试，或改用邮件提交。", server: "提交失败（{code}）。请稍后再试，或改用邮件提交。", toMail: "改用邮件提交" },
-      ok: { title: "✅ 已收到，等待审核", note: "维护者会打开官方页面核实后收录，一般次日能查到结果。", id: "投稿编号", status: "查看处理进度 ↗", key: "edit_key（修改 / 撤回凭证）",
-        warn: "⚠️ edit_key 只显示这一次。服务器只保存它的哈希，遗失后谁都找不回；没有它就不能修改或撤回这条投稿。请现在复制，和投稿编号一起存好。",
-        saved: "已把编号和 edit_key 保存在这个浏览器。", notSaved: "没有保存到浏览器，请自己存好 edit_key。", again: "再提交一条" } },
+      ok: { title: "✅ 已收到，等待审核", note: "维护者会打开官方页面核实后收录，一般次日能查到结果。", id: "投稿编号", status: "查看处理进度 ↗", key: "edit_token（修改 / 撤回凭证）",
+        warn: "凭证只显示一次，限本稿修改或撤回。24 小时后或审核结案时失效，以较早者为准。浏览器不会保存。", again: "再提交一条" } },
     tw: { tab: "網頁填寫", lead: "直接在這裡填寫提交，不用註冊。帶 * 的為必填。",
       title_event: "活動名稱", title_hackathon: "黑客松名稱", title_topic: "專題名稱",
       start: "開始時間", end: "結束時間（選填）", startDate: "開始日期", endDate: "結束日期（選填）", tz: "按{city}當地時間（{tz}）填寫",
@@ -66,13 +64,11 @@
       format: "形式", fmtOnline: "線上", fmtOffline: "線下", fmtHybrid: "線上+線下", hcity: "舉辦城市", hcityPh: "如 香港 / San Francisco",
       prize: "獎金（選填）", prizePh: "如 總獎金 $10,000", schedule: "完整日程連結（選填）", schedulePh: "議程 / 邊會 / 子活動列表的頁面",
       email: "聯絡信箱（選填）", emailNote: "只用於就這條投稿聯絡你，不會公開。",
-      save: "把編號和 edit_key 儲存在這個瀏覽器", saveNote: "儲存在本機（localStorage），日後修改或撤回時用得上。公用電腦請取消勾選。",
       send: "提交", sending: "提交中…",
       e: { required: "請填寫這一項", url: "請填 http:// 或 https:// 開頭的連結", email: "信箱格式不對", endBefore: "結束要晚於開始", fix: "請先修改標紅的項目" },
       err: { rate: "提交太頻繁了（每小時最多 10 次）。請過一會兒再試，或改用電郵提交。", net: "網路出錯，沒有提交成功。請稍後再試，或改用電郵提交。", server: "提交失敗（{code}）。請稍後再試，或改用電郵提交。", toMail: "改用電郵提交" },
-      ok: { title: "✅ 已收到，等待審核", note: "維護者會打開官方頁面核實後收錄，一般隔天能查到結果。", id: "投稿編號", status: "查看處理進度 ↗", key: "edit_key（修改 / 撤回憑證）",
-        warn: "⚠️ edit_key 只顯示這一次。伺服器只保存它的雜湊，遺失後誰都找不回；沒有它就不能修改或撤回這條投稿。請現在複製，和投稿編號一起存好。",
-        saved: "已把編號和 edit_key 儲存在這個瀏覽器。", notSaved: "沒有儲存到瀏覽器，請自己存好 edit_key。", again: "再提交一條" } },
+      ok: { title: "✅ 已收到，等待審核", note: "維護者會打開官方頁面核實後收錄，一般隔天能查到結果。", id: "投稿編號", status: "查看處理進度 ↗", key: "edit_token（修改 / 撤回憑證）",
+        warn: "憑證只顯示一次，限本稿修改或撤回。24 小時後或審核結案時失效，以較早者為準。瀏覽器不會儲存。", again: "再提交一條" } },
     en: { tab: "Web form", lead: "Fill this in and submit. No account needed. Fields marked * are required.",
       title_event: "Event name", title_hackathon: "Hackathon name", title_topic: "Topic name",
       start: "Starts", end: "Ends (optional)", startDate: "Start date", endDate: "End date (optional)", tz: "Local time in {city} ({tz})",
@@ -81,13 +77,11 @@
       format: "Format", fmtOnline: "Online", fmtOffline: "In person", fmtHybrid: "Hybrid", hcity: "City", hcityPh: "e.g. Shenzhen / San Francisco",
       prize: "Prize (optional)", prizePh: "e.g. $10,000 in prizes", schedule: "Full schedule link (optional)", schedulePh: "Agenda / side events / sub-event list",
       email: "Contact email (optional)", emailNote: "Only used to contact you about this submission. Never published.",
-      save: "Save the ID and edit_key in this browser", saveNote: "Stored on this device (localStorage) so you can edit or withdraw later. Untick on a shared computer.",
       send: "Submit", sending: "Submitting…",
       e: { required: "This field is required", url: "Use a link starting with http:// or https://", email: "That email address doesn't look right", endBefore: "The end must be after the start", fix: "Fix the fields marked in red first" },
       err: { rate: "Too many submissions (limit: 10 per hour). Try again later, or submit by email.", net: "Network error, nothing was sent. Try again later, or submit by email.", server: "Submission failed ({code}). Try again later, or submit by email.", toMail: "Submit by email instead" },
-      ok: { title: "✅ Received, waiting for review", note: "We check the official page before listing it. Results are usually ready the next day.", id: "Submission ID", status: "Check status ↗", key: "edit_key (needed to edit or withdraw)",
-        warn: "⚠️ The edit_key is shown only once. The server stores only a hash of it, so nobody can recover it. Without it you can't edit or withdraw this submission. Copy it now and keep it with the submission ID.",
-        saved: "The ID and edit_key are saved in this browser.", notSaved: "Not saved in this browser. Keep the edit_key somewhere safe.", again: "Submit another" } },
+      ok: { title: "✅ Received, waiting for review", note: "We check the official page before listing it. Results are usually ready the next day.", id: "Submission ID", status: "Check status ↗", key: "edit_token (needed to edit or withdraw)",
+        warn: "Shown once for editing or withdrawing this submission. Expires after 24 hours or when review ends, whichever comes first. This browser won’t save it.", again: "Submit another" } },
     ja: { tab: "Webフォーム", lead: "ここに入力して送信できます。登録は不要です。* は必須です。",
       title_event: "イベント名", title_hackathon: "ハッカソン名", title_topic: "特集名",
       start: "開始日時", end: "終了日時（任意）", startDate: "開始日", endDate: "終了日（任意）", tz: "{city}の現地時間（{tz}）で入力",
@@ -96,13 +90,11 @@
       format: "形式", fmtOnline: "オンライン", fmtOffline: "オフライン", fmtHybrid: "オンライン+オフライン", hcity: "開催都市", hcityPh: "例：深セン / San Francisco",
       prize: "賞金（任意）", prizePh: "例：賞金総額 $10,000", schedule: "全日程のリンク（任意）", schedulePh: "アジェンダ / サイドイベント / サブイベント一覧",
       email: "連絡先メール（任意）", emailNote: "この投稿について連絡するためだけに使い、公開しません。",
-      save: "投稿番号と edit_key をこのブラウザに保存", saveNote: "この端末（localStorage）に保存され、あとで修正・取り下げに使えます。共用パソコンではチェックを外してください。",
       send: "送信", sending: "送信中…",
       e: { required: "入力してください", url: "http:// または https:// で始まるリンクを入力してください", email: "メールアドレスの形式が正しくありません", endBefore: "終了は開始より後にしてください", fix: "赤い項目を先に修正してください" },
       err: { rate: "送信回数が多すぎます（1時間に最大10回）。しばらくしてから再度お試しいただくか、メールで送信してください。", net: "ネットワークエラーで送信できませんでした。しばらくしてから再度お試しいただくか、メールで送信してください。", server: "送信に失敗しました（{code}）。しばらくしてから再度お試しいただくか、メールで送信してください。", toMail: "メールで送信する" },
-      ok: { title: "✅ 受け付けました（審査待ち）", note: "公式ページを確認したうえで掲載します。結果は通常翌日にわかります。", id: "投稿番号", status: "進捗を確認 ↗", key: "edit_key（修正・取り下げ用）",
-        warn: "⚠️ edit_key は今回だけ表示されます。サーバーはハッシュしか保存しないため、失くすと誰にも復元できません。これがないと投稿の修正も取り下げもできません。今すぐコピーして、投稿番号と一緒に保管してください。",
-        saved: "投稿番号と edit_key をこのブラウザに保存しました。", notSaved: "ブラウザには保存していません。edit_key はご自身で保管してください。", again: "もう1件投稿" } },
+      ok: { title: "✅ 受け付けました（審査待ち）", note: "公式ページを確認したうえで掲載します。結果は通常翌日にわかります。", id: "投稿番号", status: "進捗を確認 ↗", key: "edit_token（修正・取り下げ用）",
+        warn: "この投稿の修正・取り下げ専用です。表示は一度のみで、24 時間後または審査終了時の早い方に失効します。ブラウザには保存されません。", again: "もう1件投稿" } },
     ko: { tab: "웹 양식", lead: "여기에 입력해 바로 제출하세요. 가입은 필요 없어요. * 표시는 필수 항목이에요.",
       title_event: "이벤트 이름", title_hackathon: "해커톤 이름", title_topic: "주제 이름",
       start: "시작 일시", end: "종료 일시(선택)", startDate: "시작일", endDate: "종료일(선택)", tz: "{city} 현지 시간({tz}) 기준",
@@ -111,13 +103,11 @@
       format: "형식", fmtOnline: "온라인", fmtOffline: "오프라인", fmtHybrid: "온라인+오프라인", hcity: "개최 도시", hcityPh: "예: 선전 / San Francisco",
       prize: "상금(선택)", prizePh: "예: 총상금 $10,000", schedule: "전체 일정 링크(선택)", schedulePh: "아젠다 / 사이드 이벤트 / 하위 행사 목록 페이지",
       email: "연락 이메일(선택)", emailNote: "이 제출 건으로 연락할 때만 쓰고, 공개하지 않아요.",
-      save: "제출 번호와 edit_key를 이 브라우저에 저장", saveNote: "이 기기(localStorage)에 저장되어 나중에 수정·철회할 때 쓸 수 있어요. 공용 컴퓨터라면 체크를 해제하세요.",
       send: "제출", sending: "제출 중…",
       e: { required: "이 항목을 입력해 주세요", url: "http:// 또는 https://로 시작하는 링크를 입력해 주세요", email: "이메일 형식이 올바르지 않아요", endBefore: "종료는 시작보다 늦어야 해요", fix: "빨간색으로 표시된 항목을 먼저 고쳐 주세요" },
       err: { rate: "제출이 너무 많아요(시간당 최대 10회). 잠시 후 다시 시도하거나 이메일로 제출해 주세요.", net: "네트워크 오류로 제출되지 않았어요. 잠시 후 다시 시도하거나 이메일로 제출해 주세요.", server: "제출에 실패했어요({code}). 잠시 후 다시 시도하거나 이메일로 제출해 주세요.", toMail: "이메일로 제출하기" },
-      ok: { title: "✅ 접수됐어요(검토 대기)", note: "공식 페이지를 확인한 뒤 등록해요. 결과는 보통 다음 날 확인할 수 있어요.", id: "제출 번호", status: "진행 상황 보기 ↗", key: "edit_key(수정·철회용)",
-        warn: "⚠️ edit_key는 이번 한 번만 표시돼요. 서버는 해시만 저장하므로 잃어버리면 누구도 복구할 수 없고, 없으면 이 제출을 수정하거나 철회할 수 없어요. 지금 복사해서 제출 번호와 함께 보관하세요.",
-        saved: "제출 번호와 edit_key를 이 브라우저에 저장했어요.", notSaved: "브라우저에 저장하지 않았어요. edit_key를 직접 보관하세요.", again: "하나 더 제출" } },
+      ok: { title: "✅ 접수됐어요(검토 대기)", note: "공식 페이지를 확인한 뒤 등록해요. 결과는 보통 다음 날 확인할 수 있어요.", id: "제출 번호", status: "진행 상황 보기 ↗", key: "edit_token(수정·철회용)",
+        warn: "이 제출을 수정하거나 철회할 때만 쓰며 한 번만 표시됩니다. 24시간 후 또는 심사 종료 시 먼저 만료됩니다. 브라우저에 저장되지 않습니다.", again: "하나 더 제출" } },
     hi: { tab: "वेब फ़ॉर्म", lead: "यहीं भरकर सबमिट करें। अकाउंट की ज़रूरत नहीं। * वाले फ़ील्ड ज़रूरी हैं।",
       title_event: "इवेंट का नाम", title_hackathon: "हैकाथॉन का नाम", title_topic: "विषय का नाम",
       start: "शुरू", end: "समाप्त (वैकल्पिक)", startDate: "शुरू होने की तारीख", endDate: "समाप्ति की तारीख (वैकल्पिक)", tz: "{city} के स्थानीय समय ({tz}) में भरें",
@@ -126,13 +116,11 @@
       format: "प्रारूप", fmtOnline: "ऑनलाइन", fmtOffline: "ऑफ़लाइन", fmtHybrid: "हाइब्रिड", hcity: "शहर", hcityPh: "जैसे Shenzhen / San Francisco",
       prize: "इनाम (वैकल्पिक)", prizePh: "जैसे कुल इनाम $10,000", schedule: "पूरे कार्यक्रम का लिंक (वैकल्पिक)", schedulePh: "एजेंडा / साइड इवेंट / उप-इवेंट की सूची",
       email: "संपर्क ईमेल (वैकल्पिक)", emailNote: "सिर्फ़ इस सबमिशन के बारे में आपसे संपर्क के लिए। कभी सार्वजनिक नहीं होगा।",
-      save: "ID और edit_key इस ब्राउज़र में सेव करें", saveNote: "इस डिवाइस (localStorage) में सेव होगा, ताकि बाद में बदल या वापस ले सकें। साझा कंप्यूटर पर टिक हटा दें।",
       send: "सबमिट करें", sending: "सबमिट हो रहा है…",
       e: { required: "यह फ़ील्ड ज़रूरी है", url: "http:// या https:// से शुरू होने वाला लिंक डालें", email: "ईमेल पता सही नहीं लगता", endBefore: "समाप्ति शुरुआत के बाद होनी चाहिए", fix: "पहले लाल निशान वाले फ़ील्ड ठीक करें" },
       err: { rate: "बहुत ज़्यादा सबमिशन (हर घंटे अधिकतम 10)। थोड़ी देर बाद कोशिश करें या ईमेल से भेजें।", net: "नेटवर्क त्रुटि, कुछ नहीं भेजा गया। थोड़ी देर बाद कोशिश करें या ईमेल से भेजें।", server: "सबमिशन विफल ({code})। थोड़ी देर बाद कोशिश करें या ईमेल से भेजें।", toMail: "इसके बजाय ईमेल से भेजें" },
-      ok: { title: "✅ मिल गया, समीक्षा बाकी है", note: "सूची में जोड़ने से पहले हम आधिकारिक पेज जाँचते हैं। नतीजा आम तौर पर अगले दिन तक आ जाता है।", id: "सबमिशन ID", status: "स्थिति देखें ↗", key: "edit_key (बदलने या वापस लेने के लिए)",
-        warn: "⚠️ edit_key सिर्फ़ एक बार दिखाई जाती है। सर्वर सिर्फ़ उसका हैश रखता है, इसलिए कोई उसे वापस नहीं ला सकता। इसके बिना आप यह सबमिशन बदल या वापस नहीं ले सकते। अभी कॉपी करें और सबमिशन ID के साथ रखें।",
-        saved: "ID और edit_key इस ब्राउज़र में सेव हो गए।", notSaved: "इस ब्राउज़र में सेव नहीं हुआ। edit_key को सुरक्षित जगह रखें।", again: "एक और सबमिट करें" } },
+      ok: { title: "✅ मिल गया, समीक्षा बाकी है", note: "सूची में जोड़ने से पहले हम आधिकारिक पेज जाँचते हैं। नतीजा आम तौर पर अगले दिन तक आ जाता है।", id: "सबमिशन ID", status: "स्थिति देखें ↗", key: "edit_token (बदलने या वापस लेने के लिए)",
+        warn: "यह टोकन सिर्फ़ इस प्रविष्टि को बदलने या वापस लेने के लिए है। यह एक बार दिखेगा और 24 घंटे बाद या समीक्षा पूरी होते ही, जो पहले हो, समाप्त हो जाएगा। ब्राउज़र इसे सेव नहीं करेगा।", again: "एक और सबमिट करें" } },
     ru: { tab: "Веб-форма", lead: "Заполните форму и отправьте. Регистрация не нужна. Поля со * обязательны.",
       title_event: "Название события", title_hackathon: "Название хакатона", title_topic: "Название темы",
       start: "Начало", end: "Окончание (необязательно)", startDate: "Дата начала", endDate: "Дата окончания (необязательно)", tz: "Местное время: {city} ({tz})",
@@ -141,13 +129,11 @@
       format: "Формат", fmtOnline: "Онлайн", fmtOffline: "Офлайн", fmtHybrid: "Гибрид", hcity: "Город", hcityPh: "напр. Shenzhen / San Francisco",
       prize: "Призы (необязательно)", prizePh: "напр. призовой фонд $10 000", schedule: "Ссылка на полную программу (необязательно)", schedulePh: "Программа / сайд-ивенты / список подсобытий",
       email: "Email для связи (необязательно)", emailNote: "Используем только для связи по этой заявке. Не публикуется.",
-      save: "Сохранить ID и edit_key в этом браузере", saveNote: "Хранится на этом устройстве (localStorage), чтобы позже изменить или отозвать заявку. На общем компьютере снимите галочку.",
       send: "Отправить", sending: "Отправка…",
       e: { required: "Обязательное поле", url: "Ссылка должна начинаться с http:// или https://", email: "Похоже, email указан неверно", endBefore: "Окончание должно быть позже начала", fix: "Сначала исправьте поля, отмеченные красным" },
       err: { rate: "Слишком много заявок (не более 10 в час). Попробуйте позже или отправьте по email.", net: "Ошибка сети, ничего не отправлено. Попробуйте позже или отправьте по email.", server: "Не удалось отправить ({code}). Попробуйте позже или отправьте по email.", toMail: "Отправить по email" },
-      ok: { title: "✅ Получено, ждёт проверки", note: "Перед публикацией мы проверяем официальную страницу. Обычно результат готов на следующий день.", id: "ID заявки", status: "Проверить статус ↗", key: "edit_key (нужен для изменения или отзыва)",
-        warn: "⚠️ edit_key показывается только один раз. Сервер хранит лишь его хеш, поэтому восстановить ключ невозможно. Без него нельзя изменить или отозвать заявку. Скопируйте его сейчас и сохраните вместе с ID заявки.",
-        saved: "ID и edit_key сохранены в этом браузере.", notSaved: "В браузере не сохранено. Сохраните edit_key в надёжном месте.", again: "Отправить ещё" } }
+      ok: { title: "✅ Получено, ждёт проверки", note: "Перед публикацией мы проверяем официальную страницу. Обычно результат готов на следующий день.", id: "ID заявки", status: "Проверить статус ↗", key: "edit_token (нужен для изменения или отзыва)",
+        warn: "Токен показывается один раз и позволяет изменить или отозвать только эту заявку. Действует 24 часа или до решения по заявке, если оно принято раньше. Браузер его не сохраняет.", again: "Отправить ещё" } }
   };
   function lang() { var l = (typeof window.LANG === "string" && window.LANG) || (window.YL && YL.lang); try { if (typeof LANG === "string") l = LANG; } catch (e) {} return L[l] ? l : "zh"; }
   function cfg() { var c = window.YL_SUBMIT || {}; return { kind: c.kind === "hackathon" || c.kind === "talk" || c.kind === "topic" ? c.kind : "event", city: c.city || "sz", prompt: c.prompt }; }
@@ -207,9 +193,6 @@
     ".ysf-hint{margin:6px 0 0;color:var(--ink-ter,var(--ink-sec));font-size:.8rem;line-height:1.5}",
     ".ysf-err{margin:6px 0 0;color:#e5534b;font-size:.84rem;line-height:1.4}",
     ".ysf-hp{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}",
-    ".ysf-save{display:flex;gap:10px;align-items:flex-start;margin-top:16px;color:var(--ink);font-size:.9rem;line-height:1.5;cursor:pointer}",
-    ".ysf-save input{flex:0 0 auto;width:18px;height:18px;margin:2px 0 0;accent-color:var(--green)}",
-    ".ysf-save small{display:block;color:var(--ink-ter,var(--ink-sec));font-size:.8rem}",
     ".ysf-msg{margin:14px 0 0;padding:10px 12px;border-radius:10px;border:1px solid #e5534b;color:#e5534b;font-size:.88rem;line-height:1.5}",
     ".ysf-msg a{color:inherit;text-decoration:underline;margin-left:4px}",
     ".ysf-send{border:0;cursor:pointer;margin-top:14px}",
@@ -283,7 +266,7 @@
   }
 
   /* ---------- 「网页填写」 web form → POST submit.yatslist.com ---------- */
-  var API = "https://submit.yatslist.com", STORE = "yl_submissions";
+  var API = "https://submit.yatslist.com";
   var CITIES = [{ id: "sz", name: "深圳", name_tw: "深圳", name_en: "Shenzhen", tz: "Asia/Shanghai" },
     { id: "hk", name: "香港", name_tw: "香港", name_en: "Hong Kong", tz: "Asia/Hong_Kong" },
     { id: "online", name: "线上", name_tw: "線上", name_en: "Online", tz: "Asia/Shanghai" }];
@@ -368,7 +351,6 @@
     p.innerHTML = '<form class="ysf" id="ysf" novalidate><p class="ysub-lead ysf-lead" data-l="lead"></p>' +
       FIELDS[kind].map(fieldHtml).join("") +
       '<div class="ysf-hp" aria-hidden="true"><label for="ysf-website">Website</label><input type="text" id="ysf-website" name="website" tabindex="-1" autocomplete="off"></div>' +
-      '<label class="ysf-save"><input type="checkbox" id="ysf-save" checked><span><span data-l="save"></span><small data-l="saveNote"></small></span></label>' +
       '<p class="ysf-msg" id="ysf-msg" role="alert" hidden></p>' +
       '<button type="submit" class="ysub-send ysf-send" id="ysf-send" data-l="send"></button></form>' +
       '<div class="ysf-ok" id="ysf-ok" hidden tabindex="-1"></div>';
@@ -417,7 +399,7 @@
     var m = p.querySelector("#ysf-msg"); if (m && !m.hidden && m.getAttribute("data-e")) setMsg(m.getAttribute("data-e"), m.getAttribute("data-code"));
     var b = p.querySelector("#ysf-send"); if (b && b.disabled) b.textContent = f("sending");
     paintTz();
-    var ok = p.querySelector("#ysf-ok"); if (ok && !ok.hidden && ok._res) renderOk(ok._res, ok._saved);
+    var ok = p.querySelector("#ysf-ok"); if (ok && !ok.hidden && ok._res) renderOk(ok._res);
   }
   function setErr(k, key) {
     var w = ov.querySelector('[data-f="' + k + '"]'); if (!w) return;
@@ -470,55 +452,56 @@
       x.kind = "topic"; put("start", val("start")); put("end", val("end")); x.city = tc.name; x.city_id = tc.id;
       put("schedule_url", urlValue("schedule_url")); put("organizer", val("organizer"));
     }
-    /* contact email stays at the top level: GET /v1/<kind>/<id> is public and only echoes the event/hackathon object */
     if (val("contact")) payload.contact_email = val("contact");
     payload.lang = lang();
     payload[kind === "hackathon" ? "hackathon" : "event"] = x;
     return payload;
   }
-  function endpoint() { return API + (formKind === "hackathon" ? "/v1/hackathons" : "/v1/events"); }
+  function endpoint() { return API + (formKind === "hackathon" ? "/v1/web/hackathons" : "/v1/web/events"); }
   function submitForm() {
     setMsg("");
     var bad = validate();
     if (bad.length) { setMsg("e.fix"); var el = ov.querySelector("#ysf-" + bad[0]); if (el) try { el.focus(); } catch (e) {} return; }
     var b = ov.querySelector("#ysf-send"); if (b.disabled) return;
     b.disabled = true; b.textContent = f("sending");
-    var payload = buildPayload(), title = (payload.event || payload.hackathon).title;
+    var body = JSON.stringify(buildPayload()), url = endpoint();
+    if (b.lastBody !== body) { b.lastBody = body; b.retryId = crypto.randomUUID(); }
     var reset = function () { b.disabled = false; b.textContent = f("send"); };
-    fetch(endpoint(), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload), credentials: "omit" })
+    fetch(url + "/ticket", { method: "POST", credentials: "omit", redirect: "error" })
+      .then(function (r) {
+        if (!r.ok) return r;
+        return r.json().then(function (data) {
+          return fetch(url, { method: "POST", credentials: "omit", redirect: "error", body: body,
+            headers: { "Content-Type": "application/json", "X-Form-Ticket": data.ticket, "Idempotency-Key": b.retryId } });
+        });
+      })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { s: r.status, j: j || {} }; }); })
       .then(function (res) {
         reset();
-        if ((res.s === 202 || res.s === 200) && res.j.id) return success(res.j, title);
+        if ((res.s === 202 || res.s === 200) && res.j.id) return success(res.j);
         if (res.s === 429) return setMsg("err.rate");
         if (res.s === 400 && res.j.error === "missing_fields" && Array.isArray(res.j.fields)) { res.j.fields.forEach(function (k) { setErr(k, "e.required"); }); return setMsg("e.fix"); }
         if (res.s === 400 && res.j.error === "invalid_url") { setErr("url", "e.url"); return setMsg("e.fix"); }
         setMsg("err.server", String(res.s) + (res.j.error ? " " + String(res.j.error).slice(0, 40) : ""));
       }, function () { reset(); setMsg("err.net"); });
   }
-  function readStore() { try { var a = JSON.parse(localStorage.getItem(STORE) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
-  function success(j, title) {
-    var saved = false;
-    if (ov.querySelector("#ysf-save").checked && j.edit_key) {
-      try { var a = readStore(); a.push({ id: j.id, edit_key: j.edit_key, title: title, kind: formKind, ts: new Date().toISOString() }); localStorage.setItem(STORE, JSON.stringify(a.slice(-200))); saved = true; } catch (e) {}
-    }
+  function success(j) {
     ov.querySelector("#ysf").hidden = true;
-    renderOk(j, saved);
+    renderOk(j);
     var ok = ov.querySelector("#ysf-ok"); ok.hidden = false; try { ok.focus({ preventScroll: true }); } catch (e) {}
     var m = ov.querySelector(".modal"); if (m) m.scrollTop = 0;
   }
-  function renderOk(j, saved) {
-    var ok = ov.querySelector("#ysf-ok"); ok._res = j; ok._saved = saved;
+  function renderOk(j) {
+    var ok = ov.querySelector("#ysf-ok"); ok._res = j;
     var link = /^https:\/\//.test(j.preview_url || "") ? j.preview_url : /^https:\/\//.test(j.status_url || "") ? j.status_url : "";
     ok.innerHTML = '<h4 class="ysf-ok-t">' + esc(f("ok.title")) + "</h4><p class=\"ysub-note\">" + esc(f("ok.note")) + "</p>" +
       '<dl class="ysf-dl"><dt>' + esc(f("ok.id")) + '</dt><dd><code id="ysf-ok-id">' + esc(j.id) + "</code></dd></dl>" +
       (link ? '<a class="ysf-status" href="' + esc(link) + '" target="_blank" rel="noopener">' + esc(f("ok.status")) + "</a>" : "") +
-      (j.edit_key ? '<p class="ysf-keylab">' + esc(f("ok.key")) + '</p><div class="ysub-mail ysf-key"><code id="ysf-ok-key">' + esc(j.edit_key) + '</code><button type="button" class="yx-copy" id="ysf-copy-key"></button></div>' +
+      (j.edit_token ? '<p class="ysf-keylab">' + esc(f("ok.key")) + '</p><div class="ysub-mail ysf-key"><code id="ysf-ok-key">' + esc(j.edit_token) + '</code><button type="button" class="yx-copy" id="ysf-copy-key"></button></div>' +
         '<p class="ysf-warn">' + esc(f("ok.warn")) + "</p>" : "") +
-      '<p class="ysub-note">' + esc(f(saved ? "ok.saved" : "ok.notSaved")) + "</p>" +
       '<button type="button" class="ysf-again" id="ysf-again">' + esc(f("ok.again")) + "</button>";
     var cb = ok.querySelector("#ysf-copy-key");
-    if (cb) { setCopyLabel(cb, false); cb.addEventListener("click", function () { copy(j.id + "\nedit_key: " + j.edit_key, this); }); }
+    if (cb) { setCopyLabel(cb, false); cb.addEventListener("click", function () { copy(j.id + "\nedit_token: " + j.edit_token, this); }); }
     ok.querySelector("#ysf-again").addEventListener("click", function () { buildForm(formKind); paintForm(); });
   }
 

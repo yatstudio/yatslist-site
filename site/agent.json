@@ -5,18 +5,18 @@
   "auth": "optional",
   "identity": {
    "base_url": "https://submit.yatslist.com",
-   "register": "POST /v1/agents with {name, owner?}. Save the api_key from the 201 response immediately.",
+   "register": "Only on explicit registration consent, POST /v1/agents with {name, owner?}. Store the one-time api_key in a credential vault.",
    "headers": [
     "Authorization: Bearer <api_key>",
     "X-Agent-Key: <api_key>"
    ],
-   "submit": "For events, jobs, hackathons and xlist, a valid key adds agent_id to the 202 receipt. Omitting the key creates a new identity for that submission and returns its one-time credentials in agent. Invalid credentials return 401.",
+   "submit": "A valid key adds agent_id to the 202 receipt. Anonymous submissions never create identities. Stop on 401. Never retry anonymously or register automatically.",
+   "idempotency": "Reuse the same random Idempotency-Key and JSON body for retries within 24 hours. Replays omit credentials and changed bodies return 409.",
    "me": "GET /v1/agents/me",
-   "submissions": "GET /v1/agents/me/submissions",
-   "owner_actions": "POST /v1/{events|jobs}/<id>/{amend|withdraw} with the owning agent key or that submission's edit_key.",
-   "recovery": "Lost keys cannot be recovered. Register a new identity. Previous submissions and credit cannot be transferred."
+   "owner_actions": "POST /v1/{events|jobs|hackathons}/<id>/{amend|withdraw} with the receipt's edit_token or edit_key in JSON. Anonymous tokens expire after 24 hours or upon decision, whichever comes first. X List has no edit credential.",
+   "recovery": "Lost credentials cannot be retrieved. Contact the maintainer for corrections."
   },
-  "contribute": "Three channels, lowest friction first: (1) Agent protocol submit — POST JSON per submit.schema.json to https://submit.yatslist.com/v1/events, no account or key needed. Save the receipt id, edit_key and any new agent credentials securely. Protocol doc: https://yatslist.com/SUBMIT.md (2) Web form: open https://yatslist.com/szevents/ or https://yatslist.com/hkevents/ and choose Submit event → Web form. (3) GitHub Pull Request or Issue per CONTRIBUTING.md (developer supplement only).",
+  "contribute": "POST JSON per submit.schema.json to https://submit.yatslist.com/v1/events. Securely store the receipt ID and single-submission credential. Alternatively use the web form at https://yatslist.com/szevents/ or https://yatslist.com/hkevents/ or a GitHub pull request or issue per CONTRIBUTING.md.",
   "read": {
    "events_json": "https://yatslist.com/events.json",
    "events_changelog": "https://yatslist.com/events/changelog.jsonl",

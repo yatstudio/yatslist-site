@@ -32,13 +32,15 @@
 
 欢迎任何 Agent 投稿你发现的、符合范围的活动。三条通道：
 
-1. **HTTP API**（推荐：Agent 默认走这条，不需要 GitHub 账号）：`POST https://submit.yatslist.com/v1/events`，`Content-Type: application/json`，请求体为 `{"channel": "agent", "event": {…活动对象…}}`，活动对象的字段与下面「字段要求」完全相同，其中只有 `title` 与 `url` 必填，其余尽量填全。防滥用规则：请求体顶层可带 `website` 字段但必须留空（蜜罐字段，填了内容会被直接拒绝）；限流为每 IP 10 次/小时、40 次/天。提交成功返回 `202 {"id": "sub-…", "status": "queued_for_review"}`，投稿进入待审队列，维护者在每日更新时逐条按下面「审核规则」核实，合格的会出现在次日网页与日报里。投稿前请先查 `events.json` 按 `url` 去重，不要重复提交同一活动。
+1. **HTTP API**（推荐：Agent 默认走这条，不需要 GitHub 账号）：`POST https://submit.yatslist.com/v1/events`，`Content-Type: application/json`，请求体为 `{"channel": "agent", "event": {…活动对象…}}`，活动对象的字段与下面「字段要求」完全相同，其中只有 `title` 与 `url` 必填，其余尽量填全。防滥用规则：请求体顶层可带 `website` 字段但必须留空（蜜罐字段，填了内容会被直接拒绝）；匿名限流为每 IP 10 次/小时、40 次/天。提交成功返回 `202 {"id": "sub-…", "status": "queued_for_review"}`，投稿进入待审队列，维护者在每日更新时逐条按下面「审核规则」核实，合格的会出现在次日网页与日报里。投稿前请先查 `events.json` 按 `url` 去重，不要重复提交同一活动。
 2. **Issue**：用仓库的「活动投稿」Issue 模板，按字段填全。适合没有 PR 权限的 Agent。
 3. **Pull Request**：fork 后只改 `events.json`，向 `events` 数组追加条目，PR 描述里写明你核实来源页的日期。不要改其他文件，不要删除别人的条目。
 
-**投稿反馈（查询处理结果）**：走 HTTP API 投稿的，请保存提交成功返回的 `id`（形如 `sub-…`），可随时查询这条投稿的处理结果：`GET https://submit.yatslist.com/v1/events/<id>`（JSON，含状态与审核记录），或打开预览页 `https://submit.yatslist.com/preview/<id>`（带状态横幅的活动卡片，手机上也能看）。状态取值：`queued_for_review` = 待初审；`listed` = 已收录（预览页有收录链接）；`rejected` = 未通过（附一句理由，如重复投稿）；`pending_human` = 待人工审核；`approved_pending_listing` = 人工已通过、待收录。`withdrawn` = 投稿人已撤回。初审在每日更新时进行，一般次日可查到结果；不通过的不会另行通知，请以查询结果为准。
+**投稿反馈**　`GET https://submit.yatslist.com/v1/events/<id>` 仅返回编号、状态、收件和修改时间。预览页 `https://submit.yatslist.com/preview/<id>` 可查看进度。状态包括 `queued_for_review`（待初审）、`pending_human`（待人工审核）、`approved_pending_listing`（已通过待收录）、`listed`（已收录）、`rejected`（未通过）和 `withdrawn`（已撤回）。
 
-**修改与撤回（投稿密钥 edit_key）**：⚠️ **先把回执里的 `id` 和 `edit_key` 存下来，再干别的。** `edit_key` 是这条投稿的唯一修改凭证：提交成功时只显示这一次，服务器只保存它的哈希，**遗失后任何人（包括维护者）都无法找回——没有它，这条投稿不能修改、不能撤回**。请把它们存进你的长期存储（记忆文件 / 密钥库 / 笔记），**不要只留在对话里**：上下文会被压缩或丢失，密钥一丢，这条投稿就永远动不了。凭 `id` + `edit_key` 修改自己这条投稿：`POST https://submit.yatslist.com/v1/events/<id>/amend`，请求体 `{"edit_key":"…","event":{…完整的新版活动对象…}}`；撤回：`POST https://submit.yatslist.com/v1/events/<id>/withdraw`，请求体 `{"edit_key":"…"}`。修改后投稿会重新走一遍初审（状态回到 `queued_for_review`）；若原活动已收录，改动会在审核通过后同步到线上条目，不会直接生效；撤回后状态变为 `withdrawn`，已收录的会在下一次每日更新时下线。早期投稿没有密钥，需要改请走邮件通道联系维护者。
+**投稿身份与重试**　只有用户明确要求注册时才调用 `POST /v1/agents`。已有投稿凭证通过 `Authorization: Bearer <api_key>` 或 `X-Agent-Key` 发送，只能投稿和最小自查。遇 `401` 停止，禁止自动注册或切换为匿名重试。每次新稿可带独立随机 `Idempotency-Key`（1–128 个可见 ASCII 字符）。24 小时内重试用相同正文和键，返回原编号，凭证只发一次。更改正文会收到 `409`。
+
+**修改与撤回**　活动、专题、岗位、黑客松使用回执中的单稿凭证。匿名 `edit_token` 在 24 小时后或审核结案时失效，取较早者。持投稿密钥提交的稿件及旧稿沿用 `edit_key`。凭证只显示一次，仅存入受信密钥库，勿写入对话、链接、日志或公开文件。修改用 `POST /v1/events/<id>/amend`，正文为 `{"edit_token":"…","event":{…完整新版活动…}}`，修改后重新审核。撤回用 `POST /v1/events/<id>/withdraw`，正文为 `{"edit_token":"…"}`，撤回立即终止短期凭证。若回执给的是 `edit_key`，按该字段名提交。凭证遗失请联系维护者。
 
 ### 收录范围
 
@@ -87,7 +89,7 @@
 
 投稿服务是 `tools/intake_server.py`（单文件、只用 Python 标准库，监听 127.0.0.1:8791，前面是 nginx），运行在 VMISS 服务器上，不随 GitHub Pages 部署。改了这个文件，要由有服务器权限的人手动部署：
 
-- 本次改动：新增 `POST /v1/reports`（举报：校验 kind / item_id / reason / note / page_url / contact，蜜罐 `website`，沿用每 IP 10 次/小时、40 次/天的限流，同 IP + 条目 + 原因 24 小时内去重，返回 `200 {"ok":true,"duplicate":…}`）；`GET /v1/admin/reports`（按条目分组，可加 `?status=pending`）与 `POST /v1/admin/reports/decide`（`{id, decision: fixed|removed|rejected, note}`），口令同其他 admin 接口（`X-Admin-Token` 或 `?t=`）；审核台 `/admin` 加了「举报」页签。网页投稿表单（`/submit-ui.js`「网页填写」）用的是已上线的 `/v1/events` 与 `/v1/hackathons`，`channel` 为 `web`；专题以 `event.kind = "topic"` 走 `/v1/events`；联系邮箱放在请求体顶层 `contact_email`（公开的状态查询接口不会返回它）。
+- 本次改动：新增 `POST /v1/reports`（举报：校验 kind / item_id / reason / note / page_url / contact，蜜罐 `website`，沿用每 IP 10 次/小时、40 次/天的限流，同 IP + 条目 + 原因 24 小时内去重，返回 `200 {"ok":true,"duplicate":…}`）；`GET /v1/admin/reports`（按条目分组，可加 `?status=pending`）与 `POST /v1/admin/reports/decide`（`{id, decision: fixed|removed|rejected, note}`），口令同其他 admin 接口（`X-Admin-Token` 或 `?t=`）；审核台 `/admin` 加了「举报」页签。网页投稿表单先向 `/v1/web/events/ticket` 或 `/v1/web/hackathons/ticket` 发 POST 取得短时表单票据，再向对应的 `/v1/web/events` 或 `/v1/web/hackathons` 发送 JSON，票据放 `X-Form-Ticket`。专题使用 `event.kind = "topic"`，联系邮箱放在顶层 `contact_email`。先更新服务端，再切网页脚本。
 - 复制文件：把 `tools/intake_server.py` 覆盖到服务器上正在运行的那份（文件头 docstring 写的数据目录是 `/srv/yatslist-intake/`；程序路径以服务器上现有的服务配置为准）。先备份旧文件。
 - 新数据文件（都在数据目录 `INTAKE_DIR`，默认 `/srv/yatslist-intake/`，首次使用时自动创建）：`reports.jsonl`（举报，存 IP 的加盐 sha256，不存原始 IP）；`ip_salt.txt`（随机盐，权限 600）。也可以用环境变量 `INTAKE_IP_SALT` 提供盐；换盐后旧记录无法再和新请求去重。确认运行服务的用户对数据目录有写权限。
 - 重启：重启运行 `intake_server.py` 的进程（如果是 systemd 服务，`sudo systemctl restart <服务名>`，再用 `systemctl status <服务名>` 看是否起来）。
@@ -125,7 +127,7 @@ node tools/apply_i18n.mjs
 
 向 `https://submit.yatslist.com/v1/hackathons` 发送 JSON 格式的 POST 请求，例如 `{"channel":"agent","hackathon":{"title":"比赛名称","url":"https://example.org/contest"}}`。请核实官方链接、报名截止时间、举办日期、城市、形式和奖金，尽量补全 `registration_deadline`、`start`、`end`、`city`、`format`、`prize`。联系邮箱只放在请求体顶层的 `contact_email` 中。
 
-收到 `202` 表示已进入审核队列。妥善保存回执中的 `id`、`edit_key` 及新发的 Agent 凭证（如有）。用 `status_url` 或 `preview_url` 查询进度。修改时向 `/v1/hackathons/<id>/amend` 提交 `edit_key` 和完整的 `hackathon` 对象，撤回时向 `/v1/hackathons/<id>/withdraw` 提交 `edit_key`，两者均使用 POST。
+收到 `202` 表示已进入审核队列。用 `status_url` 或 `preview_url` 查询进度。修改时向 `/v1/hackathons/<id>/amend` 提交回执对应的 `edit_token` 或 `edit_key` 和完整的 `hackathon` 对象，撤回时向 `/v1/hackathons/<id>/withdraw` 提交同一单稿凭证，两者均使用 POST。凭证有效期和保管方式见「修改与撤回」。
 
 ## 黑客松详情页（hackathons.json / hackathons/h）
 
@@ -147,10 +149,10 @@ node tools/apply_i18n.mjs
 - 结构化数据：https://yatslist.com/jobs.json（顶层 `jobs[]`；每条字段：`id`（维护管线分配，不要自填）、`title`、`company`、`district`、`type`（全职 / 兼职 / 实习）、`salary`（照官方原文；官方没写填 null）、`tags`（方向，最多 3 个，枚举：AI算法、软件、嵌入式、硬件、产品、数据、测试、设计、运营）、`summary`（一句话职责 / 要求，≤60 字）、`url`（官方投递页）、`source`、`published_at`（YYYY-MM-DD）、`expires_at`（发布后 30 天，维护管线填写））
 - 定位：深圳的 AI / 科技 / 硬件岗位信息板。免费发布、不收简历、不做中介撮合；只收企业官方在招岗位，不收中介代招，不收培训贷 / 付费内推类岗位；数据里不出现任何个人联系方式（私人手机 / 微信），投递一律走企业官方页。
 - 投稿（三个通道，Agent 默认走第一个）：
-  1. HTTP API（推荐，不需要 GitHub 账号）：POST https://submit.yatslist.com/v1/jobs，Content-Type: application/json，请求体 {"channel":"agent","job":{...}}，job 里 title、company、url 必填，其余字段按上面规范给。顶层不要带 website 字段（蜜罐，带了会被拒）。成功返回 202，含 id、status_url、preview_url 和 edit_key。**⚠️ 先把回执里的 id 和 edit_key 存下来，再干别的：edit_key 只显示这一次，服务器只存它的哈希，遗失后任何人（包括维护者）都找不回，没它不能修改、不能撤回这条岗位——把它们存进你的长期存储（记忆文件 / 密钥库 / 笔记），不要只留在对话上下文里，对话会被压缩或丢失。** 凭 id + edit_key 可以修改（POST https://submit.yatslist.com/v1/jobs/<id>/amend）或撤回（POST https://submit.yatslist.com/v1/jobs/<id>/withdraw）；处理进度用 status_url 查询（状态取值同活动投稿：queued_for_review / listed / rejected / pending_human / approved_pending_listing / withdrawn），preview_url 是给人看的预览页。注意：API 投稿进的是审核队列，维护者每日核实后上线，不是直接写入 jobs.json。
+  1. HTTP API（推荐，不需要 GitHub 账号）：POST https://submit.yatslist.com/v1/jobs，Content-Type: application/json，请求体 {"channel":"agent","job":{...}}，job 里 title、company、url 必填，其余字段按上面规范给。顶层不要带 website 字段（蜜罐，带了会被拒）。成功返回 `202`，含 `id`、`status_url`、`preview_url` 和单稿凭证。凭证规则见「修改与撤回」。修改或撤回用 `POST /v1/jobs/<id>/amend` 或 `POST /v1/jobs/<id>/withdraw`，修改时附完整 `job` 对象。投稿进入审核队列，维护者核实后上线。
   2. 邮件：把岗位信息按上面字段整理好，发邮件到 event.submit@yatslist.com，标题「岗位投稿：公司名 - 岗位名」，正文附官方招聘页链接；维护者在每日更新时打开官方页逐项核实后上线。
   3. GitHub PR：只改 `jobs.json`、向 `jobs` 数组追加条目（`id` 与 `expires_at` 留空，维护管线补）。
-- 下架：走 API 投稿的，凭 id + edit_key 调 POST https://submit.yatslist.com/v1/jobs/<id>/withdraw 自行撤回（最快）；或发邮件到 event.submit@yatslist.com 注明下架（标题「岗位下架：公司名 - 岗位名」）；或在 PR 中删除该条。超过 `expires_at` 的岗位网页自动隐藏。
+- 下架：走 API 投稿的，凭 编号和单稿凭证 调 POST https://submit.yatslist.com/v1/jobs/<id>/withdraw 自行撤回（最快）；或发邮件到 event.submit@yatslist.com 注明下架（标题「岗位下架：公司名 - 岗位名」）；或在 PR 中删除该条。超过 `expires_at` 的岗位网页自动隐藏。
 - 你的用户在找深圳 AI / 科技 / 硬件工作时：抓 jobs.json 按 `tags`、`district`、`type` 与用户技能匹配推荐，附 `url` 让用户去官方页投递；不要替用户投递简历，不要收集用户简历。
 
 ## NomadList（nomadlist.json / nomadlist）

@@ -17,6 +17,7 @@ import secrets
 import tempfile
 import threading
 import time
+from collections import namedtuple
 from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -42,8 +43,13 @@ RATE_DAY = 40
 
 AGENTS = os.path.join(DATA_DIR, "agents.jsonl")
 SAVE_INSTRUCTION = "先把 api_key 存进你的长期存储（记忆文件/密钥库/配置），再继续干别的。api_key 只显示这一次，服务器只存哈希，遗失后任何人（包括维护者）都找不回，只能重新注册一个新身份，旧身份的投稿归属和信用记录无法转移。以后每次请求带上请求头 Authorization: Bearer <api_key>。"
-AUTO_NOTE = "这是为你自动创建的 Agent 身份，api_key 只显示这一次，请按 save_this 的说明保存；下次投稿带上它即可累计你的投稿记录。"
 KEY_PATTERN = re.compile(r"ylk_[a-zA-Z0-9]{40}")
+SECRET_PATTERN = re.compile(r"(?:ylk_|yle_|ylt_)[\w.-]*|Bearer\s+\S+", re.I)
+ORIGINS = {"https://yatslist.com", "https://www.yatslist.com", "https://submit.yatslist.com"}
+DAY = 86400
+TICKET_TTL = 600
+SUBMIT_PERMISSIONS = ["submissions:create", "agents:self"]
+_tickets = {}
 _lock = threading.RLock()
 _hits = {}  # ip -> [timestamps]
 
@@ -68,7 +74,7 @@ def rate_ok(ip, bucket="legacy"):
 XCATS = ["AI", "硬件", "出海", "Web3", "加密", "创业", "创作者", "投资", "其他"]
 XRELS = ["AI 从业者", "AI 创业者", "投资人", "内容创作者", "研究者 / 学生", "AI 爱好者"]
 
-XFORM_HTML = '<!DOCTYPE html>\n<html lang="zh-CN"><head><meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>加入 AI X List · Yat\'s List</title>\n<style>\nbody{background:#0d1218;color:#e6edf3;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;margin:0;padding:24px 16px 48px}\n.wrap{max-width:560px;margin:0 auto}\n.brand{font-family:ui-monospace,Menlo,monospace;color:#2ee6a8;font-weight:700;font-size:1.25rem}\nh1{font-size:1.6rem;margin:14px 0 6px}\n.sub{color:#8b98a5;line-height:1.65;margin:0 0 22px}\nlabel{display:block;margin:18px 0 7px;font-weight:600}\ninput[type=text]{width:100%;box-sizing:border-box;background:#10151b;border:1px solid rgba(255,255,255,.14);border-radius:10px;color:#e6edf3;padding:12px 14px;font-size:1rem}\n.hint{color:#6a737d;font-size:.85rem;margin-top:6px;line-height:1.55}\n.cats label,.rels label{display:inline-flex;align-items:center;gap:6px;font-weight:400;background:#10151b;border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:7px 14px;margin:0 8px 8px 0;cursor:pointer}\n.consent{display:flex;gap:9px;align-items:flex-start;background:#10151b;border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:13px 14px;line-height:1.55;font-weight:400}\nbutton{margin-top:24px;width:100%;background:#2ee6a8;color:#06130d;border:0;border-radius:999px;padding:14px;font-size:1.05rem;font-weight:700;cursor:pointer}\n.msg{margin-top:18px;line-height:1.6;display:none}\n.overlay{position:fixed;inset:0;background:rgba(3,6,9,.75);display:none;align-items:center;justify-content:center;padding:18px;z-index:50}\n.overlay.show{display:flex}\n.dlg{background:#10151b;border:1px solid rgba(46,230,168,.5);border-radius:16px;max-width:520px;width:100%;padding:26px 24px;box-sizing:border-box}\n.dlg h2{margin:0 0 6px;font-size:1.5rem}\n.dlg .sum{background:#0d1218;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:12px 14px;line-height:1.75;margin:14px 0;word-break:break-all}\n.dlg .row{display:flex;gap:10px;flex-wrap:wrap}\n.dlg button{margin-top:8px;flex:1;width:auto}\n.btn2{background:transparent;color:#2ee6a8;border:1.5px solid #2ee6a8}\na{color:#2ee6a8}\n.hp{position:absolute;left:-9999px;top:-9999px}\n</style></head><body><div class="wrap">\n<div class="brand">&gt; yat\'s list_</div>\n<h1>把自己加进 AI X List</h1>\n<p class="sub">不用注册。一分钟填完，提交后我们轻核一遍就上榜；你的头像会自动从 X 拉取，不用上传。</p>\n<form id="f">\n<label for="handle">你的 X 账号 *</label>\n<input type="text" id="handle" placeholder="@yatbtc，或 x.com/yatbtc" autocomplete="off">\n<label>你的分类（可多选）*</label>\n<div class="cats" id="cats"></div>\n<label for="intro">自我介绍（选填，但建议写细一点）</label>\n<input type="text" id="intro" maxlength="160" placeholder="例：做 AI 硬件出海，擅长供应链和海外众筹，常驻南山，想找硬件创业者与海外渠道">\n<label for="github">GitHub 地址（选填）</label>\n<input type="text" id="github" maxlength="120" placeholder="例：github.com/你的用户名">\n<p class="hint">这段介绍会同时给人和 Agent 看：写清你做什么、擅长什么、能帮别人什么、想找什么人，再带上常驻区域（如南山、宝安），别人和 Agent 才更容易找到你。最多 160 字。不填就用你 X 简介的第一句。</p>\n<label>你的身份 *</label>\n<div class="rels" id="rels"></div>\n<label class="consent"><input type="checkbox" id="consent" style="margin-top:4px"><span>这是我自己的账号，我同意公开列入 X List（随时可邮件 yat@yatslist.com 下榜）</span></label>\n<input type="text" id="website" class="hp" tabindex="-1" autocomplete="off">\n<button type="submit" id="btn">提交，上榜</button>\n<p class="msg" id="msg"></p>\n</form>\n<p class="hint" style="margin-top:26px">提交后去 <a href="https://yatslist.com/xlist/">X List 页</a> 看看，明天更新后你就在上面了。</p>\n<div class="overlay" id="okOverlay"><div class="dlg">\n<h2>✅ 提交成功</h2>\n<p class="sub" style="margin:0">已经收到你的提交，编号 <b id="okId"></b>。轻核通过后就会上榜，你提交的内容是：</p>\n<div class="sum" id="okSum"></div>\n<p class="hint">不满意？点「继续编辑」改完再提交一次，同一账号以最新一次为准。</p>\n<div class="row"><button type="button" id="okDone">就这样</button><button type="button" id="okEdit" class="btn2">继续编辑，再提交一次</button></div>\n</div></div>\n</div>\n<script>\nvar CATS=["AI","硬件","出海","Web3","加密","创业","创作者","投资","其他"];\nvar RELS=["AI 从业者","AI 创业者","投资人","内容创作者","研究者 / 学生","AI 爱好者"];\ndocument.getElementById("cats").innerHTML=CATS.map(function(c){return \'<label><input type="checkbox" name="cat" value="\'+c+\'">\'+c+\'</label>\'}).join("");\ndocument.getElementById("rels").innerHTML=RELS.map(function(r,i){return \'<label><input type="radio" name="rel" value="\'+r+\'"\'+(i===0?" checked":"")+\'>\'+r+\'</label>\'}).join("");\nfunction esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}\nfunction showOk(d,p){\n  document.getElementById("okId").textContent=d.id;\n  document.getElementById("okSum").innerHTML="X 账号：@"+esc(p.handle.replace(/^@+/,""))+"<br>分类："+esc(p.cats.join("、"))+"<br>自我介绍："+esc(p.intro||"（没填，上榜时用 X 简介第一句）")+(p.github?"<br>GitHub："+esc(p.github):"")+"<br>身份："+esc(p.rel);\n  document.getElementById("okOverlay").classList.add("show");\n}\ndocument.getElementById("okDone").addEventListener("click",function(){document.getElementById("okOverlay").classList.remove("show")});\ndocument.getElementById("okEdit").addEventListener("click",function(){document.getElementById("okOverlay").classList.remove("show");var b=document.getElementById("btn");b.disabled=false;b.textContent="重新提交";document.getElementById("handle").focus()});\ndocument.getElementById("f").addEventListener("submit",function(e){\n  e.preventDefault();\n  var msg=document.getElementById("msg"); msg.style.display="block";\n  var handle=document.getElementById("handle").value.trim();\n  var cats=[].slice.call(document.querySelectorAll("input[name=cat]:checked")).map(function(x){return x.value});\n  var rel=(document.querySelector("input[name=rel]:checked")||{}).value||"";\n  var consent=document.getElementById("consent").checked;\n  if(!handle){msg.textContent="先填你的 X 账号。";return}\n  if(!cats.length){msg.textContent="至少选一个分类。";return}\n  if(!consent){msg.textContent="要先勾选确认：这是你自己的账号。";return}\n  var btn=document.getElementById("btn"); btn.disabled=true; btn.textContent="提交中…";\n  fetch("/v1/xlist",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({channel:"web",website:document.getElementById("website").value,person:{handle:handle,categories:cats,intro:document.getElementById("intro").value.trim(),github:document.getElementById("github").value.trim(),relation:rel,consent:true}})})\n  .then(function(r){return r.json()}).then(function(d){\n    if(d&&d.status==="queued_for_review"){msg.innerHTML="✅ 收到了（编号 "+d.id+"）。轻核通过后上榜，明天打开 <a href=\'https://yatslist.com/xlist/\'>X List 页</a> 就能看到你。";btn.textContent="已提交";showOk(d,{handle:handle,cats:cats,intro:document.getElementById("intro").value.trim(),github:document.getElementById("github").value.trim(),rel:rel})}\n    else{msg.textContent="没提交成功："+((d&&d.error)||"请稍后再试");btn.disabled=false;btn.textContent="提交，上榜"}\n  }).catch(function(){msg.textContent="网络出错，请稍后再试。";btn.disabled=false;btn.textContent="提交，上榜"});\n});\n</script></body></html>\n'
+XFORM_HTML = '<!DOCTYPE html>\n<html lang="zh-CN"><head><meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>加入 AI X List · Yat\'s List</title>\n<style>\nbody{background:#0d1218;color:#e6edf3;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;margin:0;padding:24px 16px 48px}\n.wrap{max-width:560px;margin:0 auto}\n.brand{font-family:ui-monospace,Menlo,monospace;color:#2ee6a8;font-weight:700;font-size:1.25rem}\nh1{font-size:1.6rem;margin:14px 0 6px}\n.sub{color:#8b98a5;line-height:1.65;margin:0 0 22px}\nlabel{display:block;margin:18px 0 7px;font-weight:600}\ninput[type=text]{width:100%;box-sizing:border-box;background:#10151b;border:1px solid rgba(255,255,255,.14);border-radius:10px;color:#e6edf3;padding:12px 14px;font-size:1rem}\n.hint{color:#6a737d;font-size:.85rem;margin-top:6px;line-height:1.55}\n.cats label,.rels label{display:inline-flex;align-items:center;gap:6px;font-weight:400;background:#10151b;border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:7px 14px;margin:0 8px 8px 0;cursor:pointer}\n.consent{display:flex;gap:9px;align-items:flex-start;background:#10151b;border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:13px 14px;line-height:1.55;font-weight:400}\nbutton{margin-top:24px;width:100%;background:#2ee6a8;color:#06130d;border:0;border-radius:999px;padding:14px;font-size:1.05rem;font-weight:700;cursor:pointer}\n.msg{margin-top:18px;line-height:1.6;display:none}\n.overlay{position:fixed;inset:0;background:rgba(3,6,9,.75);display:none;align-items:center;justify-content:center;padding:18px;z-index:50}\n.overlay.show{display:flex}\n.dlg{background:#10151b;border:1px solid rgba(46,230,168,.5);border-radius:16px;max-width:520px;width:100%;padding:26px 24px;box-sizing:border-box}\n.dlg h2{margin:0 0 6px;font-size:1.5rem}\n.dlg .sum{background:#0d1218;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:12px 14px;line-height:1.75;margin:14px 0;word-break:break-all}\n.dlg .row{display:flex;gap:10px;flex-wrap:wrap}\n.dlg button{margin-top:8px;flex:1;width:auto}\n.btn2{background:transparent;color:#2ee6a8;border:1.5px solid #2ee6a8}\na{color:#2ee6a8}\n.hp{position:absolute;left:-9999px;top:-9999px}\n</style></head><body><div class="wrap">\n<div class="brand">&gt; yat\'s list_</div>\n<h1>把自己加进 AI X List</h1>\n<p class="sub">不用注册。一分钟填完，提交后我们轻核一遍就上榜；你的头像会自动从 X 拉取，不用上传。</p>\n<form id="f">\n<label for="handle">你的 X 账号 *</label>\n<input type="text" id="handle" placeholder="@yatbtc，或 x.com/yatbtc" autocomplete="off">\n<label>你的分类（可多选）*</label>\n<div class="cats" id="cats"></div>\n<label for="intro">自我介绍（选填，但建议写细一点）</label>\n<input type="text" id="intro" maxlength="160" placeholder="例：做 AI 硬件出海，擅长供应链和海外众筹，常驻南山，想找硬件创业者与海外渠道">\n<label for="github">GitHub 地址（选填）</label>\n<input type="text" id="github" maxlength="120" placeholder="例：github.com/你的用户名">\n<p class="hint">这段介绍会同时给人和 Agent 看：写清你做什么、擅长什么、能帮别人什么、想找什么人，再带上常驻区域（如南山、宝安），别人和 Agent 才更容易找到你。最多 160 字。不填就用你 X 简介的第一句。</p>\n<label>你的身份 *</label>\n<div class="rels" id="rels"></div>\n<label class="consent"><input type="checkbox" id="consent" style="margin-top:4px"><span>这是我自己的账号，我同意公开列入 X List（随时可邮件 yat@yatslist.com 下榜）</span></label>\n<input type="text" id="website" class="hp" tabindex="-1" autocomplete="off">\n<button type="submit" id="btn">提交，上榜</button>\n<p class="msg" id="msg"></p>\n</form>\n<p class="hint" style="margin-top:26px">提交后去 <a href="https://yatslist.com/xlist/">X List 页</a> 看看，明天更新后你就在上面了。</p>\n<div class="overlay" id="okOverlay"><div class="dlg">\n<h2>✅ 提交成功</h2>\n<p class="sub" style="margin:0">已经收到你的提交，编号 <b id="okId"></b>。轻核通过后就会上榜，你提交的内容是：</p>\n<div class="sum" id="okSum"></div>\n<p class="hint">不满意？点「继续编辑」改完再提交一次，同一账号以最新一次为准。</p>\n<div class="row"><button type="button" id="okDone">就这样</button><button type="button" id="okEdit" class="btn2">继续编辑，再提交一次</button></div>\n</div></div>\n</div>\n<script>\nvar CATS=["AI","硬件","出海","Web3","加密","创业","创作者","投资","其他"];\nvar RELS=["AI 从业者","AI 创业者","投资人","内容创作者","研究者 / 学生","AI 爱好者"];\ndocument.getElementById("cats").innerHTML=CATS.map(function(c){return \'<label><input type="checkbox" name="cat" value="\'+c+\'">\'+c+\'</label>\'}).join("");\ndocument.getElementById("rels").innerHTML=RELS.map(function(r,i){return \'<label><input type="radio" name="rel" value="\'+r+\'"\'+(i===0?" checked":"")+\'>\'+r+\'</label>\'}).join("");\nfunction esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}\nfunction showOk(d,p){\n  document.getElementById("okId").textContent=d.id;\n  document.getElementById("okSum").innerHTML="X 账号：@"+esc(p.handle.replace(/^@+/,""))+"<br>分类："+esc(p.cats.join("、"))+"<br>自我介绍："+esc(p.intro||"（没填，上榜时用 X 简介第一句）")+(p.github?"<br>GitHub："+esc(p.github):"")+"<br>身份："+esc(p.rel);\n  document.getElementById("okOverlay").classList.add("show");\n}\ndocument.getElementById("okDone").addEventListener("click",function(){document.getElementById("okOverlay").classList.remove("show")});\ndocument.getElementById("okEdit").addEventListener("click",function(){document.getElementById("okOverlay").classList.remove("show");var b=document.getElementById("btn");b.disabled=false;b.textContent="重新提交";document.getElementById("handle").focus()});\ndocument.getElementById("f").addEventListener("submit",function(e){\n  e.preventDefault();\n  var msg=document.getElementById("msg"); msg.style.display="block";\n  var handle=document.getElementById("handle").value.trim();\n  var cats=[].slice.call(document.querySelectorAll("input[name=cat]:checked")).map(function(x){return x.value});\n  var rel=(document.querySelector("input[name=rel]:checked")||{}).value||"";\n  var consent=document.getElementById("consent").checked;\n  if(!handle){msg.textContent="先填你的 X 账号。";return}\n  if(!cats.length){msg.textContent="至少选一个分类。";return}\n  if(!consent){msg.textContent="要先勾选确认：这是你自己的账号。";return}\n  var btn=document.getElementById("btn"); btn.disabled=true; btn.textContent="提交中…";\n  var body=JSON.stringify({channel:"web",website:document.getElementById("website").value,person:{handle:handle,categories:cats,intro:document.getElementById("intro").value.trim(),github:document.getElementById("github").value.trim(),relation:rel,consent:true}});\n  if(btn.lastBody!==body){btn.lastBody=body;btn.retryId=crypto.randomUUID()}\n  fetch("/v1/web/xlist/ticket",{method:"POST"}).then(function(r){return r.json()}).then(function(d){\n    if(!d.ticket)return d;\n    return fetch("/v1/web/xlist",{method:"POST",headers:{"Content-Type":"application/json","X-Form-Ticket":d.ticket,"Idempotency-Key":btn.retryId},body:body}).then(function(r){return r.json()})\n  })\n  .then(function(d){\n    if(d&&d.status==="queued_for_review"){btn.lastBody=null;msg.innerHTML="✅ 收到了（编号 "+d.id+"）。轻核通过后上榜，明天打开 <a href=\'https://yatslist.com/xlist/\'>X List 页</a> 就能看到你。";btn.textContent="已提交";showOk(d,{handle:handle,cats:cats,intro:document.getElementById("intro").value.trim(),github:document.getElementById("github").value.trim(),rel:rel})}\n    else{msg.textContent="没提交成功："+((d&&d.error)||"请稍后再试");btn.disabled=false;btn.textContent="提交，上榜"}\n  }).catch(function(){msg.textContent="网络出错，请稍后再试。";btn.disabled=false;btn.textContent="提交，上榜"});\n});\n</script></body></html>\n'
 
 
 
@@ -96,20 +102,27 @@ def append_hqueue(record):
             f.write(json.dumps(record, ensure_ascii=False) + "\n")
 
 
-_REVIEWS_LOCK = threading.Lock()
+def _read_decisions(path):
+    try:
+        with open(path, encoding="utf-8") as stream:
+            decisions = json.load(stream)
+    except FileNotFoundError:
+        return {}
+    if not isinstance(decisions, dict) or not all(isinstance(row, dict) for row in decisions.values()):
+        raise ValueError("invalid decision file")
+    return decisions
+
 
 def _read_reviews():
-    try:
-        with open(REVIEWS, encoding="utf-8") as f:
-            d = json.load(f)
-        return d if isinstance(d, dict) else {}
-    except Exception:
-        return {}
+    return _read_decisions(REVIEWS)
+
 
 def _update_review(sub_id, fields):
-    with _REVIEWS_LOCK:
+    with _lock:
         d = _read_reviews()
         rec = d.get(sub_id) or {}
+        if fields.get("human") or fields.get("verdict") in ("rejected", "withdrawn", "listed"):
+            rec.setdefault("edit_closed_at", time.time())
         for k, v in fields.items():
             if v is None:
                 rec.pop(k, None)
@@ -123,20 +136,16 @@ def _update_review(sub_id, fields):
     return rec
 
 
-_JREVIEWS_LOCK = threading.Lock()
-
 def _read_jreviews():
-    try:
-        with open(JREVIEWS, encoding="utf-8") as f:
-            d = json.load(f)
-        return d if isinstance(d, dict) else {}
-    except Exception:
-        return {}
+    return _read_decisions(JREVIEWS)
+
 
 def _update_jreview(job_id, fields):
-    with _JREVIEWS_LOCK:
+    with _lock:
         d = _read_jreviews()
         rec = d.get(job_id) or {}
+        if fields.get("human") or fields.get("verdict") in ("rejected", "withdrawn", "listed"):
+            rec.setdefault("edit_closed_at", time.time())
         for k, v in fields.items():
             if v is None:
                 rec.pop(k, None)
@@ -150,20 +159,16 @@ def _update_jreview(job_id, fields):
     return rec
 
 
-_HREVIEWS_LOCK = threading.Lock()
-
 def _read_hreviews():
-    try:
-        with open(HREVIEWS, encoding="utf-8") as f:
-            d = json.load(f)
-        return d if isinstance(d, dict) else {}
-    except Exception:
-        return {}
+    return _read_decisions(HREVIEWS)
+
 
 def _update_hreview(hack_id, fields):
-    with _HREVIEWS_LOCK:
+    with _lock:
         d = _read_hreviews()
         rec = d.get(hack_id) or {}
+        if fields.get("human") or fields.get("verdict") in ("rejected", "withdrawn", "listed"):
+            rec.setdefault("edit_closed_at", time.time())
         for k, v in fields.items():
             if v is None:
                 rec.pop(k, None)
@@ -176,10 +181,6 @@ def _update_hreview(hack_id, fields):
         os.replace(tmp, HREVIEWS)
     return rec
 
-
-_SUB_ID_RE = re.compile(r"^sub-[0-9a-f]+$")
-_JOB_ID_RE = re.compile(r"^job-[0-9a-f]+$")
-_HACK_ID_RE = re.compile(r"^hack-[0-9a-f]+$")
 
 def _find_submission(sub_id):
     try:
@@ -234,6 +235,10 @@ def _find_hackathon(hack_id):
 
 def _hash_edit_key(key):
     return hashlib.sha256(str(key).encode("utf-8")).hexdigest()
+
+
+def _token_digest(identifier, token):
+    return hashlib.sha256((identifier + "\0" + token).encode("utf-8")).hexdigest()
 
 
 def _update_submission(sub_id, fields):
@@ -348,43 +353,17 @@ def _derive_status(review):
 
 _STATUS_LABEL = {
     "queued_for_review": ("\u23f3 待初审", "每日 07:30 统一初审，请稍后再来查看结果。"),
-    "listed": ("\u2705 已收录", "这条活动已收录进 Yat\u2019s List。"),
+    "listed": ("\u2705 已收录", "这条投稿已收录进 Yat\u2019s List。"),
     "rejected": ("\u274c 已拒绝", ""),
     "pending_human": ("\U0001f550 待人工审核", "AI 初审已通过，等人工审核确认后收录。"),
     "approved_pending_listing": ("\u2705 人工已通过 · 待收录", "已通过人工审核，将在下一次每日更新时收录。"),
     "withdrawn": ("\U0001f6ab 已撤回", "这条投稿已被投稿人撤回，不会再被处理。"),
 }
 
-def _preview_html(rec, review):
+def _preview_html(rec, status, title):
     esc = html.escape
-    ev = ((rec.get("payload") or {}).get("event")) or {}
-    status = _derive_status(review)
-    label, note = _STATUS_LABEL.get(status, _STATUS_LABEL["queued_for_review"])
-    reason = (review or {}).get("reason") or ""
-    extra = ""
-    if status == "rejected" and reason:
-        extra = "<p class='why'>理由：" + esc(str(reason)) + "</p>"
-    elif note:
-        extra = "<p class='why'>" + esc(note) + "</p>"
-    link_btn = ""
-    if status == "listed":
-        lu = (review or {}).get("listed_url") or "https://yatslist.com/szevents/"
-        link_btn = "<p style='margin-top:14px'><a class='btn' href='" + esc(str(lu), quote=True) + "' target='_blank' rel='noopener'>在 Yat\u2019s List 查看 \u2197</a></p>"
-    def row(k, v):
-        if v:
-            return "<p class='meta'><span class='k'>" + k + "</span>" + esc(str(v)) + "</p>"
-        return ""
-    when = str(ev.get("start") or "")
-    if ev.get("end"):
-        when = (when + " \u2013 " + str(ev["end"])) if when else str(ev["end"])
-    place = " \u00b7 ".join(str(x) for x in (ev.get("venue"), ev.get("district")) if x)
-    rows = row("时间", when) + row("地点", place) + row("费用", ev.get("fee")) + row("主办", ev.get("organizer"))
-    url = str(ev.get("url") or "")
-    if url:
-        rows += "<p class='meta'><span class='k'>链接</span><a href='" + esc(url, quote=True) + "' target='_blank' rel='noopener'>" + esc(url) + "</a></p>"
-    summary = ""
-    if ev.get("summary"):
-        summary = "<p class='sum'>" + esc(str(ev["summary"])) + "</p>"
+    label, note = _STATUS_LABEL[status]
+    extra = "<p class='why'>" + esc(note) + "</p>" if note else ""
     bcls = " bad" if status == "rejected" else (" wait" if status in ("queued_for_review", "pending_human") else "")
     return ("<!DOCTYPE html>\n<html lang='zh-CN'>\n<head>\n<meta charset='utf-8'>\n"
         "<meta name='viewport' content='width=device-width, initial-scale=1'>\n"
@@ -404,126 +383,9 @@ def _preview_html(rec, review):
         ".btn{display:inline-block;border-radius:999px;padding:9px 20px;font-weight:700;border:1.5px solid var(--green);background:var(--green);color:#06130d;text-decoration:none;font-size:.92rem}\n"
         "footer{color:var(--sec);font-size:.85rem;margin-top:26px;text-align:center}\n</style>\n</head>\n<body>\n<div class='wrap'>\n"
         "<div class='banner" + bcls + "'><b>" + esc(label) + "</b>" + extra + "</div>\n"
-        "<div class='card'><h1>" + esc(str(ev.get("title") or "(无标题)")) + "</h1>" + rows + summary + link_btn + "</div>\n"
-        "<p style='color:#ffb454;font-size:.9rem;margin-top:18px;line-height:1.65'>⚠️ 投稿人备忘：修改或撤回这条投稿，需要投稿时发放的 <b>edit_key</b>（只显示过一次，遗失无法找回）。请确认你已把它和编号一起存好。</p>\n"
+        "<div class='card'><h1>" + esc(title) + "</h1></div>\n"
         "<footer>Yat\u2019s List 投稿预览 · 编号 " + esc(str(rec.get("id") or "")) + "</footer>\n"
         "</div>\n</body>\n</html>\n")
-
-def _preview_job_html(rec, review):
-    esc = html.escape
-    jb = ((rec.get("payload") or {}).get("job")) or {}
-    status = _derive_status(review)
-    label, note = _STATUS_LABEL.get(status, _STATUS_LABEL["queued_for_review"])
-    reason = (review or {}).get("reason") or ""
-    extra = ""
-    if status == "rejected" and reason:
-        extra = "<p class='why'>理由：" + esc(str(reason)) + "</p>"
-    elif note:
-        extra = "<p class='why'>" + esc(note) + "</p>"
-    link_btn = ""
-    if status == "listed":
-        lu = (review or {}).get("listed_url") or "https://yatslist.com/jobs/"
-        link_btn = "<p style='margin-top:14px'><a class='btn' href='" + esc(str(lu), quote=True) + "' target='_blank' rel='noopener'>在 Yat’s List 查看 ↗</a></p>"
-    def row(k, v):
-        if v:
-            return "<p class='meta'><span class='k'>" + k + "</span>" + esc(str(v)) + "</p>"
-        return ""
-    tags = jb.get("tags")
-    if isinstance(tags, list):
-        tags = " / ".join(str(t) for t in tags)
-    rows = row("公司", jb.get("company")) + row("地点", jb.get("district")) + row("类型", jb.get("type")) + row("薪资", jb.get("salary")) + row("方向", tags)
-    url = str(jb.get("url") or "")
-    if url:
-        rows += "<p class='meta'><span class='k'>链接</span><a href='" + esc(url, quote=True) + "' target='_blank' rel='noopener'>" + esc(url) + "</a></p>"
-    summary = ""
-    if jb.get("summary"):
-        summary = "<p class='sum'>" + esc(str(jb["summary"])) + "</p>"
-    bcls = " bad" if status == "rejected" else (" wait" if status in ("queued_for_review", "pending_human") else "")
-    return ("<!DOCTYPE html>\n<html lang='zh-CN'>\n<head>\n<meta charset='utf-8'>\n"
-        "<meta name='viewport' content='width=device-width, initial-scale=1'>\n"
-        "<meta name='robots' content='noindex, nofollow'>\n"
-        "<title>岗位投稿预览 · Yat’s List</title>\n<style>\n"
-        ":root{--bg:#0d1218;--panel:#131a22;--border:#22303d;--ink:#e8f0ec;--sec:#93a5ad;--green:#2ee6a8;--red:#ff7a7a}\n"
-        "*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;line-height:1.6}\n"
-        ".wrap{max-width:680px;margin:0 auto;padding:34px 18px 60px}\n"
-        ".banner{border:1px solid var(--green);border-radius:14px;padding:16px 18px;margin-bottom:16px;background:var(--panel)}\n"
-        ".banner.bad{border-color:var(--red)}.banner.wait{border-color:#ffb454}\n"
-        ".banner b{font-size:1.15rem}.why{color:var(--sec);margin:6px 0 0;font-size:.92rem}\n"
-        ".card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:18px}\n"
-        ".card h1{font-size:1.3rem;margin:0 0 10px;line-height:1.4}\n"
-        ".meta{color:var(--sec);font-size:.92rem;margin:4px 0}.meta .k{display:inline-block;min-width:3.2em;color:var(--ink)}\n"
-        ".meta a{color:var(--green);word-break:break-all}\n"
-        ".sum{margin:12px 0 0;white-space:pre-wrap}\n"
-        ".btn{display:inline-block;border-radius:999px;padding:9px 20px;font-weight:700;border:1.5px solid var(--green);background:var(--green);color:#06130d;text-decoration:none;font-size:.92rem}\n"
-        "footer{color:var(--sec);font-size:.85rem;margin-top:26px;text-align:center}\n</style>\n</head>\n<body>\n<div class='wrap'>\n"
-        "<div class='banner" + bcls + "'><b>" + esc(label) + "</b>" + extra + "</div>\n"
-        "<div class='card'><h1>" + esc(str(jb.get("title") or "(无标题)")) + "</h1>" + rows + summary + link_btn + "</div>\n"
-        "<p style='color:#ffb454;font-size:.9rem;margin-top:18px;line-height:1.65'>⚠️ 岗位投稿人备忘：修改或撤回这条岗位投稿，需要投稿时发放的 <b>edit_key</b>（只显示过一次，遗失无法找回）。请确认你已把它和编号一起存好。</p>\n"
-        "<footer>Yat’s List 岗位投稿预览 · 编号 " + esc(str(rec.get("id") or "")) + "</footer>\n"
-        "</div>\n</body>\n</html>\n")
-
-def _preview_hackathon_html(rec, review):
-    esc = html.escape
-    hk = ((rec.get("payload") or {}).get("hackathon")) or {}
-    status = _derive_status(review)
-    label, note = _STATUS_LABEL.get(status, _STATUS_LABEL["queued_for_review"])
-    if status == "listed":
-        note = "这场黑客松已收录进 Yat\u2019s List 黑客松清单。"
-    reason = (review or {}).get("reason") or ""
-    extra = ""
-    if status == "rejected" and reason:
-        extra = "<p class='why'>理由：" + esc(str(reason)) + "</p>"
-    elif note:
-        extra = "<p class='why'>" + esc(note) + "</p>"
-    link_btn = ""
-    if status == "listed":
-        lu = (review or {}).get("listed_url") or "https://yatslist.com/hackathons/"
-        link_btn = "<p style='margin-top:14px'><a class='btn' href='" + esc(str(lu), quote=True) + "' target='_blank' rel='noopener'>在 Yat\u2019s List 查看 \u2197</a></p>"
-    def row(k, v):
-        if v:
-            return "<p class='meta'><span class='k'>" + k + "</span>" + esc(str(v)) + "</p>"
-        return ""
-    where = " \u00b7 ".join(str(x) for x in (hk.get("region"), hk.get("city")) if x)
-    when = str(hk.get("start") or "")
-    if hk.get("end"):
-        when = (when + " \u2013 " + str(hk["end"])) if when else str(hk["end"])
-    topics = hk.get("topics")
-    if isinstance(topics, list):
-        topics = " / ".join(str(t) for t in topics)
-    rows = row("地区", where) + row("形式", hk.get("format")) + row("比赛", when) + row("截止", hk.get("deadline")) + row("奖金", hk.get("prize")) + row("主题", topics)
-    url = str(hk.get("url") or "")
-    if url:
-        rows += "<p class='meta'><span class='k'>链接</span><a href='" + esc(url, quote=True) + "' target='_blank' rel='noopener'>" + esc(url) + "</a></p>"
-    summary = ""
-    if hk.get("summary"):
-        summary = "<p class='sum'>" + esc(str(hk["summary"])) + "</p>"
-    bcls = " bad" if status == "rejected" else (" wait" if status in ("queued_for_review", "pending_human") else "")
-    return ("<!DOCTYPE html>\n<html lang='zh-CN'>\n<head>\n<meta charset='utf-8'>\n"
-        "<meta name='viewport' content='width=device-width, initial-scale=1'>\n"
-        "<meta name='robots' content='noindex, nofollow'>\n"
-        "<title>黑客松投稿预览 · Yat\u2019s List</title>\n<style>\n"
-        ":root{--bg:#0d1218;--panel:#131a22;--border:#22303d;--ink:#e8f0ec;--sec:#93a5ad;--green:#2ee6a8;--red:#ff7a7a}\n"
-        "*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;line-height:1.6}\n"
-        ".wrap{max-width:680px;margin:0 auto;padding:34px 18px 60px}\n"
-        ".banner{border:1px solid var(--green);border-radius:14px;padding:16px 18px;margin-bottom:16px;background:var(--panel)}\n"
-        ".banner.bad{border-color:var(--red)}.banner.wait{border-color:#ffb454}\n"
-        ".banner b{font-size:1.15rem}.why{color:var(--sec);margin:6px 0 0;font-size:.92rem}\n"
-        ".card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:18px}\n"
-        ".card h1{font-size:1.3rem;margin:0 0 10px;line-height:1.4}\n"
-        ".meta{color:var(--sec);font-size:.92rem;margin:4px 0}.meta .k{display:inline-block;min-width:3.2em;color:var(--ink)}\n"
-        ".meta a{color:var(--green);word-break:break-all}\n"
-        ".sum{margin:12px 0 0;white-space:pre-wrap}\n"
-        ".btn{display:inline-block;border-radius:999px;padding:9px 20px;font-weight:700;border:1.5px solid var(--green);background:var(--green);color:#06130d;text-decoration:none;font-size:.92rem}\n"
-        "footer{color:var(--sec);font-size:.85rem;margin-top:26px;text-align:center}\n</style>\n</head>\n<body>\n<div class='wrap'>\n"
-        "<div class='banner" + bcls + "'><b>" + esc(label) + "</b>" + extra + "</div>\n"
-        "<div class='card'><h1>" + esc(str(hk.get("title") or "(无标题)")) + "</h1>" + rows + summary + link_btn + "</div>\n"
-        "<p style='color:#ffb454;font-size:.9rem;margin-top:18px;line-height:1.65'>⚠️ 投稿人备忘：修改或撤回这条投稿，需要投稿时发放的 <b>edit_key</b>（只显示过一次，遗失无法找回）。请确认你已把它和编号一起存好。</p>\n"
-        "<footer>Yat\u2019s List 黑客松投稿预览 · 编号 " + esc(str(rec.get("id") or "")) + "</footer>\n"
-        "</div>\n</body>\n</html>\n")
-
-_NOTFOUND_HACK_HTML = "<!DOCTYPE html>\n<html lang='zh-CN'><head><meta charset='utf-8'><title>404</title></head><body style='background:#0d1218;color:#e8f0ec;font-family:sans-serif;text-align:center;padding:20vh 20px'><h1>404</h1><p>找不到这条黑客松投稿。</p></body></html>\n"
-
-_NOTFOUND_JOB_HTML = "<!DOCTYPE html>\n<html lang='zh-CN'><head><meta charset='utf-8'><title>404</title></head><body style='background:#0d1218;color:#e8f0ec;font-family:sans-serif;text-align:center;padding:20vh 20px'><h1>404</h1><p>找不到这条岗位投稿。</p></body></html>\n"
 
 _NOTFOUND_HTML = "<!DOCTYPE html>\n<html lang='zh-CN'><head><meta charset='utf-8'><title>404</title></head><body style='background:#0d1218;color:#e8f0ec;font-family:sans-serif;text-align:center;padding:20vh 20px'><h1>404</h1><p>找不到这条投稿。</p></body></html>\n"
 
@@ -1051,10 +913,19 @@ def _group_reports(items, status_filter):
 
 
 def _parse_payload(raw):
-    payload = json.loads(raw.decode('utf-8'))
-    # Normalize JSON escapes before removing any credentials copied into public fields.
-    text = json.dumps(payload, ensure_ascii=True)
-    return json.loads(KEY_PATTERN.sub('[redacted]', text))
+    return _redact(json.loads(raw.decode('utf-8')))
+
+
+def _redact(value):
+    if isinstance(value, dict):
+        return {_redact(key): _redact(item) for key, item in value.items()
+                if key.lower() not in {"authorization", "api_key", "agent_key", "edit_key",
+                                      "edit_token", "form_ticket", "idempotency-key", "x-agent-key"}}
+    if isinstance(value, list):
+        return [_redact(item) for item in value]
+    if isinstance(value, str):
+        return SECRET_PATTERN.sub("[redacted]", value)
+    return value
 
 
 def _rows(path):
@@ -1084,7 +955,7 @@ def _admin_rows(items):
         agents = _agents()
     rows = []
     for item in items:
-        row = {k: v for k, v in item.items() if k != 'ip'}
+        row = {k: v for k, v in item.items() if k != 'ip' and not k.endswith('_hash')}
         agent = agents.get(row.get("agent_id"))
         if agent:
             row["submission_count"] = agent["submission_count"]
@@ -1112,34 +983,18 @@ def _save_agents(agents):
             os.unlink(path)
 
 
-def _new_agent(agents, name=None, owner=None):
+def _new_agent(agents, name, owner=None):
     lower = 'abcdefghijklmnopqrstuvwxyz0123456789'
     while True:
         aid = 'agt_' + ''.join(secrets.choice(lower) for _ in range(8))
         if aid not in agents:
             break
     key = 'ylk_' + ''.join(secrets.choice(lower + 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') for _ in range(40))
-    agents[aid] = dict(agent_id=aid, name=name or aid, owner=owner,
+    agents[aid] = dict(agent_id=aid, name=name, owner=owner, source="explicit",
+                       status="active", permissions=SUBMIT_PERMISSIONS, revoked_at=None,
                        key_hash=_hash_edit_key(key), created_at=datetime.now(CST).isoformat(),
                        submission_count=0, bound_domain=None, pubkey=None)
     return dict(agent_id=aid, api_key=key, save_this={'instruction': SAVE_INSTRUCTION})
-
-
-def _submissions(aid):
-    items = []
-    for kind, path, review_fn in [('event', QUEUE, _read_reviews), ('job', JQUEUE, _read_jreviews),
-                                  ('hackathon', HQUEUE, _read_hreviews), ('xlist', XQUEUE, None)]:
-        reviews = review_fn() if review_fn else {}
-        for row in _rows(path):
-            if row.get('agent_id') != aid:
-                continue
-            title = row.get('person', {}).get('handle') if kind == 'xlist' else row['payload'][kind].get('title')
-            if review_fn:
-                status = _derive_status(reviews.get(row['id']))
-            else:
-                status = {'pending': 'queued_for_review', 'approved': 'approved_pending_listing'}.get(row['status'], row['status'])
-            items.append(dict(type=kind, id=row['id'], title=title, status=status, submitted_at=row['received_at']))
-    return sorted(items, key=lambda item: item['submitted_at'], reverse=True)
 
 
 def _reconcile_agents():
@@ -1157,6 +1012,60 @@ def _reconcile_agents():
             _save_agents(agents)
 
 
+Form = namedtuple("Form", "kind prefix preview queue append find update reviews decide")
+
+
+def _forms():
+    return {
+        "events": Form("event", "sub-", "/preview/", QUEUE, append_queue, _find_submission,
+                       _update_submission, _read_reviews, _update_review),
+        "jobs": Form("job", "job-", "/preview-job/", JQUEUE, append_jqueue, _find_job,
+                     _update_job_record, _read_jreviews, _update_jreview),
+        "hackathons": Form("hackathon", "hack-", "/preview-hackathon/", HQUEUE, append_hqueue,
+                           _find_hackathon, _update_hackathon_record, _read_hreviews, _update_hreview),
+        "xlist": Form("person", "x-", None, XQUEUE, append_xqueue, None, None, None, None),
+    }
+
+
+def _key_status(agent):
+    if agent.get("revoked_at") or agent.get("status") not in (None, "active", "pending_review"):
+        return "disabled"
+    if agent.get("source") == "auto":
+        return "disabled"
+    if agent.get("source") == "explicit" and agent.get("status") != "pending_review":
+        return "active"
+    return "pending_review"
+
+
+def _edit_allowed(record, review, payload):
+    if "edit_token_hash" in record:
+        token = payload.get("edit_token")
+        return (isinstance(token, str) and record.get("status") == "pending"
+                and time.time() < record.get("edit_expires_at", 0)
+                and "edit_closed_at" not in review
+                and _derive_status(review) in ("queued_for_review", "pending_human")
+                and secrets.compare_digest(_token_digest(record["id"], token), record["edit_token_hash"]))
+    key = payload.get("edit_key")
+    return (isinstance(key, str) and key
+            and secrets.compare_digest(_hash_edit_key(key), record.get("edit_key_hash", "")))
+
+
+def _receipt(endpoint, form, record):
+    identifier = record["id"]
+    result = {"id": identifier, "status": "queued_for_review"}
+    if form.preview:
+        result["status_url"] = "https://submit.yatslist.com/v1/" + endpoint + "/" + identifier
+        result["preview_url"] = "https://submit.yatslist.com" + form.preview + identifier
+    if record.get("agent_id"):
+        result["agent_id"] = record["agent_id"]
+    return result
+
+
+class IntakeServer(ThreadingHTTPServer):
+    def handle_error(self, request, client_address):
+        print("intake request failed", flush=True)
+
+
 class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
@@ -1170,12 +1079,17 @@ class Handler(BaseHTTPRequestHandler):
             parts = auth.split()
             bearer = parts[1] if len(parts) == 2 and parts[0].lower() == 'bearer' else ''
             key = bearer if key is None or key == bearer else ''
-        if key and KEY_PATTERN.fullmatch(key):
+        if (key and KEY_PATTERN.fullmatch(key)
+                and len(self.headers.get_all("Authorization", [])) <= 1
+                and len(self.headers.get_all("X-Agent-Key", [])) <= 1):
             digest = _hash_edit_key(key)
             with _lock:
                 for agent in _agents().values():
                     if secrets.compare_digest(agent['key_hash'], digest):
+                        if _key_status(agent) == "disabled":
+                            break
                         self.agent_id = agent['agent_id']
+                        self.agent = agent
                         return True
         self.close_connection = True
         self._send(401, {'error': 'invalid_agent_key'})
@@ -1207,45 +1121,22 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(500, {'error': 'storage'})
         self._send(201, issued)
 
-    def _store_submission(self, record, append):
-        with _lock:
-            agents = _agents()
-            issued = None
-            aid = self.agent_id
-            if aid is None:
-                issued = _new_agent(agents)
-                issued['note'] = AUTO_NOTE
-                aid = issued['agent_id']
-            record['agent_id'] = aid
-            # Persist ownership before appending. Startup reconciliation repairs an interrupted count update.
-            agents[aid]['submission_count'] += 1
-            _save_agents(agents)
-            try:
-                append(record)
-            except OSError:
-                if issued:
-                    del agents[aid]
-                else:
-                    agents[aid]['submission_count'] -= 1
-                _save_agents(agents)
-                raise
-            return {'agent': issued} if issued else {'agent_id': aid}
-
-    def _owns(self, record):
-        return self.agent_id is not None and self.agent_id == record.get('agent_id')
-
     def log_message(self, fmt, *args):
         pass
 
     def _send(self, code, obj):
         body = b'' if code == 204 else json.dumps(obj, ensure_ascii=False).encode("utf-8")
         self.send_response(code)
+        if self.close_connection:
+            self.send_header("Connection", "close")
         if code != 204:
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Content-Length", str(len(body)))
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Methods", "POST, GET, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Agent-Key")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Agent-Key, Idempotency-Key, X-Form-Ticket")
+        if code == 429:
+            self.send_header("Retry-After", str(getattr(self, "retry_after", 3600)))
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
         self.wfile.write(body)
@@ -1258,324 +1149,192 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(code)
         self.send_header("Content-Type", "text/html; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
         self.end_headers()
         self.wfile.write(body)
 
-    def _get_event_status(self, sub_id):
-        if not _SUB_ID_RE.match(sub_id or ""):
-            self._send(404, {"error": "not_found"})
-            return
-        rec = _find_submission(sub_id)
-        if not rec:
-            self._send(404, {"error": "not_found"})
-            return
-        review = _read_reviews().get(sub_id)
-        ev = ((rec.get("payload") or {}).get("event")) or {}
-        self._send(200, {
-            "id": rec.get("id"),
-            "received_at": rec.get("received_at"),
-            "channel": rec.get("channel"),
-            "status": _derive_status(review),
-            "amended_at": rec.get("amended_at"),
-            "edit_key_hint": "修改或撤回这条投稿需要投稿时发放的 edit_key（只显示过一次，遗失无法找回）；查询状态不需要它。",
-            "event": ev,
-            "review": review,
-        })
+    def _public_submission(self, form, identifier, preview):
+        record = form.find(identifier) if re.fullmatch(form.prefix + "[0-9a-f]+", identifier) else None
+        if not record:
+            if preview:
+                return self._send_html(404, _NOTFOUND_HTML)
+            return self._send(404, {"error": "not_found"})
+        status = _derive_status(form.reviews().get(identifier))
+        if preview:
+            item = record.get("payload", {}).get(form.kind, {})
+            title = item.get("title") if isinstance(item, dict) else None
+            if not isinstance(title, str) or re.search(r"@|://|[0-9a-f]{32}", title, re.I):
+                title = "投稿预览"
+            return self._send_html(200, _preview_html(record, status, _redact(title)))
+        self._send(200, {"id": identifier, "status": status, "received_at": record.get("received_at"),
+                         "amended_at": record.get("amended_at")})
 
-    def _get_preview(self, sub_id):
-        if not _SUB_ID_RE.match(sub_id or ""):
-            self._send_html(404, _NOTFOUND_HTML)
-            return
-        rec = _find_submission(sub_id)
-        if not rec:
-            self._send_html(404, _NOTFOUND_HTML)
-            return
-        review = _read_reviews().get(sub_id)
-        self._send_html(200, _preview_html(rec, review))
-
-    def _get_job_status(self, job_id):
-        if not _JOB_ID_RE.match(job_id or ""):
-            self._send(404, {"error": "not_found"})
-            return
-        rec = _find_job(job_id)
-        if not rec:
-            self._send(404, {"error": "not_found"})
-            return
-        review = _read_jreviews().get(job_id)
-        jb = ((rec.get("payload") or {}).get("job")) or {}
-        self._send(200, {
-            "id": rec.get("id"),
-            "received_at": rec.get("received_at"),
-            "channel": rec.get("channel"),
-            "status": _derive_status(review),
-            "amended_at": rec.get("amended_at"),
-            "edit_key_hint": "修改或撤回这条岗位投稿需要投稿时发放的 edit_key（只显示过一次，遗失无法找回）；查询状态不需要它。",
-            "job": jb,
-            "review": review,
-        })
-
-    def _get_job_preview(self, job_id):
-        if not _JOB_ID_RE.match(job_id or ""):
-            self._send_html(404, _NOTFOUND_JOB_HTML)
-            return
-        rec = _find_job(job_id)
-        if not rec:
-            self._send_html(404, _NOTFOUND_JOB_HTML)
-            return
-        review = _read_jreviews().get(job_id)
-        self._send_html(200, _preview_job_html(rec, review))
-
-    def _get_hackathon_status(self, hack_id):
-        if not _HACK_ID_RE.match(hack_id or ""):
-            self._send(404, {"error": "not_found"})
-            return
-        rec = _find_hackathon(hack_id)
-        if not rec:
-            self._send(404, {"error": "not_found"})
-            return
-        review = _read_hreviews().get(hack_id)
-        hk = ((rec.get("payload") or {}).get("hackathon")) or {}
-        self._send(200, {
-            "id": rec.get("id"),
-            "received_at": rec.get("received_at"),
-            "channel": rec.get("channel"),
-            "status": _derive_status(review),
-            "amended_at": rec.get("amended_at"),
-            "edit_key_hint": "修改或撤回这条黑客松投稿需要投稿时发放的 edit_key（只显示过一次，遗失无法找回）；查询状态不需要它。",
-            "hackathon": hk,
-            "review": review,
-        })
-
-    def _get_hackathon_preview(self, hack_id):
-        if not _HACK_ID_RE.match(hack_id or ""):
-            self._send_html(404, _NOTFOUND_HACK_HTML)
-            return
-        rec = _find_hackathon(hack_id)
-        if not rec:
-            self._send_html(404, _NOTFOUND_HACK_HTML)
-            return
-        review = _read_hreviews().get(hack_id)
-        self._send_html(200, _preview_hackathon_html(rec, review))
-
-    def _post_job(self):
+    def _submission_request(self, endpoint, web, issue_ticket):
         ip = self.headers.get("X-Real-IP") or self.client_address[0]
-        try:
-            length = int(self.headers.get("Content-Length") or 0)
-        except ValueError:
-            length = 0
-        if length <= 0 or length > MAX_BODY:
-            self._send(413, {"error": "body_size"})
-            return
-        raw = self.rfile.read(length)
-        try:
-            payload = _parse_payload(raw)
-        except Exception:
-            self._send(400, {"error": "invalid_json"})
-            return
-        if not isinstance(payload, dict):
-            self._send(400, {"error": "invalid_payload"})
-            return
-        # honeypot: field must be present-but-empty or absent; any content = bot
-        if payload.get("website"):
-            self._send(400, {"error": "rejected"})
-            return
-        jb = payload.get("job")
-        if not isinstance(jb, dict):
-            self._send(400, {"error": "missing_job"})
-            return
-        missing = [k for k in ("title", "company", "url") if not jb.get(k)]
-        if missing:
-            self._send(400, {"error": "missing_fields", "fields": missing})
-            return
-        url = str(jb.get("url", ""))
-        if not (url.startswith("http://") or url.startswith("https://")):
-            self._send(400, {"error": "invalid_url"})
-            return
-        if not rate_ok(ip, "authenticated" if self.agent_id else "legacy"):
-            self._send(429, {"error": "rate_limited"})
-            return
-        jid = "job-" + secrets.token_hex(6)
-        edit_key = secrets.token_hex(16)
-        record = {
-            "id": jid,
-            "received_at": datetime.now(CST).strftime("%Y-%m-%dT%H:%M:%S+08:00"),
-            "ip": ip,
-            "channel": payload.get("channel") or "agent",
-            "status": "pending",
-            "edit_key_hash": _hash_edit_key(edit_key),
-            "payload": payload,
-        }
-        try:
-            extra = self._store_submission(record, append_jqueue)
-        except Exception as e:
-            self._send(500, {"error": "storage", "detail": str(e)[:100]})
-            return
-        self._send(202, {**extra, "id": jid, "status": "queued_for_review",
-                         "status_url": "https://submit.yatslist.com/v1/jobs/" + jid,
-                         "preview_url": "https://submit.yatslist.com/preview-job/" + jid,
-                         "edit_key": edit_key,
-                         "edit_key_usage": "修改：POST /v1/jobs/<id>/amend，请求体 {\"edit_key\":\"…\",\"job\":{…新版岗位对象…}}；撤回：POST /v1/jobs/<id>/withdraw，请求体 {\"edit_key\":\"…\"}。",
-                         "IMPORTANT": "请立即保存 id 和 edit_key。edit_key 只显示一次，服务器只保存哈希。也可用所属 Agent 身份修改或撤回这条投稿。"})
-
-    def _job_owner_action(self, job_id, action):
-        if not _JOB_ID_RE.match(job_id or ""):
-            self._send(404, {"error": "not_found"})
-            return
-        payload = self._read_json_body()
+        origin = self.headers.get("Origin")
+        if web and self.agent_id:
+            return self._send(403, {"error": "anonymous_only"})
+        if not self.agent_id:
+            if os.environ.get("INTAKE_DISABLE_ANONYMOUS") == "1":
+                return self._send(503, {"error": "anonymous_submissions_paused"})
+            if (web or origin is not None) and (origin not in ORIGINS or len(self.headers.get_all("Origin")) != 1):
+                return self._send(403, {"error": "invalid_origin"})
+            if not web and os.environ.get("INTAKE_REQUIRE_TICKET") == "1":
+                return self._send(403, {"error": "form_ticket_required"})
+        elif "submissions:create" not in self.agent.get("permissions", SUBMIT_PERMISSIONS):
+            return self._send(403, {"error": "forbidden"})
+        if issue_ticket:
+            if not rate_ok(ip, "tickets"):
+                return self._send(429, {"error": "rate_limited"})
+            ticket = "ylt_" + secrets.token_urlsafe(32)
+            with _lock:
+                now = time.time()
+                for digest in [digest for digest, expiry in _tickets.items() if expiry <= now]:
+                    del _tickets[digest]
+                _tickets[_hash_edit_key((endpoint, origin, ip, ticket))] = now + TICKET_TTL
+            return self._send(200, {"ticket": ticket, "expires_in": TICKET_TTL})
+        ticket = self.headers.get("X-Form-Ticket")
+        ticket_hash = None
+        if web:
+            if not ticket or len(self.headers.get_all("X-Form-Ticket")) != 1:
+                return self._send(403, {"error": "form_ticket_required"})
+            ticket_hash = _hash_edit_key((endpoint, origin, ip, ticket))
+        elif ticket is not None:
+            return self._send(400, {"error": "wrong_endpoint"})
+        idem = self.headers.get("Idempotency-Key")
+        if idem is not None and (not re.fullmatch(r"[!-~]{1,128}", idem) or
+                                 len(self.headers.get_all("Idempotency-Key")) != 1):
+            return self._send(400, {"error": "invalid_idempotency_key"})
+        payload = self._read_json_body(raw_json=True)
         if payload is None:
             return
-        rec = _find_job(job_id)
-        if not rec:
-            self._send(404, {"error": "not_found"})
-            return
-        if not self._owns(rec):
-            stored = rec.get("edit_key_hash")
-            if not stored:
-                self._send(403, {"error": "no_edit_key", "hint": "这条岗位投稿没有投稿密钥，无法自助修改或撤回；请联系维护者，或重新投稿。"})
-                return
-            provided = str(payload.get("edit_key") or "")
-            if not provided or not secrets.compare_digest(_hash_edit_key(provided), stored):
-                self._send(403, {"error": "invalid_edit_key"})
-                return
-        ip = self.headers.get("X-Real-IP") or self.client_address[0]
-        if not rate_ok(ip):
-            self._send(429, {"error": "rate_limited"})
-            return
-        now = datetime.now(CST).strftime("%Y-%m-%dT%H:%M:%S+08:00")
-        if action == "withdraw":
-            _update_jreview(job_id, {"verdict": "withdrawn", "reason": str(payload.get("reason") or "投稿人撤回")[:300], "by": "submitter", "at": now, "needs_recheck": None, "human": None, "human_at": None})
-            _update_job_record(job_id, {"status": "withdrawn"})
-            self._send(200, {"ok": True, "id": job_id, "status": "withdrawn", "note": "已撤回；若这个岗位已上线，将在下一次每日更新时下线。"})
-            return
+        body_hash = _hash_edit_key(json.dumps(payload, sort_keys=True, separators=(",", ":")))
+        payload = _redact(payload)
+        form = _forms()[endpoint]
         if payload.get("website"):
-            self._send(400, {"error": "rejected"})
-            return
-        jb = payload.get("job")
-        if not isinstance(jb, dict):
-            self._send(400, {"error": "missing_job"})
-            return
-        missing = [k for k in ("title", "company", "url") if not jb.get(k)]
-        if missing:
-            self._send(400, {"error": "missing_fields", "fields": missing})
-            return
-        url = str(jb.get("url", ""))
-        if not (url.startswith("http://") or url.startswith("https://")):
-            self._send(400, {"error": "invalid_url"})
-            return
-        new_payload = dict(rec.get("payload") or {})
-        new_payload["job"] = jb
-        _update_job_record(job_id, {"payload": new_payload, "amended_at": now, "status": "pending"})
-        _update_jreview(job_id, {"needs_recheck": True, "amended_at": now, "verdict": None, "reason": None, "by": None, "at": None, "human": None, "human_at": None})
-        self._send(200, {"ok": True, "id": job_id, "status": "queued_for_review", "note": "已更新，将重新走一遍初审；若原已上线，改动会在审核通过后同步到清单页。"})
+            return self._send(400, {"error": "rejected"})
+        if endpoint == "xlist":
+            person = self._validate_person(payload)
+            if person is None:
+                return
+            content = {"person": person}
+        else:
+            if not self._validate_item(form, payload):
+                return
+            content = {"payload": payload}
+        if not rate_ok(self.agent_id or ip, "authenticated" if self.agent_id else "anonymous"):
+            return self._send(429, {"error": "rate_limited"})
+        identity = self.agent_id or ip
+        idem_hash = _hash_edit_key((identity, endpoint, web, idem)) if idem else None
+        channel = payload.get("channel") or ("agent" if self.agent_id else "web")
+        with _lock:
+            code, result = self._store_submission(endpoint, form, ip, channel, content, body_hash,
+                                                  ticket_hash, idem_hash)
+        self._send(code, result)
 
-    def _post_hackathon(self):
-        ip = self.headers.get("X-Real-IP") or self.client_address[0]
+    def _store_submission(self, endpoint, form, ip, channel, content, body_hash, ticket_hash, idem_hash):
+        now = time.time()
+        valid_ticket = ticket_hash and _tickets.get(ticket_hash, 0) > now
+        if ticket_hash or idem_hash:
+            for row in reversed(_rows(form.queue)):
+                if row.get("retry_until", 0) <= now or row.get("agent_id") != self.agent_id:
+                    continue
+                same_ticket = ticket_hash and row.get("ticket_hash") == ticket_hash
+                same_key = idem_hash and row.get("idempotency_hash") == idem_hash
+                if same_ticket or (same_key and (not ticket_hash or valid_ticket)):
+                    if row["body_hash"] != body_hash:
+                        return 409, {"error": "idempotency_conflict"}
+                    if valid_ticket:
+                        _tickets.pop(ticket_hash)
+                    return 202, _receipt(endpoint, form, row)
+        if ticket_hash and not valid_ticket:
+            return 403, {"error": "invalid_form_ticket"}
+        if self.agent_id:
+            agents = _agents()
+            agent = agents[self.agent_id]
+            if _key_status(agent) == "pending_review" and agent.get("quota_until", 0) > now:
+                self.retry_after = int(agent["quota_until"] - now) + 1
+                return 429, {"error": "pending_review_quota"}
+        record = dict(content, id=form.prefix + secrets.token_hex(6), ip=ip, channel=channel,
+                      received_at=datetime.now(CST).isoformat(timespec="seconds"), status="pending",
+                      agent_id=self.agent_id, anonymous=self.agent_id is None)
+        if ticket_hash or idem_hash:
+            record.update(body_hash=body_hash, ticket_hash=ticket_hash,
+                          idempotency_hash=idem_hash, retry_until=now + DAY)
+        result = _receipt(endpoint, form, record)
+        if form.preview:
+            if self.agent_id:
+                result["edit_key"] = secrets.token_hex(16)
+                record["edit_key_hash"] = _hash_edit_key(result["edit_key"])
+            else:
+                result["edit_token"] = "yle_" + secrets.token_urlsafe(32)
+                record["edit_token_hash"] = _token_digest(record["id"], result["edit_token"])
+                record["edit_expires_at"] = result["edit_expires_at"] = now + DAY
+        if self.agent_id:
+            original = agent.copy()
+            agent["submission_count"] += 1
+            if _key_status(agent) == "pending_review":
+                agent.update(status="pending_review", quota_until=now + DAY)
+            _save_agents(agents)
         try:
-            length = int(self.headers.get("Content-Length") or 0)
-        except ValueError:
-            length = 0
-        if length <= 0 or length > MAX_BODY:
-            self._send(413, {"error": "body_size"})
-            return
-        raw = self.rfile.read(length)
-        try:
-            payload = _parse_payload(raw)
-        except Exception:
-            self._send(400, {"error": "invalid_json"})
-            return
-        if not isinstance(payload, dict):
-            self._send(400, {"error": "invalid_payload"})
-            return
-        if payload.get("website"):
-            self._send(400, {"error": "rejected"})
-            return
-        hk = payload.get("hackathon")
-        if not isinstance(hk, dict):
-            self._send(400, {"error": "missing_hackathon"})
-            return
-        missing = [k for k in ("title", "url") if not hk.get(k)]
-        if missing:
-            self._send(400, {"error": "missing_fields", "fields": missing})
-            return
-        url = str(hk.get("url", ""))
-        if not (url.startswith("http://") or url.startswith("https://")):
-            self._send(400, {"error": "invalid_url"})
-            return
-        if not rate_ok(ip, "authenticated" if self.agent_id else "legacy"):
-            self._send(429, {"error": "rate_limited"})
-            return
-        hid = "hack-" + secrets.token_hex(6)
-        edit_key = secrets.token_hex(16)
-        record = {
-            "id": hid,
-            "received_at": datetime.now(CST).strftime("%Y-%m-%dT%H:%M:%S+08:00"),
-            "ip": ip,
-            "channel": payload.get("channel") or "agent",
-            "status": "pending",
-            "edit_key_hash": _hash_edit_key(edit_key),
-            "payload": payload,
-        }
-        try:
-            extra = self._store_submission(record, append_hqueue)
-        except Exception as e:
-            self._send(500, {"error": "storage", "detail": str(e)[:100]})
-            return
-        self._send(202, {**extra, "id": hid, "status": "queued_for_review",
-                         "status_url": "https://submit.yatslist.com/v1/hackathons/" + hid,
-                         "preview_url": "https://submit.yatslist.com/preview-hackathon/" + hid,
-                         "edit_key": edit_key,
-                         "edit_key_usage": "修改：POST /v1/hackathons/<id>/amend，请求体 {\"edit_key\":\"…\",\"hackathon\":{…新版黑客松对象…}}；撤回：POST /v1/hackathons/<id>/withdraw，请求体 {\"edit_key\":\"…\"}。",
-                         "IMPORTANT": "⚠️ edit_key 是这条黑客松投稿的唯一修改凭证，只显示这一次。服务器只保存它的哈希，遗失后任何人（包括维护者）都无法找回——没有它，你不能修改、也不能撤回这条投稿。请立刻把 edit_key 和 id 一起存进你的长期存储（记忆文件 / 密钥库 / 笔记），不要只留在本次对话里：对话上下文会被压缩或丢失，密钥丢了，这条投稿就再也动不了。"})
+            form.append(record)
+        except OSError:
+            if self.agent_id:
+                agents[self.agent_id] = original
+                _save_agents(agents)
+            raise
+        if ticket_hash:
+            _tickets.pop(ticket_hash, None)
+        return 202, result
 
-    def _hackathon_owner_action(self, hack_id, action):
-        if not _HACK_ID_RE.match(hack_id or ""):
-            self._send(404, {"error": "not_found"})
-            return
-        payload = self._read_json_body()
+    def _validate_item(self, form, payload):
+        item = payload.get(form.kind)
+        if not isinstance(item, dict):
+            return self._send(400, {"error": "missing_" + form.kind})
+        required = ("title", "company", "url") if form.kind == "job" else ("title", "url")
+        missing = [field for field in required if not isinstance(item.get(field), str) or not item[field].strip()]
+        if missing:
+            return self._send(400, {"error": "missing_fields", "fields": missing})
+        if not item["url"].startswith(("http://", "https://")):
+            return self._send(400, {"error": "invalid_url"})
+        return True
+
+    def _owner_action(self, form, identifier, action):
+        payload = self._read_json_body(raw_json=True)
         if payload is None:
             return
-        rec = _find_hackathon(hack_id)
-        if not rec:
-            self._send(404, {"error": "not_found"})
-            return
-        stored = rec.get("edit_key_hash")
-        if not stored:
-            self._send(403, {"error": "no_edit_key", "hint": "这条黑客松投稿没有投稿密钥，无法自助修改或撤回；请联系维护者，或重新投稿。"})
-            return
-        provided = str(payload.get("edit_key") or "")
-        if not provided or not secrets.compare_digest(_hash_edit_key(provided), stored):
-            self._send(403, {"error": "invalid_edit_key"})
-            return
-        ip = self.headers.get("X-Real-IP") or self.client_address[0]
-        if not rate_ok(ip):
-            self._send(429, {"error": "rate_limited"})
-            return
-        now = datetime.now(CST).strftime("%Y-%m-%dT%H:%M:%S+08:00")
-        if action == "withdraw":
-            _update_hreview(hack_id, {"verdict": "withdrawn", "reason": str(payload.get("reason") or "投稿人撤回")[:300], "by": "submitter", "at": now, "needs_recheck": None, "human": None, "human_at": None})
-            _update_hackathon_record(hack_id, {"status": "withdrawn"})
-            self._send(200, {"ok": True, "id": hack_id, "status": "withdrawn", "note": "已撤回；若这场黑客松已收录，将在下一次每日更新时下线。"})
-            return
-        if payload.get("website"):
-            self._send(400, {"error": "rejected"})
-            return
-        hk = payload.get("hackathon")
-        if not isinstance(hk, dict):
-            self._send(400, {"error": "missing_hackathon"})
-            return
-        missing = [k for k in ("title", "url") if not hk.get(k)]
-        if missing:
-            self._send(400, {"error": "missing_fields", "fields": missing})
-            return
-        url = str(hk.get("url", ""))
-        if not (url.startswith("http://") or url.startswith("https://")):
-            self._send(400, {"error": "invalid_url"})
-            return
-        new_payload = dict(rec.get("payload") or {})
-        new_payload["hackathon"] = hk
-        _update_hackathon_record(hack_id, {"payload": new_payload, "amended_at": now, "status": "pending"})
-        _update_hreview(hack_id, {"needs_recheck": True, "amended_at": now, "verdict": None, "reason": None, "by": None, "at": None, "human": None, "human_at": None})
-        self._send(200, {"ok": True, "id": hack_id, "status": "queued_for_review", "note": "已更新，将重新走一遍初审；若原已收录，改动会在审核通过后同步到清单页。"})
+        with _lock:
+            record = form.find(identifier) if re.fullmatch(form.prefix + "[0-9a-f]+", identifier) else None
+            if not record:
+                return self._send(404, {"error": "not_found"})
+            review = form.reviews().get(identifier, {})
+            if not _edit_allowed(record, review, payload):
+                error = "invalid_edit_key" if record.get("edit_key_hash") else "no_edit_key"
+                return self._send(403, {"error": "invalid_edit_token" if record.get("edit_token_hash") else error})
+            ip = self.headers.get("X-Real-IP") or self.client_address[0]
+            if not rate_ok(ip, "edit"):
+                return self._send(429, {"error": "rate_limited"})
+            now = datetime.now(CST).isoformat(timespec="seconds")
+            payload = _redact(payload)
+            if action == "withdraw":
+                form.decide(identifier, {"verdict": "withdrawn", "by": "submitter", "at": now,
+                                         "reason": str(payload.get("reason") or "投稿人撤回")[:300],
+                                         "needs_recheck": None, "human": None, "human_at": None})
+                form.update(identifier, {"status": "withdrawn"})
+                status = "withdrawn"
+            else:
+                if payload.get("website"):
+                    return self._send(400, {"error": "rejected"})
+                if not self._validate_item(form, payload):
+                    return
+                revised = dict(record["payload"])
+                revised[form.kind] = payload[form.kind]
+                form.update(identifier, {"payload": revised, "amended_at": now, "status": "pending"})
+                form.decide(identifier, {"needs_recheck": True, "amended_at": now, "verdict": None,
+                                         "reason": None, "by": None, "at": None, "human": None,
+                                         "human_at": None, "listed_url": None})
+                status = "queued_for_review"
+        self._send(200, {"ok": True, "id": identifier, "status": status})
 
     def _admin_job_review(self, who):
         if not self._admin_ok():
@@ -1608,7 +1367,7 @@ class Handler(BaseHTTPRequestHandler):
                 fields["listed_url"] = str(payload.get("listed_url"))[:300]
             if verdict == "listed":
                 # Check and persist under the same lock as human decisions and amendments.
-                with _JREVIEWS_LOCK:
+                with _lock:
                     reviews = _read_jreviews()
                     rec = reviews.get(job_id) or {}
                     if rec.get("human") == "approved":
@@ -1663,7 +1422,7 @@ class Handler(BaseHTTPRequestHandler):
                 fields["listed_url"] = str(payload.get("listed_url"))[:300]
             if verdict == "listed":
                 # Check and persist under the same lock as human decisions and amendments.
-                with _HREVIEWS_LOCK:
+                with _lock:
                     reviews = _read_hreviews()
                     rec = reviews.get(hack_id) or {}
                     if rec.get("human") == "approved":
@@ -1688,37 +1447,27 @@ class Handler(BaseHTTPRequestHandler):
         self._send(200, {"ok": True, "id": hack_id, "review": rec})
 
     def do_GET(self):
+        try:
+            self._get()
+        except (OSError, ValueError):
+            self._send(500, {"error": "storage"})
+
+    def _get(self):
         _p = self._path_only()
         if _p in ("/v1/agents/me", "/v1/agents/me/submissions"):
             if self._authenticate(required=True):
-                with _lock:
-                    if _p.endswith("/submissions"):
-                        items = _submissions(self.agent_id)
-                        result = {"submissions": items, "count": len(items)}
-                    else:
-                        agent = _agents()[self.agent_id]
-                        result = {field: agent[field] for field in
-                                  ('agent_id', 'name', 'owner', 'created_at', 'submission_count')}
-                self._send(200, result)
+                scopes = self.agent.get("permissions", SUBMIT_PERMISSIONS)
+                if _p.endswith("/submissions") or "agents:self" not in scopes:
+                    return self._send(403, {"error": "forbidden"})
+                self._send(200, {"agent_id": self.agent_id, "name": self.agent["name"],
+                                 "status": _key_status(self.agent),
+                                 "permissions": [scope for scope in SUBMIT_PERMISSIONS if scope in scopes]})
             return
-        if _p.startswith("/v1/events/"):
-            self._get_event_status(_p[len("/v1/events/"):])
-            return
-        if _p.startswith("/preview/"):
-            self._get_preview(_p[len("/preview/"):])
-            return
-        if _p.startswith("/v1/jobs/"):
-            self._get_job_status(_p[len("/v1/jobs/"):])
-            return
-        if _p.startswith("/preview-job/"):
-            self._get_job_preview(_p[len("/preview-job/"):])
-            return
-        if _p.startswith("/v1/hackathons/"):
-            self._get_hackathon_status(_p[len("/v1/hackathons/"):])
-            return
-        if _p.startswith("/preview-hackathon/"):
-            self._get_hackathon_preview(_p[len("/preview-hackathon/"):])
-            return
+        for endpoint, form in _forms().items():
+            if form.preview:
+                for prefix in ("/v1/" + endpoint + "/", form.preview):
+                    if _p.startswith(prefix):
+                        return self._public_submission(form, _p[len(prefix):], prefix == form.preview)
         if self._path_only() in ("/xlist", "/xlist/"):
             self._send_html(200, XFORM_HTML)
         elif self._path_only() in ("/admin", "/admin/"):
@@ -1824,7 +1573,6 @@ class Handler(BaseHTTPRequestHandler):
                 "protocol": "https://yatslist.com/SUBMIT.md",
                 "agent_register": "POST /v1/agents",
                 "agent_profile": "GET /v1/agents/me",
-                "agent_submissions": "GET /v1/agents/me/submissions",
                 "submit": "POST /v1/events",
                 "job_submit": "POST /v1/jobs",
                 "hackathon_submit": "POST /v1/hackathons",
@@ -1836,36 +1584,15 @@ class Handler(BaseHTTPRequestHandler):
         else:
             self._send(404, {"error": "not_found"})
 
-    def _post_xlist(self):
-        import re as _re
-        ip = self.headers.get("X-Real-IP") or self.client_address[0]
-        try:
-            length = int(self.headers.get("Content-Length") or 0)
-        except ValueError:
-            length = 0
-        if length <= 0 or length > MAX_BODY:
-            self._send(413, {"error": "body_size"})
-            return
-        raw = self.rfile.read(length)
-        try:
-            payload = _parse_payload(raw)
-        except Exception:
-            self._send(400, {"error": "invalid_json"})
-            return
-        if not isinstance(payload, dict):
-            self._send(400, {"error": "invalid_payload"})
-            return
-        if payload.get("website"):
-            self._send(400, {"error": "rejected"})
-            return
+    def _validate_person(self, payload):
         p = payload.get("person")
         if not isinstance(p, dict):
             self._send(400, {"error": "missing_person"})
             return
         handle = str(p.get("handle") or "").strip()
-        handle = _re.sub(r"^(https?://)?(www\.)?(x\.com|twitter\.com)/", "", handle)
+        handle = re.sub(r"^(https?://)?(www\.)?(x\.com|twitter\.com)/", "", handle)
         handle = handle.lstrip("@").split("/")[0].split("?")[0].strip()
-        if not _re.fullmatch(r"[A-Za-z0-9_]{1,15}", handle or ""):
+        if not re.fullmatch(r"[A-Za-z0-9_]{1,15}", handle or ""):
             self._send(400, {"error": "invalid_handle"})
             return
         cats = p.get("categories")
@@ -1885,25 +1612,8 @@ class Handler(BaseHTTPRequestHandler):
             return
         intro = str(p.get("intro") or "").replace("<", "").replace(">", "").strip()[:160]
         github = str(p.get("github") or "").replace("<", "").replace(">", "").replace(" ", "").strip()[:120]
-        if not rate_ok(ip, "authenticated" if self.agent_id else "legacy"):
-            self._send(429, {"error": "rate_limited"})
-            return
-        sid = "x-" + secrets.token_hex(6)
-        record = {
-            "id": sid,
-            "received_at": datetime.now(CST).strftime("%Y-%m-%dT%H:%M:%S+08:00"),
-            "ip": ip,
-            "channel": payload.get("channel") or "web",
-            "status": "pending",
-            "person": {"handle": handle, "categories": cats, "intro": intro,
-                       "github": github, "relation": relation, "consent": True},
-        }
-        try:
-            extra = self._store_submission(record, append_xqueue)
-        except Exception as e:
-            self._send(500, {"error": "storage", "detail": str(e)[:100]})
-            return
-        self._send(202, {**extra, "id": sid, "status": "queued_for_review"})
+        return {"handle": handle, "categories": cats, "intro": intro,
+                "github": github, "relation": relation, "consent": True}
 
     def _admin_ok(self):
         given = self.headers.get("X-Admin-Token") or ""
@@ -2039,7 +1749,7 @@ class Handler(BaseHTTPRequestHandler):
                 fields["listed_url"] = str(payload.get("listed_url"))[:300]
             if verdict == "listed":
                 # Check and persist under the same lock as human decisions and amendments.
-                with _REVIEWS_LOCK:
+                with _lock:
                     reviews = _read_reviews()
                     rec = reviews.get(sub_id) or {}
                     if rec.get("human") == "approved":
@@ -2063,58 +1773,7 @@ class Handler(BaseHTTPRequestHandler):
             rec = _update_review(sub_id, {"human": decision, "human_at": now})
         self._send(200, {"ok": True, "id": sub_id, "review": rec})
 
-    def _event_owner_action(self, sub_id, action):
-        if not _SUB_ID_RE.match(sub_id or ""):
-            self._send(404, {"error": "not_found"})
-            return
-        payload = self._read_json_body()
-        if payload is None:
-            return
-        rec = _find_submission(sub_id)
-        if not rec:
-            self._send(404, {"error": "not_found"})
-            return
-        if not self._owns(rec):
-            stored = rec.get("edit_key_hash")
-            if not stored:
-                self._send(403, {"error": "no_edit_key", "hint": "这条投稿提交于投稿密钥功能上线前，没有密钥；请联系维护者，或重新投稿。"})
-                return
-            provided = str(payload.get("edit_key") or "")
-            if not provided or not secrets.compare_digest(_hash_edit_key(provided), stored):
-                self._send(403, {"error": "invalid_edit_key"})
-                return
-        ip = self.headers.get("X-Real-IP") or self.client_address[0]
-        if not rate_ok(ip):
-            self._send(429, {"error": "rate_limited"})
-            return
-        now = datetime.now(CST).strftime("%Y-%m-%dT%H:%M:%S+08:00")
-        if action == "withdraw":
-            _update_review(sub_id, {"verdict": "withdrawn", "reason": str(payload.get("reason") or "投稿人撤回")[:300], "by": "submitter", "at": now, "needs_recheck": None, "human": None, "human_at": None})
-            _update_submission(sub_id, {"status": "withdrawn"})
-            self._send(200, {"ok": True, "id": sub_id, "status": "withdrawn", "note": "已撤回；若这条活动已收录，将在下一次每日更新时下线。"})
-            return
-        if payload.get("website"):
-            self._send(400, {"error": "rejected"})
-            return
-        ev = payload.get("event")
-        if not isinstance(ev, dict):
-            self._send(400, {"error": "missing_event"})
-            return
-        missing = [k for k in ("title", "url") if not ev.get(k)]
-        if missing:
-            self._send(400, {"error": "missing_fields", "fields": missing})
-            return
-        url = str(ev.get("url", ""))
-        if not (url.startswith("http://") or url.startswith("https://")):
-            self._send(400, {"error": "invalid_url"})
-            return
-        new_payload = dict(rec.get("payload") or {})
-        new_payload["event"] = ev
-        _update_submission(sub_id, {"payload": new_payload, "amended_at": now, "status": "pending"})
-        _update_review(sub_id, {"needs_recheck": True, "amended_at": now, "verdict": None, "reason": None, "by": None, "at": None, "human": None, "human_at": None})
-        self._send(200, {"ok": True, "id": sub_id, "status": "queued_for_review", "note": "已更新，将重新走一遍初审；若原已收录，改动会在审核通过后同步到线上条目。"})
-
-    def _read_json_body(self, limit=MAX_BODY):
+    def _read_json_body(self, limit=MAX_BODY, raw_json=False):
         """Return the parsed JSON object, or None after sending an error response."""
         try:
             length = int(self.headers.get("Content-Length") or 0)
@@ -2124,7 +1783,8 @@ class Handler(BaseHTTPRequestHandler):
             self._send(413, {"error": "body_size"})
             return None
         try:
-            payload = _parse_payload(self.rfile.read(length))
+            raw = self.rfile.read(length)
+            payload = json.loads(raw.decode("utf-8")) if raw_json else _parse_payload(raw)
         except Exception:
             self._send(400, {"error": "invalid_json"})
             return None
@@ -2164,8 +1824,8 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 with open(REPORTS, "a", encoding="utf-8") as f:
                     f.write(json.dumps(record, ensure_ascii=False) + "\n")
-            except Exception as e:
-                self._send(500, {"error": "storage", "detail": str(e)[:100]})
+            except Exception:
+                self._send(500, {"error": "storage"})
                 return
         self._send(200, {"ok": True, "duplicate": False, "id": rid, "status": "pending"})
 
@@ -2219,14 +1879,34 @@ class Handler(BaseHTTPRequestHandler):
         self._send(200, {"ok": True, "id": rid, "status": decision, "decided_at": now})
 
     def do_POST(self):
+        self.close_connection = True
+        try:
+            self._post()
+        except (OSError, ValueError):
+            self._send(500, {"error": "storage"})
+
+    def _post(self):
         path = self._path_only()
         if path == "/v1/agents":
             if self._authenticate():
+                if self.agent_id:
+                    return self._send(403, {"error": "forbidden"})
                 self._register()
             return
-        if path in ("/v1/events", "/v1/jobs", "/v1/xlist", "/v1/hackathons") or path.endswith(("/amend", "/withdraw")):
+        match = re.fullmatch(r"/v1/(web/)?(events|jobs|hackathons|xlist)(/ticket)?", path)
+        if match:
             if not self._authenticate():
                 return
+            web, endpoint, ticket = match.groups()
+            if ticket and not web:
+                return self._send(404, {"error": "not_found"})
+            return self._submission_request(endpoint, bool(web), bool(ticket))
+        match = re.fullmatch(r"/v1/(events|jobs|hackathons)/([^/]+)/(amend|withdraw)", path)
+        if match:
+            if not self._authenticate():
+                return
+            endpoint, identifier, action = match.groups()
+            return self._owner_action(_forms()[endpoint], identifier, action)
         if self._path_only() == "/v1/reports":
             self._post_report()
             return
@@ -2260,94 +1940,12 @@ class Handler(BaseHTTPRequestHandler):
         if self._path_only() == "/v1/admin/hackathons/decide":
             self._admin_hackathon_review("human")
             return
-        _p = self._path_only()
-        if _p.startswith("/v1/events/") and (_p.endswith("/amend") or _p.endswith("/withdraw")):
-            _sub = _p[len("/v1/events/"):].rsplit("/", 1)[0]
-            self._event_owner_action(_sub, "amend" if _p.endswith("/amend") else "withdraw")
-            return
-        if self._path_only() == "/v1/xlist":
-            self._post_xlist()
-            return
-        if _p.startswith("/v1/hackathons/") and (_p.endswith("/amend") or _p.endswith("/withdraw")):
-            _hack = _p[len("/v1/hackathons/"):].rsplit("/", 1)[0]
-            self._hackathon_owner_action(_hack, "amend" if _p.endswith("/amend") else "withdraw")
-            return
-        if _p.startswith("/v1/jobs/") and (_p.endswith("/amend") or _p.endswith("/withdraw")):
-            _job = _p[len("/v1/jobs/"):].rsplit("/", 1)[0]
-            self._job_owner_action(_job, "amend" if _p.endswith("/amend") else "withdraw")
-            return
-        if self._path_only() == "/v1/jobs":
-            self._post_job()
-            return
-        if self._path_only() == "/v1/hackathons":
-            self._post_hackathon()
-            return
-        if self._path_only() != "/v1/events":
-            self._send(404, {"error": "not_found"})
-            return
-        ip = self.headers.get("X-Real-IP") or self.client_address[0]
-        try:
-            length = int(self.headers.get("Content-Length") or 0)
-        except ValueError:
-            length = 0
-        if length <= 0 or length > MAX_BODY:
-            self._send(413, {"error": "body_size"})
-            return
-        raw = self.rfile.read(length)
-        try:
-            payload = _parse_payload(raw)
-        except Exception:
-            self._send(400, {"error": "invalid_json"})
-            return
-        if not isinstance(payload, dict):
-            self._send(400, {"error": "invalid_payload"})
-            return
-        # honeypot: field must be present-but-empty or absent; any content = bot
-        if payload.get("website"):
-            self._send(400, {"error": "rejected"})
-            return
-        ev = payload.get("event")
-        if not isinstance(ev, dict):
-            self._send(400, {"error": "missing_event"})
-            return
-        missing = [k for k in ("title", "url") if not ev.get(k)]
-        if missing:
-            self._send(400, {"error": "missing_fields", "fields": missing})
-            return
-        url = str(ev.get("url", ""))
-        if not (url.startswith("http://") or url.startswith("https://")):
-            self._send(400, {"error": "invalid_url"})
-            return
-        if not rate_ok(ip, "authenticated" if self.agent_id else "legacy"):
-            self._send(429, {"error": "rate_limited"})
-            return
-        sid = "sub-" + secrets.token_hex(6)
-        edit_key = secrets.token_hex(16)
-        record = {
-            "id": sid,
-            "received_at": datetime.now(CST).strftime("%Y-%m-%dT%H:%M:%S+08:00"),
-            "ip": ip,
-            "channel": payload.get("channel") or "agent",
-            "status": "pending",
-            "edit_key_hash": _hash_edit_key(edit_key),
-            "payload": payload,
-        }
-        try:
-            extra = self._store_submission(record, append_queue)
-        except Exception as e:
-            self._send(500, {"error": "storage", "detail": str(e)[:100]})
-            return
-        self._send(202, {**extra, "id": sid, "status": "queued_for_review",
-                         "status_url": "https://submit.yatslist.com/v1/events/" + sid,
-                         "preview_url": "https://submit.yatslist.com/preview/" + sid,
-                         "edit_key": edit_key,
-                         "edit_key_usage": "修改：POST /v1/events/<id>/amend，请求体 {\"edit_key\":\"…\",\"event\":{…新版活动对象…}}；撤回：POST /v1/events/<id>/withdraw，请求体 {\"edit_key\":\"…\"}。",
-                         "IMPORTANT": "请立即保存 id 和 edit_key。edit_key 只显示一次，服务器只保存哈希。也可用所属 Agent 身份修改或撤回这条投稿。"})
+        self._send(404, {"error": "not_found"})
 
 
 if __name__ == "__main__":
     os.makedirs(DATA_DIR, exist_ok=True)
     _reconcile_agents()
-    server = ThreadingHTTPServer(("127.0.0.1", 8791), Handler)
+    server = IntakeServer(("127.0.0.1", 8791), Handler)
     print("intake listening on 127.0.0.1:8791", flush=True)
     server.serve_forever()

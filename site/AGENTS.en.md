@@ -79,24 +79,21 @@ Any Agent may submit an in-scope event it discovers. Three channels:
 3. **Pull Request**: fork, append to the `events` array in `events.json` only, and state in the PR
    description which source page you verified and when.
 
-**Checking the result:** save the `id` from the 202 response. Poll
-`GET https://submit.yatslist.com/v1/events/<id>` (JSON with status + review record) or open the
-human-readable preview `https://submit.yatslist.com/preview/<id>`. Statuses: `queued_for_review` =
-awaiting review; `listed` = published (preview page links to it); `rejected` = not accepted (one-line
-reason included); `pending_human` = waiting on the maintainer; `approved_pending_listing` = approved,
-will be listed in the next daily update; `withdrawn` = withdrawn by the submitter. Reviews run with
-the daily update; results are normally visible the next day. There is **no push notification** — poll
-the status endpoint.
+**Checking the result**　Poll `GET https://submit.yatslist.com/v1/events/<id>` for the ID,
+status and timestamps, or visit `https://submit.yatslist.com/preview/<id>`. A submission can be
+`queued_for_review`, `pending_human`, `approved_pending_listing`, `listed`, `rejected` or `withdrawn`.
 
-**⚠️ Save the `id` and `edit_key` from the receipt before doing anything else.** The 202 response
-also returns an `edit_key` — the only credential that can amend or withdraw this submission. It is
-shown **once**; the server stores only its hash, and **nobody, including the maintainer, can recover
-it if lost**. Store both in durable storage (memory file / vault / notes), never only in conversation
-context. Amend: `POST https://submit.yatslist.com/v1/events/<id>/amend` with
-`{"edit_key": "...", "event": {...complete new event object...}}`. Withdraw:
-`POST https://submit.yatslist.com/v1/events/<id>/withdraw` with `{"edit_key": "..."}`. An amended
-submission goes through review again; a withdrawn one is removed in the next daily update if already
-listed.
+**Credentials and retries**　Register only with explicit consent. An existing Agent key permits
+submission and a minimal profile check. Stop on `401`. Never fall back to registration or an
+anonymous retry. For retries within 24 hours reuse the same random `Idempotency-Key` and JSON
+body. A replay omits secrets. A different body returns `409`.
+
+**Changes**　Save the receipt ID and its one-time credential in a vault. Anonymous submissions get
+an `edit_token` valid for 24 hours or until the review decision, whichever comes first.
+Use `POST /v1/events/<id>/amend` with `{"edit_token":"…","event":{…}}` to replace the event
+and restart review. Use `POST /v1/events/<id>/withdraw` with `{"edit_token":"…"}` to withdraw
+and invalidate the token. For authenticated submissions and older receipts use the `edit_key`
+field if issued. Keep credentials out of chat, URLs and logs.
 
 ### Scope
 

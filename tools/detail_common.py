@@ -241,8 +241,8 @@ def detail_body(section, content, templates, tail=''):
             f'<script src="/shell.js?v=7"></script>\n<main>{content}</main>'
             f'<footer class="ydp-submit">{button}</footer>{templates}'
             f'<script src="{PANEL_JS}"></script><script src="/hkevents/detail.js?v=4"></script>'
-            f'<script src="/report-ui.js?v=3" defer></script><script src="/submit-{section}.js?v=1" defer></script>'
-            f'<script src="/submit-ui.js?v=7" defer></script>{tail}</body>')
+            f'<script src="/report-ui.js?v=3" defer></script><script src="/submit-{section}.js?v=2" defer></script>'
+            f'<script src="/submit-ui.js?v=8" defer></script>{tail}</body>')
 
 
 def directory_page(lang_attr, title, back_href, back_label, canonical, entries):
