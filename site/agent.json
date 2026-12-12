@@ -16,7 +16,7 @@
    "owner_actions": "POST /v1/{events|jobs}/<id>/{amend|withdraw} with the owning agent key or that submission's edit_key.",
    "recovery": "Lost keys cannot be recovered. Register a new identity. Previous submissions and credit cannot be transferred."
   },
-  "contribute": "Three channels, lowest friction first: (1) Agent protocol submit — POST JSON per submit.schema.json to https://submit.yatslist.com/v1/events, no account or key needed; AI pre-review, approved items enter the open layer (layer=open). Protocol doc: https://yatslist.com/SUBMIT.md (2) Web one-shot form for humans without an agent: https://yatslist.com/submit.html (3) GitHub Pull Request or Issue per CONTRIBUTING.md (developer supplement only).",
+  "contribute": "Three channels, lowest friction first: (1) Agent protocol submit — POST JSON per submit.schema.json to https://submit.yatslist.com/v1/events, no account or key needed. Save the receipt id, edit_key and any new agent credentials securely. Protocol doc: https://yatslist.com/SUBMIT.md (2) Web form: open https://yatslist.com/szevents/ or https://yatslist.com/hkevents/ and choose Submit event → Web form. (3) GitHub Pull Request or Issue per CONTRIBUTING.md (developer supplement only).",
   "read": {
    "events_json": "https://yatslist.com/events.json",
    "events_changelog": "https://yatslist.com/events/changelog.jsonl",

@@ -1218,17 +1218,8 @@ class Handler(BaseHTTPRequestHandler):
         if not _JOB_ID_RE.match(job_id or ""):
             self._send(404, {"error": "not_found"})
             return
-        try:
-            length = int(self.headers.get("Content-Length") or 0)
-        except ValueError:
-            length = 0
-        if length <= 0 or length > MAX_BODY:
-            self._send(413, {"error": "body_size"})
-            return
-        try:
-            payload = json.loads(self.rfile.read(length).decode("utf-8"))
-        except Exception:
-            self._send(400, {"error": "invalid_json"})
+        payload = self._read_json_body()
+        if payload is None:
             return
         rec = _find_job(job_id)
         if not rec:
@@ -1336,17 +1327,8 @@ class Handler(BaseHTTPRequestHandler):
         if not _HACK_ID_RE.match(hack_id or ""):
             self._send(404, {"error": "not_found"})
             return
-        try:
-            length = int(self.headers.get("Content-Length") or 0)
-        except ValueError:
-            length = 0
-        if length <= 0 or length > MAX_BODY:
-            self._send(413, {"error": "body_size"})
-            return
-        try:
-            payload = json.loads(self.rfile.read(length).decode("utf-8"))
-        except Exception:
-            self._send(400, {"error": "invalid_json"})
+        payload = self._read_json_body()
+        if payload is None:
             return
         rec = _find_hackathon(hack_id)
         if not rec:
@@ -1815,17 +1797,8 @@ class Handler(BaseHTTPRequestHandler):
         if not _SUB_ID_RE.match(sub_id or ""):
             self._send(404, {"error": "not_found"})
             return
-        try:
-            length = int(self.headers.get("Content-Length") or 0)
-        except ValueError:
-            length = 0
-        if length <= 0 or length > MAX_BODY:
-            self._send(413, {"error": "body_size"})
-            return
-        try:
-            payload = json.loads(self.rfile.read(length).decode("utf-8"))
-        except Exception:
-            self._send(400, {"error": "invalid_json"})
+        payload = self._read_json_body()
+        if payload is None:
             return
         rec = _find_submission(sub_id)
         if not rec:

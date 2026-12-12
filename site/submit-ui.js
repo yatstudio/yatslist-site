@@ -1,9 +1,9 @@
-/* Yat's List · shared submit modal + modal shell for /szevents/, /hkevents/, /hackathons/, /talks/ (+ /talks/tw/, /talks/en/, /talks/ja/, /talks/ko/, /talks/hi/, /talks/ru/), /topics/.
-   Self-contained: injects its own CSS (hackathons does not load /events.css). Bump ?v= in all these pages when you change it.
-   Page setup (inline, before this file runs or before the first click):
+/* Yat's List · shared submit modal + modal shell for /szevents/, /hkevents/, /hackathons/, their detail pages, /talks/ (all languages), /topics/.
+   Self-contained: injects its own CSS (hackathons does not load /events.css). Bump ?v= in these pages and tools/detail_common.py when you change it.
+   Page setup (inline or /submit-{sz,hk,hackathon}.js with localized labels for [data-yl-submit]):
      window.YL_SUBMIT = { kind: "event" | "hackathon" | "talk" | "topic", city: "sz" | "hk", prompt: function (lang) { return "…"; } };
    API: YLSubmit.open() / YLSubmit.close() — the 「提交活动 / 提交黑客松 / 提交谈话 / 提交专题」 modal (Agent tab + email tab).
-        Kinds event / hackathon / topic also get a first 「网页填写」 tab: a form that POSTs to https://submit.yatslist.com
+        Kinds event / hackathon / topic also get a second 「网页填写」 tab: a form that POSTs to https://submit.yatslist.com
         (/v1/events, /v1/hackathons; topics go to /v1/events with event.kind = "topic"), channel "web". The success view shows
         id + edit_key once; with 「保存在这个浏览器」 ticked it appends {id, edit_key, title, kind, ts} to localStorage "yl_submissions".
         Talks stay Agent / email only (no talk endpoint on the server).
@@ -288,15 +288,17 @@
     { id: "hk", name: "香港", name_tw: "香港", name_en: "Hong Kong", tz: "Asia/Hong_Kong" },
     { id: "online", name: "线上", name_tw: "線上", name_en: "Online", tz: "Asia/Shanghai" }];
   var citiesLoaded = false;
-  function loadCities(done) {
-    if (citiesLoaded) return done();
+  function loadCities() {
+    if (citiesLoaded) return;
     citiesLoaded = true;
     try {
       fetch("/cities.json", { credentials: "omit" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
-        if (j && Array.isArray(j.cities) && j.cities.length) CITIES = j.cities.filter(function (c) { return c && c.id && c.name; });
-        done();
-      }, done);
-    } catch (e) { done(); }
+        if (j && Array.isArray(j.cities)) {
+          var choices = j.cities.filter(function (city) { return city && city.id && city.id !== "jm" && city.name; });
+          if (choices.length) { CITIES = choices; fillCities(); }
+        }
+      }, function () {});
+    } catch (e) {}
   }
   function cityName(c) { var l = lang(); return (l === "tw" && c.name_tw) || (l !== "zh" && l !== "tw" && (c["name_" + l] || c.name_en)) || c.name; }
   function cityById(id) { for (var i = 0; i < CITIES.length; i++) if (CITIES[i].id === id) return CITIES[i]; return null; }
@@ -374,8 +376,10 @@
     form.addEventListener("submit", function (e) { e.preventDefault(); submitForm(); });
     form.addEventListener("input", function (e) { var w = e.target.closest(".ysf-f"); if (w) setErr(w.getAttribute("data-f"), ""); });
     form.addEventListener("change", function (e) { if (e.target.name === "city" || e.target.name === "format") syncReq(); if (e.target.name === "city") paintTz(); });
-    loadCities(function () { fillCities(); paintForm(); });
-    fillCities(); syncReq();
+    if (p.querySelector("#ysf-city")) {
+      fillCities();
+      loadCities();
+    } else syncReq();
   }
   function fillCities() {
     var sel = ov && ov.querySelector("#ysf-city"); if (!sel) return;
@@ -441,13 +445,16 @@
       setErr(s.k, key); if (key) bad.push(s.k);
     });
     var st = val("start"), en = val("end");
-    if (st && en && en < st) { setErr("end", "e.endBefore"); bad.push("end"); }
+    if (st && en && (en < st || (formKind === "event" && en === st))) { setErr("end", "e.endBefore"); bad.push("end"); }
     return bad;
+  }
+  function urlValue(key) {
+    return val(key).replace(/^https?:/i, function (scheme) { return scheme.toLowerCase(); });
   }
   function buildPayload() {
     var kind = formKind, x = {}, on = isOnline(), payload = { channel: "web", website: ov.querySelector("#ysf-website").value };
     var put = function (k, v) { if (v) x[k] = v; };
-    put("title", val("title")); put("url", val("url")); put("summary", val("summary"));
+    put("title", val("title")); put("url", urlValue("url")); put("summary", val("summary"));
     if (kind === "event") {
       var c = cityById(val("city")) || CITIES[0], tz = c.tz || "Asia/Shanghai";
       put("start", val("start") ? val("start") + ":00" + tzOffset(tz, val("start")) : "");
@@ -461,7 +468,7 @@
     } else {
       var tc = cityById(val("city")) || CITIES[0];
       x.kind = "topic"; put("start", val("start")); put("end", val("end")); x.city = tc.name; x.city_id = tc.id;
-      put("schedule_url", val("schedule_url")); put("organizer", val("organizer"));
+      put("schedule_url", urlValue("schedule_url")); put("organizer", val("organizer"));
     }
     /* contact email stays at the top level: GET /v1/<kind>/<id> is public and only echoes the event/hackathon object */
     if (val("contact")) payload.contact_email = val("contact");
@@ -516,8 +523,12 @@
   }
 
   /* ---------- submit modal ---------- */
-  var ov = null, tab = "agent";
-  function tabs() { return hasForm(cfg().kind) ? ["web", "agent", "mail"] : ["agent", "mail"]; }
+  var TAB_ORDER = ["agent", "web", "mail"];
+  var ov = null, tab = TAB_ORDER[0];
+  function tabs() {
+    var showWeb = hasForm(cfg().kind);
+    return TAB_ORDER.filter(function (name) { return showWeb || name !== "web"; });
+  }
   function mailHref() {
     var c = cfg(), x = t(), k = x[c.kind], subj = k.subject + (c.kind === "event" && c.city === "hk" ? x.hk : "");
     return "mailto:" + EMAIL + "?subject=" + encodeURIComponent(subj) + "&body=" + encodeURIComponent(k.body);
@@ -528,9 +539,11 @@
       '<div class="modal ysub" role="dialog" aria-modal="true" aria-labelledby="ysub-title">' +
       '<div class="mhead"><h3 id="ysub-title"></h3><button type="button" class="yx-close" id="ysub-close">✕</button></div>' +
       '<p class="ysub-lead" id="ysub-lead"></p>' +
-      '<div class="ysub-tabs" role="tablist"><button type="button" class="ysub-tab" role="tab" id="ysub-tab-web" aria-controls="ysub-p-web" data-t="web"></button><button type="button" class="ysub-tab" role="tab" id="ysub-tab-agent" aria-controls="ysub-p-agent" data-t="agent"></button><button type="button" class="ysub-tab" role="tab" id="ysub-tab-mail" aria-controls="ysub-p-mail" data-t="mail"></button></div>' +
-      '<div class="ysub-pane" role="tabpanel" id="ysub-p-web" aria-labelledby="ysub-tab-web" hidden></div>' +
+      '<div class="ysub-tabs" role="tablist">' + TAB_ORDER.map(function (name) {
+        return '<button type="button" class="ysub-tab" role="tab" id="ysub-tab-' + name + '" aria-controls="ysub-p-' + name + '" data-t="' + name + '"></button>';
+      }).join("") + '</div>' +
       '<div class="ysub-pane" role="tabpanel" id="ysub-p-agent" aria-labelledby="ysub-tab-agent"><div class="yx-code"><button type="button" class="yx-copy" id="ysub-copy"></button><pre id="ysub-prompt" tabindex="0"></pre></div><p class="ysub-note" id="ysub-note"></p></div>' +
+      '<div class="ysub-pane" role="tabpanel" id="ysub-p-web" aria-labelledby="ysub-tab-web" hidden></div>' +
       '<div class="ysub-pane" role="tabpanel" id="ysub-p-mail" aria-labelledby="ysub-tab-mail" hidden><div class="ysub-mail"><a class="ysub-addr" id="ysub-addr"></a><button type="button" class="yx-copy" id="ysub-copy-mail" data-icon-only></button></div><a class="ysub-send" id="ysub-send"></a><p class="ysub-note" id="ysub-mail-note"></p></div>' +
       "</div>";
     d.body.appendChild(ov);
@@ -539,6 +552,7 @@
     ov.querySelector(".ysub-tabs").addEventListener("click", function (e) { var b = e.target.closest("[data-t]"); if (b) { tab = b.getAttribute("data-t"); paint(); } });
     ov.querySelector(".ysub-tabs").addEventListener("keydown", function (e) {
       if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      e.preventDefault();
       var ts = tabs(), i = ts.indexOf(tab); i = (i + (e.key === "ArrowRight" ? 1 : -1) + ts.length) % ts.length;
       tab = ts[i]; paint(); var b = ov.querySelector('[data-t="' + tab + '"]'); if (b) b.focus();
     });
@@ -553,15 +567,17 @@
     q("#ysub-title").textContent = k.title;
     q("#ysub-close").setAttribute("aria-label", x.close); q("#ysub-close").title = x.close;
     var ts = tabs(); if (ts.indexOf(tab) < 0) tab = ts[0];
-    q("#ysub-lead").textContent = x.lead; q("#ysub-lead").hidden = tab === "web";
-    q("#ysub-tab-web").textContent = f("tab"); q("#ysub-tab-agent").textContent = x.tabAgent; q("#ysub-tab-mail").textContent = x.tabMail;
+    q("#ysub-lead").textContent = x.lead; q("#ysub-lead").hidden = tab !== "agent";
+    q("#ysub-tab-agent").textContent = x.tabAgent; q("#ysub-tab-web").textContent = f("tab"); q("#ysub-tab-mail").textContent = x.tabMail;
     q("#ysub-tab-web").hidden = ts.indexOf("web") < 0;
-    ["web", "agent", "mail"].forEach(function (n) {
+    TAB_ORDER.forEach(function (n) {
       var b = q("#ysub-tab-" + n), p = q("#ysub-p-" + n), sel = tab === n;
       b.setAttribute("aria-selected", sel ? "true" : "false"); b.tabIndex = sel ? 0 : -1; p.hidden = !sel;
     });
-    if (hasForm(c.kind) && formKind !== c.kind) buildForm(c.kind);
-    paintForm();
+    if (tab === "web") {
+      if (formKind !== c.kind) buildForm(c.kind);
+      paintForm();
+    }
     q("#ysub-prompt").textContent = typeof c.prompt === "function" ? (c.prompt(l) || "") : "";
     q("#ysub-note").textContent = k.note;
     var cp = q("#ysub-copy"); if (!cp.classList.contains("ok")) setCopyLabel(cp, false);
@@ -586,4 +602,17 @@
 
   if (window.YL && YL.onLang) YL.onLang(function () { setTimeout(function () { paint(); paintSub(); }, 0); });
   window.YLSubmit = { open: open, close: close, copy: copy, paint: function () { paint(); paintSub(); } };
+  var labels = (window.YL_SUBMIT || {}).labels;
+  if (labels) {
+    var buttons = d.querySelectorAll("[data-yl-submit]");
+    function labelButtons(language) {
+      buttons.forEach(function (button) { button.textContent = labels[language] || labels.zh; });
+    }
+    labelButtons(lang());
+    if (window.YL && YL.onLang) YL.onLang(labelButtons);
+    buttons.forEach(function (button) {
+      button.addEventListener("click", function () { window.YLSubmit.open(); });
+      button.hidden = false;
+    });
+  }
 })();

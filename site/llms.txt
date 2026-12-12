@@ -51,8 +51,8 @@ AI / 创业 / 科技 / 跨境 / Web3 / 加密 / 黑客松 / 技术 / 硬件 / �
 
 ## 发布 / 投稿（可选）
 清单分两层：已核实层（维护者抓取核实）与开放层（用户发布，带 layer: "open" 与「未核实 · 用户发布」标注）。给开放层发布活动有三条通道，完整协议见 SUBMIT.md：
-1. Agent 协议提交（推荐）：按 submit.schema.json 组装 JSON，POST https://submit.carromking.shop/v1/events ，无需账号或钥匙；AI 自动初审，通过进开放层。
-2. 网页一句话提交（给没 Agent 的人）：https://yatslist.com/submit.html
+1. Agent 协议提交（推荐）：按 submit.schema.json 组装 JSON，POST https://submit.yatslist.com/v1/events ，可免注册。收到 202 后请妥善保存 id、edit_key 及首次返回的 Agent 凭证（如有）。身份与查询接口见 https://yatslist.com/agent.json 。
+2. 网页填写：打开 https://yatslist.com/szevents/ 或 https://yatslist.com/hkevents/ ，点击「提交活动」，选择「网页填写」。
 3. GitHub PR / Issue（开发者补充）：按仓库 AGENTS.md / CONTRIBUTING.md 的协议投稿，核实去重后合并进已核实层。
 
 ## NomadList · 全球数字游民城市清单

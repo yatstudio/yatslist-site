@@ -155,8 +155,7 @@ def build(h):
     translations = ''.join(f'<template id="{lang}">{article(h, lang)}</template>' for lang in LABELS)
     return f'''<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(name)} · 全球黑客松 · Yat's List</title><meta name="description" content="{escape(summary)}"><link rel="canonical" href="{url}">
-<meta property="og:title" content="{escape(name)}"><meta property="og:description" content="{escape(summary)}"><meta property="og:url" content="{url}">{dc.head()}{head_ld}</head><body class="ydp-page"><div id="yl-topbar" data-active="hackathons"></div><script src="/shell.js?v=7"></script>
-<main>{article(h, 'zh')}</main>{translations}{dc.scripts()}</body></html>\n'''
+<meta property="og:title" content="{escape(name)}"><meta property="og:description" content="{escape(summary)}"><meta property="og:url" content="{url}">{dc.head()}{head_ld}</head>{dc.detail_body('hackathon', article(h, 'zh'), translations)}</html>\n'''
 
 
 def main():

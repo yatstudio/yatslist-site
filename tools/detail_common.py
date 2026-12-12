@@ -1,4 +1,4 @@
-"""Shared markup for the standalone detail pages (/hkevents/e/<id>/, /hackathons/h/<id>/).
+"""Shared markup for the standalone detail pages (/e/<id>/, /hkevents/e/<id>/, /hackathons/h/<id>/).
 
 Same layout and class names as the in-page panel (/detail-panel.js) and the same stylesheet (/detail.css), so the
 panel and the page cannot drift. UI strings are read from the JSON block between /*S*/ and /*/S*/ in detail-panel.js.
@@ -12,7 +12,7 @@ from html import escape
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-CSS_HREF = '/detail.css?v=1'
+CSS_HREF = '/detail.css?v=2'
 PANEL_JS = '/detail-panel.js?v=1'
 LANGS = ('zh', 'tw', 'en', 'ja', 'ko', 'hi', 'ru')
 HTML_LANG = {'zh': 'zh-CN', 'tw': 'zh-TW', 'en': 'en', 'ja': 'ja', 'ko': 'ko', 'hi': 'hi', 'ru': 'ru'}
@@ -232,9 +232,17 @@ def report_button(kind, item_id, title, url, page, lang, base):
     return f'<a class="ydp-btn" href="{escape(mail)}" data-yl-report{attrs}>{escape(t("report", lang))}</a>'
 
 
-def scripts(detail_js='/hkevents/detail.js?v=4'):  # bump ?v= when hkevents/detail.js changes
-    """End of <body>: panel helpers (status line, copy, calendar) first, then the language switcher that calls them."""
-    return f'<script src="{PANEL_JS}"></script><script src="{detail_js}"></script><script src="/report-ui.js?v=3" defer></script>'
+def detail_body(section, content, templates, tail=''):
+    active = 'hackathons' if section == 'hackathon' else 'szevents'
+    default_lang = ' data-lang-default="tw"' if section == 'hk' else ''
+    label = {'sz': '提交活动', 'hk': '提交活動', 'hackathon': '提交黑客松'}[section]
+    button = f'<button type="button" class="nav-submit" data-yl-submit aria-haspopup="dialog" hidden>{label}</button>'
+    return (f'<body class="ydp-page"><div id="yl-topbar" data-active="{active}"{default_lang}>{button}</div>'
+            f'<script src="/shell.js?v=7"></script>\n<main>{content}</main>'
+            f'<footer class="ydp-submit">{button}</footer>{templates}'
+            f'<script src="{PANEL_JS}"></script><script src="/hkevents/detail.js?v=4"></script>'
+            f'<script src="/report-ui.js?v=3" defer></script><script src="/submit-{section}.js?v=1" defer></script>'
+            f'<script src="/submit-ui.js?v=7" defer></script>{tail}</body>')
 
 
 def directory_page(lang_attr, title, back_href, back_label, canonical, entries):

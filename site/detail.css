@@ -89,6 +89,9 @@ html.ydp-lock,html.ydp-lock body{overflow:hidden}
 /* ---------- standalone page ---------- */
 body.ydp-page{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-sans)}
 .ydp-page main{max-width:46rem;margin:0 auto;padding:clamp(16px,4vw,32px) clamp(14px,4vw,20px) 56px}
+.ydp-page main:has(+ .ydp-submit){padding-bottom:20px}
+.ydp-page .ydp-submit{text-align:center;padding:0 14px 56px}
+.ydp-page .ydp-submit .nav-submit{min-height:44px;padding-inline:20px}
 .ydp-page .ydp-back{margin:0 0 14px;font-size:.88rem}
 .ydp-page .ydp-back a{color:var(--ink-sec);text-decoration:none;font-weight:600}
 .ydp-page .ydp-back a:hover{color:var(--green)}

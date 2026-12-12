@@ -541,7 +541,7 @@ input[type=search]{font-size:16px}
 <a id="top"></a>
 
 <!-- Sticky Topbar -->
-<div id="yl-topbar" data-active="hackathons"><button type="button" class="nav-submit" id="hpost-btn" onclick="goPost()">提交黑客松</button></div><script src="/shell.js?v=7"></script>
+<div id="yl-topbar" data-active="hackathons"><button type="button" class="nav-submit" id="hpost-btn" data-yl-submit aria-haspopup="dialog" hidden>提交黑客松</button></div><script src="/shell.js?v=7"></script>
 
 <section class="human-section" id="human-section">
 <div class="wrap">
@@ -658,7 +658,7 @@ const STR={
 zh:{
 docTitle:"Yat's List · 全球黑客松清单 | Global Hackathons",
 metaDesc:"全球正在报名的黑客松与创新大赛：北美、欧洲、亚洲、中国线下与全球线上，每日更新，逐条核实自官方页面。",
-navHome:"活动",navAgent:"Agent",mnavBtn:"☰ 菜单",navSubmit:"提交黑客松",navHack:"黑客松",navJobs:"招聘",navExpat:"外国人",navSpaces:"Talks",
+navHome:"活动",navAgent:"Agent",mnavBtn:"☰ 菜单",navHack:"黑客松",navJobs:"招聘",navExpat:"外国人",navSpaces:"Talks",
 themeAuto:"自动",themeLight:"白天",themeDark:"晚上",themeLabel:"主题",
 pageTitle:"全球黑客松清单",heroMeta:function(a,b,u){return a+" 场报名中 · "+b+" 场 72 小时内截止"+(u?" · 数据 "+u:"")},abTitle:"让你的 Agent 盯着全球黑客松，不用自己刷",abSub:"豆包工作 · WorkBuddy · Codex · Claude Code 都能订阅。设置一次，快截止时提醒你。",abApis:'也可以直接读：<a href="/hackathons.json">hackathons.json</a> · <a href="/llms.txt">llms.txt</a> · <a href="https://yatslist.com/AGENTS.md">AGENTS.md</a>（Agent 投稿规范） · <a href="#agent-sub">各 Agent 设置步骤 ↓</a>',dayCount:function(n){return n+" 场"},regBtn:"报名 →",moreBtn:"更多操作",dlShort:"截止",startShort:"开始",
 pageSub:"<b>正在报名</b>的黑客松与创新大赛 · <b>全球</b>线下 + <b>线上</b> · 每天更新，每条打开官方页核实",
@@ -685,7 +685,6 @@ hsubSum:'豆包工作、WorkBuddy、Codex、Claude Code 等主流 Agent 都可�
 viewAll:"查看全部 Agent 版本",
 agNames:["🫘 豆包工作","💼 WorkBuddy","🧑‍💻 Codex"],
 agSteps:["<li>打开豆包工作 →「定时任务」→ 新建</li><li>重复选「每天」、时间 9:00，任务内容粘贴下方话术</li><li>保存，之后每天自动推送到对话</li>","<li>打开 WorkBuddy → 左侧「自动化」→ 添加任务</li><li>执行频率选「每天 9:00」，提示词粘贴下方话术</li><li>保存，之后每天自动执行并推送结果</li>","<li>把下方话术直接发给 Codex</li><li>让它创建每天 9:00（Asia/Shanghai）的自动化任务</li><li>还可以让它按清单规范代你投稿黑客松（走投稿接口，不用 GitHub）</li>"],
-postJump:"提交黑客松",
 copiedGo:"已复制 ✓ 去粘贴给你的 Agent",
 mSubTitle:"🤖 订阅话术",
 chipGeneric:"通用版",chipDoubao:"🫘 豆包工作",chipWorkbuddy:"💼 WorkBuddy",chipCodex:"🧑‍💻 Codex"
@@ -693,7 +692,7 @@ chipGeneric:"通用版",chipDoubao:"🫘 豆包工作",chipWorkbuddy:"💼 WorkB
 tw:{
 docTitle:"Yat's List · 全球黑客松清單 | Global Hackathons",
 metaDesc:"全球正在報名的黑客松與創新大賽：北美、歐洲、亞洲、中國線下與全球線上，每日更新，逐條核實自官方頁面。",
-navHome:"活動",navAgent:"Agent",mnavBtn:"☰ 選單",navSubmit:"提交黑客松",navHack:"黑客松",navJobs:"招聘",navExpat:"外國人",navSpaces:"Talks",
+navHome:"活動",navAgent:"Agent",mnavBtn:"☰ 選單",navHack:"黑客松",navJobs:"招聘",navExpat:"外國人",navSpaces:"Talks",
 themeAuto:"自動",themeLight:"白天",themeDark:"晚上",themeLabel:"主題",
 pageTitle:"全球黑客松清單",heroMeta:function(a,b,u){return a+" 場報名中 · "+b+" 場 72 小時內截止"+(u?" · 數據 "+u:"")},abTitle:"讓你的 Agent 盯著全球黑客松，不用自己刷",abSub:"豆包工作 · WorkBuddy · Codex · Claude Code 都能訂閱。設置一次，快截止時提醒你。",abApis:'也可以直接讀：<a href="/hackathons.json">hackathons.json</a> · <a href="/llms.txt">llms.txt</a> · <a href="https://yatslist.com/AGENTS.md">AGENTS.md</a>（Agent 投稿規範） · <a href="#agent-sub">各 Agent 設置步驟 ↓</a>',dayCount:function(n){return n+" 場"},regBtn:"報名 →",moreBtn:"更多操作",dlShort:"截止",startShort:"開始",
 pageSub:"<b>正在報名</b>的黑客松與創新大賽 · <b>全球</b>線下 + <b>線上</b> · 每天更新，每條打開官方頁核實",
@@ -720,7 +719,6 @@ hsubSum:'豆包工作、WorkBuddy、Codex、Claude Code 等主流 Agent 都可�
 viewAll:"查看全部 Agent 版本",
 agNames:["🫘 豆包工作","💼 WorkBuddy","🧑‍💻 Codex"],
 agSteps:["<li>打開豆包工作 →「定時任務」→ 新建</li><li>重複選「每天」、時間 9:00，任務內容粘貼下方話術</li><li>保存，之後每天自動推送到對話</li>","<li>打開 WorkBuddy → 左側「自動化」→ 添加任務</li><li>執行頻率選「每天 9:00」，提示詞粘貼下方話術</li><li>保存，之後每天自動執行並推送結果</li>","<li>把下方話術直接發給 Codex</li><li>讓它創建每天 9:00（Asia/Shanghai）的自動化任務</li><li>還可以讓它按清單規範代你投稿黑客松（提 PR）</li>"],
-postJump:"提交黑客松",
 copiedGo:"已複製 ✓ 去粘貼給你的 Agent",
 mSubTitle:"🤖 訂閱話術",
 chipGeneric:"通用版",chipDoubao:"🫘 豆包工作",chipWorkbuddy:"💼 WorkBuddy",chipCodex:"🧑‍💻 Codex"
@@ -728,7 +726,7 @@ chipGeneric:"通用版",chipDoubao:"🫘 豆包工作",chipWorkbuddy:"💼 WorkB
 en:{
 docTitle:"Yat's List · Global Hackathons | Worldwide, Open for Registration",
 metaDesc:"Hackathons and innovation competitions open for registration worldwide — in-person across North America, Europe, Asia and China, plus online everywhere. Updated daily; every listing verified against its official page.",
-navHome:"Events",navAgent:"Agent",mnavBtn:"☰ Menu",navSubmit:"Submit a hackathon",navHack:"Hackathons",navJobs:"Jobs",navExpat:"Expat",navSpaces:"Talks",
+navHome:"Events",navAgent:"Agent",mnavBtn:"☰ Menu",navHack:"Hackathons",navJobs:"Jobs",navExpat:"Expat",navSpaces:"Talks",
 themeAuto:"Auto",themeLight:"Light",themeDark:"Dark",themeLabel:"Theme",
 pageTitle:"Global Hackathons",heroMeta:function(a,b,u){return a+" open · "+b+" closing within 72h"+(u?" · updated "+u:"")},abTitle:"Let your Agent watch global hackathons for you",abSub:"Doubao Workspace · WorkBuddy · Codex · Claude Code can all subscribe. Set it up once; get pinged for new matches and closing deadlines.",abApis:'Or read directly: <a href="/hackathons.json">hackathons.json</a> · <a href="/llms.txt">llms.txt</a> · <a href="https://yatslist.com/AGENTS.md">AGENTS.md</a> (Agent submission guide) · <a href="#agent-sub">Setup steps per Agent ↓</a>',dayCount:function(n){return n+(n===1?" event":" events")},regBtn:"Register →",moreBtn:"More actions",dlShort:"Deadline",startShort:"Starts",
 pageSub:"Hackathons &amp; innovation competitions <b>open for registration</b> · <b>worldwide</b> in person + <b>online</b> · Updated daily, each verified on its official page",
@@ -755,7 +753,6 @@ hsubSum:'Doubao Workspace, WorkBuddy, Codex, Claude Code and other mainstream Ag
 viewAll:"See all Agent versions",
 agNames:["🫘 Doubao Workspace","💼 WorkBuddy","🧑‍💻 Codex"],
 agSteps:["<li>Open Doubao Workspace → “Scheduled tasks” → New</li><li>Repeat “Daily”, time 9:00, paste the prompt below as the task content</li><li>Save — it will push to your chat every day</li>","<li>Open WorkBuddy → “Automation” in the left sidebar → Add task</li><li>Frequency “Daily 9:00”, paste the prompt below</li><li>Save — it runs daily and pushes the results</li>","<li>Send the prompt below straight to Codex</li><li>Ask it to create a daily 9:00 (Asia/Shanghai) automation</li><li>You can also have it submit hackathons for you (open a PR) following the guide</li>"],
-postJump:"Submit a hackathon",
 copiedGo:"Copied ✓ — now paste it to your Agent",
 mSubTitle:"🤖 Subscription prompt",
 chipGeneric:"Generic",chipDoubao:"🫘 Doubao",chipWorkbuddy:"💼 WorkBuddy",chipCodex:"🧑‍💻 Codex"
@@ -766,7 +763,6 @@ metaDesc:"世界中で参加受付中のハッカソンとイノベーション�
 navHome:"イベント",
 navAgent:"Agent",
 mnavBtn:"☰ メニュー",
-navSubmit:"ハッカソンを投稿",
 navHack:"ハッカソン",
 navJobs:"求人",
 navExpat:"外国人向け",
@@ -850,7 +846,6 @@ hsubSum:"Doubao（豆包）、WorkBuddy、Codex、Claude Code など主要な Ag
 viewAll:"すべての Agent 版を見る",
 agNames:["🫘 Doubao（豆包）","💼 WorkBuddy","🧑‍💻 Codex"],
 agSteps:["<li>Doubao（豆包）を開き →「スケジュールタスク」→ 新規作成</li><li>繰り返しは「毎日」、時刻は 9:00 にし、タスク内容に下のプロンプトを貼り付けます</li><li>保存すると、毎日チャートに配信されます</li>","<li>WorkBuddy を開き → 左サイドバーの「自動化」→ タスクを追加</li><li>頻度を「毎日 9:00」にし、下のプロンプトを貼り付けます</li><li>保存すると、毎日実行されて結果が配信されます</li>","<li>下のプロンプトをそのまま Codex に送ります</li><li>毎日 9:00（Asia/Shanghai）に実行する自動化を作成するよう依頼します</li><li>ガイドに沿ってハッカソンを代わりに投稿（PR を作成）してもらうこともできます</li>"],
-postJump:"ハッカソンを投稿",
 copiedGo:"コピーしました ✓ Agent に貼り付けてください",
 mSubTitle:"🤖 購読用プロンプト",
 chipGeneric:"汎用版",
@@ -864,7 +859,6 @@ metaDesc:"전 세계에서 참가 신청을 받고 있는 해커톤과 혁신 �
 navHome:"이벤트",
 navAgent:"Agent",
 mnavBtn:"☰ 메뉴",
-navSubmit:"해커톤 제보",
 navHack:"해커톤",
 navJobs:"채용",
 navExpat:"외국인",
@@ -948,7 +942,6 @@ hsubSum:"Doubao(더우바오), WorkBuddy, Codex, Claude Code 등 주요 Agent에
 viewAll:"모든 Agent 버전 보기",
 agNames:["🫘 Doubao(더우바오)","💼 WorkBuddy","🧑‍💻 Codex"],
 agSteps:["<li>Doubao(더우바오)를 열고 “예약 작업” → 새로 만들기</li><li>반복은 “매일”, 시간은 9:00으로 정하고 아래 프롬프트를 작업 내용에 붙여넣기</li><li>저장하면 매일 채팅으로 알림이 와요</li>","<li>WorkBuddy를 열고 왼쪽 사이드바 “자동화” → 작업 추가</li><li>빈도는 “매일 9:00”으로 정하고 아래 프롬프트 붙여넣기</li><li>저장하면 매일 실행하고 결과를 보내 줘요</li>","<li>아래 프롬프트를 Codex에 그대로 보내기</li><li>매일 9:00(Asia/Shanghai) 자동화를 만들어 달라고 요청하기</li><li>가이드에 따라 해커톤을 대신 제보(PR 생성)하게 할 수도 있어요</li>"],
-postJump:"해커톤 제보",
 copiedGo:"복사됨 ✓ 이제 Agent에 붙여넣으세요",
 mSubTitle:"🤖 구독 프롬프트",
 chipGeneric:"범용",
@@ -958,7 +951,7 @@ chipCodex:"🧑‍💻 Codex"
 },hi:{
 docTitle:"Yat's List · ग्लोबल हैकाथॉन | दुनिया भर में, रजिस्ट्रेशन खुले",
 metaDesc:"दुनिया भर में रजिस्ट्रेशन के लिए खुले हैकाथॉन और इनोवेशन प्रतियोगिताएँ। उत्तरी अमेरिका, यूरोप, एशिया और चीन में ऑफ़लाइन, और हर जगह ऑनलाइन। रोज़ अपडेट होता है। हर लिस्टिंग उसके आधिकारिक पेज से जाँची जाती है।",
-navHome:"इवेंट",navAgent:"Agent",mnavBtn:"☰ मेन्यू",navSubmit:"हैकाथॉन जोड़ें",navHack:"हैकाथॉन",navJobs:"नौकरियाँ",navExpat:"प्रवासी",navSpaces:"टॉक्स",
+navHome:"इवेंट",navAgent:"Agent",mnavBtn:"☰ मेन्यू",navHack:"हैकाथॉन",navJobs:"नौकरियाँ",navExpat:"प्रवासी",navSpaces:"टॉक्स",
 themeAuto:"ऑटो",themeLight:"लाइट",themeDark:"डार्क",themeLabel:"थीम",
 pageTitle:"ग्लोबल हैकाथॉन",heroMeta:function(a,b,u){return a+" खुले · "+b+" 72 घंटे में बंद"+(u?" · अपडेट "+u:"")},abTitle:"अपने Agent से ग्लोबल हैकाथॉन पर नज़र रखवाएँ",abSub:"Doubao Workspace · WorkBuddy · Codex · Claude Code सभी सब्सक्राइब कर सकते हैं। एक बार सेट करें, फिर नए मिलते-जुलते हैकाथॉन और नज़दीक आती डेडलाइन की सूचना पाएँ।",abApis:'या सीधे पढ़ें: <a href="/hackathons.json">hackathons.json</a> · <a href="/llms.txt">llms.txt</a> · <a href="https://yatslist.com/AGENTS.md">AGENTS.md</a> (Agent से सबमिट करने की गाइड) · <a href="#agent-sub">हर Agent के लिए सेटअप स्टेप ↓</a>',dayCount:function(n){return n+" इवेंट"},regBtn:"रजिस्टर करें →",moreBtn:"और विकल्प",dlShort:"डेडलाइन",startShort:"शुरू",
 pageSub:"<b>रजिस्ट्रेशन के लिए खुले</b> हैकाथॉन &amp; इनोवेशन प्रतियोगिताएँ · <b>दुनिया भर में</b> ऑफ़लाइन + <b>ऑनलाइन</b> · रोज़ अपडेट, हर एक आधिकारिक पेज से जाँचा गया",
@@ -985,14 +978,13 @@ hsubSum:'Doubao Workspace, WorkBuddy, Codex, Claude Code और दूसरे 
 viewAll:"Agent के सभी वर्शन देखें",
 agNames:["🫘 Doubao Workspace","💼 WorkBuddy","🧑‍💻 Codex"],
 agSteps:["<li>Doubao Workspace खोलें → “शेड्यूल किए गए टास्क” → नया</li><li>दोहराव “रोज़”, समय 9:00, नीचे दिया प्रॉम्प्ट टास्क में पेस्ट करें</li><li>सेव करें, यह हर दिन आपकी चैट में भेजेगा</li>","<li>WorkBuddy खोलें → बाएँ साइडबार में “Automation” → टास्क जोड़ें</li><li>फ़्रीक्वेंसी “रोज़ 9:00”, नीचे दिया प्रॉम्प्ट पेस्ट करें</li><li>सेव करें, यह रोज़ चलेगा और नतीजे भेजेगा</li>","<li>नीचे दिया प्रॉम्प्ट सीधे Codex को भेजें</li><li>उससे रोज़ 9:00 (Asia/Shanghai) का ऑटोमेशन बनाने को कहें</li><li>आप गाइड के अनुसार उससे अपने लिए हैकाथॉन सबमिट (PR खोलकर) भी करवा सकते हैं</li>"],
-postJump:"हैकाथॉन जोड़ें",
 copiedGo:"कॉपी हो गया ✓ अब इसे अपने Agent में पेस्ट करें",
 mSubTitle:"🤖 सब्सक्रिप्शन प्रॉम्प्ट",
 chipGeneric:"सामान्य",chipDoubao:"🫘 Doubao",chipWorkbuddy:"💼 WorkBuddy",chipCodex:"🧑‍💻 Codex"
 },ru:{
 docTitle:"Yat's List · Хакатоны по всему миру | Открыта регистрация",
 metaDesc:"Хакатоны и инновационные конкурсы с открытой регистрацией по всему миру: офлайн в Северной Америке, Европе, Азии и Китае, а также онлайн. Обновляется ежедневно, каждое событие сверено с официальной страницей.",
-navHome:"События",navAgent:"Agent",mnavBtn:"☰ Меню",navSubmit:"Добавить хакатон",navHack:"Хакатоны",navJobs:"Вакансии",navExpat:"Экспаты",navSpaces:"Доклады",
+navHome:"События",navAgent:"Agent",mnavBtn:"☰ Меню",navHack:"Хакатоны",navJobs:"Вакансии",navExpat:"Экспаты",navSpaces:"Доклады",
 themeAuto:"Авто",themeLight:"Светлая",themeDark:"Тёмная",themeLabel:"Тема",
 pageTitle:"Хакатоны по всему миру",heroMeta:function(a,b,u){return "Открыто: "+a+" · закрываются в течение 72 ч: "+b+(u?" · обновлено "+u:"")},abTitle:"Пусть ваш Agent следит за хакатонами по всему миру",abSub:"Подписаться могут Doubao Workspace · WorkBuddy · Codex · Claude Code. Настройте один раз и получайте уведомления о новых подходящих хакатонах и близких дедлайнах.",abApis:'Или читайте напрямую: <a href="/hackathons.json">hackathons.json</a> · <a href="/llms.txt">llms.txt</a> · <a href="https://yatslist.com/AGENTS.md">AGENTS.md</a> (руководство по добавлению для Agent) · <a href="#agent-sub">Настройка для каждого Agent ↓</a>',dayCount:function(n){var a=n%100,b=n%10;return n+" "+(a>10&&a<20?"событий":b===1?"событие":b>=2&&b<=4?"события":"событий")},regBtn:"Регистрация →",moreBtn:"Ещё действия",dlShort:"Дедлайн",startShort:"Старт",
 pageSub:"Хакатоны и инновационные конкурсы с <b>открытой регистрацией</b> · офлайн <b>по всему миру</b> + <b>онлайн</b> · Обновляется ежедневно, каждое событие сверено с официальной страницей",
@@ -1019,7 +1011,6 @@ hsubSum:'Подписаться могут Doubao Workspace, WorkBuddy, Codex, C
 viewAll:"Все версии для Agent",
 agNames:["🫘 Doubao Workspace","💼 WorkBuddy","🧑‍💻 Codex"],
 agSteps:["<li>Откройте Doubao Workspace → «Запланированные задачи» → Создать</li><li>Повтор «Ежедневно», время 9:00, вставьте промпт ниже как содержание задачи</li><li>Сохраните, и результаты будут приходить в чат каждый день</li>","<li>Откройте WorkBuddy → «Автоматизация» на левой панели → Добавить задачу</li><li>Частота «Ежедневно 9:00», вставьте промпт ниже</li><li>Сохраните, и задача будет выполняться ежедневно с отправкой результатов</li>","<li>Отправьте промпт ниже прямо в Codex</li><li>Попросите создать ежедневную автоматизацию на 9:00 (Asia/Shanghai)</li><li>Также можно поручить ему добавлять хакатоны за вас (открыть PR) по руководству</li>"],
-postJump:"Добавить хакатон",
 copiedGo:"Скопировано ✓ Теперь вставьте в свой Agent",
 mSubTitle:"🤖 Промпт для подписки",
 chipGeneric:"Универсальный",chipDoubao:"🫘 Doubao",chipWorkbuddy:"💼 WorkBuddy",chipCodex:"🧑‍💻 Codex"
@@ -1060,12 +1051,6 @@ generic:"Подпишись, пожалуйста, на «Yat's List — Хак�
 doubao:"Каждое утро в 9:00 открывай https://yatslist.com/hackathons.json и читай свежие данные (JSON-файл с хакатонами по всему миру: очными в Северной Америке, Европе, Азии и Китае, а также онлайн). Учитывай только конкурсы с открытой регистрацией и отбирай: 1) те, где регистрация закрывается в ближайшие 72 часа; 2) мои регионы [Северная Америка / Европа / Азия / Китай / Онлайн] и форматы (очно / онлайн / гибрид); 3) интересные мне темы: [AI-агенты / Робототехника / Web3 / Железо — замените на свои интересы]. Сортируй по дедлайну регистрации, один конкурс на строку: дедлайн + название + регион · город + формат + приз + официальная ссылка. Если ничего не подходит, просто ответь «Сегодня новых напоминаний нет». Никогда не выдумывай конкурсы, которых нет в файле. Отвечай на русском языке.",
 workbuddy:"Каждое утро в 9:00 открывай https://yatslist.com/hackathons.json и читай свежие данные (JSON-файл с хакатонами по всему миру: очными в Северной Америке, Европе, Азии и Китае, а также онлайн). Учитывай только конкурсы с открытой регистрацией и отбирай: 1) те, где регистрация закрывается в ближайшие 72 часа; 2) мои регионы [Северная Америка / Европа / Азия / Китай / Онлайн] и форматы (очно / онлайн / гибрид); 3) интересные мне темы: [AI-агенты / Робототехника / Web3 / Железо — замените на свои интересы]. Сортируй по дедлайну регистрации, один конкурс на строку: дедлайн + название + регион · город + формат + приз + официальная ссылка. Если ничего не подходит, просто ответь «Сегодня новых напоминаний нет». Никогда не выдумывай конкурсы, которых нет в файле. Отвечай на русском языке.",
 codex:"Подпиши меня, пожалуйста, на «Yat's List — Хакатоны»: каждое утро в 9:00 (Asia/Shanghai) загружай https://yatslist.com/hackathons.json и читай руководство по адресу https://yatslist.com/AGENTS.md. Учитывай только конкурсы с открытой регистрацией и отбирай: те, где регистрация закрывается в ближайшие 72 часа, мои регионы [Северная Америка / Европа / Азия / Китай / Онлайн] и форматы, а также интересные мне темы. Отчитывайся кратко, с сортировкой по дедлайну регистрации, один конкурс на строку с официальной ссылкой и призом; если ничего не подходит, ответь только «Сегодня новых напоминаний нет». Настрой это как задачу, которая запускается автоматически каждый день. Кроме того, если я попрошу добавить хакатон, следуй руководству по отправке хакатонов из этого документа. Отвечай на русском языке."}};
-const HSUBMIT={
-zh:"请帮我给「Yat's List 黑客松清单」投稿一场黑客松。先读投稿规范 https://yatslist.com/AGENTS.md 里「黑客松投稿」一节，然后打开官方页核对报名截止时间、举办地区、形式（线下 / 线上 / 线上+线下）和奖金，再按规范把比赛名称、官方链接和核对到的信息 POST 到 https://submit.yatslist.com/v1/hackathons 提交（不需要 GitHub 账号）。提交成功后，把回执里的编号 id 和 edit_key 存好，并把状态查询链接告诉我。我要投稿的比赛：【在这里填比赛名和官方链接】。",
-tw:"請幫我給「Yat's List 黑客松清單」投稿一場黑客松。先讀投稿規範 https://yatslist.com/AGENTS.md 裡「黑客松投稿」一節，然後打開官方頁核對報名截止時間、舉辦地區、形式（線下 / 線上 / 線上+線下）和獎金，再按規範把比賽名稱、官方鏈接和核對到的信息 POST 到 https://submit.yatslist.com/v1/hackathons 提交（不需要 GitHub 帳號）。提交成功後，把回執裡的編號 id 和 edit_key 存好，並把狀態查詢鏈接告訴我。我要投稿的比賽：【在這裡填比賽名和官方鏈接】。",
-en:"Please help me submit a hackathon to “Yat's List — Hackathons”. First read the “Hackathon submissions” section of the guide at https://yatslist.com/AGENTS.md, then open the official page to verify the registration deadline, region, format (in-person / online / hybrid) and prize. Then POST the contest name, official link and the verified details to https://submit.yatslist.com/v1/hackathons as described in the guide (no GitHub account needed). After submitting, save the returned id and edit_key, and tell me the status link. The hackathon I want to submit: [hackathon name and official link here].",
-ja:"「Yat's List — ハッカソン」へのハッカソン投稿を手伝ってください。まず https://yatslist.com/AGENTS.md のガイドにある「ハッカソンの投稿」セクションを読み、次に公式ページを開いて、応募締切、開催地域、形式（オフライン / オンライン / ハイブリッド）、賞金を確認してください。その後、ガイドの説明に従って、コンテスト名、公式リンク、確認した情報を https://submit.yatslist.com/v1/hackathons に POST してください（GitHub アカウントは不要です）。投稿後は、返された id と edit_key を保存し、ステータス確認用のリンクを教えてください。投稿したいハッカソン：[ここにハッカソン名と公式リンクを入力]。",
-ko:"“Yat's List — Hackathons”에 해커톤을 제출하는 것을 도와주세요. 먼저 https://yatslist.com/AGENTS.md 가이드의 “Hackathon submissions” 섹션을 읽은 다음, 공식 페이지를 열어 참가 신청 마감일, 개최 지역, 진행 방식(오프라인 / 온라인 / 하이브리드)과 상금을 확인해 주세요. 그런 다음 가이드에 안내된 대로 대회 이름, 공식 링크, 확인한 정보를 https://submit.yatslist.com/v1/hackathons 에 POST로 제출해 주세요(GitHub 계정은 필요 없습니다). 제출이 완료되면 반환된 id와 edit_key를 저장하고, 상태 확인 링크를 알려 주세요. 제출하려는 해커톤: [여기에 해커톤 이름과 공식 링크를 입력하세요].",hi:"कृपया “Yat's List — हैकाथॉन” में एक हैकाथॉन सबमिट करने में मेरी मदद करें। पहले https://yatslist.com/AGENTS.md पर दी गई गाइड का “हैकाथॉन सबमिशन” सेक्शन पढ़ें, फिर आधिकारिक पेज खोलकर रजिस्ट्रेशन की अंतिम तिथि, क्षेत्र, फ़ॉर्मेट (ऑफ़लाइन / ऑनलाइन / हाइब्रिड) और पुरस्कार की पुष्टि करें। इसके बाद गाइड में बताए तरीके से प्रतियोगिता का नाम, आधिकारिक लिंक और पुष्टि किए गए विवरण https://submit.yatslist.com/v1/hackathons पर POST करें (GitHub अकाउंट की ज़रूरत नहीं)। सबमिट करने के बाद लौटाए गए id और edit_key सहेज लें, और मुझे स्टेटस लिंक बताएं। मैं जो हैकाथॉन सबमिट करना चाहता/चाहती हूं: [हैकाथॉन का नाम और आधिकारिक लिंक यहां लिखें]।",ru:"Помоги мне добавить хакатон в «Yat's List — Хакатоны». Сначала прочитай раздел «Hackathon submissions» в руководстве https://yatslist.com/AGENTS.md, затем открой официальную страницу и проверь дедлайн регистрации, регион, формат (офлайн / онлайн / гибрид) и призовой фонд. После этого отправь POST-запросом название конкурса, официальную ссылку и проверенные данные на https://submit.yatslist.com/v1/hackathons, как описано в руководстве (аккаунт GitHub не нужен). После отправки сохрани полученные id и edit_key и пришли мне ссылку на статус. Отвечай на русском. Хакатон, который я хочу добавить: [название хакатона и официальная ссылка]."};
 const HMSTEPS={
 zh:{generic:"任何能联网的 Agent 都适用：把话术粘贴给它，并让它设一个每天执行的任务。",doubao:"豆包工作 →「定时任务」→ 新建 → 重复选「每天」、时间 9:00 → 把话术粘贴为任务内容 → 保存。",workbuddy:"WorkBuddy → 左侧「自动化」→ 添加任务 → 执行频率选「每天 9:00」→ 把话术粘贴为提示词 → 保存。",codex:"把话术直接发给 Codex，让它创建每天 9:00（Asia/Shanghai）的自动化任务。"},
 tw:{generic:"任何能聯網的 Agent 都適用：把話術粘貼給它，並讓它設一個每天執行的任務。",doubao:"豆包工作 →「定時任務」→ 新建 → 重複選「每天」、時間 9:00 → 把話術粘貼為任務內容 → 保存。",workbuddy:"WorkBuddy → 左側「自動化」→ 添加任務 → 執行頻率選「每天 9:00」→ 把話術粘貼為提示詞 → 保存。",codex:"把話術直接發給 Codex，讓它創建每天 9:00（Asia/Shanghai）的自動化任務。"},
@@ -1104,7 +1089,7 @@ function applyLang(){
   const q=$("#q");if(q)q.setAttribute("placeholder",tr("searchPh"));
   _st("#ftoggle-label",tr("filterBtn"));_st("#fl-region",tr("fRegion"));_st("#fl-format",tr("fFormat"));_st("#fl-topic",tr("fTopic"));_st("#fclear",tr("clear"));
   _st("#sf-tag",tr("footTag"));_st("#sf-home",tr("footHome"));_st("#sf-hack",tr("footHack"));_st("#sf-spaces",tr("navSpaces"));_st("#sf-sub",tr("footSubLink"));_st("#sf-small",tr("footSmall"));_sh("#sf-contact",tr("footContact"));_sh("#sf-src",tr("footSrc"));
-  _st("#hsub-title",tr("hsubTitle"));_sh("#hsub-sum",tr("hsubSum"));_st("#hsub-all",tr("viewAll"));_st("#hpost-btn",tr("postJump"));
+  _st("#hsub-title",tr("hsubTitle"));_sh("#hsub-sum",tr("hsubSum"));_st("#hsub-all",tr("viewAll"));
 _st("#fl-view",tr("viewL"));_st("#vopen",tr("viewOpen"));_st("#varch",tr("viewArch"));
 document.querySelectorAll("#agent-sub .agblock").forEach((b,i)=>{const h=b.querySelector("h4");if(h&&tr("agNames")[i])h.textContent=tr("agNames")[i];const ol=b.querySelector("ol");if(ol&&tr("agSteps")[i])ol.innerHTML=tr("agSteps")[i];const btn=b.querySelector(".actions .btn");if(btn)btn.textContent=tr("copyPrompt")});
 const HP=HPROMPTS[LANG]||HPROMPTS.zh;
@@ -1213,7 +1198,6 @@ window.goPost=()=>{if(window.YLSubmit)YLSubmit.open()};
 $("#cmd-copy").addEventListener("click",function(){if(navigator.clipboard)navigator.clipboard.writeText("https://yatslist.com/hackathons.json").then(()=>{this.textContent=tr("copied");setTimeout(()=>this.textContent=tr("copy"),1200)})});
 $("#pip-copy").addEventListener("click",function(){if(navigator.clipboard)navigator.clipboard.writeText("pip install yatslist").then(()=>{this.textContent=tr("copied");setTimeout(()=>this.textContent=tr("copy"),1200)})});
 let mMode="sub",mKey="generic";
-window.YL_SUBMIT={kind:"hackathon",prompt:l=>HSUBMIT[l]||HSUBMIT.zh};
 function mLoad(){const ta=$("#mprompt");if(!ta)return;
 ta.value=(HPROMPTS[LANG]||HPROMPTS.zh)[mKey];$("#msteps").textContent=(HMSTEPS[LANG]||HMSTEPS.zh)[mKey];$("#mex").innerHTML=HMEX_SUB[LANG]||HMEX_SUB.zh;$("#mtitle").textContent=tr("mSubTitle")}
 function openModal(mode){if(mode==="post"){goPost();return}mMode="sub";mLoad();$("#ovl").classList.add("open")}
@@ -1257,7 +1241,8 @@ summary:pickF(h,"summary"),url:h.url,source:srcName(h.source),start:h.start,end:
 formatCity:[fmt,where].filter(Boolean).join(" · "),prize:pickF(h,"prize"),topics:(h.topics||[]).map(t=>disp("topic",t)),agenda:h.agenda||[]}}};
 </script>
 <script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script>
-<script src="/submit-ui.js?v=6" defer></script>
+<script src="/submit-hackathon.js?v=1" defer></script>
+<script src="/submit-ui.js?v=7" defer></script>
 <script src="/report-ui.js?v=3" defer></script>
 <script src="/detail-panel.js?v=3" defer></script>
 <script src="/stats.js?v=20261202" defer></script>

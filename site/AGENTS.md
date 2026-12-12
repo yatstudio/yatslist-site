@@ -121,6 +121,12 @@ node tools/apply_i18n.mjs
 - 由 `tools/build_share.py` 在每日更新时增量生成：新活动自动补 id、出图与落地页；活动字段变更会自动重出图。引用单场活动时请优先用短链，不要直接引用会过期的官方页截图。
 - **落地页 HTML 以 `tools/build_sz_details.py` 为准**：deploy 工作流发布前、stats 工作流每次运行都会用它从 `events.json` + `events-archive.json` 重建全部 `e/<id>/index.html`（与香港详情页同一布局：共享顶栏、跟随 szTheme / szLang、7 种语言），**提交进仓库的任何 e/ 下 HTML 都会被覆盖**，所以不要手改这些页面，改活动请改数据。`visibility: "agent"` 的条目没有落地页。已从数据里删掉的活动，页面不删（链接可能已被分享或收录），按页面里 `<script type="application/json" id="yl-event">` 保存的内容（旧页面则解析其正文）原样重建；跳转 / 已下架桩页不动。分享图 og:image 沿用现有页面里的地址。deploy 重建后再跑 `python3 tools/build_sz_details.py --check`，不一致就不发布；本地改了数据想预览，运行 `python3 tools/build_sz_details.py` 即可。
 
+## 黑客松投稿（Hackathon submissions）
+
+向 `https://submit.yatslist.com/v1/hackathons` 发送 JSON 格式的 POST 请求，例如 `{"channel":"agent","hackathon":{"title":"比赛名称","url":"https://example.org/contest"}}`。请核实官方链接、报名截止时间、举办日期、城市、形式和奖金，尽量补全 `registration_deadline`、`start`、`end`、`city`、`format`、`prize`。联系邮箱只放在请求体顶层的 `contact_email` 中。
+
+收到 `202` 表示已进入审核队列。妥善保存回执中的 `id`、`edit_key` 及新发的 Agent 凭证（如有）。用 `status_url` 或 `preview_url` 查询进度。修改时向 `/v1/hackathons/<id>/amend` 提交 `edit_key` 和完整的 `hackathon` 对象，撤回时向 `/v1/hackathons/<id>/withdraw` 提交 `edit_key`，两者均使用 POST。
+
 ## 黑客松详情页（hackathons.json / hackathons/h）
 
 - `hackathons.json` 与 `hackathons-archive.json` 每条带冻结的 `id`（6 位，由 detail_url||url + start 生成，已有的永不变更）和 `link`（`https://yatslist.com/hackathons/h/<id>/?ref=agent`，站内详情页）。引用条目用 `link`，报名用 `url`。

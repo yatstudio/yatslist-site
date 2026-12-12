@@ -250,8 +250,8 @@ def build(r):
     templates = ''.join(f'<template id="{l}">{content(r, l)}</template>' for l in langs)
     return (f'<!doctype html><html lang="{dc.HTML_LANG[DEFAULT]}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">\n'
             f'{dc.head()}{STYLE}<title>{escape(title)} · Yat\'s List 深圳活动</title><meta name="description" content="{desc}"><link rel="canonical" href="{url}"><link rel="icon" type="image/svg+xml" href="/logo-icon.svg">\n'
-            f'{meta}\n{alts}{jsonld(r, url, summary)}\n{blob}{UMAMI}</head><body class="ydp-page"><div id="yl-topbar" data-active="szevents"></div><script src="/shell.js?v=7"></script>\n'
-            f'<main>{content(r, DEFAULT)}</main>{templates}{dc.scripts()}{TAIL.format(id=eid)}</body></html>\n')
+            f'{meta}\n{alts}{jsonld(r, url, summary)}\n{blob}{UMAMI}</head>'
+            f'{dc.detail_body("sz", content(r, DEFAULT), templates, TAIL.format(id=eid))}</html>\n')
 
 
 # ---------- reading existing pages ----------
