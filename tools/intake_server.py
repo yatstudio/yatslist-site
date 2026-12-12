@@ -14,6 +14,7 @@ import json
 import os
 import re
 import secrets
+import tempfile
 import threading
 import time
 from datetime import datetime, timedelta, timezone
@@ -30,6 +31,7 @@ HREVIEWS = os.path.join(DATA_DIR, "hackathon_reviews.json")
 XQUEUE = os.path.join(DATA_DIR, "xlist.jsonl")
 TOKEN_FILE = os.path.join(DATA_DIR, "admin_token.txt")
 NAV_TOKEN_FILE = os.path.join(DATA_DIR, "nav_token.txt")
+TEMP_TOKEN_FILE = os.path.join(DATA_DIR, "temp_token.txt")
 NAV_FILE = os.path.join(DATA_DIR, "nav.html")
 XPEOPLE_FILE = os.path.join(DATA_DIR, "xpeople.json")
 REPORTS = os.path.join(DATA_DIR, "reports.jsonl")
@@ -38,18 +40,24 @@ MAX_BODY = 32768
 RATE_HOUR = 10
 RATE_DAY = 40
 
-_lock = threading.Lock()
+AGENTS = os.path.join(DATA_DIR, "agents.jsonl")
+SAVE_INSTRUCTION = "先把 api_key 存进你的长期存储（记忆文件/密钥库/配置），再继续干别的。api_key 只显示这一次，服务器只存哈希，遗失后任何人（包括维护者）都找不回，只能重新注册一个新身份，旧身份的投稿归属和信用记录无法转移。以后每次请求带上请求头 Authorization: Bearer <api_key>。"
+AUTO_NOTE = "这是为你自动创建的 Agent 身份，api_key 只显示这一次，请按 save_this 的说明保存；下次投稿带上它即可累计你的投稿记录。"
+KEY_PATTERN = re.compile(r"ylk_[a-zA-Z0-9]{40}")
+_lock = threading.RLock()
 _hits = {}  # ip -> [timestamps]
 
 
-def rate_ok(ip):
+def rate_ok(ip, bucket="legacy"):
+    hour, day = {"register": (5, 20), "authenticated": (30, 120)}.get(bucket, (RATE_HOUR, RATE_DAY))
+    ip = (ip, bucket)
     now = time.time()
     with _lock:
         ts = [t for t in _hits.get(ip, []) if now - t < 86400]
-        if len([t for t in ts if now - t < 3600]) >= RATE_HOUR:
+        if len([t for t in ts if now - t < 3600]) >= hour:
             _hits[ip] = ts
             return False
-        if len(ts) >= RATE_DAY:
+        if len(ts) >= day:
             _hits[ip] = ts
             return False
         ts.append(now)
@@ -342,7 +350,7 @@ _STATUS_LABEL = {
     "queued_for_review": ("\u23f3 待初审", "每日 07:30 统一初审，请稍后再来查看结果。"),
     "listed": ("\u2705 已收录", "这条活动已收录进 Yat\u2019s List。"),
     "rejected": ("\u274c 已拒绝", ""),
-    "pending_human": ("\U0001f550 待人工审核", "AI 初审拿不准，已转人工审核。"),
+    "pending_human": ("\U0001f550 待人工审核", "AI 初审已通过，等人工审核确认后收录。"),
     "approved_pending_listing": ("\u2705 人工已通过 · 待收录", "已通过人工审核，将在下一次每日更新时收录。"),
     "withdrawn": ("\U0001f6ab 已撤回", "这条投稿已被投稿人撤回，不会再被处理。"),
 }
@@ -698,12 +706,12 @@ function xState(it){
   return {key:"todo",label:"待审",c:"amber",act:true,can:true};
 }
 function qState(r,listedWord){
-  if(r.human==="approved")return {key:"done",label:"你已通过 · 等每日更新"+listedWord,c:"green"};
+  if(r.human==="approved" && r.verdict!=="listed")return {key:"done",label:"你已通过 · 等每日更新"+listedWord,c:"green"};
   if(r.human==="rejected")return {key:"no",label:"你已拒绝",c:"red"};
   if(r.verdict==="withdrawn")return {key:"withdrawn",label:"投稿人已撤回",c:"sec"};
   if(r.verdict==="pending_human")return {key:"todo",label:"待你审核",c:"amber",act:true,can:true};
   if(r.needs_recheck)return {key:"queue",label:"已修改 · 待重新初审",c:"blue",can:true};
-  if(r.verdict==="listed")return {key:"done",label:"AI 已"+listedWord,c:"green"};
+  if(r.verdict==="listed")return {key:"done",label:"已"+listedWord,c:"green"};
   if(r.verdict==="rejected")return {key:"no",label:"AI 已拒绝",c:"red"};
   return {key:"queue",label:"待 AI 初审",c:"blue",can:true};
 }
@@ -771,7 +779,8 @@ async function repAct(id,decision,btn){
 function pill(st){return '<span class="pill c-'+st.c+'">'+esc(st.label)+"</span>"}
 function metaLine(arr){arr=arr.filter(Boolean);return arr.length?'<div class="meta">'+arr.map(v=>"<span>"+v+"</span>").join("")+"</div>":""}
 function foot(it,extra){
-  return '<div class="foot"><span>收到 '+when(it.received_at)+"</span>"+(it.channel?"<span>渠道 "+esc(it.channel)+"</span>":"")+(extra||"")+'<code title="点击复制" onclick="copyId(this)">'+esc(it.id||"")+"</code></div>";
+  const attribution=it.agent_id?metaLine(["Agent "+esc(it.agent_id)+" · 累计投稿 "+esc(String(it.submission_count))]):"";
+  return attribution+'<div class="foot"><span>收到 '+when(it.received_at)+"</span>"+(it.channel?"<span>渠道 "+esc(it.channel)+"</span>":"")+(extra||"")+'<code title="点击复制" onclick="copyId(this)">'+esc(it.id||"")+"</code></div>";
 }
 function acts(sec,it){
   const id=esc(it.id);
@@ -844,6 +853,17 @@ load();
 </body>
 </html>
 '''
+
+
+def _temp_token_ok(given):
+    try:
+        with open(TEMP_TOKEN_FILE, encoding="utf-8") as f:
+            lines = f.read().splitlines()
+        exp = int(lines[0].strip())
+        tok = lines[1].strip()
+        return time.time() < exp and bool(tok) and secrets.compare_digest(given, tok)
+    except Exception:
+        return False
 
 
 def _admin_token():
@@ -1030,20 +1050,203 @@ def _group_reports(items, status_filter):
     return out
 
 
+def _parse_payload(raw):
+    payload = json.loads(raw.decode('utf-8'))
+    # Normalize JSON escapes before removing any credentials copied into public fields.
+    text = json.dumps(payload, ensure_ascii=True)
+    return json.loads(KEY_PATTERN.sub('[redacted]', text))
+
+
+def _rows(path):
+    try:
+        with open(path, encoding="utf-8") as stream:
+            rows = []
+            for line in stream:
+                if not line.strip():
+                    continue
+                try:
+                    row = json.loads(line)
+                except ValueError:
+                    if path == AGENTS:
+                        raise  # Never rewrite a damaged identity registry from partial data.
+                    continue  # Existing queue readers skip malformed historical rows.
+                if isinstance(row, dict):
+                    rows.append(row)
+                elif path == AGENTS:
+                    raise ValueError('invalid agent registry row')
+            return rows
+    except FileNotFoundError:
+        return []
+
+
+def _admin_rows(items):
+    with _lock:
+        agents = _agents()
+    rows = []
+    for item in items:
+        row = {k: v for k, v in item.items() if k != 'ip'}
+        agent = agents.get(row.get("agent_id"))
+        if agent:
+            row["submission_count"] = agent["submission_count"]
+        rows.append(row)
+    return rows
+
+
+def _agents():
+    return {row['agent_id']: row for row in _rows(AGENTS)}
+
+
+def _save_agents(agents):
+    # One systemd process, many request threads. Callers hold _lock across both files.
+    # mkstemp creates mode 0600 even when the service has a permissive umask.
+    fd, path = tempfile.mkstemp(prefix='.agents-', dir=DATA_DIR)
+    try:
+        with os.fdopen(fd, 'w', encoding='utf-8') as stream:
+            for agent in agents.values():
+                stream.write(json.dumps(agent, ensure_ascii=False) + '\n')
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(path, AGENTS)
+    finally:
+        if os.path.exists(path):
+            os.unlink(path)
+
+
+def _new_agent(agents, name=None, owner=None):
+    lower = 'abcdefghijklmnopqrstuvwxyz0123456789'
+    while True:
+        aid = 'agt_' + ''.join(secrets.choice(lower) for _ in range(8))
+        if aid not in agents:
+            break
+    key = 'ylk_' + ''.join(secrets.choice(lower + 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') for _ in range(40))
+    agents[aid] = dict(agent_id=aid, name=name or aid, owner=owner,
+                       key_hash=_hash_edit_key(key), created_at=datetime.now(CST).isoformat(),
+                       submission_count=0, bound_domain=None, pubkey=None)
+    return dict(agent_id=aid, api_key=key, save_this={'instruction': SAVE_INSTRUCTION})
+
+
+def _submissions(aid):
+    items = []
+    for kind, path, review_fn in [('event', QUEUE, _read_reviews), ('job', JQUEUE, _read_jreviews),
+                                  ('hackathon', HQUEUE, _read_hreviews), ('xlist', XQUEUE, None)]:
+        reviews = review_fn() if review_fn else {}
+        for row in _rows(path):
+            if row.get('agent_id') != aid:
+                continue
+            title = row.get('person', {}).get('handle') if kind == 'xlist' else row['payload'][kind].get('title')
+            if review_fn:
+                status = _derive_status(reviews.get(row['id']))
+            else:
+                status = {'pending': 'queued_for_review', 'approved': 'approved_pending_listing'}.get(row['status'], row['status'])
+            items.append(dict(type=kind, id=row['id'], title=title, status=status, submitted_at=row['received_at']))
+    return sorted(items, key=lambda item: item['submitted_at'], reverse=True)
+
+
+def _reconcile_agents():
+    with _lock:
+        agents = _agents()
+        counts = {}
+        for path in (QUEUE, JQUEUE, HQUEUE, XQUEUE):
+            for row in _rows(path):
+                aid = row.get('agent_id')
+                if aid in agents:
+                    counts[aid] = counts.get(aid, 0) + 1
+        if any(a['submission_count'] != counts.get(i, 0) for i, a in agents.items()):
+            for aid, agent in agents.items():
+                agent['submission_count'] = counts.get(aid, 0)
+            _save_agents(agents)
+
+
 class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
+
+    def _authenticate(self, required=False):
+        self.agent_id = None
+        auth = self.headers.get('Authorization')
+        key = self.headers.get('X-Agent-Key')
+        if auth is None and key is None and not required:
+            return True
+        if auth is not None:
+            parts = auth.split()
+            bearer = parts[1] if len(parts) == 2 and parts[0].lower() == 'bearer' else ''
+            key = bearer if key is None or key == bearer else ''
+        if key and KEY_PATTERN.fullmatch(key):
+            digest = _hash_edit_key(key)
+            with _lock:
+                for agent in _agents().values():
+                    if secrets.compare_digest(agent['key_hash'], digest):
+                        self.agent_id = agent['agent_id']
+                        return True
+        self.close_connection = True
+        self._send(401, {'error': 'invalid_agent_key'})
+        return False
+
+    def _register(self):
+        payload = self._read_json_body()
+        if payload is None:
+            return
+        name, owner = payload.get('name'), payload.get('owner')
+        if not isinstance(name, str) or not name.strip() or len(name) > 60:
+            return self._send(400, {'error': 'invalid_name'})
+        if owner is not None and not isinstance(owner, str):
+            return self._send(400, {'error': 'invalid_owner'})
+        ip = self.headers.get('X-Real-IP') or self.client_address[0]
+        if not rate_ok(ip, 'register'):
+            return self._send(429, {'error': 'rate_limited'})
+        try:
+            with _lock:
+                agents = _agents()
+                issued = _new_agent(agents, name.strip(), owner)
+                record = agents[issued['agent_id']]
+                fd = os.open(AGENTS, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o600)
+                with os.fdopen(fd, 'a', encoding='utf-8') as stream:
+                    stream.write(json.dumps(record, ensure_ascii=False) + '\n')
+                    stream.flush()
+                    os.fsync(stream.fileno())
+        except OSError:
+            return self._send(500, {'error': 'storage'})
+        self._send(201, issued)
+
+    def _store_submission(self, record, append):
+        with _lock:
+            agents = _agents()
+            issued = None
+            aid = self.agent_id
+            if aid is None:
+                issued = _new_agent(agents)
+                issued['note'] = AUTO_NOTE
+                aid = issued['agent_id']
+            record['agent_id'] = aid
+            # Persist ownership before appending. Startup reconciliation repairs an interrupted count update.
+            agents[aid]['submission_count'] += 1
+            _save_agents(agents)
+            try:
+                append(record)
+            except OSError:
+                if issued:
+                    del agents[aid]
+                else:
+                    agents[aid]['submission_count'] -= 1
+                _save_agents(agents)
+                raise
+            return {'agent': issued} if issued else {'agent_id': aid}
+
+    def _owns(self, record):
+        return self.agent_id is not None and self.agent_id == record.get('agent_id')
 
     def log_message(self, fmt, *args):
         pass
 
     def _send(self, code, obj):
-        body = json.dumps(obj, ensure_ascii=False).encode("utf-8")
+        body = b'' if code == 204 else json.dumps(obj, ensure_ascii=False).encode("utf-8")
         self.send_response(code)
-        self.send_header("Content-Type", "application/json; charset=utf-8")
-        self.send_header("Content-Length", str(len(body)))
+        if code != 204:
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Methods", "POST, GET, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Agent-Key")
+        self.send_header("Cache-Control", "no-store")
         self.end_headers()
         self.wfile.write(body)
 
@@ -1165,7 +1368,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         raw = self.rfile.read(length)
         try:
-            payload = json.loads(raw.decode("utf-8"))
+            payload = _parse_payload(raw)
         except Exception:
             self._send(400, {"error": "invalid_json"})
             return
@@ -1188,7 +1391,7 @@ class Handler(BaseHTTPRequestHandler):
         if not (url.startswith("http://") or url.startswith("https://")):
             self._send(400, {"error": "invalid_url"})
             return
-        if not rate_ok(ip):
+        if not rate_ok(ip, "authenticated" if self.agent_id else "legacy"):
             self._send(429, {"error": "rate_limited"})
             return
         jid = "job-" + secrets.token_hex(6)
@@ -1203,16 +1406,16 @@ class Handler(BaseHTTPRequestHandler):
             "payload": payload,
         }
         try:
-            append_jqueue(record)
+            extra = self._store_submission(record, append_jqueue)
         except Exception as e:
             self._send(500, {"error": "storage", "detail": str(e)[:100]})
             return
-        self._send(202, {"id": jid, "status": "queued_for_review",
+        self._send(202, {**extra, "id": jid, "status": "queued_for_review",
                          "status_url": "https://submit.yatslist.com/v1/jobs/" + jid,
                          "preview_url": "https://submit.yatslist.com/preview-job/" + jid,
                          "edit_key": edit_key,
                          "edit_key_usage": "修改：POST /v1/jobs/<id>/amend，请求体 {\"edit_key\":\"…\",\"job\":{…新版岗位对象…}}；撤回：POST /v1/jobs/<id>/withdraw，请求体 {\"edit_key\":\"…\"}。",
-                         "IMPORTANT": "⚠️ edit_key 是这条岗位投稿的唯一修改凭证，只显示这一次。服务器只保存它的哈希，遗失后任何人（包括维护者）都无法找回——没有它，你不能修改、也不能撤回这条岗位投稿。请立刻把 edit_key 和 id 一起存进你的长期存储（记忆文件 / 密钥库 / 笔记），不要只留在本次对话里：对话上下文会被压缩或丢失，密钥丢了，这条岗位投稿就再也动不了。"})
+                         "IMPORTANT": "请立即保存 id 和 edit_key。edit_key 只显示一次，服务器只保存哈希。也可用所属 Agent 身份修改或撤回这条投稿。"})
 
     def _job_owner_action(self, job_id, action):
         if not _JOB_ID_RE.match(job_id or ""):
@@ -1225,14 +1428,15 @@ class Handler(BaseHTTPRequestHandler):
         if not rec:
             self._send(404, {"error": "not_found"})
             return
-        stored = rec.get("edit_key_hash")
-        if not stored:
-            self._send(403, {"error": "no_edit_key", "hint": "这条岗位投稿没有投稿密钥，无法自助修改或撤回；请联系维护者，或重新投稿。"})
-            return
-        provided = str(payload.get("edit_key") or "")
-        if not provided or not secrets.compare_digest(_hash_edit_key(provided), stored):
-            self._send(403, {"error": "invalid_edit_key"})
-            return
+        if not self._owns(rec):
+            stored = rec.get("edit_key_hash")
+            if not stored:
+                self._send(403, {"error": "no_edit_key", "hint": "这条岗位投稿没有投稿密钥，无法自助修改或撤回；请联系维护者，或重新投稿。"})
+                return
+            provided = str(payload.get("edit_key") or "")
+            if not provided or not secrets.compare_digest(_hash_edit_key(provided), stored):
+                self._send(403, {"error": "invalid_edit_key"})
+                return
         ip = self.headers.get("X-Real-IP") or self.client_address[0]
         if not rate_ok(ip):
             self._send(429, {"error": "rate_limited"})
@@ -1275,7 +1479,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         raw = self.rfile.read(length)
         try:
-            payload = json.loads(raw.decode("utf-8"))
+            payload = _parse_payload(raw)
         except Exception:
             self._send(400, {"error": "invalid_json"})
             return
@@ -1297,7 +1501,7 @@ class Handler(BaseHTTPRequestHandler):
         if not (url.startswith("http://") or url.startswith("https://")):
             self._send(400, {"error": "invalid_url"})
             return
-        if not rate_ok(ip):
+        if not rate_ok(ip, "authenticated" if self.agent_id else "legacy"):
             self._send(429, {"error": "rate_limited"})
             return
         hid = "hack-" + secrets.token_hex(6)
@@ -1312,11 +1516,11 @@ class Handler(BaseHTTPRequestHandler):
             "payload": payload,
         }
         try:
-            append_hqueue(record)
+            extra = self._store_submission(record, append_hqueue)
         except Exception as e:
             self._send(500, {"error": "storage", "detail": str(e)[:100]})
             return
-        self._send(202, {"id": hid, "status": "queued_for_review",
+        self._send(202, {**extra, "id": hid, "status": "queued_for_review",
                          "status_url": "https://submit.yatslist.com/v1/hackathons/" + hid,
                          "preview_url": "https://submit.yatslist.com/preview-hackathon/" + hid,
                          "edit_key": edit_key,
@@ -1385,7 +1589,7 @@ class Handler(BaseHTTPRequestHandler):
             self._send(413, {"error": "body_size"})
             return
         try:
-            payload = json.loads(self.rfile.read(length).decode("utf-8"))
+            payload = _parse_payload(self.rfile.read(length))
         except Exception:
             self._send(400, {"error": "invalid_json"})
             return
@@ -1402,8 +1606,24 @@ class Handler(BaseHTTPRequestHandler):
             fields = {"verdict": verdict, "reason": str(payload.get("reason") or "")[:300], "by": "agent", "at": now}
             if payload.get("listed_url"):
                 fields["listed_url"] = str(payload.get("listed_url"))[:300]
-            fields["needs_recheck"] = None
-            rec = _update_jreview(job_id, fields)
+            if verdict == "listed":
+                # Check and persist under the same lock as human decisions and amendments.
+                with _JREVIEWS_LOCK:
+                    reviews = _read_jreviews()
+                    rec = reviews.get(job_id) or {}
+                    if rec.get("human") == "approved":
+                        rec.update(fields)
+                        rec.pop("needs_recheck", None)
+                        tmp = JREVIEWS + ".tmp"
+                        with open(tmp, "w", encoding="utf-8") as f:
+                            json.dump(reviews, f, ensure_ascii=False, indent=1)
+                        os.replace(tmp, JREVIEWS)
+                if rec.get("human") != "approved":
+                    self._send(400, {"error": "listed_requires_human_approval"})
+                    return
+            else:
+                fields["needs_recheck"] = None
+                rec = _update_jreview(job_id, fields)
         else:
             decision = str(payload.get("decision") or "")
             if decision not in ("approved", "rejected"):
@@ -1424,7 +1644,7 @@ class Handler(BaseHTTPRequestHandler):
             self._send(413, {"error": "body_size"})
             return
         try:
-            payload = json.loads(self.rfile.read(length).decode("utf-8"))
+            payload = _parse_payload(self.rfile.read(length))
         except Exception:
             self._send(400, {"error": "invalid_json"})
             return
@@ -1441,8 +1661,24 @@ class Handler(BaseHTTPRequestHandler):
             fields = {"verdict": verdict, "reason": str(payload.get("reason") or "")[:300], "by": "agent", "at": now}
             if payload.get("listed_url"):
                 fields["listed_url"] = str(payload.get("listed_url"))[:300]
-            fields["needs_recheck"] = None
-            rec = _update_hreview(hack_id, fields)
+            if verdict == "listed":
+                # Check and persist under the same lock as human decisions and amendments.
+                with _HREVIEWS_LOCK:
+                    reviews = _read_hreviews()
+                    rec = reviews.get(hack_id) or {}
+                    if rec.get("human") == "approved":
+                        rec.update(fields)
+                        rec.pop("needs_recheck", None)
+                        tmp = HREVIEWS + ".tmp"
+                        with open(tmp, "w", encoding="utf-8") as f:
+                            json.dump(reviews, f, ensure_ascii=False, indent=1)
+                        os.replace(tmp, HREVIEWS)
+                if rec.get("human") != "approved":
+                    self._send(400, {"error": "listed_requires_human_approval"})
+                    return
+            else:
+                fields["needs_recheck"] = None
+                rec = _update_hreview(hack_id, fields)
         else:
             decision = str(payload.get("decision") or "")
             if decision not in ("approved", "rejected"):
@@ -1453,6 +1689,18 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         _p = self._path_only()
+        if _p in ("/v1/agents/me", "/v1/agents/me/submissions"):
+            if self._authenticate(required=True):
+                with _lock:
+                    if _p.endswith("/submissions"):
+                        items = _submissions(self.agent_id)
+                        result = {"submissions": items, "count": len(items)}
+                    else:
+                        agent = _agents()[self.agent_id]
+                        result = {field: agent[field] for field in
+                                  ('agent_id', 'name', 'owner', 'created_at', 'submission_count')}
+                self._send(200, result)
+            return
         if _p.startswith("/v1/events/"):
             self._get_event_status(_p[len("/v1/events/"):])
             return
@@ -1504,7 +1752,7 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(401, {"error": "unauthorized"})
             else:
                 items = _read_xqueue()
-                items = [{k: v for k, v in it.items() if k != "ip"} for it in items]
+                items = _admin_rows(items)
                 self._send(200, {"items": items, "count": len(items)})
         elif self._path_only() == "/v1/admin/events":
             if not self._admin_ok():
@@ -1522,7 +1770,7 @@ class Handler(BaseHTTPRequestHandler):
                                     pass
                 except FileNotFoundError:
                     pass
-                items = [{k: v for k, v in it.items() if k != "ip"} for it in items]
+                items = _admin_rows(items)
                 items.reverse()
                 self._send(200, {"items": items, "count": len(items), "reviews": _read_reviews()})
         elif self._path_only() == "/v1/admin/jobs":
@@ -1541,7 +1789,7 @@ class Handler(BaseHTTPRequestHandler):
                                     pass
                 except FileNotFoundError:
                     pass
-                items = [{k: v for k, v in it.items() if k != "ip"} for it in items]
+                items = _admin_rows(items)
                 items.reverse()
                 self._send(200, {"items": items, "count": len(items), "reviews": _read_jreviews()})
         elif self._path_only() == "/v1/admin/hackathons":
@@ -1560,7 +1808,7 @@ class Handler(BaseHTTPRequestHandler):
                                     pass
                 except FileNotFoundError:
                     pass
-                items = [{k: v for k, v in it.items() if k != "ip"} for it in items]
+                items = _admin_rows(items)
                 items.reverse()
                 self._send(200, {"items": items, "count": len(items), "reviews": _read_hreviews()})
         elif self._path_only() == "/v1/admin/xpeople":
@@ -1574,6 +1822,9 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, {
                 "service": "Yat's List submission intake",
                 "protocol": "https://yatslist.com/SUBMIT.md",
+                "agent_register": "POST /v1/agents",
+                "agent_profile": "GET /v1/agents/me",
+                "agent_submissions": "GET /v1/agents/me/submissions",
                 "submit": "POST /v1/events",
                 "job_submit": "POST /v1/jobs",
                 "hackathon_submit": "POST /v1/hackathons",
@@ -1597,7 +1848,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         raw = self.rfile.read(length)
         try:
-            payload = json.loads(raw.decode("utf-8"))
+            payload = _parse_payload(raw)
         except Exception:
             self._send(400, {"error": "invalid_json"})
             return
@@ -1634,7 +1885,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         intro = str(p.get("intro") or "").replace("<", "").replace(">", "").strip()[:160]
         github = str(p.get("github") or "").replace("<", "").replace(">", "").replace(" ", "").strip()[:120]
-        if not rate_ok(ip):
+        if not rate_ok(ip, "authenticated" if self.agent_id else "legacy"):
             self._send(429, {"error": "rate_limited"})
             return
         sid = "x-" + secrets.token_hex(6)
@@ -1648,26 +1899,29 @@ class Handler(BaseHTTPRequestHandler):
                        "github": github, "relation": relation, "consent": True},
         }
         try:
-            append_xqueue(record)
+            extra = self._store_submission(record, append_xqueue)
         except Exception as e:
             self._send(500, {"error": "storage", "detail": str(e)[:100]})
             return
-        self._send(202, {"id": sid, "status": "queued_for_review"})
+        self._send(202, {**extra, "id": sid, "status": "queued_for_review"})
 
     def _admin_ok(self):
-        tok = _admin_token()
-        if not tok:
-            return False
         given = self.headers.get("X-Admin-Token") or ""
-        if given and secrets.compare_digest(given, tok):
-            return True
         try:
             from urllib.parse import urlparse, parse_qs
             q = parse_qs(urlparse(self.path).query)
             cand = (q.get("t") or [""])[0]
         except Exception:
             cand = ""
-        return bool(cand) and secrets.compare_digest(cand, tok)
+        tok = _admin_token()
+        for g in (given, cand):
+            if not g:
+                continue
+            if tok and secrets.compare_digest(g, tok):
+                return True
+            if _temp_token_ok(g):
+                return True
+        return False
 
     def _nav_ok(self):
         tok = _nav_token()
@@ -1705,7 +1959,7 @@ class Handler(BaseHTTPRequestHandler):
             self._send(413, {"error": "body_size"})
             return
         try:
-            payload = json.loads(self.rfile.read(length).decode("utf-8"))
+            payload = _parse_payload(self.rfile.read(length))
         except Exception:
             self._send(400, {"error": "invalid_json"})
             return
@@ -1741,7 +1995,7 @@ class Handler(BaseHTTPRequestHandler):
             self._send(413, {"error": "body_size"})
             return
         try:
-            payload = json.loads(self.rfile.read(length).decode("utf-8"))
+            payload = _parse_payload(self.rfile.read(length))
         except Exception:
             self._send(400, {"error": "invalid_json"})
             return
@@ -1766,7 +2020,7 @@ class Handler(BaseHTTPRequestHandler):
             self._send(413, {"error": "body_size"})
             return
         try:
-            payload = json.loads(self.rfile.read(length).decode("utf-8"))
+            payload = _parse_payload(self.rfile.read(length))
         except Exception:
             self._send(400, {"error": "invalid_json"})
             return
@@ -1783,8 +2037,24 @@ class Handler(BaseHTTPRequestHandler):
             fields = {"verdict": verdict, "reason": str(payload.get("reason") or "")[:300], "by": "agent", "at": now}
             if payload.get("listed_url"):
                 fields["listed_url"] = str(payload.get("listed_url"))[:300]
-            fields["needs_recheck"] = None
-            rec = _update_review(sub_id, fields)
+            if verdict == "listed":
+                # Check and persist under the same lock as human decisions and amendments.
+                with _REVIEWS_LOCK:
+                    reviews = _read_reviews()
+                    rec = reviews.get(sub_id) or {}
+                    if rec.get("human") == "approved":
+                        rec.update(fields)
+                        rec.pop("needs_recheck", None)
+                        tmp = REVIEWS + ".tmp"
+                        with open(tmp, "w", encoding="utf-8") as f:
+                            json.dump(reviews, f, ensure_ascii=False, indent=1)
+                        os.replace(tmp, REVIEWS)
+                if rec.get("human") != "approved":
+                    self._send(400, {"error": "listed_requires_human_approval"})
+                    return
+            else:
+                fields["needs_recheck"] = None
+                rec = _update_review(sub_id, fields)
         else:
             decision = str(payload.get("decision") or "")
             if decision not in ("approved", "rejected"):
@@ -1804,14 +2074,15 @@ class Handler(BaseHTTPRequestHandler):
         if not rec:
             self._send(404, {"error": "not_found"})
             return
-        stored = rec.get("edit_key_hash")
-        if not stored:
-            self._send(403, {"error": "no_edit_key", "hint": "这条投稿提交于投稿密钥功能上线前，没有密钥；请联系维护者，或重新投稿。"})
-            return
-        provided = str(payload.get("edit_key") or "")
-        if not provided or not secrets.compare_digest(_hash_edit_key(provided), stored):
-            self._send(403, {"error": "invalid_edit_key"})
-            return
+        if not self._owns(rec):
+            stored = rec.get("edit_key_hash")
+            if not stored:
+                self._send(403, {"error": "no_edit_key", "hint": "这条投稿提交于投稿密钥功能上线前，没有密钥；请联系维护者，或重新投稿。"})
+                return
+            provided = str(payload.get("edit_key") or "")
+            if not provided or not secrets.compare_digest(_hash_edit_key(provided), stored):
+                self._send(403, {"error": "invalid_edit_key"})
+                return
         ip = self.headers.get("X-Real-IP") or self.client_address[0]
         if not rate_ok(ip):
             self._send(429, {"error": "rate_limited"})
@@ -1853,7 +2124,7 @@ class Handler(BaseHTTPRequestHandler):
             self._send(413, {"error": "body_size"})
             return None
         try:
-            payload = json.loads(self.rfile.read(length).decode("utf-8"))
+            payload = _parse_payload(self.rfile.read(length))
         except Exception:
             self._send(400, {"error": "invalid_json"})
             return None
@@ -1948,6 +2219,14 @@ class Handler(BaseHTTPRequestHandler):
         self._send(200, {"ok": True, "id": rid, "status": decision, "decided_at": now})
 
     def do_POST(self):
+        path = self._path_only()
+        if path == "/v1/agents":
+            if self._authenticate():
+                self._register()
+            return
+        if path in ("/v1/events", "/v1/jobs", "/v1/xlist", "/v1/hackathons") or path.endswith(("/amend", "/withdraw")):
+            if not self._authenticate():
+                return
         if self._path_only() == "/v1/reports":
             self._post_report()
             return
@@ -2016,7 +2295,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         raw = self.rfile.read(length)
         try:
-            payload = json.loads(raw.decode("utf-8"))
+            payload = _parse_payload(raw)
         except Exception:
             self._send(400, {"error": "invalid_json"})
             return
@@ -2039,7 +2318,7 @@ class Handler(BaseHTTPRequestHandler):
         if not (url.startswith("http://") or url.startswith("https://")):
             self._send(400, {"error": "invalid_url"})
             return
-        if not rate_ok(ip):
+        if not rate_ok(ip, "authenticated" if self.agent_id else "legacy"):
             self._send(429, {"error": "rate_limited"})
             return
         sid = "sub-" + secrets.token_hex(6)
@@ -2054,20 +2333,21 @@ class Handler(BaseHTTPRequestHandler):
             "payload": payload,
         }
         try:
-            append_queue(record)
+            extra = self._store_submission(record, append_queue)
         except Exception as e:
             self._send(500, {"error": "storage", "detail": str(e)[:100]})
             return
-        self._send(202, {"id": sid, "status": "queued_for_review",
+        self._send(202, {**extra, "id": sid, "status": "queued_for_review",
                          "status_url": "https://submit.yatslist.com/v1/events/" + sid,
                          "preview_url": "https://submit.yatslist.com/preview/" + sid,
                          "edit_key": edit_key,
                          "edit_key_usage": "修改：POST /v1/events/<id>/amend，请求体 {\"edit_key\":\"…\",\"event\":{…新版活动对象…}}；撤回：POST /v1/events/<id>/withdraw，请求体 {\"edit_key\":\"…\"}。",
-                         "IMPORTANT": "⚠️ edit_key 是这条投稿的唯一修改凭证，只显示这一次。服务器只保存它的哈希，遗失后任何人（包括维护者）都无法找回——没有它，你不能修改、也不能撤回这条投稿。请立刻把 edit_key 和 id 一起存进你的长期存储（记忆文件 / 密钥库 / 笔记），不要只留在本次对话里：对话上下文会被压缩或丢失，密钥丢了，这条投稿就再也动不了。"})
+                         "IMPORTANT": "请立即保存 id 和 edit_key。edit_key 只显示一次，服务器只保存哈希。也可用所属 Agent 身份修改或撤回这条投稿。"})
 
 
 if __name__ == "__main__":
     os.makedirs(DATA_DIR, exist_ok=True)
+    _reconcile_agents()
     server = ThreadingHTTPServer(("127.0.0.1", 8791), Handler)
     print("intake listening on 127.0.0.1:8791", flush=True)
     server.serve_forever()
