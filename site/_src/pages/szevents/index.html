@@ -34,7 +34,7 @@
 
 <!-- Sticky Topbar -->
 <!-- DO NOT REMOVE: shared topbar (shell.js) + city switch. Edit from latest main; see AGENTS.md -->
-<div id="yl-topbar" data-active="szevents"><button type="button" class="nav-submit" id="ta-submit" data-yl-submit aria-haspopup="dialog" hidden>提交活动</button></div><script src="/shell.js?v=7"></script>
+<div id="yl-topbar" data-active="szevents" data-feature="makerfaire"><button type="button" class="nav-submit" id="ta-submit" data-yl-submit aria-haspopup="dialog" hidden>提交活动</button></div><script src="/shell.js?v=8"></script>
 
 <!-- Human Section (第一屏) -->
 <section class="human-section" id="human-section">
@@ -49,7 +49,7 @@
     </div>
     <div class="promos">
     <a class="hackhero cityhero" data-city="hk" href="https://yatslist.com/hkevents/"></a>
-    <a class="hackhero" href="https://yatslist.com/hackathons/"></a>
+    <a class="hackhero makerfairehero" href="https://yatslist.com/makerfaire/"><span class="ht"><b>创客嘉年华</b></span></a>
     <a class="hackhero chtfhero" href="https://yatslist.com/chtf/"></a>
     </div>
 
@@ -269,7 +269,7 @@
     <nav class="sf-nav">
       <a href="#top" id="sf-home">深圳活动</a>
       <a href="https://yatslist.com/hkevents/" id="sf-hk">香港活动</a>
-      <a href="https://yatslist.com/hackathons/" id="sf-hack">黑客松</a>
+      <a href="https://yatslist.com/makerfaire/" id="sf-makerfaire">创客嘉年华</a>
       <a href="https://yatslist.com/spaces/" id="sf-spaces">Space 纪要</a>
       <a href="#agent-section" id="sf-sub">订阅说明</a>
     </nav>
@@ -349,7 +349,7 @@ epDescs:["统一活动总表（全城市+黑客松）","每日新增与变更增
 chipGeneric:"通用版",chipDoubao:"🫘 豆包工作",chipWorkbuddy:"💼 WorkBuddy",chipCodex:"🧑‍💻 Codex",
 welcBody:'<b>第一次来？</b>30 秒导览带你看懂怎么用',
 welcTour:"开始导览",welcBrowse:"直接逛逛",tourPrev:"上一步",tourNext:"下一步",tourDone:"完成",tourEnd:"结束导览",
-footTag:"深圳活动，喂给你的 Agent 吃。",footHome:"深圳活动",footHk:"香港活动",footHack:"黑客松",footSubLink:"订阅说明",footSmall:"数据每日更新 · 逐条核实自官方页面 · 免费无广告",
+footTag:"深圳活动，喂给你的 Agent 吃。",footHome:"深圳活动",footHk:"香港活动",footSubLink:"订阅说明",footSmall:"数据每日更新 · 逐条核实自官方页面 · 免费无广告",
 footContact:'合作联系：<a href="mailto:yat@yatslist.com">yat@yatslist.com</a>',
 loading:"加载中…",loadFail:"数据加载失败，请刷新页面重试",
 pastTitle:"📚 过往活动",pastHint:"点开看历史记录",pastEmpty:"暂无过往记录，活动结束后会自动归档到这里",
@@ -408,7 +408,7 @@ epDescs:["Unified feed (all cities + hackathons)","Daily incremental changelog",
 chipGeneric:"Generic",chipDoubao:"🫘 Doubao",chipWorkbuddy:"💼 WorkBuddy",chipCodex:"🧑‍💻 Codex",
 welcBody:'<b>First time here?</b>A 30-second tour shows you how it works',
 welcTour:"Start the tour",welcBrowse:"Just browse",tourPrev:"Back",tourNext:"Next",tourDone:"Done",tourEnd:"End tour",
-footTag:"Shenzhen events, served to your Agent.",footHome:"Shenzhen Events",footHk:"Hong Kong Events",footHack:"Hackathons",footSubLink:"How to subscribe",footSmall:"Updated daily · Every listing verified against its official page · Free, no ads",
+footTag:"Shenzhen events, served to your Agent.",footHome:"Shenzhen Events",footHk:"Hong Kong Events",footSubLink:"How to subscribe",footSmall:"Updated daily · Every listing verified against its official page · Free, no ads",
 footContact:'Partnerships: <a href="mailto:yat@yatslist.com">yat@yatslist.com</a>',
 loading:"Loading…",loadFail:"Failed to load data — please refresh and try again",
 pastTitle:"📚 Past events",pastHint:"Tap to view history",pastEmpty:"No past events yet — finished events are archived here automatically.",
@@ -467,7 +467,7 @@ epDescs:["統一活動總表（全城市+黑客松）","每日新增與變更增
 chipGeneric:"通用版",chipDoubao:"🫘 豆包工作",chipWorkbuddy:"💼 WorkBuddy",chipCodex:"🧑‍💻 Codex",
 welcBody:'<b>第一次來？</b>30 秒導覽帶你看懂怎麼用',
 welcTour:"開始導覽",welcBrowse:"直接逛逛",tourPrev:"上一步",tourNext:"下一步",tourDone:"完成",tourEnd:"結束導覽",
-footTag:"深圳活動，餵給你的 Agent 吃。",footHome:"深圳活動",footHk:"香港活動",footHack:"黑客松",footSubLink:"訂閱說明",footSmall:"數據每日更新 · 逐條核實自官方頁面 · 免費無廣告",
+footTag:"深圳活動，餵給你的 Agent 吃。",footHome:"深圳活動",footHk:"香港活動",footSubLink:"訂閱說明",footSmall:"數據每日更新 · 逐條核實自官方頁面 · 免費無廣告",
 footContact:'合作聯繫：<a href="mailto:yat@yatslist.com">yat@yatslist.com</a>',
 loading:"加載中…",loadFail:"數據加載失敗，請刷新頁面重試",
 pastTitle:"📚 過往活動",pastHint:"點開看歷史記錄",pastEmpty:"暫無過往記錄，活動結束後會自動歸檔到這裡",
@@ -586,7 +586,6 @@ tourEnd:"ツアーを終了",
 footTag:"深センのイベントを、あなたの Agent へ。",
 footHome:"深センのイベント",
 footHk:"香港のイベント",
-footHack:"ハッカソン",
 footSubLink:"購読方法",
 footSmall:"毎日更新 · 全件を公式ページと照合 · 無料・広告なし",
 footContact:"提携のお問い合わせ：<a href=\"mailto:yat@yatslist.com\">yat@yatslist.com</a>",
@@ -750,7 +749,6 @@ tourEnd:"둘러보기 종료",
 footTag:"선전 이벤트를 당신의 Agent에게 전해 드려요.",
 footHome:"선전 이벤트",
 footHk:"홍콩 이벤트",
-footHack:"해커톤",
 footSubLink:"구독 방법",
 footSmall:"매일 업데이트 · 모든 항목을 공식 페이지와 대조해 검증 · 무료, 광고 없음",
 footContact:"제휴 문의: <a href=\"mailto:yat@yatslist.com\">yat@yatslist.com</a>",
@@ -853,7 +851,7 @@ epDescs:["एकीकृत फ़ीड (सभी शहर + हैकाथ
 chipGeneric:"सामान्य",chipDoubao:"🫘 Doubao",chipWorkbuddy:"💼 WorkBuddy",chipCodex:"🧑‍💻 Codex",
 welcBody:'<b>पहली बार आए हैं?</b>30 सेकंड का टूर बताएगा कि यह कैसे काम करता है',
 welcTour:"टूर शुरू करें",welcBrowse:"बस देखना है",tourPrev:"पीछे",tourNext:"आगे",tourDone:"हो गया",tourEnd:"टूर खत्म करें",
-footTag:"शेन्ज़ेन के इवेंट्स, सीधे आपके Agent तक।",footHome:"शेन्ज़ेन इवेंट्स",footHk:"हांगकांग इवेंट्स",footHack:"हैकाथॉन",footSubLink:"सब्सक्राइब कैसे करें",footSmall:"रोज़ अपडेट · हर एंट्री आधिकारिक पेज से सत्यापित · मुफ़्त, कोई विज्ञापन नहीं",
+footTag:"शेन्ज़ेन के इवेंट्स, सीधे आपके Agent तक।",footHome:"शेन्ज़ेन इवेंट्स",footHk:"हांगकांग इवेंट्स",footSubLink:"सब्सक्राइब कैसे करें",footSmall:"रोज़ अपडेट · हर एंट्री आधिकारिक पेज से सत्यापित · मुफ़्त, कोई विज्ञापन नहीं",
 footContact:'साझेदारी: <a href="mailto:yat@yatslist.com">yat@yatslist.com</a>',
 loading:"लोड हो रहा है…",loadFail:"डेटा लोड नहीं हुआ। पेज रिफ़्रेश करके फिर कोशिश करें",
 pastTitle:"📚 पिछले इवेंट्स",pastHint:"इतिहास देखने के लिए टैप करें",pastEmpty:"अभी कोई पिछला इवेंट नहीं है। खत्म हुए इवेंट्स अपने-आप यहाँ आर्काइव हो जाते हैं।",
@@ -911,7 +909,7 @@ epDescs:["Единая лента (все города + хакатоны)","Е�
 chipGeneric:"Универсальный",chipDoubao:"🫘 Doubao",chipWorkbuddy:"💼 WorkBuddy",chipCodex:"🧑‍💻 Codex",
 welcBody:'<b>Впервые здесь?</b>За 30 секунд покажем, как всё устроено',
 welcTour:"Начать обзор",welcBrowse:"Просто смотреть",tourPrev:"Назад",tourNext:"Далее",tourDone:"Готово",tourEnd:"Завершить обзор",
-footTag:"События Шэньчжэня — прямо вашему Agent.",footHome:"События в Шэньчжэне",footHk:"События в Гонконге",footHack:"Хакатоны",footSubLink:"Как подписаться",footSmall:"Обновляется ежедневно · Каждое событие сверено с официальной страницей · Бесплатно, без рекламы",
+footTag:"События Шэньчжэня — прямо вашему Agent.",footHome:"События в Шэньчжэне",footHk:"События в Гонконге",footSubLink:"Как подписаться",footSmall:"Обновляется ежедневно · Каждое событие сверено с официальной страницей · Бесплатно, без рекламы",
 footContact:'Сотрудничество: <a href="mailto:yat@yatslist.com">yat@yatslist.com</a>',
 loading:"Загрузка…",loadFail:"Не удалось загрузить данные — обновите страницу и попробуйте снова",
 pastTitle:"📚 Прошедшие события",pastHint:"Нажмите, чтобы открыть архив",pastEmpty:"Прошедших событий пока нет — завершённые события попадают сюда автоматически.",
@@ -1022,7 +1020,7 @@ _setText("#subprompt-copy",tr("copy"));
 document.querySelectorAll("#mchips .mchip").forEach(ch=>{const key={generic:"chipGeneric",doubao:"chipDoubao",workbuddy:"chipWorkbuddy",codex:"chipCodex"}[ch.dataset.k];if(key)ch.textContent=tr(key)});
 _setHTML("#welc-body",tr("welcBody"));_setText("#welc-tour",tr("welcTour"));
 _setText("#tourprev",tr("tourPrev"));_setText("#tournext",tr("tourNext"));_setText("#tourend",tr("tourEnd"));
-_setText("#sf-tag",tr("footTag"));_setText("#sf-home",tr("footHome"));_setText("#sf-hk",tr("footHk"));_setText("#sf-hack",tr("footHack"));_setText("#sf-spaces",tr("navSpaces"));_setText("#sf-sub",tr("footSubLink"));_setText("#sf-small",tr("footSmall"));_setHTML("#sf-contact",tr("footContact"));
+_setText("#sf-tag",tr("footTag"));_setText("#sf-home",tr("footHome"));_setText("#sf-hk",tr("footHk"));_setText("#sf-spaces",tr("navSpaces"));_setText("#sf-sub",tr("footSubLink"));_setText("#sf-small",tr("footSmall"));_setHTML("#sf-contact",tr("footContact"));
 const ld=document.getElementById("list-loading");if(ld)ld.textContent=tr("loading");
 fmtUpd();
 if(typeof syncFilterUI==="function")syncFilterUI();
@@ -1437,7 +1435,7 @@ document.getElementById("shareCopy").addEventListener("click",function(){
 });
 </script>
 <script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script>
-<script src="/stats.js?v=20261202" defer></script>
+<script src="/stats.js?v=20261212" defer></script>
 <script src="/city.js?v=4" defer></script>
 <script src="/events-ui.js?v=3" defer></script>
 <script src="/submit-sz.js?v=1" defer></script>

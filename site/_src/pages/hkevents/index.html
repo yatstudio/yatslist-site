@@ -26,7 +26,7 @@
 
 <!-- Sticky Topbar -->
 <!-- DO NOT REMOVE: shared topbar (shell.js) + city switch. Edit from latest main; see AGENTS.md -->
-<div id="yl-topbar" data-active="szevents" data-lang-default="tw"><button type="button" class="nav-submit" id="ta-submit" data-yl-submit aria-haspopup="dialog" hidden>提交活动</button></div><script src="/shell.js?v=7"></script>
+<div id="yl-topbar" data-active="szevents" data-feature="makerfaire" data-lang-default="tw"><button type="button" class="nav-submit" id="ta-submit" data-yl-submit aria-haspopup="dialog" hidden>提交活动</button></div><script src="/shell.js?v=8"></script>
 
 <!-- Human Section (第一屏) -->
 <section class="human-section" id="human-section">
@@ -40,7 +40,7 @@
 </div>
 <div class="promos">
 <a class="hackhero cityhero" data-city="sz" href="https://yatslist.com/szevents/"></a>
-<a class="hackhero" href="https://yatslist.com/hackathons/"></a>
+<a class="hackhero makerfairehero" href="https://yatslist.com/makerfaire/"><span class="ht"><b>創客嘉年華</b></span></a>
 <a class="hackhero chtfhero" href="https://yatslist.com/chtf/"></a>
 </div>
 
@@ -223,7 +223,7 @@
 <nav class="sf-nav">
 <a href="https://yatslist.com/szevents/" id="sf-sz">深圳活动</a>
 <a href="#top" id="sf-home">香港活动</a>
-<a href="https://yatslist.com/hackathons/" id="sf-hack">黑客松</a>
+<a href="https://yatslist.com/makerfaire/" id="sf-makerfaire">創客嘉年華</a>
 <a href="https://yatslist.com/spaces/" id="sf-spaces">Space 纪要</a>
 <a href="#agent-section" id="sf-sub">订阅说明</a>
 </nav>
@@ -295,7 +295,7 @@ epDescs:["统一活动总表（全城市+黑客松）","香港完整切片（含
 
 chipGeneric:"通用版",chipDoubao:"🫘 豆包工作",chipWorkbuddy:"💼 WorkBuddy",chipCodex:"🧑‍💻 Codex",
 copyPrompt:"复制这段话",copy:"复制",copied:"已复制 ✓",copiedShort:"已复制",copiedGo:"已复制 ✓ 去粘贴给你的 Agent",
-footTag:"香港活动，喂给你的 Agent 吃。",footSz:"深圳活动",footHome:"香港活动",footHack:"黑客松",footSubLink:"订阅说明",footSmall:"数据每日更新 · 免费无广告",
+footTag:"香港活动，喂给你的 Agent 吃。",footSz:"深圳活动",footHome:"香港活动",footSubLink:"订阅说明",footSmall:"数据每日更新 · 免费无广告",
 footContact:'合作联系：<a href="mailto:yat@yatslist.com">yat@yatslist.com</a>',
 loading:"加载中…",loadFail:"数据加载失败，请刷新页面重试",
 pastTitle:"📚 过往活动",pastHint:"点开看历史记录",pastEmpty:"暂无过往记录，活动结束后会自动归档到这里",
@@ -337,7 +337,7 @@ epDescs:["統一活動總表（全城市+黑客松）","香港完整切片（含
 
 chipGeneric:"通用版",chipDoubao:"🫘 豆包工作",chipWorkbuddy:"💼 WorkBuddy",chipCodex:"🧑‍💻 Codex",
 copyPrompt:"複製這段話",copy:"複製",copied:"已複製 ✓",copiedShort:"已複製",copiedGo:"已複製 ✓ 去粘貼給你的 Agent",
-footTag:"香港活動，餵給你的 Agent 吃。",footSz:"深圳活動",footHome:"香港活動",footHack:"黑客松",footSubLink:"訂閱說明",footSmall:"數據每日更新 · 免費無廣告",
+footTag:"香港活動，餵給你的 Agent 吃。",footSz:"深圳活動",footHome:"香港活動",footSubLink:"訂閱說明",footSmall:"數據每日更新 · 免費無廣告",
 footContact:'合作聯繫：<a href="mailto:yat@yatslist.com">yat@yatslist.com</a>',
 loading:"加載中…",loadFail:"數據加載失敗，請刷新頁面重試",
 pastTitle:"📚 過往活動",pastHint:"點開看歷史記錄",pastEmpty:"暫無過往記錄，活動結束後會自動歸檔到這裡",
@@ -379,7 +379,7 @@ epDescs:["Unified feed (all cities + hackathons)","Hong Kong 7-language slice","
 
 chipGeneric:"Generic",chipDoubao:"🫘 Doubao",chipWorkbuddy:"💼 WorkBuddy",chipCodex:"🧑‍💻 Codex",
 copyPrompt:"Copy this prompt",copy:"Copy",copied:"Copied ✓",copiedShort:"Copied",copiedGo:"Copied ✓ — now paste it to your Agent",
-footTag:"Hong Kong events, served to your Agent.",footSz:"Shenzhen Events",footHome:"Hong Kong Events",footHack:"Hackathons",footSubLink:"How to subscribe",footSmall:"Updated daily · Free, no ads",
+footTag:"Hong Kong events, served to your Agent.",footSz:"Shenzhen Events",footHome:"Hong Kong Events",footSubLink:"How to subscribe",footSmall:"Updated daily · Free, no ads",
 footContact:'Partnerships: <a href="mailto:yat@yatslist.com">yat@yatslist.com</a>',
 loading:"Loading…",loadFail:"Failed to load data — please refresh and try again",
 pastTitle:"📚 Past events",pastHint:"Tap to view history",pastEmpty:"No past events yet — finished events are archived here automatically.",
@@ -452,7 +452,6 @@ copiedGo:"コピーしました ✓ Agent に貼り付けてください",
 footTag:"香港のイベントを、あなたの Agent へ。",
 footSz:"深センイベント",
 footHome:"香港イベント",
-footHack:"ハッカソン",
 footSubLink:"購読方法",
 footSmall:"毎日更新 · 無料・広告なし",
 footContact:"提携のご相談：<a href=\"mailto:yat@yatslist.com\">yat@yatslist.com</a>",
@@ -555,7 +554,6 @@ copiedGo:"복사됨 ✓ 이제 Agent에게 붙여 넣으세요",
 footTag:"홍콩 이벤트를 Agent에게 바로 전해 드려요.",
 footSz:"선전 이벤트",
 footHome:"홍콩 이벤트",
-footHack:"해커톤",
 footSubLink:"구독 방법",
 footSmall:"매일 업데이트 · 무료, 광고 없음",
 footContact:"제휴 문의: <a href=\"mailto:yat@yatslist.com\">yat@yatslist.com</a>",
@@ -626,7 +624,7 @@ epDescs:["हांगकांग इवेंट डेटा (JSON)","शे�
 
 chipGeneric:"सामान्य",chipDoubao:"🫘 Doubao",chipWorkbuddy:"💼 WorkBuddy",chipCodex:"🧑‍💻 Codex",
 copyPrompt:"यह प्रॉम्प्ट कॉपी करें",copy:"कॉपी",copied:"कॉपी हो गया ✓",copiedShort:"कॉपी हुआ",copiedGo:"कॉपी हो गया ✓ — अब इसे अपने Agent में पेस्ट करें",
-footTag:"हांगकांग के इवेंट्स, सीधे आपके Agent तक।",footSz:"शेन्ज़ेन इवेंट्स",footHome:"हांगकांग इवेंट्स",footHack:"हैकाथॉन",footSubLink:"सब्सक्राइब कैसे करें",footSmall:"रोज़ अपडेट · मुफ़्त, कोई विज्ञापन नहीं",
+footTag:"हांगकांग के इवेंट्स, सीधे आपके Agent तक।",footSz:"शेन्ज़ेन इवेंट्स",footHome:"हांगकांग इवेंट्स",footSubLink:"सब्सक्राइब कैसे करें",footSmall:"रोज़ अपडेट · मुफ़्त, कोई विज्ञापन नहीं",
 footContact:'साझेदारी: <a href="mailto:yat@yatslist.com">yat@yatslist.com</a>',
 loading:"लोड हो रहा है…",loadFail:"डेटा लोड नहीं हो सका — कृपया पेज रीफ़्रेश करके फिर कोशिश करें",
 pastTitle:"📚 पिछले इवेंट्स",pastHint:"इतिहास देखने के लिए टैप करें",pastEmpty:"अभी कोई पिछला इवेंट नहीं — खत्म हुए इवेंट्स यहाँ अपने-आप सहेजे जाते हैं।",
@@ -667,7 +665,7 @@ epDescs:["Данные о событиях Гонконга (JSON)","Данны�
 
 chipGeneric:"Универсальный",chipDoubao:"🫘 Doubao",chipWorkbuddy:"💼 WorkBuddy",chipCodex:"🧑‍💻 Codex",
 copyPrompt:"Скопировать промпт",copy:"Копировать",copied:"Скопировано ✓",copiedShort:"Скопировано",copiedGo:"Скопировано ✓ — теперь вставьте промпт в Agent",
-footTag:"События Гонконга — прямо для вашего Agent.",footSz:"События в Шэньчжэне",footHome:"События в Гонконге",footHack:"Хакатоны",footSubLink:"Как подписаться",footSmall:"Обновляется ежедневно · Бесплатно, без рекламы",
+footTag:"События Гонконга — прямо для вашего Agent.",footSz:"События в Шэньчжэне",footHome:"События в Гонконге",footSubLink:"Как подписаться",footSmall:"Обновляется ежедневно · Бесплатно, без рекламы",
 footContact:'Сотрудничество: <a href="mailto:yat@yatslist.com">yat@yatslist.com</a>',
 loading:"Загрузка…",loadFail:"Не удалось загрузить данные — обновите страницу и попробуйте снова",
 pastTitle:"📚 Прошедшие события",pastHint:"Нажмите, чтобы посмотреть архив",pastEmpty:"Прошедших событий пока нет — завершённые события автоматически попадают сюда.",
@@ -764,7 +762,7 @@ document.querySelectorAll(".endpoint-desc").forEach((el,i)=>{if(STR[LANG].epDesc
 document.querySelectorAll(".endpoint-item .btn-copy").forEach(el=>{el.textContent=tr("copy")});
 _setText("#subprompt-copy",tr("copy"));
 document.querySelectorAll("#mchips .mchip").forEach(ch=>{const key={generic:"chipGeneric",doubao:"chipDoubao",workbuddy:"chipWorkbuddy",codex:"chipCodex"}[ch.dataset.k];if(key)ch.textContent=tr(key)});
-_setText("#sf-tag",tr("footTag"));_setText("#sf-sz",tr("footSz"));_setText("#sf-home",tr("footHome"));_setText("#sf-hack",tr("footHack"));_setText("#sf-spaces",tr("navSpaces"));_setText("#sf-sub",tr("footSubLink"));_setText("#sf-small",tr("footSmall"));_setHTML("#sf-contact",tr("footContact"));
+_setText("#sf-tag",tr("footTag"));_setText("#sf-sz",tr("footSz"));_setText("#sf-home",tr("footHome"));_setText("#sf-spaces",tr("navSpaces"));_setText("#sf-sub",tr("footSubLink"));_setText("#sf-small",tr("footSmall"));_setHTML("#sf-contact",tr("footContact"));
 const ld=document.getElementById("list-loading");if(ld)ld.textContent=tr("loading");
 fmtUpd();
 if(typeof syncFilterUI==="function")syncFilterUI();
@@ -1126,7 +1124,7 @@ if(navigator.share)navigator.share({title:cur?fL(cur,"title"):"Yat's List",url})
 });
 })();
 </script>
-<script src="/stats.js?v=20261202" defer></script>
+<script src="/stats.js?v=20261212" defer></script>
 <script src="/city.js?v=4" defer></script>
 <script src="/events-ui.js?v=3" defer></script>
 <script src="/submit-hk.js?v=1" defer></script>

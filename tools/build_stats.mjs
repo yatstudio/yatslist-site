@@ -18,6 +18,7 @@ const LISTS = {
   hk: { file: "events.json", merge: ["events-archive.json"], arr: (d) => (d.events || []).filter(isHk), keys: ["id", "url"], keep: (x) => x.visibility !== "agent" },
   hkevents: { file: "hkevents.json", arr: (d) => d.events, keys: ["id", "url"] }, // full HK list (/hkevents/); `hk` above = curated HK items in events.json
   hackathons: { file: "hackathons.json", arr: (d) => d.hackathons, keys: ["url"] },
+  makerfaire: { file: "makerfaire.json", arr: (d) => Array.isArray(d.exhibitors) ? d.exhibitors : [], keys: ["name"] },
   talks: { file: "talks.json", arr: (d) => d.talks, keys: ["url", "id"], also: [["spaces.json", (d) => d.spaces], ["interviews.json", (d) => d.interviews]] },
   vps: { file: "vps.json", arr: (d) => d.plans, keys: ["id"] },
   xlist: { file: "x.json", arr: (d) => d.people, keys: ["handle"] },

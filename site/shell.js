@@ -23,29 +23,30 @@
   var cfg = ph.dataset;
 
   var S = {
-    zh: { menu: "☰ 菜单", agent: "Agent", events: "活动", hack: "黑客松", topics: "专题", talks: "Talks", lists: "清单",
+    zh: { menu: "☰ 菜单", agent: "Agent", events: "活动", hack: "黑客松", makerfaire: "创客嘉年华", topics: "专题", talks: "Talks", lists: "清单",
       tglist: "TG 清单", xlist: "X List", vps: "VPS", nomadlist: "NomadList", btc: "BTC", quant: "量化", altruists: "利他主义者", remote: "远程工作",
       lang: "语言", themeLabel: "主题", theme: { auto: "自动", light: "白天", dark: "晚上" } },
-    tw: { menu: "☰ 選單", agent: "Agent", events: "活動", hack: "黑客松", topics: "專題", talks: "Talks", lists: "清單",
+    tw: { menu: "☰ 選單", agent: "Agent", events: "活動", hack: "黑客松", makerfaire: "創客嘉年華", topics: "專題", talks: "Talks", lists: "清單",
       tglist: "TG 清單", xlist: "X List", vps: "VPS", nomadlist: "NomadList", btc: "BTC", quant: "量化", altruists: "利他主義者", remote: "遠端工作",
       lang: "語言", themeLabel: "主題", theme: { auto: "自動", light: "白天", dark: "晚上" } },
-    en: { menu: "☰ Menu", agent: "Agent", events: "Events", hack: "Hackathons", topics: "Topics", talks: "Talks", lists: "Lists",
+    en: { menu: "☰ Menu", agent: "Agent", events: "Events", hack: "Hackathons", makerfaire: "Maker Faire", topics: "Topics", talks: "Talks", lists: "Lists",
       tglist: "TG List", xlist: "X List", vps: "VPS", nomadlist: "NomadList", btc: "BTC", quant: "Quant", altruists: "The Altruists", remote: "Remote jobs",
       lang: "Language", themeLabel: "Theme", theme: { auto: "Auto", light: "Light", dark: "Dark" } },
-    ja: { menu: "☰ メニュー", agent: "Agent", events: "イベント", hack: "ハッカソン", topics: "特集", talks: "Talks", lists: "リスト",
+    ja: { menu: "☰ メニュー", agent: "Agent", events: "イベント", hack: "ハッカソン", makerfaire: "Maker Faire", topics: "特集", talks: "Talks", lists: "リスト",
       tglist: "TG リスト", xlist: "X List", vps: "VPS", nomadlist: "NomadList", btc: "BTC", quant: "クオンツ", altruists: "The Altruists", remote: "リモート求人",
       lang: "言語", themeLabel: "テーマ", theme: { auto: "自動", light: "ライト", dark: "ダーク" } },
-    ko: { menu: "☰ 메뉴", agent: "Agent", events: "이벤트", hack: "해커톤", topics: "특집", talks: "Talks", lists: "리스트",
+    ko: { menu: "☰ 메뉴", agent: "Agent", events: "이벤트", hack: "해커톤", makerfaire: "Maker Faire", topics: "특집", talks: "Talks", lists: "리스트",
       tglist: "TG 리스트", xlist: "X List", vps: "VPS", nomadlist: "NomadList", btc: "BTC", quant: "퀀트", altruists: "The Altruists", remote: "원격 근무",
       lang: "언어", themeLabel: "테마", theme: { auto: "자동", light: "라이트", dark: "다크" } },
-    hi: { menu: "☰ मेनू", agent: "Agent", events: "इवेंट", hack: "हैकाथॉन", topics: "विषय", talks: "Talks", lists: "सूचियाँ",
+    hi: { menu: "☰ मेनू", agent: "Agent", events: "इवेंट", hack: "हैकाथॉन", makerfaire: "Maker Faire", topics: "विषय", talks: "Talks", lists: "सूचियाँ",
       tglist: "TG सूची", xlist: "X List", vps: "VPS", nomadlist: "NomadList", btc: "BTC", quant: "क्वांट", altruists: "The Altruists", remote: "रिमोट नौकरियाँ",
       lang: "भाषा", themeLabel: "थीम", theme: { auto: "ऑटो", light: "लाइट", dark: "डार्क" } },
-    ru: { menu: "☰ Меню", agent: "Agent", events: "События", hack: "Хакатоны", topics: "Темы", talks: "Talks", lists: "Списки",
+    ru: { menu: "☰ Меню", agent: "Agent", events: "События", hack: "Хакатоны", makerfaire: "Maker Faire", topics: "Темы", talks: "Talks", lists: "Списки",
       tglist: "TG-список", xlist: "X List", vps: "VPS", nomadlist: "NomadList", btc: "BTC", quant: "Квант", altruists: "The Altruists", remote: "Удалённая работа",
       lang: "Язык", themeLabel: "Тема", theme: { auto: "Авто", light: "Светлая", dark: "Тёмная" } }
   };
-  var MAIN = [["szevents", "/szevents/", "events"], ["hackathons", "/hackathons/", "hack"], ["topics", "/topics/", "topics"]];
+  var feature = cfg.feature === "makerfaire" ? ["makerfaire", "https://yatslist.com/makerfaire/", "makerfaire"] : ["hackathons", "/hackathons/", "hack"];
+  var MAIN = [["szevents", "/szevents/", "events"], feature, ["topics", "/topics/", "topics"]];
   /* Talks is hidden from the nav for now (2026-12-02); the /talks/ pages stay online. To show it again, add
      ["talks", "/talks/", "talks"] back to MAIN. */
   var LISTS = [["tglist", "/tglist/"], ["xlist", "/xlist/"], ["vps", "/vps/"], ["nomadlist", "/nomadlist/"], ["btc", "/btc/"],
@@ -130,7 +131,6 @@
   }
 
   /* ---------- markup ---------- */
-  /* 暂时只显示 活动 / 黑客松 / 专题 / Talks；改成 true 恢复 Agent、清单下拉和专题高亮项 */
   var SHOW_EXTRAS = false;
   var ACTIVE = cfg.active || "";
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]; }); }
