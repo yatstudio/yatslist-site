@@ -163,7 +163,7 @@ def make_card(e, out_png):
     txt(MX+36,by+102,"订阅一次，它按自己的巡检节奏替你盯新活动、",F(FR,26),MUT)
     txt(MX+36,by+136,"截止与余位，命中就喊你。",F(FR,26),MUT)
     txt(MX+36,by+188,"$ pip install yatslist",F(FMR,29),GRN)
-    for j,(lab,u) in enumerate([("数据", SITE + "/events.json"), ("说明", SITE + "/AGENTS.md")]):
+    for j,(lab,u) in enumerate([("订阅", SITE + "/index.json"), ("说明", SITE + "/AGENTS.md")]):
         yy = by + 242 + j*54
         txt(MX+36,yy,"$ ",F(FMR,29),GRN)
         w1 = d.textlength("$ ",font=F(FMR,29))
@@ -235,7 +235,7 @@ h1{{font-size:26px;line-height:1.4;margin:22px 0 6px}}
 <div class="sub"><h2>把整个清单喂给你的 Agent</h2>
 <p>一次订阅，之后 130+ 场深圳活动的新增、截止与余位，你的 Agent 按它的巡检节奏替你盯，命中就喊你。</p>
 <div class="cmd"><span>$ pip install yatslist</span><button data-copy="pip install yatslist">复制</button></div>
-<div class="cmd"><span>$ subscribe: yatslist.com/events.json</span><button data-copy="https://yatslist.com/events.json">复制</button></div>
+<div class="cmd"><span>$ subscribe: yatslist.com/index.json</span><button data-copy="https://yatslist.com/index.json">复制</button></div>
 <div class="cmd"><span>$ 说明文档 yatslist.com/AGENTS.md</span><button data-copy="https://yatslist.com/AGENTS.md">复制</button></div>
 </div>
 <div class="foot">数据逐条核实自官方页面 · 免费无广告 · <a href="https://yatslist.com/szevents/">查看完整活动清单</a><br>© 2026 Yat's List · Shenzhen events, served to your Agent.</div>
@@ -364,7 +364,7 @@ def main():
     for e in data['events']:
         if e.get('visibility') == 'agent':
             skipped.append(e.get('id')); continue
-        payload = {'gen': 4}
+        payload = {'gen': 5}
         payload.update({k: e.get(k) for k in ['id','title','start','end','venue','district','city','fee','organizer','categories','url','summary','registration_deadline']})
         h = hashlib.md5(json.dumps(payload, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
         png = os.path.join(IMG_DIR, e['id'] + '.png')

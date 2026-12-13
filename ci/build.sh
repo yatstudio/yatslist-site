@@ -52,6 +52,26 @@ for pair in llms.extra.md:llms.txt AGENTS.extra.md:AGENTS.md; do
 done
 
 cd "$BUILD"
+# muShenzhen comes from the data checkout. Update its subscription UI only in the published copy.
+python3 - <<'PY'
+from pathlib import Path
+
+page = Path("mushenzhen/index.html")
+if page.is_file():
+    html = page.read_text(encoding="utf-8")
+    html = html.replace('<span class="u">https://yatslist.com/events.json</span>',
+                        '<span class="u">https://yatslist.com/index.json</span>')
+    html = html.replace('const t="https://yatslist.com/events.json";',
+                        'const t=this.previousElementSibling.textContent.trim();')
+    html = html.replace("让 Agent 每天读主清单数据、只挑 muShenzhen 条目提醒你。",
+                        "让 Agent 每天先查 index.json，再从 events 清单的 data_url 获取活动，只提醒你参加 muShenzhen 子活动。")
+    html = html.replace("讓 Agent 每天讀主清單數據、只挑 muShenzhen 條目提醒你。",
+                        "讓 Agent 每天先查 index.json，再從 events 清單的 data_url 取得活動，只提醒你參加 muShenzhen 子活動。")
+    html = html.replace("Have your Agent read the main events feed daily and surface only the muShenzhen ones.",
+                        "Ask your Agent to check index.json daily, follow the events collection’s data_url and flag only muShenzhen events.")
+    page.write_text(html, encoding="utf-8")
+PY
+
 # 5. rebuild template pages (the topics page inlines /topics.json) and /e/<id>/ pages
 node tools/build_site.mjs
 python3 tools/build_sz_details.py

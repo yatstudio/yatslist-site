@@ -1,5 +1,32 @@
 # Changes
 
+## 2026-12-14 · Subscription directory
+
+The primary subscription address is `https://yatslist.com/index.json`. Daily prompts open the directory, find a collection by `id` and follow its `data_url` before filtering events.
+
+### Files changed
+
+- `site/_src/pages/szevents/index.html` and `site/_src/pages/hkevents/index.html` update subscription commands, clipboard actions, metadata, footer links, endpoint cards and generic, Doubao, WorkBuddy and Codex prompts across all seven UI languages. Shenzhen uses `events` for multi-city filtering. Hong Kong uses `hk` for its city list.
+- `site/en/index.html` puts the directory first in the sample prompt and endpoint table. `site/chtf/index.html` adds the directory to the page description and the Simplified Chinese, Traditional Chinese and English data links.
+- `site/AGENTS.md`, `site/AGENTS.en.md`, `site/README.md`, `site/README.en.md` and `site/llms.txt` describe directory discovery and daily reminders.
+- `site/agent.json`, `site/cities.json` and `site/events.schema.json` identify the subscription directory and explain which links return event records. `tools/build_views.mjs` labels the generated all-city data as the `events` collection.
+- `tools/build_sz_details.py` and `tools/build_share.py` update event detail commands, copy values and the share-card subscription label. Share generator version 5 refreshes cached cards on its next run.
+- `ci/build.sh` updates the muShenzhen command, copy action and three language strings in the assembled site. The page comes from the data checkout.
+- `CHANGES.md` records the audit and verification.
+
+### Retained data paths
+
+- `events.json` serves event records for dataset links, CHTF title searches, legacy API fields, source files and submission workflows. `hkevents.json`, city and category slices, RSS, calendars, archives and changelogs keep their data URLs.
+- The homepage and `/hk/` redirect to the city pages. The seven Talks pages use `/szexpat/events.json` for a count and `talks.json` for the Talks collection. All page fetch paths are preserved.
+- All changed browser scripts are inline, so the existing JavaScript and CSS `?v=` values still apply.
+
+### Local verification
+
+- All 44 contract tests passed. The assembled build used a temporary processed tree from data snapshot `93c4ef05`. All four index checks passed with 37 collections and 1,957 valid JSON files. Event validation reported the same 156 warnings as the preceding build.
+- DOM checks with a simulated clipboard covered all 56 city prompt variants, command and endpoint copies, generic cards, footer links and the muShenzhen command. Compared 1,343 generated detail pages and 7,912 subscription copy values with the previous build. `build_sz_details.py --check` passed with the Shenzhen source data before the build promotes the all-city feed to `/events.json`.
+- Generated sample share HTML and verified the card label and URL with simulated drawing calls. Rendering a PNG requires the share worker's image libraries and fonts.
+- `bash -n ci/build.sh`, `node --check tools/build_views.mjs` and `git diff --check` passed.
+
 ## 2026-12-12 · Round 9 投稿 P0
 
 ### 存量凭证清点

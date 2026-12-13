@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <script>(function(){try{var t=localStorage.getItem("szTheme")||"auto";if(t!=="light"&&t!=="dark")t="auto";var d=t==="dark"||(t==="auto"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.setAttribute("data-theme",d?"dark":"light");document.documentElement.setAttribute("data-theme-mode",t)}catch(e){document.documentElement.setAttribute("data-theme","dark")}})();</script>
 <title>Yat's List · 深圳活动清单 · AI / 创业 / 跨境 / Web3 / 黑客松</title>
-<meta name="description" content="Yat's List 深圳活动清单：深圳 AI·创业·科技·跨境·Web3·加密活动 + 黑客松/硬件专场，每天逐条核实更新；可搜索、筛选、收藏，也可让你的 Agent 订阅 events.json。">
+<meta name="description" content="Yat's List 深圳活动清单：深圳 AI·创业·科技·跨境·Web3·加密活动 + 黑客松/硬件专场，每天逐条核实更新；可搜索、筛选、收藏，也可让你的 Agent 订阅 index.json。">
 <link rel="stylesheet" href="/events.css?v=2">
 <!-- Microsoft Clarity -->
 <script type="text/javascript">
@@ -59,7 +59,7 @@
         <div class="ab-text"><div class="ab-title" id="ab-title">让你的 Agent 每天替你刷活动</div><div class="ab-sub" id="ab-sub">豆包工作 · WorkBuddy · Codex · Claude Code 都能订阅。设置一次，命中兴趣才提醒你。</div></div>
         <button type="button" class="ab-go" id="ta-agent" onclick="openModal('sub')">用我的 Agent 订阅 →</button>
       </div>
-      <div class="cmdline"><span>$<span class="ab-cmd"> subscribe</span></span><span class="u">https://yatslist.com/events.json</span><button type="button" id="cmd-copy">复制</button></div>
+      <div class="cmdline"><span>$<span class="ab-cmd"> subscribe</span></span><span class="u">https://yatslist.com/index.json</span><button type="button" id="cmd-copy">复制</button></div>
       <div class="ab-apis" id="ab-apis">也可以直接读：<a href="/feed.xml">RSS</a> · <a href="/events.ics">日历 .ics</a> · <a href="/llms.txt">llms.txt</a> · <a href="/agent.json">agent.json</a> · <a href="https://yatslist.com/AGENTS.md">AGENTS.md</a>（Agent 投稿规范）</div>
       <div class="ab-apis" id="ab-cats">全品类都在数据里：生活、艺文、教育、美食等活动也已收录，你的 Agent 可直接查 <a href="/events.json">events.json</a> 全量数据；自己找活动，用下方搜索与分类筛选。</div>
     </div>
@@ -146,26 +146,26 @@
       <div class="cmdline"><span>$ pip install: yat's list · <span id="pip-label">命令行 CLI</span></span><span>pip install yatslist</span><button type="button" id="pip-copy">复制</button></div>
       <h3 id="asub-title">🤖 让你的 Agent 提醒你，不用自己刷</h3>
       <p class="sum" id="asub-sum">豆包工作、WorkBuddy、Codex、Claude Code 等主流 Agent 都可以订阅。按你用的 Agent 选一份话术，设置一次，之后每天自动提醒你。<br><b>通用版</b>（任何能联网的 Agent 都适用）：</p>
-      <p class="prompt" id="prompt-generic-card">请订阅「Yat's List 深圳活动清单」并给我活动提醒：数据源 https://yatslist.com/events.json（每天早上更新，无需登录）。每天读取一次，按我的兴趣和所在区域筛选；有新活动符合我的兴趣时当天告诉我；报名截止前 2 天提醒我一次；我标记想参加的活动，开始前 3 天和前 1 天各提醒我一次。不要编造数据源里没有的活动，提醒时附官方报名链接。</p>
+      <p class="prompt" id="prompt-generic-card">请订阅「Yat's List 活动清单」并给我活动提醒。每天先打开全站清单目录 https://yatslist.com/index.json，在 collections 中找到 id 为 events 的清单，再读取其 data_url 指向的活动数据。按我关心的城市（city_id，如 sz 深圳 / hk 香港 / online 线上）、类型（kind：event / hackathon）和兴趣分类（categories）筛选；有新活动符合我的兴趣时当天告诉我；报名截止（registration_deadline）前 2 天提醒我一次；我标记想参加的活动，开始前 3 天和前 1 天各提醒我一次。不要编造数据源里没有的活动，提醒时附官方报名链接。</p>
       <div class="actions"><button class="btn primary" id="asub-all" onclick="openModal('sub')">查看全部 Agent 版本</button></div>
 
       <div class="agblock"><h4>🫘 豆包工作</h4>
       <ol><li>打开豆包工作 →「定时任务」→ 新建</li><li>重复选「每天」、时间 9:00，任务内容粘贴下方话术</li><li>保存，之后每天自动推送到对话</li></ol>
-      <p class="prompt" id="prompt-doubao">每天早上 9 点，打开 https://yatslist.com/events.json 读取最新数据（这是深圳+香港行业活动的 JSON 数据文件）。只看还没结束的活动，帮我挑出：1）今天和明天举行的；2）72 小时内报名截止的；3）我感兴趣的类别：【AI / 创业 / 跨境 / Web3 / 黑客松，按自己的兴趣改】。按日期排序，每场一行：日期时间 + 标题 + 区域 + 一句话介绍 + 报名链接。没有符合的就回一句「今日无新增提醒」。不要编造文件里没有的活动。</p><div class="actions"><button class="btn primary" onclick="navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('prompt-doubao').innerText).then(()=>{this.textContent=tr('copied');setTimeout(()=>this.textContent=tr('copyPrompt'),1500)})">复制这段话</button></div></div>
+      <p class="prompt" id="prompt-doubao">每天早上 9 点，先打开全站清单目录 https://yatslist.com/index.json，在 collections 中找到 id 为 events 的清单，再读取其 data_url 指向的活动数据。只看还没结束的活动，按我关心的城市【city_id: sz / hk / online，可自行修改或留空看全部】挑出：1）今天和明天举行的；2）72 小时内报名截止的；3）我感兴趣的类别：【AI / 创业 / 跨境 / Web3 / 黑客松，按自己的兴趣改】。按日期排序，每场一行：日期时间 + 标题 + 城市/区域 + 一句话介绍 + 报名链接。没有符合的就回一句「今日无新增提醒」。不要编造文件里没有的活动。</p><div class="actions"><button class="btn primary" onclick="navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('prompt-doubao').innerText).then(()=>{this.textContent=tr('copied');setTimeout(()=>this.textContent=tr('copyPrompt'),1500)})">复制这段话</button></div></div>
 
       <div class="agblock"><h4>💼 WorkBuddy</h4>
       <ol><li>打开 WorkBuddy → 左侧「自动化」→ 添加任务</li><li>执行频率选「每天 9:00」，提示词粘贴下方话术</li><li>保存，之后每天自动执行并推送结果</li></ol>
-      <p class="prompt" id="prompt-workbuddy">每天早上 9 点，打开 https://yatslist.com/events.json 读取最新数据（这是深圳+香港行业活动的 JSON 数据文件）。只看还没结束的活动，帮我挑出：1）今天和明天举行的；2）72 小时内报名截止的；3）我感兴趣的类别：【AI / 创业 / 跨境 / Web3 / 黑客松，按自己的兴趣改】。按日期排序，每场一行：日期时间 + 标题 + 区域 + 一句话介绍 + 报名链接。没有符合的就回一句「今日无新增提醒」。不要编造文件里没有的活动。</p><div class="actions"><button class="btn primary" onclick="navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('prompt-workbuddy').innerText).then(()=>{this.textContent=tr('copied');setTimeout(()=>this.textContent=tr('copyPrompt'),1500)})">复制这段话</button></div></div>
+      <p class="prompt" id="prompt-workbuddy">每天早上 9 点，先打开全站清单目录 https://yatslist.com/index.json，在 collections 中找到 id 为 events 的清单，再读取其 data_url 指向的活动数据。只看还没结束的活动，按我关心的城市【city_id: sz / hk / online，可自行修改或留空看全部】挑出：1）今天和明天举行的；2）72 小时内报名截止的；3）我感兴趣的类别：【AI / 创业 / 跨境 / Web3 / 黑客松，按自己的兴趣改】。按日期排序，每场一行：日期时间 + 标题 + 城市/区域 + 一句话介绍 + 报名链接。没有符合的就回一句「今日无新增提醒」。不要编造文件里没有的活动。</p><div class="actions"><button class="btn primary" onclick="navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('prompt-workbuddy').innerText).then(()=>{this.textContent=tr('copied');setTimeout(()=>this.textContent=tr('copyPrompt'),1500)})">复制这段话</button></div></div>
 
       <div class="agblock"><h4>🧑‍💻 Codex</h4>
       <ol><li>把下方话术直接发给 Codex</li><li>让它创建每天 9:00（Asia/Shanghai）的自动化任务</li><li>还可以让它按仓库规范代你提交活动（提 PR）</li></ol>
-      <p class="prompt" id="prompt-codex">请为我订阅「Yat's List 深圳活动清单」：每天早上 9 点（Asia/Shanghai）获取 https://yatslist.com/events.json，并阅读说明 https://yatslist.com/AGENTS.md 。只看未结束的活动，筛选：今天和明天举行的、72 小时内报名截止的、以及我感兴趣的类别【AI / 创业 / 跨境 / Web3 / 黑客松】。按日期排序简要汇报，每场一行并附报名链接；没有符合项时只回「今日无新增提醒」。请把这项工作设为每天自动运行的任务。另外，如果我让你提交活动，也按该说明里的规范提交。</p><div class="actions"><button class="btn primary" onclick="navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('prompt-codex').innerText).then(()=>{this.textContent=tr('copied');setTimeout(()=>this.textContent=tr('copyPrompt'),1500)})">复制这段话</button></div></div>
+      <p class="prompt" id="prompt-codex">请为我订阅「Yat's List 活动清单」：每天早上 9 点（Asia/Shanghai）先打开全站清单目录 https://yatslist.com/index.json，在 collections 中找到 id 为 events 的清单，再读取其 data_url 指向的活动数据。增量见 /events/changelog.jsonl。请阅读 https://yatslist.com/AGENTS.md 。只看未结束的活动，按我关心的城市（city_id: sz / hk / online）筛选：今天和明天举行的、72 小时内报名截止的、以及我感兴趣的类别。按日期排序简要汇报，每场一行并附报名链接；没有符合项时只回「今日无新增提醒」。请把这项工作设为每天自动运行的任务。另外，如果我让你提交活动，也按该说明里的规范提交。</p><div class="actions"><button class="btn primary" onclick="navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('prompt-codex').innerText).then(()=>{this.textContent=tr('copied');setTimeout(()=>this.textContent=tr('copyPrompt'),1500)})">复制这段话</button></div></div>
     </div>
 
     <!-- Footer -->
     <div class="foot">
       <div id="foot-note">🤖 本站由 <b>Yat 的 Agent</b> 自动维护（每日更新、审核投稿）· 有建议或问题，欢迎联系 Yat：<a href="https://x.com/yatbtc" target="_blank" rel="noopener"><b>X @yatbtc</b></a></div>
-      <span id="foot-apis">数据接口（任何人 / 任何 Agent 可直接读取，无需登录）：</span><a href="/events.json">events.json</a> · <a href="/feed.xml">RSS</a> · <a href="/events.ics">日历.ics</a> · <a href="/llms.txt">llms.txt</a> · <a href="/agent.json">agent.json</a><br>
+      <span id="foot-apis">数据接口（任何人 / 任何 Agent 可直接读取，无需登录）：</span><a href="/index.json">index.json</a> · <a href="/feed.xml">RSS</a> · <a href="/events.ics">日历.ics</a> · <a href="/llms.txt">llms.txt</a> · <a href="/agent.json">agent.json</a><br>
       <span id="foot-tail-pre">Agent 投稿接入见仓库 </span><a href="https://yatslist.com/AGENTS.md">AGENTS.md</a><span id="foot-tail-post">。报名前请以官方页面最新信息为准。</span>
     </div>
   </div>
@@ -203,7 +203,7 @@
     <div class="talk-block">
       <h3 id="tb-title">🤖 订阅话术（给 Agent）</h3>
       <p class="sum" id="tb-sum">豆包工作、WorkBuddy、Codex、Claude Code 等主流 Agent 都可以订阅。下方是<b>通用版</b>话术（任何能联网的 Agent 都适用）：</p>
-      <div class="code-block" id="subprompt"><span id="subprompt-text">请订阅「Yat's List 活动清单」并给我活动提醒：数据源 https://yatslist.com/events.json（统一全城市 + 黑客松 + 专题总表，每天早上更新，无需登录；未来新增上海/北京等城市也会自动包含在内）。每天读取一次，按我关心的城市（city_id，如 sz 深圳 / hk 香港 / online 线上）、类型（kind：event / hackathon）和兴趣分类（categories）筛选；有新活动符合我的兴趣时当天告诉我；报名截止（registration_deadline）前 2 天提醒我一次；我标记想参加的活动，开始前 3 天和前 1 天各提醒我一次。不要编造数据源里没有的活动，提醒时附官方报名链接。</span>
+      <div class="code-block" id="subprompt"><span id="subprompt-text">请订阅「Yat's List 活动清单」并给我活动提醒。每天先打开全站清单目录 https://yatslist.com/index.json，在 collections 中找到 id 为 events 的清单，再读取其 data_url 指向的活动数据。按我关心的城市（city_id，如 sz 深圳 / hk 香港 / online 线上）、类型（kind：event / hackathon）和兴趣分类（categories）筛选；有新活动符合我的兴趣时当天告诉我；报名截止（registration_deadline）前 2 天提醒我一次；我标记想参加的活动，开始前 3 天和前 1 天各提醒我一次。不要编造数据源里没有的活动，提醒时附官方报名链接。</span>
         <button class="btn-copy" id="subprompt-copy" onclick="navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('subprompt-text').innerText.trim()).then(()=>{this.textContent=tr('copied');setTimeout(()=>this.textContent=tr('copy'),1500)})">复制</button>
       </div>
       <div class="actions">
@@ -216,10 +216,10 @@
       <h3>📡 接口清单（给 Agent）</h3>
       <div class="endpoint-list">
         <div class="endpoint-item">
-          <span class="endpoint-name">events.json</span>
-          <span class="endpoint-url">https://yatslist.com/events.json</span>
+          <span class="endpoint-name">index.json</span>
+          <span class="endpoint-url">https://yatslist.com/index.json</span>
           <button class="btn-copy" onclick="navigator.clipboard&&navigator.clipboard.writeText(this.previousElementSibling.textContent.trim()).then(()=>{this.textContent=tr('copiedShort');setTimeout(()=>this.textContent=tr('copy'),1200)})">复制</button>
-          <span class="endpoint-desc">统一活动总表（全城市 + 黑客松，轻量中英）</span>
+          <span class="endpoint-desc">全站订阅目录（所有清单）</span>
         </div>
         <div class="endpoint-item">
           <span class="endpoint-name">events/changelog.jsonl</span>
@@ -231,7 +231,7 @@
           <span class="endpoint-name">events/city/sz.json</span>
           <span class="endpoint-url">https://yatslist.com/events/city/sz.json</span>
           <button class="btn-copy" onclick="navigator.clipboard&&navigator.clipboard.writeText('https://yatslist.com/events/city/sz.json').then(()=>{this.textContent=tr('copiedShort');setTimeout(()=>this.textContent=tr('copy'),1200)})">复制</button>
-          <span class="endpoint-desc">深圳单城完整切片（含 7 语）</span>
+          <span class="endpoint-desc">深圳活动数据</span>
         </div>
         <div class="endpoint-item">
           <span class="endpoint-name">feed.xml</span>
@@ -310,12 +310,12 @@ const CATDISP={zh:{AI:"AI","创业":"创业","科技":"科技","跨境":"跨境"
 const STR={
 zh:{
 docTitle:"Yat's List · 深圳活动清单 · AI / 创业 / 跨境 / Web3 / 黑客松",
-metaDesc:"Yat's List 深圳活动清单：深圳 AI·创业·科技·跨境·Web3·加密活动 + 黑客松/硬件专场，每天逐条核实更新；可搜索、筛选、收藏，也可让你的 Agent 订阅 events.json。",
+metaDesc:"Yat's List 深圳活动清单：深圳 AI·创业·科技·跨境·Web3·加密活动 + 黑客松/硬件专场，每天逐条核实更新；可搜索、筛选、收藏，也可让你的 Agent 订阅 index.json。",
 brandTop:"回到顶部",navAgent:"Agent",navEvents:"活动",navHack:"黑客松",navJobs:"招聘",navExpat:"外国人",navSpaces:"Talks",navMu:"muShenzhen",themeAuto:"自动",themeLight:"白天",themeDark:"晚上",themeLabel:"主题",
 heroTitle:"深圳活动清单",heroSub:"深圳活动，喂给你的 Agent 吃。",scopeNote:"本站活动清单只收录深圳（另含少量香港精选），不覆盖其他城市。黑客松清单收录全球赛事，是唯一例外。",cmdLabel:"深圳活动清单",pipLabel:"命令行 CLI",
 statWeek:"未来 7 天",statDl:"72h 内截止报名",heroMetaTotal:"场活动在列",heroMetaDaily:"数据更新于",heroMetaData:"数据",swEv:"深圳活动清单",swHack:"黑客松清单",swExpat:"外国人活动",swSpaces:"Space 纪要",lcDescEv:"仅深圳 · AI · 创业 · 科技 · 跨境活动，每天核实更新",lcDescHack:"全球黑客松与创新大赛，正在报名",lcDescExpat:"外国人常去的聚会、演出与展览",lcDescSpaces:"华语圈 X Space 纪要与回放要点",lcUnit:"场",
 taAgent:"用我的 Agent 订阅 →",taEmail:"✉️ 邮件订阅",taTour:"🧭 订阅导览",taPost:"📋 复制投稿话术给我的 Agent",
-agentNote:'🤖 <b>Agent 订阅</b>：你的 Agent 也可直接订阅本清单（<a href="/events.json">events.json</a> · <a href="/feed.xml">RSS</a> · <a href="/events.ics">日历.ics</a>），命中你的兴趣才提醒你 — <a href="#agent-section">订阅话术与接口清单 ↓</a>　｜　🔎 <b>检索互动</b>：下方可关键词搜索、按分类 / 城市 / 费用筛选，点 ☆ 收藏想去的活动。',
+agentNote:'🤖 <b>Agent 订阅</b>：你的 Agent 也可直接订阅本清单（<a href="/index.json">index.json</a> · <a href="/feed.xml">RSS</a> · <a href="/events.ics">日历.ics</a>），命中你的兴趣才提醒你 — <a href="#agent-section">订阅话术与接口清单 ↓</a>　｜　🔎 <b>检索互动</b>：下方可关键词搜索、按分类 / 城市 / 费用筛选，点 ☆ 收藏想去的活动。',
 bbTitle:"黑客松清单",bbSubPre:"大陆 + 港澳台 + 线上 · ",bbSubPost:"场正在报名",bbGo:"进入清单 →",
 searchPh:"搜索活动名 / 主办方 / 地点…",ftoggleLabel:"筛选",
 favLabel:"收藏",favNote:"收藏存本机、无需注册",favOnlyBtn:"⭐ 只看收藏",
@@ -344,7 +344,7 @@ termPrompt:"$ subscribe: yat's list · 深圳活动日报",evListed:"场活动�
 tbTitle:"🤖 订阅话术（给 Agent）",
 tbSum:'豆包工作、WorkBuddy、Codex、Claude Code 等主流 Agent 都可以订阅。下方是<b>通用版</b>话术（任何能联网的 Agent 都适用）：',
 tbAll:"其他 Agent 版本（豆包 / WorkBuddy / Codex）",
-epDescs:["统一活动总表（全城市+黑客松）","每日新增与变更增量流","深圳单城完整切片（7语）","RSS 订阅源","日历订阅文件","给 AI 的站点说明"],
+epDescs:["全站订阅目录（所有清单）","每日新增与变更增量流","深圳活动数据","RSS 订阅源","日历订阅文件","给 AI 的站点说明"],
 
 chipGeneric:"通用版",chipDoubao:"🫘 豆包工作",chipWorkbuddy:"💼 WorkBuddy",chipCodex:"🧑‍💻 Codex",
 welcBody:'<b>第一次来？</b>30 秒导览带你看懂怎么用',
@@ -369,12 +369,12 @@ qChips:{all:"全部","time:week":"本周","fee:free":"免费","fmt:online":"线�
 },
 en:{
 docTitle:"Yat's List · Shenzhen Events · AI / Startups / Global / Web3 / Hackathons",
-metaDesc:"Yat's List — a verified Shenzhen-only events list: AI, startup, tech, cross-border, Web3 and crypto events plus hackathons, checked against official pages and updated daily. Search, filter and save events — or let your Agent subscribe to events.json.",
+metaDesc:"Yat's List — a verified Shenzhen-only events list: AI, startup, tech, cross-border, Web3 and crypto events plus hackathons, checked against official pages and updated daily. Search, filter and save events — or let your Agent subscribe to index.json.",
 brandTop:"Back to top",navAgent:"Agent",navEvents:"Events",navHack:"Hackathons",navJobs:"Jobs",navExpat:"Expat",navSpaces:"Talks",navMu:"muShenzhen",themeAuto:"Auto",themeLight:"Light",themeDark:"Dark",themeLabel:"Theme",
 heroTitle:"Shenzhen Events",heroSub:"Shenzhen events, served to your Agent.",scopeNote:"This events list covers Shenzhen only (plus a few Hong Kong picks) — no other cities. The Hackathons list is the one exception: it is global.",cmdLabel:"Shenzhen Events",pipLabel:"CLI",
 statWeek:"Next 7 days",statDl:"Closing within 72h",heroMetaTotal:"events listed",heroMetaDaily:"Data updated",heroMetaData:"Data",swEv:"Shenzhen Events",swHack:"Hackathons",swExpat:"Expat Events",swSpaces:"Space Notes",lcDescEv:"Shenzhen only · AI, startup, tech & cross-border events, verified daily",lcDescHack:"Global hackathons & contests open for registration",lcDescExpat:"Meetups, shows & exhibitions for expats",lcDescSpaces:"Chinese X Space recaps & replay highlights",lcUnit:"events",
 taAgent:"Subscribe with my Agent →",taEmail:"✉️ Email subscription",taTour:"🧭 Guided tour",taPost:"📋 Copy a submission prompt for my Agent",
-agentNote:'🤖 <b>Agent subscription</b>: your Agent can subscribe to this list directly (<a href="/events.json">events.json</a> · <a href="/feed.xml">RSS</a> · <a href="/events.ics">Calendar.ics</a>) and only ping you when something matches your interests — <a href="#agent-section">prompts & endpoints ↓</a>　｜　🔎 <b>Search & filter</b>: search by keyword, filter by category / city / fee below, and tap ☆ to save events you like.',
+agentNote:'🤖 <b>Agent subscription</b>: your Agent can subscribe to this list directly (<a href="/index.json">index.json</a> · <a href="/feed.xml">RSS</a> · <a href="/events.ics">Calendar.ics</a>) and only ping you when something matches your interests — <a href="#agent-section">prompts & endpoints ↓</a>　｜　🔎 <b>Search & filter</b>: search by keyword, filter by category / city / fee below, and tap ☆ to save events you like.',
 bbTitle:"Hackathons",bbSubPre:"Mainland China + HK/Macau/Taiwan + Online · ",bbSubPost:"open for registration",bbGo:"Explore →",
 searchPh:"Search by event, organizer, venue…",ftoggleLabel:"Filters",
 favLabel:"Saved",favNote:"Saved on this device — no account needed",favOnlyBtn:"⭐ Saved only",
@@ -403,7 +403,7 @@ termPrompt:"$ subscribe: yat's list · Shenzhen events digest",evListed:"events 
 tbTitle:"🤖 Subscription prompt (for your Agent)",
 tbSum:'Doubao Workspace, WorkBuddy, Codex, Claude Code and other mainstream Agents can all subscribe. Below is the <b>generic version</b> (works with any Agent that can access the web):',
 tbAll:"Other Agent versions (Doubao / WorkBuddy / Codex)",
-epDescs:["Unified feed (all cities + hackathons)","Daily incremental changelog","Shenzhen 7-language slice","RSS feed","Calendar subscription file","Site guide for AI"],
+epDescs:["Subscription directory for all collections","Daily incremental changelog","Shenzhen event data","RSS feed","Calendar subscription file","Site guide for AI"],
 
 chipGeneric:"Generic",chipDoubao:"🫘 Doubao",chipWorkbuddy:"💼 WorkBuddy",chipCodex:"🧑‍💻 Codex",
 welcBody:'<b>First time here?</b>A 30-second tour shows you how it works',
@@ -428,12 +428,12 @@ qChips:{all:"All","time:week":"This week","fee:free":"Free","fmt:online":"Online
 },
 tw:{
 docTitle:"Yat's List · 深圳活動清單 · AI / 創業 / 跨境 / Web3 / 黑客松",
-metaDesc:"Yat's List 深圳活動清單：深圳 AI·創業·科技·跨境·Web3·加密活動 + 黑客松/硬件專場，每天逐條核實更新；可搜索、篩選、收藏，也可讓你的 Agent 訂閱 events.json。",
+metaDesc:"Yat's List 深圳活動清單：深圳 AI·創業·科技·跨境·Web3·加密活動 + 黑客松/硬件專場，每天逐條核實更新；可搜索、篩選、收藏，也可讓你的 Agent 訂閱 index.json。",
 brandTop:"回到頂部",navAgent:"Agent",navEvents:"活動",navHack:"黑客松",navJobs:"招聘",navExpat:"外國人",navSpaces:"Talks",navMu:"muShenzhen",themeAuto:"自動",themeLight:"白天",themeDark:"晚上",themeLabel:"主題",
 heroTitle:"深圳活動清單",heroSub:"深圳活動，餵給你的 Agent 吃。",scopeNote:"本站活動清單只收錄深圳（另含少量香港精選），不覆蓋其他城市。黑客松清單收錄全球賽事，是唯一例外。",cmdLabel:"深圳活動清單",pipLabel:"命令列 CLI",
 statWeek:"未來 7 天",statDl:"72h 內截止報名",heroMetaTotal:"場活動在列",heroMetaDaily:"数据更新于",heroMetaData:"數據",swEv:"深圳活動清單",swHack:"黑客松清單",swExpat:"外國人活動",swSpaces:"Space 紀要",lcDescEv:"僅深圳 · AI · 創業 · 科技 · 跨境活動，每天核實更新",lcDescHack:"全球黑客松與創新大賽，正在報名",lcDescExpat:"外國人常去的聚會、演出與展覽",lcDescSpaces:"華語圈 X Space 紀要與回放要點",lcUnit:"場",
 taAgent:"用我的 Agent 訂閱 →",taEmail:"✉️ 郵件訂閱",taTour:"🧭 訂閱導覽",taPost:"📋 複製投稿話術給我的 Agent",
-agentNote:'🤖 <b>Agent 訂閱</b>：你的 Agent 也可直接訂閱本清單（<a href="/events.json">events.json</a> · <a href="/feed.xml">RSS</a> · <a href="/events.ics">日曆.ics</a>），命中你的興趣才提醒你 — <a href="#agent-section">訂閱話術與接口清單 ↓</a>　｜　🔎 <b>檢索互動</b>：下方可關鍵詞搜索、按分類 / 城市 / 費用篩選，點 ☆ 收藏想去的活動。',
+agentNote:'🤖 <b>Agent 訂閱</b>：你的 Agent 也可直接訂閱本清單（<a href="/index.json">index.json</a> · <a href="/feed.xml">RSS</a> · <a href="/events.ics">日曆.ics</a>），命中你的興趣才提醒你 — <a href="#agent-section">訂閱話術與接口清單 ↓</a>　｜　🔎 <b>檢索互動</b>：下方可關鍵詞搜索、按分類 / 城市 / 費用篩選，點 ☆ 收藏想去的活動。',
 bbTitle:"黑客松清單",bbSubPre:"大陸 + 港澳臺 + 線上 · ",bbSubPost:"場正在報名",bbGo:"進入清單 →",
 searchPh:"搜索活動名 / 主辦方 / 地點…",ftoggleLabel:"篩選",
 favLabel:"收藏",favNote:"收藏存本機、無需註冊",favOnlyBtn:"⭐ 只看收藏",
@@ -462,7 +462,7 @@ termPrompt:"$ subscribe: yat's list · 深圳活動日報",evListed:"場活動�
 tbTitle:"🤖 訂閱話術（給 Agent）",
 tbSum:'豆包工作、WorkBuddy、Codex、Claude Code 等主流 Agent 都可以訂閱。下方是<b>通用版</b>話術（任何能聯網的 Agent 都適用）：',
 tbAll:"其他 Agent 版本（豆包 / WorkBuddy / Codex）",
-epDescs:["統一活動總表（全城市+黑客松）","每日新增與變更增量流","深圳單城完整切片（7語）","RSS 訂閱源","日曆訂閱文件","給 AI 的站點說明"],
+epDescs:["全站訂閱目錄（所有清單）","每日新增與變更增量流","深圳活動資料","RSS 訂閱源","日曆訂閱文件","給 AI 的站點說明"],
 
 chipGeneric:"通用版",chipDoubao:"🫘 豆包工作",chipWorkbuddy:"💼 WorkBuddy",chipCodex:"🧑‍💻 Codex",
 welcBody:'<b>第一次來？</b>30 秒導覽帶你看懂怎麼用',
@@ -487,7 +487,7 @@ qChips:{all:"全部","time:week":"本週","fee:free":"免費","fmt:online":"線�
 },
 ja:{
 docTitle:"Yat's List · 深センのイベント · AI / スタートアップ / グローバル / Web3 / ハッカソン",
-metaDesc:"Yat's List は、深センのイベントだけを確認済みで掲載するリストです。AI、スタートアップ、テック、越境ビジネス、Web3、暗号資産のイベントとハッカソンを、公式ページと照合して毎日更新しています。イベントを検索、絞り込み、保存できるほか、Agent に events.json を購読させることもできます。",
+metaDesc:"Yat's List は、深センのイベントだけを確認済みで掲載するリストです。AI、スタートアップ、テック、越境ビジネス、Web3、暗号資産のイベントとハッカソンを、公式ページと照合して毎日更新しています。イベントを検索、絞り込み、保存できるほか、Agent に index.json を購読させることもできます。",
 brandTop:"トップへ戻る",
 navAgent:"Agent",
 navEvents:"イベント",
@@ -523,7 +523,7 @@ taAgent:"Agent で購読する →",
 taEmail:"✉️ メールで購読",
 taTour:"🧭 ガイドツアー",
 taPost:"📋 Agent 用の投稿プロンプトをコピー",
-agentNote:"🤖 <b>Agent で購読</b>：あなたの Agent がこのリストを直接購読し（<a href=\"/events.json\">events.json</a> · <a href=\"/feed.xml\">RSS</a> · <a href=\"/events.ics\">Calendar.ics</a>）、興味に合うものがあるときだけ通知できます。<a href=\"#agent-section\">プロンプトとエンドポイント ↓</a>　｜　🔎 <b>検索と絞り込み</b>：下のキーワード検索や、カテゴリ / 都市 / 料金での絞り込みが使えます。気になるイベントは ☆ をタップして保存できます。",
+agentNote:"🤖 <b>Agent で購読</b>：あなたの Agent がこのリストを直接購読し（<a href=\"/index.json\">index.json</a> · <a href=\"/feed.xml\">RSS</a> · <a href=\"/events.ics\">Calendar.ics</a>）、興味に合うものがあるときだけ通知できます。<a href=\"#agent-section\">プロンプトとエンドポイント ↓</a>　｜　🔎 <b>検索と絞り込み</b>：下のキーワード検索や、カテゴリ / 都市 / 料金での絞り込みが使えます。気になるイベントは ☆ をタップして保存できます。",
 bbTitle:"ハッカソン",
 bbSubPre:"中国本土 + 香港・マカオ・台湾 + オンライン · ",
 bbSubPost:"件が参加登録受付中",
@@ -571,7 +571,7 @@ lastUpd:"最終更新",
 tbTitle:"🤖 購読プロンプト（Agent 用）",
 tbSum:"Doubao（豆包）、WorkBuddy、Codex、Claude Code など主要な Agent はどれも購読できます。以下は<b>汎用版</b>です（Web にアクセスできる Agent ならどれでも使えます）：",
 tbAll:"他の Agent 版（Doubao（豆包） / WorkBuddy / Codex）",
-epDescs:["統合イベントフィード（全都市＋ハッカソン）","日次変更ログ（JSONL）","深セン7言語データ","RSS フィード","カレンダー購読ファイル","AI 向けサイトガイド"],
+epDescs:["全コレクションの購読用ディレクトリ","日次変更ログ（JSONL）","深センのイベントデータ","RSS フィード","カレンダー購読ファイル","AI 向けサイトガイド"],
 chipGeneric:"汎用版",
 chipDoubao:"🫘 Doubao（豆包）",
 chipWorkbuddy:"💼 WorkBuddy",
@@ -651,7 +651,7 @@ welcClose:"閉じる"
 },
 ko:{
 docTitle:"Yat's List · 선전 이벤트 · AI / 스타트업 / 글로벌 / Web3 / 해커톤",
-metaDesc:"Yat's List는 선전 지역 이벤트만 모아 검증한 목록입니다. AI, 스타트업, 테크, 크로스보더, Web3, 크립토 이벤트와 해커톤을 공식 페이지와 대조해 매일 업데이트합니다. 이벤트를 검색, 필터링, 저장할 수 있고, Agent가 events.json을 구독하게 할 수도 있습니다.",
+metaDesc:"Yat's List는 선전 지역 이벤트만 모아 검증한 목록입니다. AI, 스타트업, 테크, 크로스보더, Web3, 크립토 이벤트와 해커톤을 공식 페이지와 대조해 매일 업데이트합니다. 이벤트를 검색, 필터링, 저장할 수 있고, Agent가 index.json을 구독하게 할 수도 있습니다.",
 brandTop:"맨 위로",
 navAgent:"Agent",
 navEvents:"이벤트",
@@ -687,7 +687,7 @@ taAgent:"내 Agent로 구독하기 →",
 taEmail:"✉️ 이메일 구독",
 taTour:"🧭 둘러보기",
 taPost:"📋 내 Agent용 제보 프롬프트 복사",
-agentNote:"🤖 <b>Agent 구독</b>: Agent가 이 목록을 직접 구독할 수 있으며(<a href=\"/events.json\">events.json</a> · <a href=\"/feed.xml\">RSS</a> · <a href=\"/events.ics\">Calendar.ics</a>), 관심사에 맞는 이벤트가 있을 때만 알려 드려요. <a href=\"#agent-section\">프롬프트 및 엔드포인트 ↓</a>　｜　🔎 <b>검색 및 필터</b>: 아래에서 키워드로 검색하고 카테고리 / 도시 / 비용으로 필터링하세요. ☆를 누르면 마음에 드는 이벤트를 저장할 수 있어요.",
+agentNote:"🤖 <b>Agent 구독</b>: Agent가 이 목록을 직접 구독할 수 있으며(<a href=\"/index.json\">index.json</a> · <a href=\"/feed.xml\">RSS</a> · <a href=\"/events.ics\">Calendar.ics</a>), 관심사에 맞는 이벤트가 있을 때만 알려 드려요. <a href=\"#agent-section\">프롬프트 및 엔드포인트 ↓</a>　｜　🔎 <b>검색 및 필터</b>: 아래에서 키워드로 검색하고 카테고리 / 도시 / 비용으로 필터링하세요. ☆를 누르면 마음에 드는 이벤트를 저장할 수 있어요.",
 bbTitle:"해커톤",
 bbSubPre:"중국 본토 + 홍콩/마카오/대만 + 온라인 · ",
 bbSubPost:"개 신청 접수 중",
@@ -735,7 +735,7 @@ lastUpd:"최근 업데이트",
 tbTitle:"🤖 구독 프롬프트(Agent용)",
 tbSum:"Doubao(더우바오), WorkBuddy, Codex, Claude Code 등 주요 Agent라면 모두 구독할 수 있어요. 아래는 <b>범용 버전</b>이에요(웹에 접속할 수 있는 모든 Agent에서 사용 가능):",
 tbAll:"다른 Agent 버전(Doubao(더우바오) / WorkBuddy / Codex)",
-epDescs:["통합 이벤트 피드(전 도시+해커톤)","일간 변경 로그(JSONL)","선전 7개국어 슬라이스","RSS 피드","캘린더 구독 파일","AI용 사이트 안내"],
+epDescs:["모든 목록의 구독 디렉터리","일간 변경 로그(JSONL)","선전 이벤트 데이터","RSS 피드","캘린더 구독 파일","AI용 사이트 안내"],
 chipGeneric:"범용",
 chipDoubao:"🫘 Doubao(더우바오)",
 chipWorkbuddy:"💼 WorkBuddy",
@@ -814,12 +814,12 @@ scopeOther:"기타",
 welcClose:"닫기"
 },hi:{
 docTitle:"Yat's List · शेन्ज़ेन इवेंट्स · AI / स्टार्टअप / ग्लोबल / Web3 / हैकाथॉन",
-metaDesc:"Yat's List — सिर्फ़ शेन्ज़ेन के सत्यापित इवेंट्स की सूची: AI, स्टार्टअप, टेक, क्रॉस-बॉर्डर, Web3 और क्रिप्टो इवेंट्स और हैकाथॉन। हर इवेंट आधिकारिक पेज से जाँचा जाता है, और सूची रोज़ अपडेट होती है। इवेंट्स खोजें, फ़िल्टर करें और सेव करें, या अपने Agent से events.json सब्सक्राइब करवाएँ।",
+metaDesc:"Yat's List — सिर्फ़ शेन्ज़ेन के सत्यापित इवेंट्स की सूची: AI, स्टार्टअप, टेक, क्रॉस-बॉर्डर, Web3 और क्रिप्टो इवेंट्स और हैकाथॉन। हर इवेंट आधिकारिक पेज से जाँचा जाता है, और सूची रोज़ अपडेट होती है। इवेंट्स खोजें, फ़िल्टर करें और सेव करें, या अपने Agent से index.json सब्सक्राइब करवाएँ।",
 brandTop:"ऊपर जाएँ",navAgent:"Agent",navEvents:"इवेंट्स",navHack:"हैकाथॉन",navJobs:"नौकरियाँ",navExpat:"प्रवासी",navSpaces:"टॉक्स",navMu:"muShenzhen",themeAuto:"ऑटो",themeLight:"लाइट",themeDark:"डार्क",themeLabel:"थीम",
 heroTitle:"शेन्ज़ेन इवेंट्स",heroSub:"शेन्ज़ेन के इवेंट्स, सीधे आपके Agent तक।",scopeNote:"इस सूची में सिर्फ़ शेन्ज़ेन के इवेंट्स हैं (साथ में हांगकांग के कुछ चुने हुए इवेंट्स), किसी और शहर के नहीं। हैकाथॉन सूची इसका अकेला अपवाद है, वह ग्लोबल है।",cmdLabel:"शेन्ज़ेन इवेंट्स",pipLabel:"CLI",
 statWeek:"अगले 7 दिन",statDl:"72 घंटे में बंद",heroMetaTotal:"इवेंट्स सूचीबद्ध",heroMetaDaily:"डेटा अपडेट",heroMetaData:"डेटा",swEv:"शेन्ज़ेन इवेंट्स",swHack:"हैकाथॉन",swExpat:"प्रवासी इवेंट्स",swSpaces:"Space नोट्स",lcDescEv:"सिर्फ़ शेन्ज़ेन · AI, स्टार्टअप, टेक और क्रॉस-बॉर्डर इवेंट्स, रोज़ सत्यापित",lcDescHack:"ग्लोबल हैकाथॉन और प्रतियोगिताएँ, जिनमें रजिस्ट्रेशन खुला है",lcDescExpat:"प्रवासियों के लिए मीटअप, शो और प्रदर्शनियाँ",lcDescSpaces:"चीनी X Space के सारांश और रीप्ले की खास बातें",lcUnit:"इवेंट्स",
 taAgent:"मेरे Agent से सब्सक्राइब करें →",taEmail:"✉️ ईमेल सब्सक्रिप्शन",taTour:"🧭 गाइडेड टूर",taPost:"📋 मेरे Agent के लिए सबमिशन प्रॉम्प्ट कॉपी करें",
-agentNote:'🤖 <b>Agent सब्सक्रिप्शन</b>: आपका Agent इस सूची को सीधे सब्सक्राइब कर सकता है (<a href="/events.json">events.json</a> · <a href="/feed.xml">RSS</a> · <a href="/events.ics">Calendar.ics</a>) और सिर्फ़ तभी आपको बताएगा जब कोई इवेंट आपकी रुचि से मेल खाए। <a href="#agent-section">प्रॉम्प्ट और एंडपॉइंट ↓</a>　｜　🔎 <b>खोजें और फ़िल्टर करें</b>: नीचे कीवर्ड से खोजें, कैटेगरी / शहर / फ़ीस से फ़िल्टर करें, और पसंद के इवेंट्स सेव करने के लिए ☆ दबाएँ।',
+agentNote:'🤖 <b>Agent सब्सक्रिप्शन</b>: आपका Agent इस सूची को सीधे सब्सक्राइब कर सकता है (<a href="/index.json">index.json</a> · <a href="/feed.xml">RSS</a> · <a href="/events.ics">Calendar.ics</a>) और सिर्फ़ तभी आपको बताएगा जब कोई इवेंट आपकी रुचि से मेल खाए। <a href="#agent-section">प्रॉम्प्ट और एंडपॉइंट ↓</a>　｜　🔎 <b>खोजें और फ़िल्टर करें</b>: नीचे कीवर्ड से खोजें, कैटेगरी / शहर / फ़ीस से फ़िल्टर करें, और पसंद के इवेंट्स सेव करने के लिए ☆ दबाएँ।',
 bbTitle:"हैकाथॉन",bbSubPre:"मुख्यभूमि चीन + हांगकांग/मकाउ/ताइवान + ऑनलाइन · ",bbSubPost:"में रजिस्ट्रेशन खुला",bbGo:"देखें →",
 searchPh:"इवेंट, आयोजक या स्थान से खोजें…",ftoggleLabel:"फ़िल्टर",
 favLabel:"सेव किए गए",favNote:"इसी डिवाइस पर सेव होते हैं, अकाउंट की ज़रूरत नहीं",favOnlyBtn:"⭐ सिर्फ़ सेव किए गए",
@@ -848,7 +848,7 @@ termPrompt:"$ subscribe: yat's list · शेन्ज़ेन इवेंट�
 tbTitle:"🤖 सब्सक्रिप्शन प्रॉम्प्ट (आपके Agent के लिए)",
 tbSum:'Doubao Workspace, WorkBuddy, Codex, Claude Code और दूसरे लोकप्रिय Agents सब्सक्राइब कर सकते हैं। नीचे <b>सामान्य वर्शन</b> है (वेब एक्सेस करने वाले किसी भी Agent के साथ चलता है):',
 tbAll:"Agent के दूसरे वर्शन (Doubao / WorkBuddy / Codex)",
-epDescs:["एकीकृत फ़ीड (सभी शहर + हैकाथॉन)","दैनिक चेंजलॉग (JSONL)","शेन्ज़ेन 7-भाषा डेटा","RSS फ़ीड","कैलेंडर सब्सक्रिप्शन फ़ाइल","AI के लिए साइट गाइड"],
+epDescs:["सभी सूचियों की सब्सक्रिप्शन डायरेक्टरी","दैनिक चेंजलॉग (JSONL)","शेन्ज़ेन का इवेंट डेटा","RSS फ़ीड","कैलेंडर सब्सक्रिप्शन फ़ाइल","AI के लिए साइट गाइड"],
 
 chipGeneric:"सामान्य",chipDoubao:"🫘 Doubao",chipWorkbuddy:"💼 WorkBuddy",chipCodex:"🧑‍💻 Codex",
 welcBody:'<b>पहली बार आए हैं?</b>30 सेकंड का टूर बताएगा कि यह कैसे काम करता है',
@@ -872,12 +872,12 @@ abCats:'डेटा में सभी कैटेगरी हैं: ला
 qChips:{all:"सभी","time:week":"इस हफ़्ते","fee:free":"मुफ़्त","fmt:online":"ऑनलाइन","city:sz":"शेन्ज़ेन","city:hk":"हांगकांग"},scopeAll:"सभी इवेंट्स",scopeTech:"टेक इवेंट्स",scopeOther:"अन्य",welcClose:"बंद करें"
 },ru:{
 docTitle:"Yat's List · События в Шэньчжэне · AI / стартапы / мир / Web3 / хакатоны",
-metaDesc:"Yat's List — проверенный список событий только по Шэньчжэню: AI, стартапы, технологии, трансграничная торговля, Web3 и крипто, а также хакатоны. Всё сверено с официальными страницами и обновляется ежедневно. Ищите, фильтруйте и сохраняйте события — или подпишите своего Agent на events.json.",
+metaDesc:"Yat's List — проверенный список событий только по Шэньчжэню: AI, стартапы, технологии, трансграничная торговля, Web3 и крипто, а также хакатоны. Всё сверено с официальными страницами и обновляется ежедневно. Ищите, фильтруйте и сохраняйте события — или подпишите своего Agent на index.json.",
 brandTop:"Наверх",navAgent:"Agent",navEvents:"События",navHack:"Хакатоны",navJobs:"Вакансии",navExpat:"Экспатам",navSpaces:"Talks",navMu:"muShenzhen",themeAuto:"Авто",themeLight:"Светлая",themeDark:"Тёмная",themeLabel:"Тема",
 heroTitle:"События в Шэньчжэне",heroSub:"События Шэньчжэня — прямо вашему Agent.",scopeNote:"Этот список охватывает только Шэньчжэнь (плюс несколько событий в Гонконге), других городов нет. Единственное исключение — список хакатонов: он глобальный.",cmdLabel:"События в Шэньчжэне",pipLabel:"CLI",
 statWeek:"Ближайшие 7 дней",statDl:"Закрываются в течение 72 ч",heroMetaTotal:"событий в списке",heroMetaDaily:"Данные обновлены",heroMetaData:"Данные",swEv:"События в Шэньчжэне",swHack:"Хакатоны",swExpat:"Для экспатов",swSpaces:"Заметки Space",lcDescEv:"Только Шэньчжэнь · AI, стартапы, технологии и трансграничная торговля, проверка ежедневно",lcDescHack:"Хакатоны и конкурсы со всего мира с открытой регистрацией",lcDescExpat:"Встречи, шоу и выставки для экспатов",lcDescSpaces:"Обзоры китайских X Space и главное из записей",lcUnit:"событий",
 taAgent:"Подписаться через Agent →",taEmail:"✉️ Подписка по email",taTour:"🧭 Обзор сайта",taPost:"📋 Скопировать промпт для отправки события через Agent",
-agentNote:'🤖 <b>Подписка для Agent</b>: ваш Agent может подписаться на этот список напрямую (<a href="/events.json">events.json</a> · <a href="/feed.xml">RSS</a> · <a href="/events.ics">Calendar.ics</a>) и сообщать вам только о том, что совпадает с вашими интересами — <a href="#agent-section">промпты и эндпоинты ↓</a>　｜　🔎 <b>Поиск и фильтры</b>: ищите по ключевым словам, фильтруйте по категории / городу / цене ниже и нажимайте ☆, чтобы сохранить понравившееся.',
+agentNote:'🤖 <b>Подписка для Agent</b>: ваш Agent может подписаться на этот список напрямую (<a href="/index.json">index.json</a> · <a href="/feed.xml">RSS</a> · <a href="/events.ics">Calendar.ics</a>) и сообщать вам только о том, что совпадает с вашими интересами — <a href="#agent-section">промпты и эндпоинты ↓</a>　｜　🔎 <b>Поиск и фильтры</b>: ищите по ключевым словам, фильтруйте по категории / городу / цене ниже и нажимайте ☆, чтобы сохранить понравившееся.',
 bbTitle:"Хакатоны",bbSubPre:"Материковый Китай + Гонконг/Макао/Тайвань + онлайн · ",bbSubPost:"с открытой регистрацией",bbGo:"Смотреть →",
 searchPh:"Поиск по событию, организатору, месту…",ftoggleLabel:"Фильтры",
 favLabel:"Сохранённые",favNote:"Хранятся на этом устройстве — без аккаунта",favOnlyBtn:"⭐ Только сохранённые",
@@ -906,7 +906,7 @@ termPrompt:"$ subscribe: yat's list · дайджест событий Шэнь�
 tbTitle:"🤖 Промпт для подписки (для вашего Agent)",
 tbSum:'Подписаться могут Doubao Workspace, WorkBuddy, Codex, Claude Code и другие популярные Agent. Ниже — <b>универсальная версия</b> (подходит любому Agent с доступом в интернет):',
 tbAll:"Другие версии для Agent (Doubao / WorkBuddy / Codex)",
-epDescs:["Единая лента (все города + хакатоны)","Ежедневный лог изменений","Данные по Шэньчжэню (7 языков)","RSS-лента","Файл подписки на календарь","Гид по сайту для AI"],
+epDescs:["Каталог всех подборок для подписки","Ежедневный лог изменений","Данные о событиях Шэньчжэня","RSS-лента","Файл подписки на календарь","Гид по сайту для AI"],
 
 chipGeneric:"Универсальный",chipDoubao:"🫘 Doubao",chipWorkbuddy:"💼 WorkBuddy",chipCodex:"🧑‍💻 Codex",
 welcBody:'<b>Впервые здесь?</b>За 30 секунд покажем, как всё устроено',
@@ -935,40 +935,40 @@ function LV(zh,tw,en,ja,ko,hi,ru){return LANG==="en"?en:LANG==="tw"?tw:LANG==="j
 function tr(k){const d=STR[LANG]||STR.zh;const v=d[k]!==undefined?d[k]:STR.zh[k];if(typeof v==="function")return v.apply(null,Array.prototype.slice.call(arguments,1));return v}
 const PROMPTS={
 zh:{
-generic:"请订阅「Yat's List 活动清单」并给我活动提醒：数据源 https://yatslist.com/events.json（统一全城市 + 黑客松 + 专题总表，每天早上更新，无需登录；未来新增上海/北京等城市也会自动包含在内）。每天读取一次，按我关心的城市（city_id，如 sz 深圳 / hk 香港 / online 线上）、类型（kind：event / hackathon）和兴趣分类（categories）筛选；有新活动符合我的兴趣时当天告诉我；报名截止（registration_deadline）前 2 天提醒我一次；我标记想参加的活动，开始前 3 天和前 1 天各提醒我一次。不要编造数据源里没有的活动，提醒时附官方报名链接。",
-doubao:"每天早上 9 点，打开 https://yatslist.com/events.json 读取最新数据（这是包含全城市活动与黑客松的统一 JSON 总表，每条带 city_id 与 kind）。只看还没结束的活动，按我关心的城市【city_id: sz / hk / online，可自行修改或留空看全部】挑出：1）今天和明天举行的；2）72 小时内报名截止的；3）我感兴趣的类别：【AI / 创业 / 跨境 / Web3 / 黑客松，按自己的兴趣改】。按日期排序，每场一行：日期时间 + 标题 + 城市/区域 + 一句话介绍 + 报名链接。没有符合的就回一句「今日无新增提醒」。不要编造文件里没有的活动。",
-workbuddy:"每天早上 9 点，打开 https://yatslist.com/events.json 读取最新数据（这是包含全城市活动与黑客松的统一 JSON 总表，每条带 city_id 与 kind）。只看还没结束的活动，按我关心的城市【city_id: sz / hk / online，可自行修改或留空看全部】挑出：1）今天和明天举行的；2）72 小时内报名截止的；3）我感兴趣的类别：【AI / 创业 / 跨境 / Web3 / 黑客松，按自己的兴趣改】。按日期排序，每场一行：日期时间 + 标题 + 城市/区域 + 一句话介绍 + 报名链接。没有符合的就回一句「今日无新增提醒」。不要编造文件里没有的活动。",
-codex:"请为我订阅「Yat's List 活动清单」：每天早上 9 点（Asia/Shanghai）获取 https://yatslist.com/events.json（全城市活动 + 黑客松统一总表，含 city_id 与 kind；增量可看 /events/changelog.jsonl），并阅读说明 https://yatslist.com/AGENTS.md 。只看未结束的活动，按我关心的城市（city_id: sz / hk / online）筛选：今天和明天举行的、72 小时内报名截止的、以及我感兴趣的类别。按日期排序简要汇报，每场一行并附报名链接；没有符合项时只回「今日无新增提醒」。请把这项工作设为每天自动运行的任务。另外，如果我让你提交活动，也按该说明里的规范提交。"},
+generic:"请订阅「Yat's List 活动清单」并给我活动提醒。每天先打开全站清单目录 https://yatslist.com/index.json，在 collections 中找到 id 为 events 的清单，再读取其 data_url 指向的活动数据。按我关心的城市（city_id，如 sz 深圳 / hk 香港 / online 线上）、类型（kind：event / hackathon）和兴趣分类（categories）筛选；有新活动符合我的兴趣时当天告诉我；报名截止（registration_deadline）前 2 天提醒我一次；我标记想参加的活动，开始前 3 天和前 1 天各提醒我一次。不要编造数据源里没有的活动，提醒时附官方报名链接。",
+doubao:"每天早上 9 点，先打开全站清单目录 https://yatslist.com/index.json，在 collections 中找到 id 为 events 的清单，再读取其 data_url 指向的活动数据。只看还没结束的活动，按我关心的城市【city_id: sz / hk / online，可自行修改或留空看全部】挑出：1）今天和明天举行的；2）72 小时内报名截止的；3）我感兴趣的类别：【AI / 创业 / 跨境 / Web3 / 黑客松，按自己的兴趣改】。按日期排序，每场一行：日期时间 + 标题 + 城市/区域 + 一句话介绍 + 报名链接。没有符合的就回一句「今日无新增提醒」。不要编造文件里没有的活动。",
+workbuddy:"每天早上 9 点，先打开全站清单目录 https://yatslist.com/index.json，在 collections 中找到 id 为 events 的清单，再读取其 data_url 指向的活动数据。只看还没结束的活动，按我关心的城市【city_id: sz / hk / online，可自行修改或留空看全部】挑出：1）今天和明天举行的；2）72 小时内报名截止的；3）我感兴趣的类别：【AI / 创业 / 跨境 / Web3 / 黑客松，按自己的兴趣改】。按日期排序，每场一行：日期时间 + 标题 + 城市/区域 + 一句话介绍 + 报名链接。没有符合的就回一句「今日无新增提醒」。不要编造文件里没有的活动。",
+codex:"请为我订阅「Yat's List 活动清单」：每天早上 9 点（Asia/Shanghai）先打开全站清单目录 https://yatslist.com/index.json，在 collections 中找到 id 为 events 的清单，再读取其 data_url 指向的活动数据。增量见 /events/changelog.jsonl。请阅读 https://yatslist.com/AGENTS.md 。只看未结束的活动，按我关心的城市（city_id: sz / hk / online）筛选：今天和明天举行的、72 小时内报名截止的、以及我感兴趣的类别。按日期排序简要汇报，每场一行并附报名链接；没有符合项时只回「今日无新增提醒」。请把这项工作设为每天自动运行的任务。另外，如果我让你提交活动，也按该说明里的规范提交。"},
 en:{
-generic:"Please subscribe to “Yat's List” and send me event reminders. Unified data source: https://yatslist.com/events.json (all cities + hackathons + topics in one feed, updated every morning, no login required; new cities like Shanghai/Beijing appear automatically). Read it once a day and filter by city_id (e.g. sz, hk, online), kind (event / hackathon), and my categories of interest. Tell me the same day when a new event matches my interests; remind me 2 days before registration_deadline; and for events I mark as attending, remind me 3 days before and again 1 day before they start. Never invent events that are not in the data source, and always include the official registration link.",
-doubao:"Every morning at 9:00, open https://yatslist.com/events.json and read the latest unified data (all cities + hackathons, each item carries city_id and kind). Consider only upcoming/ongoing items, filter for my cities [city_id: sz / hk / online] and pick out: 1) events happening today and tomorrow; 2) events whose registration closes within 72 hours; 3) categories I am interested in: [AI / Startups / Global / Web3 / Hackathons — edit to your own interests]. Sort by date, one per line: date & time + title + city/area + one-line intro + registration link. If nothing matches, just reply “No new reminders today.” Never invent events not in the file.",
-workbuddy:"Every morning at 9:00, open https://yatslist.com/events.json and read the latest unified data (all cities + hackathons, each item carries city_id and kind). Consider only upcoming/ongoing items, filter for my cities [city_id: sz / hk / online] and pick out: 1) events happening today and tomorrow; 2) events whose registration closes within 72 hours; 3) categories I am interested in: [AI / Startups / Global / Web3 / Hackathons — edit to your own interests]. Sort by date, one per line: date & time + title + city/area + one-line intro + registration link. If nothing matches, just reply “No new reminders today.” Never invent events not in the file.",
-codex:"Please subscribe me to “Yat's List”: every morning at 9:00 (Asia/Shanghai), fetch https://yatslist.com/events.json (the single unified feed for all cities + hackathons, with city_id and kind; incremental log at /events/changelog.jsonl) and read the guide at https://yatslist.com/AGENTS.md. Consider only upcoming/ongoing items, filter by my cities (city_id: sz / hk / online) for: events happening today and tomorrow, registrations closing within 72 hours, and my categories [AI / Startups / Global / Web3 / Hackathons]. Report briefly, sorted by date, one per line with its registration link; if nothing matches, reply only “No new reminders today.” Set this up as a daily automated task. Also, if I ask you to submit an event, follow the guide."},
+generic:"Please subscribe to “Yat's List” and send me event reminders. Each day, open the directory of all collections at https://yatslist.com/index.json, find the entry with id “events” in collections, and fetch the event data from its data_url. Filter by city_id (e.g. sz, hk, online), kind (event / hackathon), and my categories of interest. Tell me the same day when a new event matches my interests; remind me 2 days before registration_deadline; and for events I mark as attending, remind me 3 days before and again 1 day before they start. Never invent events that are not in the data source, and always include the official registration link.",
+doubao:"Every morning at 9:00, open the directory of all collections at https://yatslist.com/index.json, find the entry with id “events” in collections, and fetch the event data from its data_url. Consider only upcoming/ongoing items, filter for my cities [city_id: sz / hk / online] and pick out: 1) events happening today and tomorrow; 2) events whose registration closes within 72 hours; 3) categories I am interested in: [AI / Startups / Global / Web3 / Hackathons — edit to your own interests]. Sort by date, one per line: date & time + title + city/area + one-line intro + registration link. If nothing matches, just reply “No new reminders today.” Never invent events not in the file.",
+workbuddy:"Every morning at 9:00, open the directory of all collections at https://yatslist.com/index.json, find the entry with id “events” in collections, and fetch the event data from its data_url. Consider only upcoming/ongoing items, filter for my cities [city_id: sz / hk / online] and pick out: 1) events happening today and tomorrow; 2) events whose registration closes within 72 hours; 3) categories I am interested in: [AI / Startups / Global / Web3 / Hackathons — edit to your own interests]. Sort by date, one per line: date & time + title + city/area + one-line intro + registration link. If nothing matches, just reply “No new reminders today.” Never invent events not in the file.",
+codex:"Please subscribe me to “Yat's List”: every morning at 9:00 (Asia/Shanghai), open the directory of all collections at https://yatslist.com/index.json, find the entry with id “events” in collections, and fetch the event data from its data_url. See /events/changelog.jsonl for changes and read the guide at https://yatslist.com/AGENTS.en.md. Consider only upcoming/ongoing items, filter by my cities (city_id: sz / hk / online) for: events happening today and tomorrow, registrations closing within 72 hours, and my categories [AI / Startups / Global / Web3 / Hackathons]. Report briefly, sorted by date, one per line with its registration link; if nothing matches, reply only “No new reminders today.” Set this up as a daily automated task. Also, if I ask you to submit an event, follow the guide."},
 tw:{
-generic:"請訂閱「Yat's List 活動清單」並給我活動提醒：數據源 https://yatslist.com/events.json（統一全城市 + 黑客松 + 專題總表，每天早上更新，無需登錄；未來新增上海/北京等城市也會自動包含在內）。每天讀取一次，按我關心的城市（city_id，如 sz 深圳 / hk 香港 / online 線上）、類型（kind：event / hackathon）和興趣分類（categories）篩選；有新活動符合我的興趣時當天告訴我；報名截止（registration_deadline）前 2 天提醒我一次；我標記想參加的活動，開始前 3 天和前 1 天各提醒我一次。不要編造數據源裡沒有的活動，提醒時附官方報名鏈接。",
-doubao:"每天早上 9 點，打開 https://yatslist.com/events.json 讀取最新數據（這是包含全城市活動與黑客松的統一 JSON 總表，每條帶 city_id 與 kind）。只看還沒結束的活動，按我關心的城市【city_id: sz / hk / online，可自行修改或留空看全部】挑出：1）今天和明天舉行的；2）72 小時內報名截止的；3）我感興趣的類別：【AI / 創業 / 跨境 / Web3 / 黑客松，按自己的興趣改】。按日期排序，每場一行：日期時間 + 標題 + 城市/區域 + 一句話介紹 + 報名鏈接。沒有符合的就回一句「今日無新增提醒」。不要編造文件裡沒有的活動。",
-workbuddy:"每天早上 9 點，打開 https://yatslist.com/events.json 讀取最新數據（這是包含全城市活動與黑客松的統一 JSON 總表，每條帶 city_id 與 kind）。只看還沒結束的活動，按我關心的城市【city_id: sz / hk / online，可自行修改或留空看全部】挑出：1）今天和明天舉行的；2）72 小時內報名截止的；3）我感興趣的類別：【AI / 創業 / 跨境 / Web3 / 黑客松，按自己的興趣改】。按日期排序，每場一行：日期時間 + 標題 + 城市/區域 + 一句話介紹 + 報名鏈接。沒有符合的就回一句「今日無新增提醒」。不要編造文件裡沒有的活動。",
-codex:"請為我訂閱「Yat's List 活動清單」：每天早上 9 點（Asia/Shanghai）獲取 https://yatslist.com/events.json（全城市活動 + 黑客松統一總表，含 city_id 與 kind；增量可看 /events/changelog.jsonl），並閱讀說明 https://yatslist.com/AGENTS.md 。只看未結束的活動，按我關心的城市（city_id: sz / hk / online）篩選：今天和明天舉行的、72 小時內報名截止的、以及我感興趣的類別。按日期排序簡要彙報，每場一行並附報名鏈接；沒有符合項時只回「今日無新增提醒」。請把這項工作設為每天自動運行的任務。另外，如果我讓你提交活動，也按該說明裡的規範提交。"},
+generic:"請訂閱「Yat's List 活動清單」並給我活動提醒。每天先開啟全站清單目錄 https://yatslist.com/index.json，在 collections 中找到 id 為 events 的清單，再讀取其 data_url 指向的活動資料。按我關心的城市（city_id，如 sz 深圳 / hk 香港 / online 線上）、類型（kind：event / hackathon）和興趣分類（categories）篩選；有新活動符合我的興趣時當天告訴我；報名截止（registration_deadline）前 2 天提醒我一次；我標記想參加的活動，開始前 3 天和前 1 天各提醒我一次。不要編造數據源裡沒有的活動，提醒時附官方報名鏈接。",
+doubao:"每天早上 9 點，先開啟全站清單目錄 https://yatslist.com/index.json，在 collections 中找到 id 為 events 的清單，再讀取其 data_url 指向的活動資料。只看還沒結束的活動，按我關心的城市【city_id: sz / hk / online，可自行修改或留空看全部】挑出：1）今天和明天舉行的；2）72 小時內報名截止的；3）我感興趣的類別：【AI / 創業 / 跨境 / Web3 / 黑客松，按自己的興趣改】。按日期排序，每場一行：日期時間 + 標題 + 城市/區域 + 一句話介紹 + 報名鏈接。沒有符合的就回一句「今日無新增提醒」。不要編造文件裡沒有的活動。",
+workbuddy:"每天早上 9 點，先開啟全站清單目錄 https://yatslist.com/index.json，在 collections 中找到 id 為 events 的清單，再讀取其 data_url 指向的活動資料。只看還沒結束的活動，按我關心的城市【city_id: sz / hk / online，可自行修改或留空看全部】挑出：1）今天和明天舉行的；2）72 小時內報名截止的；3）我感興趣的類別：【AI / 創業 / 跨境 / Web3 / 黑客松，按自己的興趣改】。按日期排序，每場一行：日期時間 + 標題 + 城市/區域 + 一句話介紹 + 報名鏈接。沒有符合的就回一句「今日無新增提醒」。不要編造文件裡沒有的活動。",
+codex:"請為我訂閱「Yat's List 活動清單」：每天早上 9 點（Asia/Shanghai）先開啟全站清單目錄 https://yatslist.com/index.json，在 collections 中找到 id 為 events 的清單，再讀取其 data_url 指向的活動資料。增量見 /events/changelog.jsonl。請閱讀 https://yatslist.com/AGENTS.md 。只看未結束的活動，按我關心的城市（city_id: sz / hk / online）篩選：今天和明天舉行的、72 小時內報名截止的、以及我感興趣的類別。按日期排序簡要彙報，每場一行並附報名鏈接；沒有符合項時只回「今日無新增提醒」。請把這項工作設為每天自動運行的任務。另外，如果我讓你提交活動，也按該說明裡的規範提交。"},
 ja:{
-generic:"「Yat's List — 深センイベント」を購読して、イベントのリマインダーを送ってください。データソース：https://yatslist.com/events.json（毎朝更新、ログイン不要）。1日1回読み込み、私の興味と関心のあるエリアで絞り込んでください。私の興味に合う新しいイベントがあればその日のうちに知らせてください。申込締切の2日前にリマインドしてください。私が参加予定とマークしたイベントは、開始の3日前と1日前にそれぞれリマインドしてください。データソースにないイベントは決して作り上げず、リマインダーには必ず公式の申込リンクを添えてください。",
-doubao:"毎朝9時に https://yatslist.com/events.json を開いて最新データを読み込んでください（深セン＋香港の業界イベントのJSONデータファイルです）。まだ終了していないイベントだけを対象に、次のものを選び出してください：1）今日と明日開催のもの、2）72時間以内に申込が締め切られるもの、3）私が興味のあるカテゴリ：【AI / スタートアップ / グローバル / Web3 / ハッカソン — ご自身の興味に合わせて編集してください】。日付順に並べ、1イベント1行で：日時 + タイトル + エリア + 一言紹介 + 申込リンク。該当がなければ「本日の新しいリマインダーはありません。」とだけ返信してください。ファイルにないイベントは決して作り上げないでください。",
-workbuddy:"毎朝9時に https://yatslist.com/events.json を開いて最新データを読み込んでください（深セン＋香港の業界イベントのJSONデータファイルです）。まだ終了していないイベントだけを対象に、次のものを選び出してください：1）今日と明日開催のもの、2）72時間以内に申込が締め切られるもの、3）私が興味のあるカテゴリ：【AI / スタートアップ / グローバル / Web3 / ハッカソン — ご自身の興味に合わせて編集してください】。日付順に並べ、1イベント1行で：日時 + タイトル + エリア + 一言紹介 + 申込リンク。該当がなければ「本日の新しいリマインダーはありません。」とだけ返信してください。ファイルにないイベントは決して作り上げないでください。",
-codex:"「Yat's List — 深センイベント」を購読してください：毎朝9時（Asia/Shanghai）に https://yatslist.com/events.json を取得し、https://yatslist.com/AGENTS.md のガイドを読んでください。終了していないイベントだけを対象に、今日と明日開催のもの、72時間以内に申込が締め切られるもの、そして私が興味のあるカテゴリ [AI / スタートアップ / グローバル / Web3 / ハッカソン] で絞り込んでください。日付順に簡潔に報告し、1イベント1行で申込リンクを添えてください。該当がなければ「本日の新しいリマインダーはありません。」とだけ返信してください。これを毎日自動実行されるタスクとして設定してください。また、私がイベントの投稿を依頼した場合は、ガイドに従い、そこに記載された方法で投稿してください。"
+generic:"「Yat's List — 深センイベント」を購読して、イベントのリマインダーを送ってください。毎日まず全コレクションの一覧 https://yatslist.com/index.json を開き、collections で id が「events」の項目を探し、その data_url からイベント情報を取得してください。深セン（city_id=sz）のイベントを対象に、私の興味と関心のあるエリアで絞り込んでください。私の興味に合う新しいイベントがあればその日のうちに知らせてください。申込締切の2日前にリマインドしてください。私が参加予定とマークしたイベントは、開始の3日前と1日前にそれぞれリマインドしてください。データソースにないイベントは決して作り上げず、リマインダーには必ず公式の申込リンクを添えてください。",
+doubao:"毎朝9時にまず全コレクションの一覧 https://yatslist.com/index.json を開き、collections で id が「events」の項目を探し、その data_url からイベント情報を取得してください。まだ終了していないイベントだけを対象に、次のものを選び出してください：1）今日と明日開催のもの、2）72時間以内に申込が締め切られるもの、3）私が興味のあるカテゴリ：【AI / スタートアップ / グローバル / Web3 / ハッカソン — ご自身の興味に合わせて編集してください】。日付順に並べ、1イベント1行で：日時 + タイトル + エリア + 一言紹介 + 申込リンク。該当がなければ「本日の新しいリマインダーはありません。」とだけ返信してください。ファイルにないイベントは決して作り上げないでください。",
+workbuddy:"毎朝9時にまず全コレクションの一覧 https://yatslist.com/index.json を開き、collections で id が「events」の項目を探し、その data_url からイベント情報を取得してください。まだ終了していないイベントだけを対象に、次のものを選び出してください：1）今日と明日開催のもの、2）72時間以内に申込が締め切られるもの、3）私が興味のあるカテゴリ：【AI / スタートアップ / グローバル / Web3 / ハッカソン — ご自身の興味に合わせて編集してください】。日付順に並べ、1イベント1行で：日時 + タイトル + エリア + 一言紹介 + 申込リンク。該当がなければ「本日の新しいリマインダーはありません。」とだけ返信してください。ファイルにないイベントは決して作り上げないでください。",
+codex:"「Yat's List — 深センイベント」を購読してください：毎朝9時（Asia/Shanghai）に まず全コレクションの一覧 https://yatslist.com/index.json を開き、collections で id が「events」の項目を探し、その data_url からイベント情報を取得してください。https://yatslist.com/AGENTS.md のガイドを読んでください。終了していないイベントだけを対象に、今日と明日開催のもの、72時間以内に申込が締め切られるもの、そして私が興味のあるカテゴリ [AI / スタートアップ / グローバル / Web3 / ハッカソン] で絞り込んでください。日付順に簡潔に報告し、1イベント1行で申込リンクを添えてください。該当がなければ「本日の新しいリマインダーはありません。」とだけ返信してください。これを毎日自動実行されるタスクとして設定してください。また、私がイベントの投稿を依頼した場合は、ガイドに従い、そこに記載された方法で投稿してください。"
 },
 ko:{
-generic:"“Yat's List — 선전 이벤트”를 구독하고 이벤트 알림을 보내 주세요. 데이터 소스: https://yatslist.com/events.json (매일 아침 업데이트, 로그인 불필요). 하루에 한 번 읽고 제 관심사와 관심 지역에 맞게 필터링해 주세요. 제 관심사에 맞는 새 이벤트가 생기면 당일에 알려 주시고, 신청 마감 2일 전에 알림을 보내 주세요. 제가 참석한다고 표시한 이벤트는 시작 3일 전과 1일 전에 각각 알려 주세요. 데이터 소스에 없는 이벤트는 절대 지어내지 말고, 알림에는 항상 공식 신청 링크를 포함해 주세요.",
-doubao:"매일 아침 9시에 https://yatslist.com/events.json 을 열어 최신 데이터를 읽어 주세요(선전 + 홍콩 업계 이벤트가 담긴 JSON 파일입니다). 아직 끝나지 않은 이벤트만 보고 다음을 골라 주세요: 1) 오늘과 내일 열리는 이벤트, 2) 72시간 이내에 신청이 마감되는 이벤트, 3) 제가 관심 있는 카테고리: [AI / 스타트업 / 글로벌 / Web3 / 해커톤 — 본인의 관심사에 맞게 수정하세요]. 날짜순으로 정렬하고 이벤트당 한 줄로 적어 주세요: 날짜·시간 + 제목 + 지역 + 한 줄 소개 + 신청 링크. 해당하는 이벤트가 없으면 “오늘은 새로운 알림이 없습니다.”라고만 답해 주세요. 파일에 없는 이벤트는 절대 지어내지 마세요.",
-workbuddy:"매일 아침 9시에 https://yatslist.com/events.json 을 열어 최신 데이터를 읽어 주세요(선전 + 홍콩 업계 이벤트가 담긴 JSON 파일입니다). 아직 끝나지 않은 이벤트만 보고 다음을 골라 주세요: 1) 오늘과 내일 열리는 이벤트, 2) 72시간 이내에 신청이 마감되는 이벤트, 3) 제가 관심 있는 카테고리: [AI / 스타트업 / 글로벌 / Web3 / 해커톤 — 본인의 관심사에 맞게 수정하세요]. 날짜순으로 정렬하고 이벤트당 한 줄로 적어 주세요: 날짜·시간 + 제목 + 지역 + 한 줄 소개 + 신청 링크. 해당하는 이벤트가 없으면 “오늘은 새로운 알림이 없습니다.”라고만 답해 주세요. 파일에 없는 이벤트는 절대 지어내지 마세요.",
-codex:"“Yat's List — 선전 이벤트”를 구독해 주세요. 매일 아침 9시(Asia/Shanghai)에 https://yatslist.com/events.json 을 가져오고 https://yatslist.com/AGENTS.md 의 가이드를 읽어 주세요. 끝나지 않은 이벤트만 보고 다음 조건으로 필터링해 주세요: 오늘과 내일 열리는 이벤트, 72시간 이내에 신청이 마감되는 이벤트, 그리고 제 관심 카테고리 [AI / 스타트업 / 글로벌 / Web3 / 해커톤]. 날짜순으로 정렬해 간단히 보고하고, 이벤트당 한 줄로 신청 링크와 함께 적어 주세요. 해당하는 이벤트가 없으면 “오늘은 새로운 알림이 없습니다.”라고만 답해 주세요. 이 작업은 매일 자동으로 실행되는 작업으로 설정해 주세요. 또한 제가 이벤트 제출을 요청하면 가이드에 설명된 방식대로 제출해 주세요."
+generic:"“Yat's List — 선전 이벤트”를 구독하고 이벤트 알림을 보내 주세요. 매일 먼저 전체 목록 디렉터리 https://yatslist.com/index.json 을 열고 collections에서 id가 “events”인 항목의 data_url로 이벤트 데이터를 가져와 주세요. 선전(city_id=sz) 이벤트를 대상으로 제 관심사와 관심 지역에 맞게 필터링해 주세요. 제 관심사에 맞는 새 이벤트가 생기면 당일에 알려 주시고, 신청 마감 2일 전에 알림을 보내 주세요. 제가 참석한다고 표시한 이벤트는 시작 3일 전과 1일 전에 각각 알려 주세요. 데이터 소스에 없는 이벤트는 절대 지어내지 말고, 알림에는 항상 공식 신청 링크를 포함해 주세요.",
+doubao:"매일 아침 9시에 먼저 전체 목록 디렉터리 https://yatslist.com/index.json 을 열고 collections에서 id가 “events”인 항목의 data_url로 이벤트 데이터를 가져와 주세요. 아직 끝나지 않은 이벤트만 보고 다음을 골라 주세요: 1) 오늘과 내일 열리는 이벤트, 2) 72시간 이내에 신청이 마감되는 이벤트, 3) 제가 관심 있는 카테고리: [AI / 스타트업 / 글로벌 / Web3 / 해커톤 — 본인의 관심사에 맞게 수정하세요]. 날짜순으로 정렬하고 이벤트당 한 줄로 적어 주세요: 날짜·시간 + 제목 + 지역 + 한 줄 소개 + 신청 링크. 해당하는 이벤트가 없으면 “오늘은 새로운 알림이 없습니다.”라고만 답해 주세요. 파일에 없는 이벤트는 절대 지어내지 마세요.",
+workbuddy:"매일 아침 9시에 먼저 전체 목록 디렉터리 https://yatslist.com/index.json 을 열고 collections에서 id가 “events”인 항목의 data_url로 이벤트 데이터를 가져와 주세요. 아직 끝나지 않은 이벤트만 보고 다음을 골라 주세요: 1) 오늘과 내일 열리는 이벤트, 2) 72시간 이내에 신청이 마감되는 이벤트, 3) 제가 관심 있는 카테고리: [AI / 스타트업 / 글로벌 / Web3 / 해커톤 — 본인의 관심사에 맞게 수정하세요]. 날짜순으로 정렬하고 이벤트당 한 줄로 적어 주세요: 날짜·시간 + 제목 + 지역 + 한 줄 소개 + 신청 링크. 해당하는 이벤트가 없으면 “오늘은 새로운 알림이 없습니다.”라고만 답해 주세요. 파일에 없는 이벤트는 절대 지어내지 마세요.",
+codex:"“Yat's List — 선전 이벤트”를 구독해 주세요. 매일 아침 9시(Asia/Shanghai)에 먼저 전체 목록 디렉터리 https://yatslist.com/index.json 을 열고 collections에서 id가 “events”인 항목의 data_url로 이벤트 데이터를 가져와 주세요. https://yatslist.com/AGENTS.md 의 가이드를 읽어 주세요. 끝나지 않은 이벤트만 보고 다음 조건으로 필터링해 주세요: 오늘과 내일 열리는 이벤트, 72시간 이내에 신청이 마감되는 이벤트, 그리고 제 관심 카테고리 [AI / 스타트업 / 글로벌 / Web3 / 해커톤]. 날짜순으로 정렬해 간단히 보고하고, 이벤트당 한 줄로 신청 링크와 함께 적어 주세요. 해당하는 이벤트가 없으면 “오늘은 새로운 알림이 없습니다.”라고만 답해 주세요. 이 작업은 매일 자동으로 실행되는 작업으로 설정해 주세요. 또한 제가 이벤트 제출을 요청하면 가이드에 설명된 방식대로 제출해 주세요."
 },hi:{
-generic:"कृपया “Yat's List — शेन्ज़ेन इवेंट्स” को सब्सक्राइब करें और मुझे इवेंट रिमाइंडर भेजें। डेटा स्रोत: https://yatslist.com/events.json (हर सुबह अपडेट होता है, लॉगिन ज़रूरी नहीं)। इसे दिन में एक बार पढ़ें और मेरी रुचियों और मेरे पसंदीदा इलाकों के अनुसार फ़िल्टर करें। जब कोई नया इवेंट मेरी रुचियों से मेल खाए, तो उसी दिन बताएँ; रजिस्ट्रेशन की आख़िरी तारीख से 2 दिन पहले याद दिलाएँ; और जिन इवेंट्स में मैं जाने वाला हूँ, उनके शुरू होने से 3 दिन पहले और फिर 1 दिन पहले याद दिलाएँ। डेटा स्रोत में न होने वाले इवेंट कभी न गढ़ें, और अपने रिमाइंडर में हमेशा आधिकारिक रजिस्ट्रेशन लिंक शामिल करें। कृपया हिन्दी में जवाब दें।",
-doubao:"हर सुबह 9:00 बजे https://yatslist.com/events.json खोलें और नया डेटा पढ़ें (शेन्ज़ेन + हांगकांग के इंडस्ट्री इवेंट्स की एक JSON फ़ाइल)। सिर्फ़ उन इवेंट्स पर ध्यान दें जो अभी ख़त्म नहीं हुए हैं, और ये चुनें: 1) आज और कल होने वाले इवेंट; 2) वे इवेंट जिनका रजिस्ट्रेशन 72 घंटों के भीतर बंद हो रहा है; 3) मेरी रुचि की श्रेणियाँ: [AI / स्टार्टअप / ग्लोबल / Web3 / हैकाथॉन — अपनी रुचियों के अनुसार बदलें]। तारीख के क्रम में लगाएँ, हर लाइन में एक इवेंट: तारीख और समय + शीर्षक + इलाका + एक लाइन का परिचय + रजिस्ट्रेशन लिंक। अगर कुछ मेल न खाए, तो बस इतना जवाब दें: “आज कोई नया रिमाइंडर नहीं।” फ़ाइल में न होने वाले इवेंट कभी न गढ़ें। हिन्दी में जवाब दें।",
-workbuddy:"हर सुबह 9:00 बजे https://yatslist.com/events.json खोलें और नया डेटा पढ़ें (शेन्ज़ेन + हांगकांग के इंडस्ट्री इवेंट्स की एक JSON फ़ाइल)। सिर्फ़ उन इवेंट्स पर ध्यान दें जो अभी ख़त्म नहीं हुए हैं, और ये चुनें: 1) आज और कल होने वाले इवेंट; 2) वे इवेंट जिनका रजिस्ट्रेशन 72 घंटों के भीतर बंद हो रहा है; 3) मेरी रुचि की श्रेणियाँ: [AI / स्टार्टअप / ग्लोबल / Web3 / हैकाथॉन — अपनी रुचियों के अनुसार बदलें]। तारीख के क्रम में लगाएँ, हर लाइन में एक इवेंट: तारीख और समय + शीर्षक + इलाका + एक लाइन का परिचय + रजिस्ट्रेशन लिंक। अगर कुछ मेल न खाए, तो बस इतना जवाब दें: “आज कोई नया रिमाइंडर नहीं।” फ़ाइल में न होने वाले इवेंट कभी न गढ़ें। हिन्दी में जवाब दें।",
-codex:"कृपया मुझे “Yat's List — शेन्ज़ेन इवेंट्स” का सब्सक्रिप्शन दें: हर सुबह 9:00 बजे (Asia/Shanghai), https://yatslist.com/events.json फ़ेच करें और https://yatslist.com/AGENTS.md पर दी गई गाइड पढ़ें। सिर्फ़ उन इवेंट्स पर ध्यान दें जो ख़त्म नहीं हुए हैं, और इनके लिए फ़िल्टर करें: आज और कल होने वाले इवेंट, 72 घंटों के भीतर बंद होने वाले रजिस्ट्रेशन, और मेरी रुचि की श्रेणियाँ [AI / स्टार्टअप / ग्लोबल / Web3 / हैकाथॉन]। संक्षेप में, तारीख के क्रम में रिपोर्ट करें, हर लाइन में एक इवेंट और उसका रजिस्ट्रेशन लिंक; अगर कुछ मेल न खाए, तो सिर्फ़ “आज कोई नया रिमाइंडर नहीं।” जवाब दें। इसे एक ऐसे टास्क के रूप में सेट करें जो हर दिन अपने-आप चले। साथ ही, अगर मैं आपसे कोई इवेंट सबमिट करने को कहूँ, तो गाइड का पालन करें और उसमें बताए तरीके से सबमिट करें। हिन्दी में जवाब दें।"},ru:{
-generic:"Пожалуйста, подпишись на «Yat's List — события Шэньчжэня» и присылай мне напоминания о событиях. Источник данных: https://yatslist.com/events.json (обновляется каждое утро, вход не нужен). Читай его раз в день и фильтруй по моим интересам и районам, которые мне важны. Если появилось новое событие по моим интересам, сообщи в тот же день. Напомни за 2 дня до окончания регистрации. О событиях, которые я отмечу как «иду», напомни за 3 дня и ещё раз за 1 день до начала. Никогда не выдумывай события, которых нет в источнике данных, и всегда добавляй в напоминания официальную ссылку на регистрацию. Отвечай на русском языке.",
-doubao:"Каждое утро в 9:00 открывай https://yatslist.com/events.json и читай свежие данные (JSON-файл с отраслевыми событиями в Шэньчжэне и Гонконге). Учитывай только события, которые ещё не закончились, и выбери: 1) события сегодня и завтра; 2) события, регистрация на которые закрывается в ближайшие 72 часа; 3) интересные мне категории: [AI / Стартапы / Глобальное / Web3 / Хакатоны — укажите свои интересы]. Отсортируй по дате, по одному событию в строке: дата и время + название + район + краткое описание в одну строку + ссылка на регистрацию. Если ничего не подходит, просто ответь: «Сегодня новых напоминаний нет». Никогда не выдумывай события, которых нет в файле. Отвечай на русском языке.",
-workbuddy:"Каждое утро в 9:00 открывай https://yatslist.com/events.json и читай свежие данные (JSON-файл с отраслевыми событиями в Шэньчжэне и Гонконге). Учитывай только события, которые ещё не закончились, и выбери: 1) события сегодня и завтра; 2) события, регистрация на которые закрывается в ближайшие 72 часа; 3) интересные мне категории: [AI / Стартапы / Глобальное / Web3 / Хакатоны — укажите свои интересы]. Отсортируй по дате, по одному событию в строке: дата и время + название + район + краткое описание в одну строку + ссылка на регистрацию. Если ничего не подходит, просто ответь: «Сегодня новых напоминаний нет». Никогда не выдумывай события, которых нет в файле. Отвечай на русском языке.",
-codex:"Пожалуйста, подпиши меня на «Yat's List — события Шэньчжэня»: каждое утро в 9:00 (Asia/Shanghai) загружай https://yatslist.com/events.json и читай руководство https://yatslist.com/AGENTS.md. Учитывай только события, которые ещё не закончились, и отбирай: события сегодня и завтра, регистрации, которые закрываются в ближайшие 72 часа, и интересные мне категории [AI / Стартапы / Глобальное / Web3 / Хакатоны]. Отчитывайся кратко, с сортировкой по дате, по одному событию в строке со ссылкой на регистрацию. Если ничего не подходит, ответь только: «Сегодня новых напоминаний нет». Настрой это как задачу, которая автоматически запускается каждый день. Если я попрошу добавить событие, следуй руководству и отправь его так, как там описано. Отвечай на русском языке."}};
+generic:"कृपया “Yat's List — शेन्ज़ेन इवेंट्स” को सब्सक्राइब करें और मुझे इवेंट रिमाइंडर भेजें। हर दिन पहले सभी सूचियों की डायरेक्टरी https://yatslist.com/index.json खोलें। collections में “events” id वाली सूची खोजें और उसके data_url से इवेंट डेटा लें। शेन्ज़ेन (city_id=sz) के इवेंट्स को मेरी रुचियों और मेरे पसंदीदा इलाकों के अनुसार फ़िल्टर करें। जब कोई नया इवेंट मेरी रुचियों से मेल खाए, तो उसी दिन बताएँ; रजिस्ट्रेशन की आख़िरी तारीख से 2 दिन पहले याद दिलाएँ; और जिन इवेंट्स में मैं जाने वाला हूँ, उनके शुरू होने से 3 दिन पहले और फिर 1 दिन पहले याद दिलाएँ। डेटा स्रोत में न होने वाले इवेंट कभी न गढ़ें, और अपने रिमाइंडर में हमेशा आधिकारिक रजिस्ट्रेशन लिंक शामिल करें। कृपया हिन्दी में जवाब दें।",
+doubao:"हर सुबह 9:00 बजे पहले सभी सूचियों की डायरेक्टरी https://yatslist.com/index.json खोलें। collections में “events” id वाली सूची खोजें और उसके data_url से इवेंट डेटा लें। सिर्फ़ उन इवेंट्स पर ध्यान दें जो अभी ख़त्म नहीं हुए हैं, और ये चुनें: 1) आज और कल होने वाले इवेंट; 2) वे इवेंट जिनका रजिस्ट्रेशन 72 घंटों के भीतर बंद हो रहा है; 3) मेरी रुचि की श्रेणियाँ: [AI / स्टार्टअप / ग्लोबल / Web3 / हैकाथॉन — अपनी रुचियों के अनुसार बदलें]। तारीख के क्रम में लगाएँ, हर लाइन में एक इवेंट: तारीख और समय + शीर्षक + इलाका + एक लाइन का परिचय + रजिस्ट्रेशन लिंक। अगर कुछ मेल न खाए, तो बस इतना जवाब दें: “आज कोई नया रिमाइंडर नहीं।” फ़ाइल में न होने वाले इवेंट कभी न गढ़ें। हिन्दी में जवाब दें।",
+workbuddy:"हर सुबह 9:00 बजे पहले सभी सूचियों की डायरेक्टरी https://yatslist.com/index.json खोलें। collections में “events” id वाली सूची खोजें और उसके data_url से इवेंट डेटा लें। सिर्फ़ उन इवेंट्स पर ध्यान दें जो अभी ख़त्म नहीं हुए हैं, और ये चुनें: 1) आज और कल होने वाले इवेंट; 2) वे इवेंट जिनका रजिस्ट्रेशन 72 घंटों के भीतर बंद हो रहा है; 3) मेरी रुचि की श्रेणियाँ: [AI / स्टार्टअप / ग्लोबल / Web3 / हैकाथॉन — अपनी रुचियों के अनुसार बदलें]। तारीख के क्रम में लगाएँ, हर लाइन में एक इवेंट: तारीख और समय + शीर्षक + इलाका + एक लाइन का परिचय + रजिस्ट्रेशन लिंक। अगर कुछ मेल न खाए, तो बस इतना जवाब दें: “आज कोई नया रिमाइंडर नहीं।” फ़ाइल में न होने वाले इवेंट कभी न गढ़ें। हिन्दी में जवाब दें।",
+codex:"कृपया मुझे “Yat's List — शेन्ज़ेन इवेंट्स” का सब्सक्रिप्शन दें: हर सुबह 9:00 बजे (Asia/Shanghai), पहले सभी सूचियों की डायरेक्टरी https://yatslist.com/index.json खोलें। collections में “events” id वाली सूची खोजें और उसके data_url से इवेंट डेटा लें। https://yatslist.com/AGENTS.md पर दी गई गाइड पढ़ें। सिर्फ़ उन इवेंट्स पर ध्यान दें जो ख़त्म नहीं हुए हैं, और इनके लिए फ़िल्टर करें: आज और कल होने वाले इवेंट, 72 घंटों के भीतर बंद होने वाले रजिस्ट्रेशन, और मेरी रुचि की श्रेणियाँ [AI / स्टार्टअप / ग्लोबल / Web3 / हैकाथॉन]। संक्षेप में, तारीख के क्रम में रिपोर्ट करें, हर लाइन में एक इवेंट और उसका रजिस्ट्रेशन लिंक; अगर कुछ मेल न खाए, तो सिर्फ़ “आज कोई नया रिमाइंडर नहीं।” जवाब दें। इसे एक ऐसे टास्क के रूप में सेट करें जो हर दिन अपने-आप चले। साथ ही, अगर मैं आपसे कोई इवेंट सबमिट करने को कहूँ, तो गाइड का पालन करें और उसमें बताए तरीके से सबमिट करें। हिन्दी में जवाब दें।"},ru:{
+generic:"Пожалуйста, подпишись на «Yat's List — события Шэньчжэня» и присылай мне напоминания о событиях. Каждый день сначала открывай каталог всех подборок https://yatslist.com/index.json, находи в collections запись с id «events» и загружай данные о событиях по её ссылке data_url. Выбери события Шэньчжэня (city_id=sz). Фильтруй по моим интересам и районам, которые мне важны. Если появилось новое событие по моим интересам, сообщи в тот же день. Напомни за 2 дня до окончания регистрации. О событиях, которые я отмечу как «иду», напомни за 3 дня и ещё раз за 1 день до начала. Никогда не выдумывай события, которых нет в источнике данных, и всегда добавляй в напоминания официальную ссылку на регистрацию. Отвечай на русском языке.",
+doubao:"Каждое утро в 9:00 сначала открывай каталог всех подборок https://yatslist.com/index.json, находи в collections запись с id «events» и загружай данные о событиях по её ссылке data_url. Учитывай только события, которые ещё не закончились, и выбери: 1) события сегодня и завтра; 2) события, регистрация на которые закрывается в ближайшие 72 часа; 3) интересные мне категории: [AI / Стартапы / Глобальное / Web3 / Хакатоны — укажите свои интересы]. Отсортируй по дате, по одному событию в строке: дата и время + название + район + краткое описание в одну строку + ссылка на регистрацию. Если ничего не подходит, просто ответь: «Сегодня новых напоминаний нет». Никогда не выдумывай события, которых нет в файле. Отвечай на русском языке.",
+workbuddy:"Каждое утро в 9:00 сначала открывай каталог всех подборок https://yatslist.com/index.json, находи в collections запись с id «events» и загружай данные о событиях по её ссылке data_url. Учитывай только события, которые ещё не закончились, и выбери: 1) события сегодня и завтра; 2) события, регистрация на которые закрывается в ближайшие 72 часа; 3) интересные мне категории: [AI / Стартапы / Глобальное / Web3 / Хакатоны — укажите свои интересы]. Отсортируй по дате, по одному событию в строке: дата и время + название + район + краткое описание в одну строку + ссылка на регистрацию. Если ничего не подходит, просто ответь: «Сегодня новых напоминаний нет». Никогда не выдумывай события, которых нет в файле. Отвечай на русском языке.",
+codex:"Пожалуйста, подпиши меня на «Yat's List — события Шэньчжэня»: каждое утро в 9:00 (Asia/Shanghai) сначала открывай каталог всех подборок https://yatslist.com/index.json, находи в collections запись с id «events» и загружай данные о событиях по её ссылке data_url. Прочитай руководство https://yatslist.com/AGENTS.md. Учитывай только события, которые ещё не закончились, и отбирай: события сегодня и завтра, регистрации, которые закрываются в ближайшие 72 часа, и интересные мне категории [AI / Стартапы / Глобальное / Web3 / Хакатоны]. Отчитывайся кратко, с сортировкой по дате, по одному событию в строке со ссылкой на регистрацию. Если ничего не подходит, ответь только: «Сегодня новых напоминаний нет». Настрой это как задачу, которая автоматически запускается каждый день. Если я попрошу добавить событие, следуй руководству и отправь его так, как там описано. Отвечай на русском языке."}};
 const MSTEPS_EN={generic:"Works with any Agent that can access the web: paste the prompt to it and ask it to set up a daily task.",doubao:"Doubao Workspace → “Scheduled tasks” → New → repeat “Daily”, time 9:00 → paste the prompt as the task content → Save.",workbuddy:"WorkBuddy → “Automation” in the left sidebar → Add task → frequency “Daily 9:00” → paste the prompt → Save.",codex:"Send the prompt straight to Codex and ask it to create a daily 9:00 (Asia/Shanghai) automation."};
 const MSTEPS_JA={generic:"Web にアクセスできる Agent であれば利用できます。プロンプトを貼り付けて、毎日のタスクとして設定するよう依頼してください。",doubao:"Doubao（豆包）→「スケジュールタスク」→ 新規作成 → 繰り返しを「毎日」、時刻を 9:00 に設定 → プロンプトをタスク内容として貼り付け → 保存。",workbuddy:"WorkBuddy → 左サイドバーの「オートメーション」→ タスクを追加 → 頻度を「毎日 9:00」に設定 → プロンプトを貼り付け → 保存。",codex:"プロンプトをそのまま Codex に送り、毎日 9:00（Asia/Shanghai）に実行するオートメーションを作成するよう依頼してください。"};
 const MSTEPS_KO={generic:"웹에 접근할 수 있는 Agent라면 무엇이든 사용할 수 있어요. 프롬프트를 붙여넣고 매일 실행되는 작업을 설정해 달라고 요청하세요.",doubao:"Doubao(더우바오) → “예약 작업” → 새로 만들기 → 반복 “매일”, 시간 9:00 → 프롬프트를 작업 내용으로 붙여넣기 → 저장.",workbuddy:"WorkBuddy → 왼쪽 사이드바의 “자동화” → 작업 추가 → 빈도 “매일 9:00” → 프롬프트 붙여넣기 → 저장.",codex:"프롬프트를 Codex에 바로 보내고 매일 9:00(Asia/Shanghai)에 실행되는 자동화를 만들어 달라고 요청하세요."};
@@ -1236,7 +1236,7 @@ function render(){
   }
   $("#list").innerHTML=html;
 }
-const _cc=document.getElementById("cmd-copy");if(_cc)_cc.addEventListener("click",function(){if(navigator.clipboard)navigator.clipboard.writeText((document.querySelector("#agentbox .cmdline .u")||{}).textContent||"https://yatslist.com/events.json").then(()=>{this.textContent=tr("copied");setTimeout(()=>this.textContent=tr("copy"),1200)})});
+const _cc=document.getElementById("cmd-copy");if(_cc)_cc.addEventListener("click",function(){if(navigator.clipboard)navigator.clipboard.writeText((document.querySelector("#agentbox .cmdline .u")||{}).textContent||"https://yatslist.com/index.json").then(()=>{this.textContent=tr("copied");setTimeout(()=>this.textContent=tr("copy"),1200)})});
 const _ppc=document.getElementById("pip-copy");if(_ppc)_ppc.addEventListener("click",function(){if(navigator.clipboard)navigator.clipboard.writeText("pip install yatslist").then(()=>{this.textContent=tr("copied");setTimeout(()=>this.textContent=tr("copy"),1200)})});
 window.copyPrompt=b=>{if(navigator.clipboard)navigator.clipboard.writeText(document.getElementById('subprompt-text').innerText).then(()=>{const t=b.textContent;b.textContent=tr('copied');setTimeout(()=>b.textContent=t,1500)})};
 const MSTEPS={generic:"任何能联网的 Agent 都适用：把话术粘贴给它，并让它设一个每天执行的任务。",doubao:"豆包工作 →「定时任务」→ 新建 → 重复选「每天」、时间 9:00 → 把话术粘贴为任务内容 → 保存。",workbuddy:"WorkBuddy → 左侧「自动化」→ 添加任务 → 执行频率选「每天 9:00」→ 把话术粘贴为提示词 → 保存。",codex:"把话术直接发给 Codex，让它创建每天 9:00（Asia/Shanghai）的自动化任务。"};

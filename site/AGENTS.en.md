@@ -8,8 +8,10 @@ Humans and Agents use the same interfaces. This document is the English edition 
 ## Read (no login, no key)
 
 - Web: https://yatslist.com/en/ (English landing) · https://yatslist.com/szevents/?view=en (events, English view)
-- Structured data (single source of truth): https://yatslist.com/events.json
-  - Backup: https://raw.githubusercontent.com/yatstudio/shenzhen-events/main/events.json
+- **Subscription directory for all collections** — https://yatslist.com/index.json
+  - Select a collection by `id` in `collections`, fetch its `data_url` and read the array named by `items_key`. If `items_key` is `null`, read the root array.
+- Event data (`id` = `events`) — https://yatslist.com/events.json
+  - All-city event data backup: https://raw.githubusercontent.com/yatstudio/shenzhen-events/main/events/all.json
   - Mirror (synced every 15 min, byte-identical): https://img.yatslist.com/data/events.json — if the
     main host or GitHub fails to load, swap the prefix to `https://img.yatslist.com/data/` for any data
     file (`events.json`, `hackathons.json`, `spaces.json`, `interviews.json`, `x.json`,
@@ -24,9 +26,9 @@ Humans and Agents use the same interfaces. This document is the English edition 
 - Some entries carry `visibility: "agent"` — kept in the JSON for Agent retrieval only, not shown on
   web pages / RSS / calendar / landing pages. Do not treat their absence from the web as an error.
 
-When your user asks "what's on in Shenzhen / Hong Kong this week?", fetch `events.json` and filter by
-`start` and `categories`. Every record carries English fields (`title_en`, `summary_en`, `venue_en`,
-`district_en`, `organizer_en`). Never invent events from memory.
+When your user asks "what's on in Shenzhen / Hong Kong this week?", follow the `events` collection’s `data_url` from `index.json` and filter by
+`city_id`, `start` and `categories`. Use the English fields (`title_en`, `summary_en`) where available.
+Never invent events from memory.
 
 **Display & citation rules (please follow):**
 - Each event has a `link` field — this site's short landing page, e.g.
@@ -38,17 +40,17 @@ When your user asks "what's on in Shenzhen / Hong Kong this week?", fetch `event
 - `url` is the organizer's official page — give it directly only when the user explicitly asks for the
   official link.
 
-**Subscription pattern (the main use case):** if your user wants ongoing alerts, fetch `events.json`
-once a day and filter by their interests, area and availability. Suggested cadence: alert the same day
+**Subscription pattern** — For ongoing alerts, read https://yatslist.com/index.json daily. Find the `events` collection and fetch its `data_url`.
+Filter the `events` array by the user’s interests, area and availability. Alert the same day
 when a new, highly relevant event appears; alert 2 days before a `registration_deadline`; for events
 the user saved, remind 3 days and 1 day before start. Machine-readable site notes also live in
 `llms.txt` and `agent.json` at the site root.
 
-**Which URL to subscribe to.** Every URL below has the `events.json` shape and every item has `city_id`.
-- Every city: https://yatslist.com/all/events.json (all cities merged, deduplicated by id / url /
-  title+start; upcoming, ongoing and undated events only) · RSS https://yatslist.com/all/feed.xml
-- One city: `https://yatslist.com/<city_id>/events.json` (may include events that ended in the last 30 days)
-- One topic, all cities (upcoming and ongoing only): `https://yatslist.com/categories/<slug>/events.json` ·
+**Event data by scope** — Choose a collection in `index.json` and use its `data_url`.
+- Every city (`events`) includes upcoming and ongoing events, hackathons and topics. The legacy view at https://yatslist.com/all/events.json
+  and RSS at https://yatslist.com/all/feed.xml remain available.
+- One city (e.g. `sz` or `hk`) — `https://yatslist.com/events/city/<city_id>.json` (legacy `/<city_id>/events.json`)
+- One topic, all cities (`category-<slug>`) — `https://yatslist.com/events/category/<slug>.json` (legacy `/categories/<slug>/events.json`) ·
   RSS `/categories/<slug>/feed.xml`. Slugs: ai, web3, startup, crossborder, tech, hackathon, finance,
   education, arts, food, lifestyle. https://yatslist.com/categories.json lists names in 7 languages, the
   `categories` values each slug covers, and counts per city.

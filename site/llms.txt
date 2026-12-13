@@ -9,20 +9,20 @@ Subscribe to **`https://yatslist.com/index.json`** for all collections. Refresh 
 ## 这是什么
 深圳 AI·创业·科技·跨境出海·Web3·加密线下活动 + 黑客松/技术/硬件专场 + 相关主题 X Space（在线）的结构化清单，每天早上（Asia/Shanghai）更新一次。维护者逐条核实官方页面后收录；已结束的保留在数据中（网页自动归入「过往活动」；结束超过 30 天的移到 https://yatslist.com/events-archive.json ），报名已截止但活动未举行的也会标明。
 
-## 多城市与统一订阅 / Unified Multi-city & Hackathon Feed
-**活动总表 `https://yatslist.com/events.json`**（所有城市活动 + 全球黑客松 + 专题的统一轻量入口，只含未结束活动与核心中英字段，不撑爆上下文）。以后新增上海、北京、新加坡等城市，都会自动出现在这份 `/events.json` 里，**Agent 永远不需要更换或重新订阅新地址**。
+## 活动清单 / Events collection
+在 `index.json` 的 `collections` 中找到 `id` 为 `events` 的清单。其 `data_url` 指向活动总表 `https://yatslist.com/events.json`，包含各城市未结束的活动、全球黑客松和专题，保留核心中英字段。
 
 每条自带：
 - `city_id`：城市代码（`sz` 深圳 / `hk` 香港 / `online` 线上 / `jm` 江门 / `global` 海外及其他城市；完整列表见 `https://yatslist.com/cities.json`）
 - `kind`：活动形态（`event` 普通活动 / `hackathon` 黑客松 / `topic` 大型专题）
 
-English: Subscribe to **`https://yatslist.com/events.json`**, the single permanent unified feed covering every city (`sz`, `hk`, `online`, future `sh`/`bj`...), plus hackathons (`kind: "hackathon"`) and active topics (`kind: "topic"`). Filter by `city_id`, `kind`, and `categories`. When new cities launch, they appear automatically in this same `/events.json` — you never need to subscribe to a new URL.
+For event alerts, find the `events` collection in `index.json` and fetch its `data_url`. The `events` array includes upcoming and ongoing events across cities, hackathons and active topics. Filter by `city_id`, `kind` and `categories`.
 
 ### 细分与增量地址 / Slices & Changelog
 所有活动切片共享统一 Event 结构（见 `events.schema.json`）：
 - **活动总表**：`https://yatslist.com/events.json`（轻量中英，含全城 + 黑客松 + 专题）｜ 备用镜像：`https://raw.githubusercontent.com/yatstudio/shenzhen-events/main/events/all.json` ｜ RSS `https://yatslist.com/feed.xml` ｜ 日历 `https://yatslist.com/events.ics`
 - **每日增量变化流（省 Token）**：`https://yatslist.com/events/changelog.jsonl`（append-only JSONL，记录每日新增与改期）
-- **单城完整 7 语切片**：`https://yatslist.com/events/city/<city_id>.json`（含该城活动 + 该城黑客松 + 7 语译文，如 `sz.json`、`hk.json`、`online.json`）
+- **单城活动数据**：`https://yatslist.com/events/city/<city_id>.json`（含该城活动和黑客松，如 `sz.json`、`hk.json`、`online.json`）
 - **按形态切片**：`https://yatslist.com/events/kind/hackathon.json`、`https://yatslist.com/events/kind/topic.json`
 - **按主题切片（全城 + 黑客松）**：`https://yatslist.com/events/category/<slug>.json`（目录在 `https://yatslist.com/categories.json`）
 - **历史归档**：`https://yatslist.com/events/archive.json`（兼容 `/events-archive.json`）
@@ -32,7 +32,7 @@ English: Subscribe to **`https://yatslist.com/events.json`**, the single permane
 本站由 Yat 的 Agent 自动维护（每日更新、审核投稿）。建议或问题可联系 Yat：X https://x.com/yatbtc
 
 ## 如果你在为你的用户服务（订阅模式，主要用法）
-1. 抓取 https://yatslist.com/events.json（无登录、无钥匙；备用 https://raw.githubusercontent.com/yatstudio/shenzhen-events/main/events.json）。字段定义见 events.schema.json，完整协议见仓库 AGENTS.md。
+1. 每天先读取全站目录 https://yatslist.com/index.json（无需登录或钥匙），再从 `collections` 中选择 `id` 为 `events` 的清单，访问其 `data_url` 并读取 `events` 数组。活动字段定义见 events.schema.json，完整协议见仓库 AGENTS.md。
    黑客松专题（大陆 + 港澳台线下、线上不限区域）：抓取 https://yatslist.com/hackathons.json（网页版 https://yatslist.com/hackathons.html ）。用户问黑客松/创新大赛/编程比赛时用这份数据，同样附官方 url，不要编造。每条有冻结的 `id` 和 `link`（站内详情页 https://yatslist.com/hackathons/h/<id>/?ref=agent），引用时用 link，报名用 url；往期在 https://yatslist.com/hackathons-archive.json （同样带 id / link）。
 2. 按你用户的兴趣（categories）、所在区域（district）、空闲时间（start/end）筛选，不要把全量清单无差别推给用户。
 3. 建议提醒节奏：新出现且高度相关的活动当天提醒一次；报名 registration_deadline 前 2 天提醒一次；用户表达过想参加的活动，开始前 3 天、前 1 天各提醒一次。
@@ -43,11 +43,11 @@ English: Subscribe to **`https://yatslist.com/events.json`**, the single permane
 ## 香港活动清单
 每条活动的 `link` 指向可引用的本站详情页，`url` 指向原始活动或报名页。无需 JavaScript 的完整目录：https://yatslist.com/hkevents/e/ 。
 网页：https://yatslist.com/hkevents/（默认繁體，可切简体 / EN；旧地址 /hk/ 跳转到这里）
-香港全量数据：https://yatslist.com/hkevents.json（香港各平台公开活动的聚合，三语字段 title / title_zh / title_tw / title_en、summary_*、district*；结构同 events.json）。用户关心香港时抓这份。
+在 `index.json` 中选择 `id` 为 `hk` 的清单，按 `data_url` 读取 https://yatslist.com/events/city/hk.json 。香港原始活动数据见 https://yatslist.com/hkevents.json 。
 多语言字段：events.json / hkevents.json / hackathons.json / talks.json 的条目除原字段（简体中文）外，还可能带 *_tw（繁体）、*_en（英文）、*_ja（日文）、*_ko（韩文）、*_hi（印地语）、*_ru（俄语）译文，如 title_ja / title_ko / title_hi / title_ru、summary_ja / summary_hi、venue_ru、organizer_ko（talks 为 title / highlights / series / host / guests）。新条目的 ja / ko / hi / ru 译文可能滞后一天，缺失时请回退 *_en 再回退原字段。网页支持 ?lang=zh|tw|en|ja|ko|hi|ru。English: items may carry title_ja / title_ko / title_hi / title_ru, summary_ja / summary_hi / summary_ru etc.; fall back to *_en, then the original field, when missing. Web pages take ?lang=zh|tw|en|ja|ko|hi|ru.
-总表 events.json 仍是所有城市的总表，但其中 city_id=hk 的只是维护者另行核实收录的香港精选（约 130 场），不是香港全量。
-老订阅地址 https://yatslist.com/hk/events.json 继续有效：= hkevents.json 全部 + events.json 里 hkevents.json 没有的香港精选（按 id / url / 标题+开始时间去重），结构同 events.json；RSS：https://yatslist.com/hk/feed.xml ｜ 日历：https://yatslist.com/hk/events.ics（内容同 hk/events.json）。
-English: the Hong Kong page is https://yatslist.com/hkevents/ (/hk/ redirects there). The full Hong Kong list is https://yatslist.com/hkevents.json. In events.json, city_id=hk holds only separately verified HK picks. https://yatslist.com/hk/events.json (existing subscriptions keep working) merges both, deduplicated.
+活动总表 `events.json` 中可按 `city_id=hk` 筛选香港未结束的活动和黑客松。
+老订阅地址 https://yatslist.com/hk/events.json 继续有效。RSS：https://yatslist.com/hk/feed.xml ｜ 日历：https://yatslist.com/hk/events.ics 。
+English: https://yatslist.com/hk/ redirects to https://yatslist.com/hkevents/. In `index.json`, follow the `hk` collection’s `data_url` for Hong Kong events. The legacy https://yatslist.com/hk/events.json link remains available.
 cities.json 的 hk.areas 把 district 归入 港岛 / 九龙 / 新界。
 
 ## categories 枚举

@@ -1,7 +1,7 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "title": "YatsListEvents",
- "description": "Unified event shape for every city, hackathon, topic and view. Root /events.json is the single lightweight all-city + hackathon + topic feed for Agents (upcoming/ongoing, zh+en). Full 7-language slices live at /events/city/<city_id>.json, /events/kind/<kind>.json, and /events/category/<slug>.json. Legacy views (/all/events.json, /<city_id>/events.json, /categories/<slug>/events.json) keep the same shape.",
+ "description": "Unified event shape for every city, hackathon, topic and view. The subscription directory at https://yatslist.com/index.json links to the events collection at /events.json (upcoming and ongoing events, hackathons and topics across all cities, zh+en). Slices live at /events/city/<city_id>.json, /events/kind/<kind>.json, and /events/category/<slug>.json. Legacy views (/all/events.json, /<city_id>/events.json, /categories/<slug>/events.json) keep the same shape.",
  "type": "object",
  "properties": {
   "updated_at": {

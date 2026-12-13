@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0d1218">
 <script>(function(){try{var t=localStorage.getItem("szTheme")||"auto";if(t!=="light"&&t!=="dark")t="auto";var d=t==="dark"||(t==="auto"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.setAttribute("data-theme",d?"dark":"light");document.documentElement.setAttribute("data-theme-mode",t)}catch(e){document.documentElement.setAttribute("data-theme","dark")}})();</script>
 <title>高交会专题 · 同期活动 + 展商名单 — Yat's List</title>
-<meta name="description" content="第二十八届高交会（CHTF 2026）专题：同期活动与全部展商名单、展位号，按公司名、展馆、行业检索，数据开放给 Agent 直接读取（events.json / chtf.json）。">
+<meta name="description" content="第二十八届高交会（CHTF 2026）专题：同期活动与全部展商名单、展位号，按公司名、展馆、行业检索，Agent 可通过全站目录 index.json 查找活动与展商数据。">
 <link rel="canonical" href="https://yatslist.com/chtf/">
 <link rel="alternate" type="application/json" href="https://yatslist.com/chtf.json" title="CHTF 2026 exhibitors (JSON)">
 <link rel="icon" href="/logo-icon.svg" type="image/svg+xml">
@@ -284,7 +284,7 @@ zh:{menu:"☰ 菜单",navAgent:"Agent",navChtf:"高交会展商",navEvents:"深�
  exLabel:"或者直接发一句（点击复制）：",ex:["读 https://yatslist.com/chtf.json，帮我找做「电子墨水屏」的展商，给我展位号、主营产品和联系方式。","读 https://yatslist.com/chtf.json，我做跨境电商，帮我挑 5 家对口的智能硬件展商，按展馆排一个参观顺序。"],
  alt:function(n){return "「"+(SCOPE==="online"?"现场展商":"仅线上参展")+"」里有 "+n+" 家匹配 →"},scOn:"现场展商",scOff:"仅线上参展",onlineHint:"线上会刊参展商，未在展位导航中，展位号以会刊为准",mainProd:"主营",details:"详情",website:"官网",tel:"电话",email:"邮箱",contact:"联系人",address:"地址",official:"会刊页",
  abGo:"复制 Agent 指令 →",copy:"复制",copied:"已复制",copiedPrompt:"已复制，粘贴到你的 Agent，把【】里换成你的需求",
- apis:'也可以直接读：<a href="/chtf.json">chtf.json</a>（展商，含简介与联系方式）· <a href="https://img.yatslist.com/data/chtf-full.json">完整版</a>（含全部产品介绍全文）· <a href="/events.json">events.json</a>（活动，筛标题含「高交会」） · <a href="/llms.txt">llms.txt</a> · <a href="/agent.json">agent.json</a> · <a href="https://yatslist.com/AGENTS.md">AGENTS.md</a> · 深链：<code>/chtf/?q=机器人&amp;hall=12号馆</code>',
+ apis:'全站订阅目录 <a href="/index.json">index.json</a> · <a href="/chtf.json">chtf.json</a>（展商，含简介与联系方式）· <a href="https://img.yatslist.com/data/chtf-full.json">完整版</a>（含全部产品介绍全文）· <a href="/events.json">events.json</a>（活动，筛标题含「高交会」） · <a href="/llms.txt">llms.txt</a> · <a href="/agent.json">agent.json</a> · <a href="https://yatslist.com/AGENTS.md">AGENTS.md</a> · 深链：<code>/chtf/?q=机器人&amp;hall=12号馆</code>',
  ph:"搜公司名 / 产品 / 需求 / 展位号，如：电子墨水屏、储能、华为、12-",fHall:"展馆",fTag:"行业",all:"全部",
  cnt:function(n,t){return n===t?"共 <b>"+n+"</b> 家":"命中 <b>"+n+"</b> / "+t+" 家"},clear:"清除筛选",
  more:function(n){return "再显示 "+n+" 家"},empty:"没找到，换个关键词试试（约 1/3 展商没有会刊资料，只能按公司名搜到）",
@@ -302,7 +302,7 @@ tw:{menu:"☰ 選單",navAgent:"Agent",navChtf:"高交會展商",navEvents:"深�
  exLabel:"或者直接發一句（點擊複製）：",ex:["讀 https://yatslist.com/chtf.json，幫我找做「電子墨水屏」的展商，給我展位號、主營產品和聯絡方式。","讀 https://yatslist.com/chtf.json，我做跨境電商，幫我挑 5 家對口的智慧硬體展商，按展館排一個參觀順序。"],
  alt:function(n){return "「"+(SCOPE==="online"?"現場展商":"僅線上參展")+"」裡有 "+n+" 家符合 →"},scOn:"現場展商",scOff:"僅線上參展",onlineHint:"線上會刊參展商，未在展位導航中，展位號以會刊為準",mainProd:"主營",details:"詳情",website:"官網",tel:"電話",email:"郵箱",contact:"聯絡人",address:"地址",official:"會刊頁",
  abGo:"複製 Agent 指令 →",copy:"複製",copied:"已複製",copiedPrompt:"已複製，貼到你的 Agent，把【】裡換成你的需求",
- apis:'也可以直接讀：<a href="/chtf.json">chtf.json</a>（展商，含簡介與聯絡方式）· <a href="https://img.yatslist.com/data/chtf-full.json">完整版</a>（含全部產品介紹全文）· <a href="/events.json">events.json</a>（活動，篩標題含「高交会」） · <a href="/llms.txt">llms.txt</a> · <a href="/agent.json">agent.json</a> · <a href="https://yatslist.com/AGENTS.md">AGENTS.md</a> · 深連結：<code>/chtf/?q=机器人&amp;hall=12号馆</code>',
+ apis:'全站訂閱目錄 <a href="/index.json">index.json</a> · <a href="/chtf.json">chtf.json</a>（展商，含簡介與聯絡方式）· <a href="https://img.yatslist.com/data/chtf-full.json">完整版</a>（含全部產品介紹全文）· <a href="/events.json">events.json</a>（活動，篩標題含「高交会」） · <a href="/llms.txt">llms.txt</a> · <a href="/agent.json">agent.json</a> · <a href="https://yatslist.com/AGENTS.md">AGENTS.md</a> · 深連結：<code>/chtf/?q=机器人&amp;hall=12号馆</code>',
  ph:"搜公司名 / 產品 / 需求 / 展位號，如：電子墨水屏、儲能、華為、12-",fHall:"展館",fTag:"行業",all:"全部",
  cnt:function(n,t){return n===t?"共 <b>"+n+"</b> 家":"命中 <b>"+n+"</b> / "+t+" 家"},clear:"清除篩選",
  more:function(n){return "再顯示 "+n+" 家"},empty:"沒找到，換個關鍵詞試試（展商名與產品為簡體官方資料，約 1/3 展商沒有會刊資料）",
@@ -320,7 +320,7 @@ en:{menu:"☰ Menu",navAgent:"Agent",navChtf:"CHTF exhibitors",navEvents:"Shenzh
  exLabel:"Or just send one of these (click to copy):",ex:["Read https://yatslist.com/chtf.json and find exhibitors making e-ink displays. Give me their booth numbers, main products and contact details.","Read https://yatslist.com/chtf.json. I run a cross-border e-commerce business: pick 5 relevant smart-hardware exhibitors and plan a visiting order by hall."],
  alt:function(n){return n+" matches in "+(SCOPE==="online"?"On-site exhibitors":"Online only")+" →"},scOn:"On-site exhibitors",scOff:"Online only",onlineHint:"Listed in the online catalogue but not in the booth map; booth numbers come from the catalogue",mainProd:"Products",details:"Details",website:"Website",tel:"Phone",email:"Email",contact:"Contact",address:"Address",official:"Catalogue page",
  abGo:"Copy agent prompt →",copy:"Copy",copied:"Copied",copiedPrompt:"Copied. Paste it into your agent and replace the [ ] part with what you need",
- apis:'Read directly: <a href="/chtf.json">chtf.json</a> (exhibitors with profiles and contacts) · <a href="https://img.yatslist.com/data/chtf-full.json">full version</a> (all product descriptions, English profiles) · <a href="/events.json">events.json</a> (events, filter titles containing 高交会) · <a href="/llms.txt">llms.txt</a> · <a href="/agent.json">agent.json</a> · <a href="https://yatslist.com/AGENTS.md">AGENTS.md</a> · Deep link: <code>/chtf/?q=robot&amp;hall=12号馆&amp;lang=en</code>',
+ apis:'Subscription directory <a href="/index.json">index.json</a> · <a href="/chtf.json">chtf.json</a> (exhibitors with profiles and contacts) · <a href="https://img.yatslist.com/data/chtf-full.json">full version</a> (all product descriptions, English profiles) · <a href="/events.json">events.json</a> (events, filter titles containing 高交会) · <a href="/llms.txt">llms.txt</a> · <a href="/agent.json">agent.json</a> · <a href="https://yatslist.com/AGENTS.md">AGENTS.md</a> · Deep link: <code>/chtf/?q=robot&amp;hall=12号馆&amp;lang=en</code>',
  ph:"Search company, product or booth: robot, battery, Huawei, 12-…",fHall:"Hall",fTag:"Sector",all:"All",
  cnt:function(n,t){return n===t?"<b>"+n+"</b> exhibitors":"<b>"+n+"</b> of "+t+" exhibitors"},clear:"Clear filters",
  more:function(n){return "Show "+n+" more"},empty:"No match. About 1,030 exhibitors have English names; for the rest try a Chinese keyword (e.g. 机器人) or a sector filter.",

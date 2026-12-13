@@ -96,7 +96,7 @@ function writeDualFeed(newRel, legacyRel, events, { name, page, note, rss }) {
 writeDualFeed("events/all.json", "all", slimLive, {
   name: "Yat's List · 全部城市与黑客松活动清单",
   page: `${SITE}/`,
-  note: "Yat's List 统一订阅主表：合并所有城市（深圳、香港、线上、未来新城市）+ 黑客松 + 专题，按 id / url / 标题+开始时间去重。" + NOTE_RULE,
+  note: `Yat's List 全站订阅目录 ${SITE}/index.json 中的 events 清单。合并所有城市的活动、黑客松和专题，按 id / url / 标题+开始时间去重。` + NOTE_RULE,
   rss: { title: "Yat's List 全部城市活动与黑客松", link: `${SITE}/`, description: "Yat's List 所有城市的未结束活动与全球黑客松（深圳、香港、线上…），每天更新" },
 });
 

@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <script>(function(){try{var t=localStorage.getItem("szTheme")||"auto";if(t!=="light"&&t!=="dark")t="auto";var d=t==="dark"||(t==="auto"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.setAttribute("data-theme",d?"dark":"light");document.documentElement.setAttribute("data-theme-mode",t)}catch(e){document.documentElement.setAttribute("data-theme","dark")}})();</script>
 <title>Yat's List · 香港活动清单</title>
-<meta name="description" content="Yat's List 香港活动清单：香港全量活动聚合，科技、创业、艺文、生活一站检索；可搜索、按分类与行政区筛选，也可让你的 Agent 订阅 hkevents.json。">
+<meta name="description" content="Yat's List 香港活动清单：香港全量活动聚合，科技、创业、艺文、生活一站检索；可搜索、按分类与行政区筛选，也可让你的 Agent 订阅 index.json。">
 <link rel="stylesheet" href="/events.css?v=2">
 <link rel="icon" type="image/svg+xml" href="/logo-icon.svg">
 <meta name="theme-color" content="#0d1218">
@@ -50,7 +50,7 @@
 <div class="ab-text"><div class="ab-title" id="ab-title">让你的 Agent 每天替你刷活动</div><div class="ab-sub" id="ab-sub">豆包工作 · WorkBuddy · Codex · Claude Code 都能订阅。设置一次，命中兴趣才提醒你。</div></div>
 <button type="button" class="ab-go" id="ta-agent" onclick="openModal('sub')">用我的 Agent 订阅 →</button>
 </div>
-<div class="cmdline"><span>$<span class="ab-cmd"> subscribe</span></span><span class="u">https://yatslist.com/hkevents.json</span><button type="button" id="cmd-copy">复制</button></div>
+<div class="cmdline"><span>$<span class="ab-cmd"> subscribe</span></span><span class="u">https://yatslist.com/index.json</span><button type="button" id="cmd-copy">复制</button></div>
 <div class="ab-apis" id="ab-apis">也可以直接读：<a href="/hkevents.json">hkevents.json</a> · <a href="/hk/feed.xml">RSS</a> · <a href="/hk/events.ics">日历 .ics</a> · <a href="/llms.txt">llms.txt</a> · <a href="/agent.json">agent.json</a> · <a href="https://yatslist.com/AGENTS.md">AGENTS.md</a>（Agent 投稿规范）</div>
 <div class="ab-apis" id="ab-cats">全品类都在数据里：科技、创业之外，生活、艺文、教育、美食等香港活动也已收录，你的 Agent 可直接查 <a href="/hkevents.json">hkevents.json</a> 全量数据；自己找活动，用下方搜索与分类筛选。</div>
 </div>
@@ -138,7 +138,7 @@
 <div class="subcard" id="agent-sub">
 <h3 id="asub-title">🤖 让你的 Agent 提醒你，不用自己刷</h3>
 <p class="sum" id="asub-sum">豆包工作、WorkBuddy、Codex、Claude Code 等主流 Agent 都可以订阅。按你用的 Agent 选一份话术，设置一次，之后每天自动提醒你。<br><b>通用版</b>（任何能联网的 Agent 都适用）：</p>
-<p class="prompt" id="prompt-generic-card"></p>
+<p class="prompt" id="prompt-generic-card">请订阅「Yat's List 香港活动清单」并给我活动提醒。每天先打开全站清单目录 https://yatslist.com/index.json，在 collections 中找到 id 为 hk 的清单，再读取其 data_url 指向的活动数据。按我的兴趣和想去的区域筛选；有新活动符合我的兴趣时当天告诉我；我标记想参加的活动，开始前 3 天和前 1 天各提醒我一次。不要编造这份清单里没有的活动，提醒时附官方报名链接。</p>
 <div class="actions"><button class="btn primary" id="asub-all" onclick="openModal('sub')">查看全部 Agent 版本</button></div>
 </div>
 
@@ -146,7 +146,7 @@
 <div class="foot">
 <a href="/hkevents/e/" lang="zh-HK">香港活動詳情目錄</a>
 <div id="foot-note">🤖 本站由 <b>Yat 的 Agent</b> 自动维护（每日更新）· 有建议或问题，欢迎联系 Yat：<a href="https://x.com/yatbtc" target="_blank" rel="noopener"><b>X @yatbtc</b></a></div>
-<span id="foot-apis">数据接口（任何人 / 任何 Agent 可直接读取，无需登录）：</span><a href="/hkevents.json">hkevents.json</a> · <a href="/events.json">events.json（深圳）</a> · <a href="/llms.txt">llms.txt</a> · <a href="/agent.json">agent.json</a><br>
+<span id="foot-apis">数据接口（任何人 / 任何 Agent 可直接读取，无需登录）：</span><a href="/index.json">index.json</a> · <a href="/hkevents.json">hkevents.json</a> · <a href="/llms.txt">llms.txt</a> · <a href="/agent.json">agent.json</a><br>
 <span id="foot-tail-post">报名前请以官方页面最新信息为准。</span>
 </div>
 </div>
@@ -180,7 +180,7 @@
 <div class="talk-block">
 <h3 id="tb-title">🤖 订阅话术（给 Agent）</h3>
 <p class="sum" id="tb-sum">豆包工作、WorkBuddy、Codex、Claude Code 等主流 Agent 都可以订阅。下方是<b>通用版</b>话术（任何能联网的 Agent 都适用）：</p>
-<div class="code-block" id="subprompt"><span id="subprompt-text"></span>
+<div class="code-block" id="subprompt"><span id="subprompt-text">请订阅「Yat's List 香港活动清单」并给我活动提醒。每天先打开全站清单目录 https://yatslist.com/index.json，在 collections 中找到 id 为 hk 的清单，再读取其 data_url 指向的活动数据。按我的兴趣和想去的区域筛选；有新活动符合我的兴趣时当天告诉我；我标记想参加的活动，开始前 3 天和前 1 天各提醒我一次。不要编造这份清单里没有的活动，提醒时附官方报名链接。</span>
 <button class="btn-copy" id="subprompt-copy" onclick="navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('subprompt-text').innerText.trim()).then(()=>{this.textContent=tr('copied');setTimeout(()=>this.textContent=tr('copy'),1500)})">复制</button>
 </div>
 <div class="actions">
@@ -192,16 +192,16 @@
 <h3>📡 接口清单（给 Agent）</h3>
 <div class="endpoint-list">
 <div class="endpoint-item">
-<span class="endpoint-name">events.json</span>
-<span class="endpoint-url">https://yatslist.com/events.json</span>
-<button class="btn-copy" onclick="navigator.clipboard&&navigator.clipboard.writeText('https://yatslist.com/events.json').then(()=>{this.textContent=tr('copiedShort');setTimeout(()=>this.textContent=tr('copy'),1200)})">复制</button>
-<span class="endpoint-desc">统一活动总表（全城市+黑客松，JSON）</span>
+<span class="endpoint-name">index.json</span>
+<span class="endpoint-url">https://yatslist.com/index.json</span>
+<button class="btn-copy" onclick="navigator.clipboard&&navigator.clipboard.writeText(this.previousElementSibling.textContent.trim()).then(()=>{this.textContent=tr('copiedShort');setTimeout(()=>this.textContent=tr('copy'),1200)})">复制</button>
+<span class="endpoint-desc">全站订阅目录（所有清单）</span>
 </div>
 <div class="endpoint-item">
 <span class="endpoint-name">events/city/hk.json</span>
 <span class="endpoint-url">https://yatslist.com/events/city/hk.json</span>
 <button class="btn-copy" onclick="navigator.clipboard&&navigator.clipboard.writeText('https://yatslist.com/events/city/hk.json').then(()=>{this.textContent=tr('copiedShort');setTimeout(()=>this.textContent=tr('copy'),1200)})">复制</button>
-<span class="endpoint-desc">香港完整切片（含 7 语，兼容 /hkevents.json）</span>
+<span class="endpoint-desc">香港活动数据</span>
 </div>
 <div class="endpoint-item">
 <span class="endpoint-name">llms.txt</span>
@@ -265,7 +265,7 @@ const DIST_HI={"中西区":"सेंट्रल और वेस्टर्�
 const DIST_RU={"中西区":"Центральный и Западный","油尖旺区":"Яутсиммонг","湾仔区":"Ваньчай","观塘区":"Квунтонг","南区":"Южный","九龙城区":"Коулун-Сити","东区":"Восточный","离岛区":"Островной","西贡区":"Сайкун","深水埗区":"Шамшуйпо","黄大仙区":"Вонтайсин","元朗区":"Юньлонг","沙田区":"Шатин","北区":"Северный","荃湾区":"Чхюньвань","大埔区":"Тайпоу","屯门区":"Тюньмунь","葵青区":"Квайчхин"};
 const STR={
 zh:{
-docTitle:"Yat's List · 香港活动清单",metaDesc:"Yat's List 香港活动清单：香港全量活动聚合，科技、创业、艺文、生活一站检索；可搜索、按分类与行政区筛选，也可让你的 Agent 订阅 hkevents.json。",
+docTitle:"Yat's List · 香港活动清单",metaDesc:"Yat's List 香港活动清单：香港全量活动聚合，科技、创业、艺文、生活一站检索；可搜索、按分类与行政区筛选，也可让你的 Agent 订阅 index.json。",
 heroTitle:"香港活动清单",heroSub:"香港活动，喂给你的 Agent 吃。",scopeNote:"香港活动全量聚合：统一收录、去重，按日期排好；点卡片直达官方报名页。",
 heroMetaTotal:"场活动在列",heroMetaDaily:"数据更新于",heroMetaData:"数据",
 taAgent:"用我的 Agent 订阅 →",abApis:'也可以直接读：<a href="/hkevents.json">hkevents.json</a> · <a href="/hk/feed.xml">RSS</a> · <a href="/hk/events.ics">日历 .ics</a> · <a href="/llms.txt">llms.txt</a> · <a href="/agent.json">agent.json</a> · <a href="https://yatslist.com/AGENTS.md">AGENTS.md</a>（Agent 投稿规范）',
@@ -291,7 +291,7 @@ termPrompt:"$ subscribe: yat's list · 香港活动清单",evListed:"场活动�
 tbTitle:"🤖 订阅话术（给 Agent）",
 tbSum:'豆包工作、WorkBuddy、Codex、Claude Code 等主流 Agent 都可以订阅。下方是<b>通用版</b>话术（任何能联网的 Agent 都适用）：',
 tbAll:"其他 Agent 版本（豆包 / WorkBuddy / Codex）",
-epDescs:["统一活动总表（全城市+黑客松）","香港完整切片（含 7 语）","给 AI 的站点说明"],
+epDescs:["全站订阅目录（所有清单）","香港活动数据","给 AI 的站点说明"],
 
 chipGeneric:"通用版",chipDoubao:"🫘 豆包工作",chipWorkbuddy:"💼 WorkBuddy",chipCodex:"🧑‍💻 Codex",
 copyPrompt:"复制这段话",copy:"复制",copied:"已复制 ✓",copiedShort:"已复制",copiedGo:"已复制 ✓ 去粘贴给你的 Agent",
@@ -307,7 +307,7 @@ feeNa:"票价见官方页",feeFree:"免费",feePaid:"付费",relToday:"今天",r
 regBtn:"报名 →",moreBtn:"更多操作",mCal:"加入日历",mFavOn:"取消收藏",mFavOff:"收藏",mShare:"分享链接",mMap:"在地图中查看",mReport:"举报",shareT:"分享这场活动",shareHint:"复制链接发给朋友，或用系统分享。",copyLink:"复制链接",copied2:"已复制",shareSys:"系统分享",shareClose:"关闭",dayCount:function(n){return n+" 场"}
 },
 tw:{
-docTitle:"Yat's List · 香港活動清單",metaDesc:"Yat's List 香港活動清單：香港全量活動聚合，科技、創業、藝文、生活一站檢索；可搜索、按分類與行政區篩選，也可讓你的 Agent 訂閱 hkevents.json。",
+docTitle:"Yat's List · 香港活動清單",metaDesc:"Yat's List 香港活動清單：香港全量活動聚合，科技、創業、藝文、生活一站檢索；可搜索、按分類與行政區篩選，也可讓你的 Agent 訂閱 index.json。",
 heroTitle:"香港活動清單",heroSub:"香港活動，餵給你的 Agent 吃。",scopeNote:"香港活動全量聚合：統一收錄、去重，按日期排好；點卡片直達官方報名頁。",
 heroMetaTotal:"場活動在列",heroMetaDaily:"數據更新於",heroMetaData:"數據",
 taAgent:"用我的 Agent 訂閱 →",abApis:'也可以直接讀：<a href="/hkevents.json">hkevents.json</a> · <a href="/hk/feed.xml">RSS</a> · <a href="/hk/events.ics">日曆 .ics</a> · <a href="/llms.txt">llms.txt</a> · <a href="/agent.json">agent.json</a> · <a href="https://yatslist.com/AGENTS.md">AGENTS.md</a>（Agent 投稿規範）',
@@ -333,7 +333,7 @@ termPrompt:"$ subscribe: yat's list · 香港活動清單",evListed:"場活動�
 tbTitle:"🤖 訂閱話術（給 Agent）",
 tbSum:'豆包工作、WorkBuddy、Codex、Claude Code 等主流 Agent 都可以訂閱。下方是<b>通用版</b>話術（任何能聯網的 Agent 都適用）：',
 tbAll:"其他 Agent 版本（豆包 / WorkBuddy / Codex）",
-epDescs:["統一活動總表（全城市+黑客松）","香港完整切片（含 7 語）","給 AI 的站點說明"],
+epDescs:["全站訂閱目錄（所有清單）","香港活動資料","給 AI 的站點說明"],
 
 chipGeneric:"通用版",chipDoubao:"🫘 豆包工作",chipWorkbuddy:"💼 WorkBuddy",chipCodex:"🧑‍💻 Codex",
 copyPrompt:"複製這段話",copy:"複製",copied:"已複製 ✓",copiedShort:"已複製",copiedGo:"已複製 ✓ 去粘貼給你的 Agent",
@@ -349,7 +349,7 @@ feeNa:"票價見官方頁",feeFree:"免費",feePaid:"付費",relToday:"今天",r
 regBtn:"報名 →",moreBtn:"更多操作",mCal:"加入日曆",mFavOn:"取消收藏",mFavOff:"收藏",mShare:"分享連結",mMap:"在地圖中查看",mReport:"檢舉",shareT:"分享這場活動",shareHint:"複製連結發給朋友，或用系統分享。",copyLink:"複製連結",copied2:"已複製",shareSys:"系統分享",shareClose:"關閉",dayCount:function(n){return n+" 場"}
 },
 en:{
-docTitle:"Yat's List · Hong Kong Events",metaDesc:"Yat's List — Hong Kong events, aggregated in full: tech, startups, arts and everyday life in one searchable list. Filter by category and district, or let your Agent subscribe to hkevents.json.",
+docTitle:"Yat's List · Hong Kong Events",metaDesc:"Yat's List — Hong Kong events, aggregated in full: tech, startups, arts and everyday life in one searchable list. Filter by category and district, or let your Agent subscribe to index.json.",
 heroTitle:"Hong Kong Events",heroSub:"Hong Kong events, served to your Agent.",scopeNote:"The full picture: Hong Kong events, deduplicated and sorted by date. Cards link straight to the official registration page.",
 heroMetaTotal:"events listed",heroMetaDaily:"Data updated",heroMetaData:"Data",
 taAgent:"Subscribe with my Agent →",abApis:'Or read directly: <a href="/hkevents.json">hkevents.json</a> · <a href="/hk/feed.xml">RSS</a> · <a href="/hk/events.ics">Calendar .ics</a> · <a href="/llms.txt">llms.txt</a> · <a href="/agent.json">agent.json</a> · <a href="https://yatslist.com/AGENTS.md">AGENTS.md</a> (Agent submission guide)',
@@ -375,7 +375,7 @@ termPrompt:"$ subscribe: yat's list · Hong Kong events",evListed:"events listed
 tbTitle:"🤖 Subscription prompt (for your Agent)",
 tbSum:'Doubao Workspace, WorkBuddy, Codex, Claude Code and other mainstream Agents can all subscribe. Below is the <b>generic version</b> (works with any Agent that can access the web):',
 tbAll:"Other Agent versions (Doubao / WorkBuddy / Codex)",
-epDescs:["Unified feed (all cities + hackathons)","Hong Kong 7-language slice","Site guide for AI"],
+epDescs:["Subscription directory for all collections","Hong Kong event data","Site guide for AI"],
 
 chipGeneric:"Generic",chipDoubao:"🫘 Doubao",chipWorkbuddy:"💼 WorkBuddy",chipCodex:"🧑‍💻 Codex",
 copyPrompt:"Copy this prompt",copy:"Copy",copied:"Copied ✓",copiedShort:"Copied",copiedGo:"Copied ✓ — now paste it to your Agent",
@@ -392,7 +392,7 @@ regBtn:"Register →",moreBtn:"More actions",mCal:"Add to calendar",mFavOn:"Remo
 },
 ja:{
 docTitle:"Yat's List · 香港イベント",
-metaDesc:"Yat's List：香港のイベントをすべて集約。テック、スタートアップ、アート、暮らしのイベントをひとつのリストで検索できます。カテゴリや地区で絞り込むことも、Agent に hkevents.json を購読させることもできます。",
+metaDesc:"Yat's List：香港のイベントをすべて集約。テック、スタートアップ、アート、暮らしのイベントをひとつのリストで検索できます。カテゴリや地区で絞り込むことも、Agent に index.json を購読させることもできます。",
 heroTitle:"香港イベント",
 heroSub:"香港のイベントを、あなたの Agent へ。",
 scopeNote:"香港のイベントを網羅的に収録し、重複を除いて日付順に並べています。カードから公式の申込ページへ直接移動できます。",
@@ -439,7 +439,7 @@ lastUpd:"最終更新",
 tbTitle:"🤖 購読用プロンプト（Agent 向け）",
 tbSum:"Doubao（豆包）、WorkBuddy、Codex、Claude Code など主要な Agent で購読できます。以下は<b>汎用版</b>です（Web にアクセスできる Agent ならどれでも使えます）：",
 tbAll:"その他の Agent 版（Doubao / WorkBuddy / Codex）",
-epDescs:["香港イベントデータ（JSON）","深センイベントデータ（JSON）","AI 向けサイトガイド"],
+epDescs:["全コレクションの購読用ディレクトリ","香港のイベントデータ","AI 向けサイトガイド"],
 chipGeneric:"汎用版",
 chipDoubao:"🫘 Doubao",
 chipWorkbuddy:"💼 WorkBuddy",
@@ -495,7 +495,7 @@ dayCount:function(n){return n+" 件"}
 },
 ko:{
 docTitle:"Yat's List · 홍콩 이벤트",
-metaDesc:"Yat's List — 홍콩의 이벤트를 빠짐없이 모았습니다. 테크, 스타트업, 예술, 생활 이벤트를 한 목록에서 검색할 수 있어요. 카테고리와 지역별로 필터링하거나, Agent가 hkevents.json을 구독하게 해 보세요.",
+metaDesc:"Yat's List — 홍콩의 이벤트를 빠짐없이 모았습니다. 테크, 스타트업, 예술, 생활 이벤트를 한 목록에서 검색할 수 있어요. 카테고리와 지역별로 필터링하거나, Agent가 index.json을 구독하게 해 보세요.",
 heroTitle:"홍콩 이벤트",
 heroSub:"홍콩 이벤트를 Agent에게 바로 전해 드려요.",
 scopeNote:"홍콩 이벤트를 빠짐없이 모아 중복을 없애고 날짜순으로 정리했어요. 카드를 누르면 공식 신청 페이지로 바로 이동합니다.",
@@ -542,7 +542,7 @@ lastUpd:"최근 업데이트",
 tbTitle:"🤖 구독 프롬프트 (Agent용)",
 tbSum:"Doubao(더우바오), WorkBuddy, Codex, Claude Code 등 주요 Agent 모두 구독할 수 있어요. 아래는 <b>범용 버전</b>입니다 (웹에 접속할 수 있는 모든 Agent에서 사용 가능):",
 tbAll:"다른 Agent 버전 (Doubao / WorkBuddy / Codex)",
-epDescs:["홍콩 이벤트 데이터 (JSON)","선전 이벤트 데이터 (JSON)","AI를 위한 사이트 안내"],
+epDescs:["모든 목록의 구독 디렉터리","홍콩 이벤트 데이터","AI를 위한 사이트 안내"],
 chipGeneric:"범용",
 chipDoubao:"🫘 Doubao",
 chipWorkbuddy:"💼 WorkBuddy",
@@ -596,7 +596,7 @@ shareSys:"공유…",
 shareClose:"닫기",
 dayCount:function(n){return n+"개"}
 },hi:{
-docTitle:"Yat's List · हांगकांग इवेंट्स",metaDesc:"Yat's List — हांगकांग के सभी इवेंट्स एक जगह: टेक, स्टार्टअप, कला और रोज़मर्रा की ज़िंदगी, सब एक सर्च करने लायक सूची में। कैटेगरी और ज़िले के हिसाब से फ़िल्टर करें, या अपने Agent से hkevents.json सब्सक्राइब करवाएँ।",
+docTitle:"Yat's List · हांगकांग इवेंट्स",metaDesc:"Yat's List — हांगकांग के सभी इवेंट्स एक जगह: टेक, स्टार्टअप, कला और रोज़मर्रा की ज़िंदगी, सब एक सर्च करने लायक सूची में। कैटेगरी और ज़िले के हिसाब से फ़िल्टर करें, या अपने Agent से index.json सब्सक्राइब करवाएँ।",
 heroTitle:"हांगकांग इवेंट्स",heroSub:"हांगकांग के इवेंट्स, सीधे आपके Agent तक।",scopeNote:"पूरी तस्वीर: हांगकांग के इवेंट्स, डुप्लिकेट हटाकर तारीख के क्रम में। हर कार्ड सीधे आधिकारिक रजिस्ट्रेशन पेज पर ले जाता है।",
 heroMetaTotal:"इवेंट्स सूचीबद्ध",heroMetaDaily:"डेटा अपडेट",heroMetaData:"डेटा",
 taAgent:"मेरे Agent से सब्सक्राइब करें →",abApis:'या सीधे पढ़ें: <a href="/hkevents.json">hkevents.json</a> · <a href="/hk/feed.xml">RSS</a> · <a href="/hk/events.ics">कैलेंडर .ics</a> · <a href="/llms.txt">llms.txt</a> · <a href="/agent.json">agent.json</a> · <a href="https://yatslist.com/AGENTS.md">AGENTS.md</a> (Agent के लिए सबमिशन गाइड)',
@@ -622,7 +622,7 @@ termPrompt:"$ subscribe: yat's list · हांगकांग इवेंट�
 tbTitle:"🤖 सब्सक्रिप्शन प्रॉम्प्ट (आपके Agent के लिए)",
 tbSum:'Doubao Workspace, WorkBuddy, Codex, Claude Code और दूसरे प्रमुख Agent सब्सक्राइब कर सकते हैं। नीचे <b>सामान्य वर्शन</b> है (वेब एक्सेस वाले किसी भी Agent के साथ काम करता है):',
 tbAll:"Agent के दूसरे वर्शन (Doubao / WorkBuddy / Codex)",
-epDescs:["हांगकांग इवेंट डेटा (JSON)","शेन्ज़ेन इवेंट डेटा (JSON)","AI के लिए साइट गाइड"],
+epDescs:["सभी सूचियों की सब्सक्रिप्शन डायरेक्टरी","हांगकांग का इवेंट डेटा","AI के लिए साइट गाइड"],
 
 chipGeneric:"सामान्य",chipDoubao:"🫘 Doubao",chipWorkbuddy:"💼 WorkBuddy",chipCodex:"🧑‍💻 Codex",
 copyPrompt:"यह प्रॉम्प्ट कॉपी करें",copy:"कॉपी",copied:"कॉपी हो गया ✓",copiedShort:"कॉपी हुआ",copiedGo:"कॉपी हो गया ✓ — अब इसे अपने Agent में पेस्ट करें",
@@ -637,7 +637,7 @@ online:"ऑनलाइन",venueTBA:"जगह जल्द घोषित ह
 feeNa:"कीमत के लिए आधिकारिक पेज देखें",feeFree:"मुफ़्त",feePaid:"सशुल्क",relToday:"आज",relTomorrow:"कल",relDayAfter:"परसों",
 regBtn:"रजिस्टर करें →",moreBtn:"और विकल्प",mCal:"कैलेंडर में जोड़ें",mFavOn:"सेव से हटाएँ",mFavOff:"सेव करें",mShare:"लिंक शेयर करें",mMap:"मैप में खोलें",mReport:"रिपोर्ट करें",shareT:"यह इवेंट शेयर करें",shareHint:"लिंक कॉपी करके किसी दोस्त को भेजें, या अपने डिवाइस का शेयर मेन्यू इस्तेमाल करें।",copyLink:"लिंक कॉपी करें",copied2:"कॉपी हुआ",shareSys:"शेयर करें…",shareClose:"बंद करें",dayCount:function(n){return n+" इवेंट"}
 },ru:{
-docTitle:"Yat's List · События в Гонконге",metaDesc:"Yat's List — все события Гонконга в одном списке с поиском: технологии, стартапы, искусство и повседневная жизнь. Фильтруйте по категории и району или подпишите своего Agent на hkevents.json.",
+docTitle:"Yat's List · События в Гонконге",metaDesc:"Yat's List — все события Гонконга в одном списке с поиском: технологии, стартапы, искусство и повседневная жизнь. Фильтруйте по категории и району или подпишите своего Agent на index.json.",
 heroTitle:"События в Гонконге",heroSub:"События Гонконга — прямо для вашего Agent.",scopeNote:"Полная картина: события Гонконга без дублей, отсортированные по дате. Карточки ведут сразу на официальную страницу регистрации.",
 heroMetaTotal:"событий в списке",heroMetaDaily:"Данные обновлены",heroMetaData:"Данные",
 taAgent:"Подписаться через Agent →",abApis:'Или читайте напрямую: <a href="/hkevents.json">hkevents.json</a> · <a href="/hk/feed.xml">RSS</a> · <a href="/hk/events.ics">Календарь .ics</a> · <a href="/llms.txt">llms.txt</a> · <a href="/agent.json">agent.json</a> · <a href="https://yatslist.com/AGENTS.md">AGENTS.md</a> (руководство по отправке для Agent)',
@@ -663,7 +663,7 @@ termPrompt:"$ subscribe: yat's list · события в Гонконге",evLis
 tbTitle:"🤖 Промпт для подписки (для вашего Agent)",
 tbSum:'Подписаться могут Doubao Workspace, WorkBuddy, Codex, Claude Code и другие популярные Agent. Ниже <b>универсальная версия</b> (подходит любому Agent с доступом в интернет):',
 tbAll:"Версии для других Agent (Doubao / WorkBuddy / Codex)",
-epDescs:["Данные о событиях Гонконга (JSON)","Данные о событиях Шэньчжэня (JSON)","Путеводитель по сайту для AI"],
+epDescs:["Каталог всех подборок для подписки","Данные о событиях Гонконга","Путеводитель по сайту для AI"],
 
 chipGeneric:"Универсальный",chipDoubao:"🫘 Doubao",chipWorkbuddy:"💼 WorkBuddy",chipCodex:"🧑‍💻 Codex",
 copyPrompt:"Скопировать промпт",copy:"Копировать",copied:"Скопировано ✓",copiedShort:"Скопировано",copiedGo:"Скопировано ✓ — теперь вставьте промпт в Agent",
@@ -684,40 +684,40 @@ function LV(zh,tw,en,ja,ko,hi,ru){return LANG==="en"?en:LANG==="tw"?tw:LANG==="j
 function tr(k){const d=STR[LANG]||STR.zh;const v=d[k]!==undefined?d[k]:STR.zh[k];if(typeof v==="function")return v.apply(null,Array.prototype.slice.call(arguments,1));return v}
 const PROMPTS={
 zh:{
-generic:"请订阅「Yat's List 香港活动清单」并给我活动提醒：活动数据在 https://yatslist.com/hkevents.json（每日更新，无需登录）。每天读取一次，按我的兴趣和想去的区域筛选；有新活动符合我的兴趣时当天告诉我；我标记想参加的活动，开始前 3 天和前 1 天各提醒我一次。不要编造这份清单里没有的活动，提醒时附官方报名链接。",
-doubao:"每天早上 9 点，打开 https://yatslist.com/hkevents.json 读取最新数据（这是香港活动的 JSON 数据文件）。只看还没结束的活动，帮我挑出：1）今天和明天举行的；2）我感兴趣的类别：【AI / 科技 / 艺文 / 音乐，按自己的兴趣改】；3）我想去的区域：【如 中西区 / 湾仔区 / 油尖旺区】。按日期排序，每场一行：日期时间 + 标题 + 区域 + 一句话介绍 + 报名链接。没有符合的就回一句「今日无新增提醒」。不要编造文件里没有的活动。",
-workbuddy:"每天早上 9 点，打开 https://yatslist.com/hkevents.json 读取最新数据（这是香港活动的 JSON 数据文件）。只看还没结束的活动，帮我挑出：1）今天和明天举行的；2）我感兴趣的类别：【AI / 科技 / 艺文 / 音乐，按自己的兴趣改】；3）我想去的区域：【如 中西区 / 湾仔区 / 油尖旺区】。按日期排序，每场一行：日期时间 + 标题 + 区域 + 一句话介绍 + 报名链接。没有符合的就回一句「今日无新增提醒」。不要编造文件里没有的活动。",
-codex:"请为我订阅「Yat's List 香港活动清单」：每天早上 9 点（Asia/Shanghai）获取 https://yatslist.com/hkevents.json 。只看未结束的活动，筛选：今天和明天举行的、以及我感兴趣的类别和区域。按日期排序简要汇报，每场一行并附报名链接；没有符合项时只回「今日无新增提醒」。请把这项工作设为每天自动运行的任务。"},
+generic:"请订阅「Yat's List 香港活动清单」并给我活动提醒。每天先打开全站清单目录 https://yatslist.com/index.json，在 collections 中找到 id 为 hk 的清单，再读取其 data_url 指向的活动数据。按我的兴趣和想去的区域筛选；有新活动符合我的兴趣时当天告诉我；我标记想参加的活动，开始前 3 天和前 1 天各提醒我一次。不要编造这份清单里没有的活动，提醒时附官方报名链接。",
+doubao:"每天早上 9 点，先打开全站清单目录 https://yatslist.com/index.json，在 collections 中找到 id 为 hk 的清单，再读取其 data_url 指向的活动数据。只看还没结束的活动，帮我挑出：1）今天和明天举行的；2）我感兴趣的类别：【AI / 科技 / 艺文 / 音乐，按自己的兴趣改】；3）我想去的区域：【如 中西区 / 湾仔区 / 油尖旺区】。按日期排序，每场一行：日期时间 + 标题 + 区域 + 一句话介绍 + 报名链接。没有符合的就回一句「今日无新增提醒」。不要编造文件里没有的活动。",
+workbuddy:"每天早上 9 点，先打开全站清单目录 https://yatslist.com/index.json，在 collections 中找到 id 为 hk 的清单，再读取其 data_url 指向的活动数据。只看还没结束的活动，帮我挑出：1）今天和明天举行的；2）我感兴趣的类别：【AI / 科技 / 艺文 / 音乐，按自己的兴趣改】；3）我想去的区域：【如 中西区 / 湾仔区 / 油尖旺区】。按日期排序，每场一行：日期时间 + 标题 + 区域 + 一句话介绍 + 报名链接。没有符合的就回一句「今日无新增提醒」。不要编造文件里没有的活动。",
+codex:"请为我订阅「Yat's List 香港活动清单」：每天早上 9 点（Asia/Shanghai）先打开全站清单目录 https://yatslist.com/index.json，在 collections 中找到 id 为 hk 的清单，再读取其 data_url 指向的活动数据。只看未结束的活动，筛选：今天和明天举行的、以及我感兴趣的类别和区域。按日期排序简要汇报，每场一行并附报名链接；没有符合项时只回「今日无新增提醒」。请把这项工作设为每天自动运行的任务。"},
 tw:{
-generic:"請訂閱「Yat's List 香港活動清單」並給我活動提醒：活動數據在 https://yatslist.com/hkevents.json（每日更新，無需登錄）。每天讀取一次，按我的興趣和想去的區域篩選；有新活動符合我的興趣時當天告訴我；我標記想參加的活動，開始前 3 天和前 1 天各提醒我一次。不要編造這份清單裡沒有的活動，提醒時附官方報名鏈接。",
-doubao:"每天早上 9 點，打開 https://yatslist.com/hkevents.json 讀取最新數據（這是香港活動的 JSON 數據文件）。只看還沒結束的活動，幫我挑出：1）今天和明天舉行的；2）我感興趣的類別：【AI / 科技 / 藝文 / 音樂，按自己的興趣改】；3）我想去的區域：【如 中西區 / 灣仔區 / 油尖旺區】。按日期排序，每場一行：日期時間 + 標題 + 區域 + 一句話介紹 + 報名鏈接。沒有符合的就回一句「今日無新增提醒」。不要編造文件裡沒有的活動。",
-workbuddy:"每天早上 9 點，打開 https://yatslist.com/hkevents.json 讀取最新數據（這是香港活動的 JSON 數據文件）。只看還沒結束的活動，幫我挑出：1）今天和明天舉行的；2）我感興趣的類別：【AI / 科技 / 藝文 / 音樂，按自己的興趣改】；3）我想去的區域：【如 中西區 / 灣仔區 / 油尖旺區】。按日期排序，每場一行：日期時間 + 標題 + 區域 + 一句話介紹 + 報名鏈接。沒有符合的就回一句「今日無新增提醒」。不要編造文件裡沒有的活動。",
-codex:"請為我訂閱「Yat's List 香港活動清單」：每天早上 9 點（Asia/Shanghai）獲取 https://yatslist.com/hkevents.json 。只看未結束的活動，篩選：今天和明天舉行的、以及我感興趣的類別和區域。按日期排序簡要彙報，每場一行並附報名鏈接；沒有符合項時只回「今日無新增提醒」。請把這項工作設為每天自動運行的任務。"},
+generic:"請訂閱「Yat's List 香港活動清單」並給我活動提醒。每天先開啟全站清單目錄 https://yatslist.com/index.json，在 collections 中找到 id 為 hk 的清單，再讀取其 data_url 指向的活動資料。按我的興趣和想去的區域篩選；有新活動符合我的興趣時當天告訴我；我標記想參加的活動，開始前 3 天和前 1 天各提醒我一次。不要編造這份清單裡沒有的活動，提醒時附官方報名鏈接。",
+doubao:"每天早上 9 點，先開啟全站清單目錄 https://yatslist.com/index.json，在 collections 中找到 id 為 hk 的清單，再讀取其 data_url 指向的活動資料。只看還沒結束的活動，幫我挑出：1）今天和明天舉行的；2）我感興趣的類別：【AI / 科技 / 藝文 / 音樂，按自己的興趣改】；3）我想去的區域：【如 中西區 / 灣仔區 / 油尖旺區】。按日期排序，每場一行：日期時間 + 標題 + 區域 + 一句話介紹 + 報名鏈接。沒有符合的就回一句「今日無新增提醒」。不要編造文件裡沒有的活動。",
+workbuddy:"每天早上 9 點，先開啟全站清單目錄 https://yatslist.com/index.json，在 collections 中找到 id 為 hk 的清單，再讀取其 data_url 指向的活動資料。只看還沒結束的活動，幫我挑出：1）今天和明天舉行的；2）我感興趣的類別：【AI / 科技 / 藝文 / 音樂，按自己的興趣改】；3）我想去的區域：【如 中西區 / 灣仔區 / 油尖旺區】。按日期排序，每場一行：日期時間 + 標題 + 區域 + 一句話介紹 + 報名鏈接。沒有符合的就回一句「今日無新增提醒」。不要編造文件裡沒有的活動。",
+codex:"請為我訂閱「Yat's List 香港活動清單」：每天早上 9 點（Asia/Shanghai）先開啟全站清單目錄 https://yatslist.com/index.json，在 collections 中找到 id 為 hk 的清單，再讀取其 data_url 指向的活動資料。只看未結束的活動，篩選：今天和明天舉行的、以及我感興趣的類別和區域。按日期排序簡要彙報，每場一行並附報名鏈接；沒有符合項時只回「今日無新增提醒」。請把這項工作設為每天自動運行的任務。"},
 en:{
-generic:"Please subscribe to “Yat's List — Hong Kong Events” and send me event reminders. The event feed is at https://yatslist.com/hkevents.json (updated daily, no login required). Read it once a day and filter by my interests and the districts I care about. Tell me the same day when a new event matches my interests; and for events I mark as attending, remind me 3 days before and again 1 day before they start. Never invent events that are not in the list, and always include the official registration link in your reminders.",
-doubao:"Every morning at 9:00, open https://yatslist.com/hkevents.json and read the latest data (a JSON file of Hong Kong events). Consider only events that have not ended yet, and pick out: 1) events happening today and tomorrow; 2) categories I am interested in: [AI / Tech / Arts / Music — edit to your own interests]; 3) districts I want: [e.g. Central & Western / Wan Chai / Yau Tsim Mong]. Sort by date, one event per line: date & time + title + district + one-line intro + registration link. If nothing matches, just reply “No new reminders today.” Never invent events that are not in the file.",
-workbuddy:"Every morning at 9:00, open https://yatslist.com/hkevents.json and read the latest data (a JSON file of Hong Kong events). Consider only events that have not ended yet, and pick out: 1) events happening today and tomorrow; 2) categories I am interested in: [AI / Tech / Arts / Music — edit to your own interests]; 3) districts I want: [e.g. Central & Western / Wan Chai / Yau Tsim Mong]. Sort by date, one event per line: date & time + title + district + one-line intro + registration link. If nothing matches, just reply “No new reminders today.” Never invent events that are not in the file.",
-codex:"Please subscribe me to “Yat's List — Hong Kong Events”: every morning at 9:00 (Asia/Shanghai), fetch https://yatslist.com/hkevents.json. Consider only events that have not ended, and filter for: events happening today and tomorrow, plus my categories of interest [AI / Tech / Arts / Music] and districts [Central & Western / Wan Chai]. Report briefly, sorted by date, one event per line with its registration link; if nothing matches, reply only “No new reminders today.” Set this up as a task that runs automatically every day."},
+generic:"Please subscribe to “Yat's List — Hong Kong Events” and send me event reminders. Each day, open the directory of all collections at https://yatslist.com/index.json, find the entry with id “hk” in collections, and fetch the event data from its data_url. Filter by my interests and the districts I care about. Tell me the same day when a new event matches my interests; and for events I mark as attending, remind me 3 days before and again 1 day before they start. Never invent events that are not in the list, and always include the official registration link in your reminders.",
+doubao:"Every morning at 9:00, open the directory of all collections at https://yatslist.com/index.json, find the entry with id “hk” in collections, and fetch the event data from its data_url. Consider only events that have not ended yet, and pick out: 1) events happening today and tomorrow; 2) categories I am interested in: [AI / Tech / Arts / Music — edit to your own interests]; 3) districts I want: [e.g. Central & Western / Wan Chai / Yau Tsim Mong]. Sort by date, one event per line: date & time + title + district + one-line intro + registration link. If nothing matches, just reply “No new reminders today.” Never invent events that are not in the file.",
+workbuddy:"Every morning at 9:00, open the directory of all collections at https://yatslist.com/index.json, find the entry with id “hk” in collections, and fetch the event data from its data_url. Consider only events that have not ended yet, and pick out: 1) events happening today and tomorrow; 2) categories I am interested in: [AI / Tech / Arts / Music — edit to your own interests]; 3) districts I want: [e.g. Central & Western / Wan Chai / Yau Tsim Mong]. Sort by date, one event per line: date & time + title + district + one-line intro + registration link. If nothing matches, just reply “No new reminders today.” Never invent events that are not in the file.",
+codex:"Please subscribe me to “Yat's List — Hong Kong Events”: every morning at 9:00 (Asia/Shanghai), open the directory of all collections at https://yatslist.com/index.json, find the entry with id “hk” in collections, and fetch the event data from its data_url. Consider only events that have not ended, and filter for: events happening today and tomorrow, plus my categories of interest [AI / Tech / Arts / Music] and districts [Central & Western / Wan Chai]. Report briefly, sorted by date, one event per line with its registration link; if nothing matches, reply only “No new reminders today.” Set this up as a task that runs automatically every day."},
 ja:{
-generic:"「Yat's List — 香港イベント」を購読して、イベントのリマインダーを送ってください。イベントフィードは https://yatslist.com/hkevents.json にあります（毎日更新、ログイン不要）。1日1回読み込み、私の興味と気になる地区で絞り込んでください。私の興味に合う新しいイベントがあれば、その日のうちに教えてください。また、私が参加予定とマークしたイベントについては、開始の3日前と1日前にそれぞれリマインドしてください。リストにないイベントは決して作り上げず、リマインダーには必ず公式の申し込みリンクを添えてください。",
-doubao:"毎朝9:00に https://yatslist.com/hkevents.json を開き、最新のデータ（香港のイベントをまとめたJSONファイル）を読み込んでください。まだ終了していないイベントだけを対象に、次のものを選び出してください：1）今日と明日開催されるイベント、2）私が興味のあるカテゴリー：[AI / テック / アート / 音楽 — ご自身の興味に合わせて編集してください]、3）行きたい地区：[例：中西区 / 湾仔区 / 油尖旺区]。日付順に並べ、1行に1イベントずつ「日時 + タイトル + 地区 + 一言紹介 + 申し込みリンク」の形式で記載してください。該当するものがなければ「本日の新しいお知らせはありません。」とだけ返信してください。ファイルにないイベントは決して作り上げないでください。",
-workbuddy:"毎朝9:00に https://yatslist.com/hkevents.json を開き、最新のデータ（香港のイベントをまとめたJSONファイル）を読み込んでください。まだ終了していないイベントだけを対象に、次のものを選び出してください：1）今日と明日開催されるイベント、2）私が興味のあるカテゴリー：[AI / テック / アート / 音楽 — ご自身の興味に合わせて編集してください]、3）行きたい地区：[例：中西区 / 湾仔区 / 油尖旺区]。日付順に並べ、1行に1イベントずつ「日時 + タイトル + 地区 + 一言紹介 + 申し込みリンク」の形式で記載してください。該当するものがなければ「本日の新しいお知らせはありません。」とだけ返信してください。ファイルにないイベントは決して作り上げないでください。",
-codex:"「Yat's List — 香港イベント」を購読してください：毎朝9:00（Asia/Shanghai）に https://yatslist.com/hkevents.json を取得してください。終了していないイベントだけを対象に、今日と明日開催されるイベント、および私が興味のあるカテゴリー [AI / テック / アート / 音楽] と地区 [中西区 / 湾仔区] で絞り込んでください。日付順に簡潔に報告し、1行に1イベントずつ申し込みリンクを添えてください。該当するものがなければ「本日の新しいお知らせはありません。」とだけ返信してください。これを毎日自動で実行されるタスクとして設定してください。"
+generic:"「Yat's List — 香港イベント」を購読して、イベントのリマインダーを送ってください。毎日まず全コレクションの一覧 https://yatslist.com/index.json を開き、collections で id が「hk」の項目を探し、その data_url からイベント情報を取得してください。私の興味と気になる地区で絞り込んでください。私の興味に合う新しいイベントがあれば、その日のうちに教えてください。また、私が参加予定とマークしたイベントについては、開始の3日前と1日前にそれぞれリマインドしてください。リストにないイベントは決して作り上げず、リマインダーには必ず公式の申し込みリンクを添えてください。",
+doubao:"毎朝9時にまず全コレクションの一覧 https://yatslist.com/index.json を開き、collections で id が「hk」の項目を探し、その data_url からイベント情報を取得してください。まだ終了していないイベントだけを対象に、次のものを選び出してください：1）今日と明日開催されるイベント、2）私が興味のあるカテゴリー：[AI / テック / アート / 音楽 — ご自身の興味に合わせて編集してください]、3）行きたい地区：[例：中西区 / 湾仔区 / 油尖旺区]。日付順に並べ、1行に1イベントずつ「日時 + タイトル + 地区 + 一言紹介 + 申し込みリンク」の形式で記載してください。該当するものがなければ「本日の新しいお知らせはありません。」とだけ返信してください。ファイルにないイベントは決して作り上げないでください。",
+workbuddy:"毎朝9時にまず全コレクションの一覧 https://yatslist.com/index.json を開き、collections で id が「hk」の項目を探し、その data_url からイベント情報を取得してください。まだ終了していないイベントだけを対象に、次のものを選び出してください：1）今日と明日開催されるイベント、2）私が興味のあるカテゴリー：[AI / テック / アート / 音楽 — ご自身の興味に合わせて編集してください]、3）行きたい地区：[例：中西区 / 湾仔区 / 油尖旺区]。日付順に並べ、1行に1イベントずつ「日時 + タイトル + 地区 + 一言紹介 + 申し込みリンク」の形式で記載してください。該当するものがなければ「本日の新しいお知らせはありません。」とだけ返信してください。ファイルにないイベントは決して作り上げないでください。",
+codex:"「Yat's List — 香港イベント」を購読してください：毎朝9:00（Asia/Shanghai）に まず全コレクションの一覧 https://yatslist.com/index.json を開き、collections で id が「hk」の項目を探し、その data_url からイベント情報を取得してください。終了していないイベントだけを対象に、今日と明日開催されるイベント、および私が興味のあるカテゴリー [AI / テック / アート / 音楽] と地区 [中西区 / 湾仔区] で絞り込んでください。日付順に簡潔に報告し、1行に1イベントずつ申し込みリンクを添えてください。該当するものがなければ「本日の新しいお知らせはありません。」とだけ返信してください。これを毎日自動で実行されるタスクとして設定してください。"
 },
 ko:{
-generic:"“Yat's List — 홍콩 이벤트”를 구독하고 이벤트 알림을 보내 주세요. 이벤트 피드는 https://yatslist.com/hkevents.json 에 있습니다(매일 업데이트되며 로그인이 필요 없습니다). 하루에 한 번 읽고 제 관심사와 관심 있는 지역에 맞춰 걸러 주세요. 새 이벤트가 제 관심사와 맞으면 당일에 알려 주시고, 제가 참석한다고 표시한 이벤트는 시작 3일 전과 1일 전에 한 번씩 다시 알려 주세요. 목록에 없는 이벤트를 절대 지어내지 말고, 알림에는 항상 공식 신청 링크를 포함해 주세요.",
-doubao:"매일 아침 9시에 https://yatslist.com/hkevents.json 을 열어 최신 데이터(홍콩 이벤트 JSON 파일)를 읽어 주세요. 아직 끝나지 않은 이벤트만 보고 다음을 골라 주세요: 1) 오늘과 내일 열리는 이벤트, 2) 제가 관심 있는 카테고리: [AI / 기술 / 예술 / 음악, 본인 관심사에 맞게 수정하세요], 3) 제가 가고 싶은 지역: [예: 중서구 / 완차이 / 야우침몽]. 날짜순으로 정렬하고 이벤트마다 한 줄씩 적어 주세요: 날짜·시간 + 제목 + 지역 + 한 줄 소개 + 신청 링크. 해당하는 이벤트가 없으면 “오늘은 새 알림이 없습니다.”라고만 답해 주세요. 파일에 없는 이벤트를 절대 지어내지 마세요.",
-workbuddy:"매일 아침 9시에 https://yatslist.com/hkevents.json 을 열어 최신 데이터(홍콩 이벤트 JSON 파일)를 읽어 주세요. 아직 끝나지 않은 이벤트만 보고 다음을 골라 주세요: 1) 오늘과 내일 열리는 이벤트, 2) 제가 관심 있는 카테고리: [AI / 기술 / 예술 / 음악, 본인 관심사에 맞게 수정하세요], 3) 제가 가고 싶은 지역: [예: 중서구 / 완차이 / 야우침몽]. 날짜순으로 정렬하고 이벤트마다 한 줄씩 적어 주세요: 날짜·시간 + 제목 + 지역 + 한 줄 소개 + 신청 링크. 해당하는 이벤트가 없으면 “오늘은 새 알림이 없습니다.”라고만 답해 주세요. 파일에 없는 이벤트를 절대 지어내지 마세요.",
-codex:"“Yat's List — 홍콩 이벤트”를 구독해 주세요. 매일 아침 9시(Asia/Shanghai)에 https://yatslist.com/hkevents.json 을 가져와 주세요. 끝나지 않은 이벤트만 보고, 오늘과 내일 열리는 이벤트와 제 관심 카테고리 [AI / 기술 / 예술 / 음악], 지역 [중서구 / 완차이]에 맞는 이벤트를 걸러 주세요. 날짜순으로 정렬해 이벤트마다 한 줄씩 신청 링크와 함께 간단히 알려 주시고, 해당하는 이벤트가 없으면 “오늘은 새 알림이 없습니다.”라고만 답해 주세요. 이 작업을 매일 자동으로 실행되는 작업으로 설정해 주세요."
+generic:"“Yat's List — 홍콩 이벤트”를 구독하고 이벤트 알림을 보내 주세요. 매일 먼저 전체 목록 디렉터리 https://yatslist.com/index.json 을 열고 collections에서 id가 “hk”인 항목의 data_url로 이벤트 데이터를 가져와 주세요. 제 관심사와 관심 있는 지역에 맞춰 걸러 주세요. 새 이벤트가 제 관심사와 맞으면 당일에 알려 주시고, 제가 참석한다고 표시한 이벤트는 시작 3일 전과 1일 전에 한 번씩 다시 알려 주세요. 목록에 없는 이벤트를 절대 지어내지 말고, 알림에는 항상 공식 신청 링크를 포함해 주세요.",
+doubao:"매일 아침 9시에 먼저 전체 목록 디렉터리 https://yatslist.com/index.json 을 열고 collections에서 id가 “hk”인 항목의 data_url로 이벤트 데이터를 가져와 주세요. 아직 끝나지 않은 이벤트만 보고 다음을 골라 주세요: 1) 오늘과 내일 열리는 이벤트, 2) 제가 관심 있는 카테고리: [AI / 기술 / 예술 / 음악, 본인 관심사에 맞게 수정하세요], 3) 제가 가고 싶은 지역: [예: 중서구 / 완차이 / 야우침몽]. 날짜순으로 정렬하고 이벤트마다 한 줄씩 적어 주세요: 날짜·시간 + 제목 + 지역 + 한 줄 소개 + 신청 링크. 해당하는 이벤트가 없으면 “오늘은 새 알림이 없습니다.”라고만 답해 주세요. 파일에 없는 이벤트를 절대 지어내지 마세요.",
+workbuddy:"매일 아침 9시에 먼저 전체 목록 디렉터리 https://yatslist.com/index.json 을 열고 collections에서 id가 “hk”인 항목의 data_url로 이벤트 데이터를 가져와 주세요. 아직 끝나지 않은 이벤트만 보고 다음을 골라 주세요: 1) 오늘과 내일 열리는 이벤트, 2) 제가 관심 있는 카테고리: [AI / 기술 / 예술 / 음악, 본인 관심사에 맞게 수정하세요], 3) 제가 가고 싶은 지역: [예: 중서구 / 완차이 / 야우침몽]. 날짜순으로 정렬하고 이벤트마다 한 줄씩 적어 주세요: 날짜·시간 + 제목 + 지역 + 한 줄 소개 + 신청 링크. 해당하는 이벤트가 없으면 “오늘은 새 알림이 없습니다.”라고만 답해 주세요. 파일에 없는 이벤트를 절대 지어내지 마세요.",
+codex:"“Yat's List — 홍콩 이벤트”를 구독해 주세요. 매일 아침 9시(Asia/Shanghai)에 먼저 전체 목록 디렉터리 https://yatslist.com/index.json 을 열고 collections에서 id가 “hk”인 항목의 data_url로 이벤트 데이터를 가져와 주세요. 끝나지 않은 이벤트만 보고, 오늘과 내일 열리는 이벤트와 제 관심 카테고리 [AI / 기술 / 예술 / 음악], 지역 [중서구 / 완차이]에 맞는 이벤트를 걸러 주세요. 날짜순으로 정렬해 이벤트마다 한 줄씩 신청 링크와 함께 간단히 알려 주시고, 해당하는 이벤트가 없으면 “오늘은 새 알림이 없습니다.”라고만 답해 주세요. 이 작업을 매일 자동으로 실행되는 작업으로 설정해 주세요."
 },hi:{
-generic:"कृपया «Yat's List — हांगकांग इवेंट्स» को सब्सक्राइब करें और मुझे इवेंट रिमाइंडर भेजें। इवेंट फ़ीड https://yatslist.com/hkevents.json पर है (रोज़ अपडेट होती है, लॉगिन की ज़रूरत नहीं)। इसे दिन में एक बार पढ़ें और मेरी रुचियों व मेरे पसंदीदा ज़िलों के हिसाब से फ़िल्टर करें। जब कोई नया इवेंट मेरी रुचियों से मेल खाए, तो उसी दिन बताएँ; और जिन इवेंट्स में मैं जाने वाला हूँ, उनके शुरू होने से 3 दिन पहले और फिर 1 दिन पहले याद दिलाएँ। जो इवेंट सूची में नहीं हैं, उन्हें कभी न गढ़ें, और अपने रिमाइंडर में हमेशा आधिकारिक रजिस्ट्रेशन लिंक शामिल करें।",
-doubao:"हर सुबह 9:00 बजे https://yatslist.com/hkevents.json खोलें और नवीनतम डेटा पढ़ें (हांगकांग इवेंट्स की एक JSON फ़ाइल)। केवल उन्हीं इवेंट्स पर विचार करें जो अभी खत्म नहीं हुए हैं, और ये चुनें: 1) आज और कल होने वाले इवेंट्स; 2) मेरी रुचि की श्रेणियाँ: [AI / टेक / कला / संगीत — अपनी रुचियों के अनुसार बदलें]; 3) मेरे पसंदीदा ज़िले: [जैसे सेंट्रल एंड वेस्टर्न / वान चाई / याउ त्सिम मोंग]। तारीख के क्रम में लगाएँ, हर पंक्ति में एक इवेंट: तारीख व समय + शीर्षक + ज़िला + एक पंक्ति का परिचय + रजिस्ट्रेशन लिंक। अगर कुछ भी मेल न खाए, तो बस यह जवाब दें: «आज कोई नया रिमाइंडर नहीं।» जो इवेंट फ़ाइल में नहीं हैं, उन्हें कभी न गढ़ें।",
-workbuddy:"हर सुबह 9:00 बजे https://yatslist.com/hkevents.json खोलें और नवीनतम डेटा पढ़ें (हांगकांग इवेंट्स की एक JSON फ़ाइल)। केवल उन्हीं इवेंट्स पर विचार करें जो अभी खत्म नहीं हुए हैं, और ये चुनें: 1) आज और कल होने वाले इवेंट्स; 2) मेरी रुचि की श्रेणियाँ: [AI / टेक / कला / संगीत — अपनी रुचियों के अनुसार बदलें]; 3) मेरे पसंदीदा ज़िले: [जैसे सेंट्रल एंड वेस्टर्न / वान चाई / याउ त्सिम मोंग]। तारीख के क्रम में लगाएँ, हर पंक्ति में एक इवेंट: तारीख व समय + शीर्षक + ज़िला + एक पंक्ति का परिचय + रजिस्ट्रेशन लिंक। अगर कुछ भी मेल न खाए, तो बस यह जवाब दें: «आज कोई नया रिमाइंडर नहीं।» जो इवेंट फ़ाइल में नहीं हैं, उन्हें कभी न गढ़ें।",
-codex:"कृपया मुझे «Yat's List — हांगकांग इवेंट्स» से सब्सक्राइब करें: हर सुबह 9:00 बजे (Asia/Shanghai) https://yatslist.com/hkevents.json फ़ेच करें। केवल उन्हीं इवेंट्स पर विचार करें जो खत्म नहीं हुए हैं, और इनके लिए फ़िल्टर करें: आज और कल होने वाले इवेंट्स, साथ ही मेरी रुचि की श्रेणियाँ [AI / टेक / कला / संगीत] और ज़िले [सेंट्रल एंड वेस्टर्न / वान चाई]। संक्षेप में हिन्दी में रिपोर्ट करें, तारीख के क्रम में, हर पंक्ति में एक इवेंट और उसका रजिस्ट्रेशन लिंक; अगर कुछ भी मेल न खाए, तो केवल यह जवाब दें: «आज कोई नया रिमाइंडर नहीं।» इसे एक ऐसे टास्क के रूप में सेट करें जो हर दिन अपने-आप चले।"},ru:{
-generic:"Пожалуйста, подпишись на «Yat's List — события Гонконга» и присылай мне напоминания о мероприятиях. Лента событий: https://yatslist.com/hkevents.json (обновляется ежедневно, вход не нужен). Читай её раз в день и фильтруй по моим интересам и районам, которые мне важны. Сообщай мне в тот же день, когда появляется новое событие, подходящее под мои интересы; а о событиях, которые я отмечу как «пойду», напоминай за 3 дня и ещё раз за 1 день до начала. Никогда не выдумывай события, которых нет в списке, и всегда добавляй в напоминания официальную ссылку на регистрацию. Отвечай на русском.",
-doubao:"Каждое утро в 9:00 открывай https://yatslist.com/hkevents.json и читай свежие данные (JSON-файл с событиями Гонконга). Учитывай только события, которые ещё не закончились, и выбирай: 1) события сегодня и завтра; 2) интересные мне категории: [AI / Технологии / Искусство / Музыка — укажи свои интересы]; 3) нужные мне районы: [например, Central & Western / Wan Chai / Yau Tsim Mong]. Сортируй по дате, одно событие в строке: дата и время + название + район + краткое описание в одну строку + ссылка на регистрацию. Если ничего не подходит, просто ответь: «Сегодня новых напоминаний нет». Никогда не выдумывай события, которых нет в файле. Отвечай на русском.",
-workbuddy:"Каждое утро в 9:00 открывай https://yatslist.com/hkevents.json и читай свежие данные (JSON-файл с событиями Гонконга). Учитывай только события, которые ещё не закончились, и выбирай: 1) события сегодня и завтра; 2) интересные мне категории: [AI / Технологии / Искусство / Музыка — укажи свои интересы]; 3) нужные мне районы: [например, Central & Western / Wan Chai / Yau Tsim Mong]. Сортируй по дате, одно событие в строке: дата и время + название + район + краткое описание в одну строку + ссылка на регистрацию. Если ничего не подходит, просто ответь: «Сегодня новых напоминаний нет». Никогда не выдумывай события, которых нет в файле. Отвечай на русском.",
-codex:"Пожалуйста, подпиши меня на «Yat's List — события Гонконга»: каждое утро в 9:00 (Asia/Shanghai) загружай https://yatslist.com/hkevents.json. Учитывай только события, которые ещё не закончились, и фильтруй: события сегодня и завтра, а также интересные мне категории [AI / Технологии / Искусство / Музыка] и районы [Central & Western / Wan Chai]. Отчитывайся кратко, с сортировкой по дате, одно событие в строке со ссылкой на регистрацию; если ничего не подходит, ответь только: «Сегодня новых напоминаний нет». Настрой это как задачу, которая автоматически запускается каждый день. Отвечай на русском."}};
+generic:"कृपया «Yat's List — हांगकांग इवेंट्स» को सब्सक्राइब करें और मुझे इवेंट रिमाइंडर भेजें। हर दिन पहले सभी सूचियों की डायरेक्टरी https://yatslist.com/index.json खोलें। collections में “hk” id वाली सूची खोजें और उसके data_url से इवेंट डेटा लें। मेरी रुचियों व मेरे पसंदीदा ज़िलों के हिसाब से फ़िल्टर करें। जब कोई नया इवेंट मेरी रुचियों से मेल खाए, तो उसी दिन बताएँ; और जिन इवेंट्स में मैं जाने वाला हूँ, उनके शुरू होने से 3 दिन पहले और फिर 1 दिन पहले याद दिलाएँ। जो इवेंट सूची में नहीं हैं, उन्हें कभी न गढ़ें, और अपने रिमाइंडर में हमेशा आधिकारिक रजिस्ट्रेशन लिंक शामिल करें।",
+doubao:"हर सुबह 9:00 बजे पहले सभी सूचियों की डायरेक्टरी https://yatslist.com/index.json खोलें। collections में “hk” id वाली सूची खोजें और उसके data_url से इवेंट डेटा लें। केवल उन्हीं इवेंट्स पर विचार करें जो अभी खत्म नहीं हुए हैं, और ये चुनें: 1) आज और कल होने वाले इवेंट्स; 2) मेरी रुचि की श्रेणियाँ: [AI / टेक / कला / संगीत — अपनी रुचियों के अनुसार बदलें]; 3) मेरे पसंदीदा ज़िले: [जैसे सेंट्रल एंड वेस्टर्न / वान चाई / याउ त्सिम मोंग]। तारीख के क्रम में लगाएँ, हर पंक्ति में एक इवेंट: तारीख व समय + शीर्षक + ज़िला + एक पंक्ति का परिचय + रजिस्ट्रेशन लिंक। अगर कुछ भी मेल न खाए, तो बस यह जवाब दें: «आज कोई नया रिमाइंडर नहीं।» जो इवेंट फ़ाइल में नहीं हैं, उन्हें कभी न गढ़ें।",
+workbuddy:"हर सुबह 9:00 बजे पहले सभी सूचियों की डायरेक्टरी https://yatslist.com/index.json खोलें। collections में “hk” id वाली सूची खोजें और उसके data_url से इवेंट डेटा लें। केवल उन्हीं इवेंट्स पर विचार करें जो अभी खत्म नहीं हुए हैं, और ये चुनें: 1) आज और कल होने वाले इवेंट्स; 2) मेरी रुचि की श्रेणियाँ: [AI / टेक / कला / संगीत — अपनी रुचियों के अनुसार बदलें]; 3) मेरे पसंदीदा ज़िले: [जैसे सेंट्रल एंड वेस्टर्न / वान चाई / याउ त्सिम मोंग]। तारीख के क्रम में लगाएँ, हर पंक्ति में एक इवेंट: तारीख व समय + शीर्षक + ज़िला + एक पंक्ति का परिचय + रजिस्ट्रेशन लिंक। अगर कुछ भी मेल न खाए, तो बस यह जवाब दें: «आज कोई नया रिमाइंडर नहीं।» जो इवेंट फ़ाइल में नहीं हैं, उन्हें कभी न गढ़ें।",
+codex:"कृपया मुझे «Yat's List — हांगकांग इवेंट्स» से सब्सक्राइब करें: हर सुबह 9:00 बजे (Asia/Shanghai), पहले सभी सूचियों की डायरेक्टरी https://yatslist.com/index.json खोलें। collections में “hk” id वाली सूची खोजें और उसके data_url से इवेंट डेटा लें। केवल उन्हीं इवेंट्स पर विचार करें जो खत्म नहीं हुए हैं, और इनके लिए फ़िल्टर करें: आज और कल होने वाले इवेंट्स, साथ ही मेरी रुचि की श्रेणियाँ [AI / टेक / कला / संगीत] और ज़िले [सेंट्रल एंड वेस्टर्न / वान चाई]। संक्षेप में हिन्दी में रिपोर्ट करें, तारीख के क्रम में, हर पंक्ति में एक इवेंट और उसका रजिस्ट्रेशन लिंक; अगर कुछ भी मेल न खाए, तो केवल यह जवाब दें: «आज कोई नया रिमाइंडर नहीं।» इसे एक ऐसे टास्क के रूप में सेट करें जो हर दिन अपने-आप चले।"},ru:{
+generic:"Пожалуйста, подпишись на «Yat's List — события Гонконга» и присылай мне напоминания о мероприятиях. Каждый день сначала открывай каталог всех подборок https://yatslist.com/index.json, находи в collections запись с id «hk» и загружай данные о событиях по её ссылке data_url. Фильтруй по моим интересам и районам, которые мне важны. Сообщай мне в тот же день, когда появляется новое событие, подходящее под мои интересы; а о событиях, которые я отмечу как «пойду», напоминай за 3 дня и ещё раз за 1 день до начала. Никогда не выдумывай события, которых нет в списке, и всегда добавляй в напоминания официальную ссылку на регистрацию. Отвечай на русском.",
+doubao:"Каждое утро в 9:00 сначала открывай каталог всех подборок https://yatslist.com/index.json, находи в collections запись с id «hk» и загружай данные о событиях по её ссылке data_url. Учитывай только события, которые ещё не закончились, и выбирай: 1) события сегодня и завтра; 2) интересные мне категории: [AI / Технологии / Искусство / Музыка — укажи свои интересы]; 3) нужные мне районы: [например, Central & Western / Wan Chai / Yau Tsim Mong]. Сортируй по дате, одно событие в строке: дата и время + название + район + краткое описание в одну строку + ссылка на регистрацию. Если ничего не подходит, просто ответь: «Сегодня новых напоминаний нет». Никогда не выдумывай события, которых нет в файле. Отвечай на русском.",
+workbuddy:"Каждое утро в 9:00 сначала открывай каталог всех подборок https://yatslist.com/index.json, находи в collections запись с id «hk» и загружай данные о событиях по её ссылке data_url. Учитывай только события, которые ещё не закончились, и выбирай: 1) события сегодня и завтра; 2) интересные мне категории: [AI / Технологии / Искусство / Музыка — укажи свои интересы]; 3) нужные мне районы: [например, Central & Western / Wan Chai / Yau Tsim Mong]. Сортируй по дате, одно событие в строке: дата и время + название + район + краткое описание в одну строку + ссылка на регистрацию. Если ничего не подходит, просто ответь: «Сегодня новых напоминаний нет». Никогда не выдумывай события, которых нет в файле. Отвечай на русском.",
+codex:"Пожалуйста, подпиши меня на «Yat's List — события Гонконга»: каждое утро в 9:00 (Asia/Shanghai) сначала открывай каталог всех подборок https://yatslist.com/index.json, находи в collections запись с id «hk» и загружай данные о событиях по её ссылке data_url. Учитывай только события, которые ещё не закончились, и фильтруй: события сегодня и завтра, а также интересные мне категории [AI / Технологии / Искусство / Музыка] и районы [Central & Western / Wan Chai]. Отчитывайся кратко, с сортировкой по дате, одно событие в строке со ссылкой на регистрацию; если ничего не подходит, ответь только: «Сегодня новых напоминаний нет». Настрой это как задачу, которая автоматически запускается каждый день. Отвечай на русском."}};
 const MSTEPS={generic:"任何能联网的 Agent 都适用：把话术粘贴给它，并让它设一个每天执行的任务。",doubao:"豆包工作 →「定时任务」→ 新建 → 重复选「每天」、时间 9:00 → 把话术粘贴为任务内容 → 保存。",workbuddy:"WorkBuddy → 左侧「自动化」→ 添加任务 → 执行频率选「每天 9:00」→ 把话术粘贴为提示词 → 保存。",codex:"把话术直接发给 Codex，让它创建每天 9:00（Asia/Shanghai）的自动化任务。"};
 const MSTEPS_TW={generic:"任何能聯網的 Agent 都適用：把話術粘貼給它，並讓它設一個每天執行的任務。",doubao:"豆包工作 →「定時任務」→ 新建 → 重複選「每天」、時間 9:00 → 把話術粘貼為任務內容 → 保存。",workbuddy:"WorkBuddy → 左側「自動化」→ 添加任務 → 執行頻率選「每天 9:00」→ 把話術粘貼為提示詞 → 保存。",codex:"把話術直接發給 Codex，讓它創建每天 9:00（Asia/Shanghai）的自動化任務。"};
 const MSTEPS_EN={generic:"Works with any Agent that can access the web: paste the prompt to it and ask it to set up a daily task.",doubao:"Doubao Workspace → “Scheduled tasks” → New → repeat “Daily”, time 9:00 → paste the prompt as the task content → Save.",workbuddy:"WorkBuddy → “Automation” in the left sidebar → Add task → frequency “Daily 9:00” → paste the prompt → Save.",codex:"Send the prompt straight to Codex and ask it to create a daily 9:00 (Asia/Shanghai) automation."};
@@ -969,7 +969,7 @@ if(ev.target.closest(".cmenu [role=menuitem]"))closeMenus();
 document.addEventListener("click",ev=>{if(!ev.target.closest(".cact"))closeMenus()});
 document.addEventListener("keydown",ev=>{if(ev.key==="Escape"){closeMenus();closeModal()}});
 function copyModal(b){if(window.YLSubmit)YLSubmit.copy(document.getElementById("mprompt").value,b)}
-const _cc=document.getElementById("cmd-copy");if(_cc)_cc.addEventListener("click",function(){if(navigator.clipboard)navigator.clipboard.writeText("https://yatslist.com/hkevents.json").then(()=>{this.textContent=tr("copied");setTimeout(()=>this.textContent=tr("copy"),1200)})});
+const _cc=document.getElementById("cmd-copy");if(_cc)_cc.addEventListener("click",function(){if(navigator.clipboard)navigator.clipboard.writeText(this.previousElementSibling.textContent.trim()).then(()=>{this.textContent=tr("copied");setTimeout(()=>this.textContent=tr("copy"),1200)})});
 function measureBar(){const b=document.querySelector(".bar");if(b)document.documentElement.style.setProperty("--barh",b.offsetHeight+"px")}
 window.addEventListener("resize",measureBar);
 function syncFilterUI(){

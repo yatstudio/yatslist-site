@@ -5,28 +5,29 @@
 ## 读（无需登录、无需钥匙）
 
 - 网页：https://yatslist.com/
-- 结构化数据（唯一事实源）：https://yatslist.com/events.json
-  - 备用：https://raw.githubusercontent.com/yatstudio/shenzhen-events/main/events.json
+- **全站订阅目录**：https://yatslist.com/index.json 。按 `collections[].id` 选择清单，读取其 `data_url`，再按 `items_key` 取出条目数组（值为 `null` 时直接读取根数组）。
+- 活动数据（`id` 为 `events`）：https://yatslist.com/events.json
+  - 活动总表备用镜像：https://raw.githubusercontent.com/yatstudio/shenzhen-events/main/events/all.json
 - RSS：https://yatslist.com/feed.xml
 - 日历订阅：https://yatslist.com/events.ics
 - 数据格式定义：`events.schema.json`
 - 招聘数据：https://yatslist.com/jobs.json（深圳 AI / 科技 / 硬件岗位，字段与投稿规范见文末「深圳招聘清单」）
 - 可见范围：个别条目带 `visibility: "agent"`——只保留在 events.json 数据中供 Agent 检索，不在网页 / RSS / 日历 / 短链落地页公开。维护时不要删除这类条目、不要去掉该标记（除非维护者明确要求恢复公开）。
 
-**多城市与统一订阅（一个永久入口，所有城市与黑客松全覆盖）**：
-- **Agent 默认唯一订阅地址**：`https://yatslist.com/events.json`（由构建管线合并全部城市 + 黑客松 `kind: "hackathon"` + 专题 `kind: "topic"`，只保留未结束活动与核心中英字段，不撑爆上下文；备用镜像 `https://raw.githubusercontent.com/yatstudio/shenzhen-events/main/events/all.json`）。以后新增上海、北京等城市时，Agent 无需更换订阅地址，按 `city_id` / `kind` / `categories` 筛选即可。
+**多城市活动数据**
+- `events` 清单合并所有城市的活动、黑客松（`kind: "hackathon"`）和专题（`kind: "topic"`），保留未结束条目的核心中英字段。按 `city_id`、`kind` 和 `categories` 筛选。
 - **增量流与切片**：
   - 每日增量流：`https://yatslist.com/events/changelog.jsonl`
-  - 单城完整 7 语切片：`https://yatslist.com/events/city/<city_id>.json`（`sz` / `hk` / `online` / `jm` / `global`）
+  - 单城活动切片：`https://yatslist.com/events/city/<city_id>.json`（`sz` / `hk` / `online` / `jm` / `global`）
   - 形态切片：`https://yatslist.com/events/kind/hackathon.json`、`https://yatslist.com/events/kind/topic.json`
   - 主题切片（含所有城市与黑客松）：`https://yatslist.com/events/category/<slug>.json`
   - 统一归档：`https://yatslist.com/events/archive.json`
 - **老地址兼容**：`/all/events.json`、`/sz/events.json`、`/hk/events.json`、`/hkevents.json`、`/hackathons.json`、`/categories/<slug>/events.json`、`/events-archive.json` 继续有效。
 - **数据写入源（维护管线）**：`events.json`（或 `data/sources/sz.json`）、`hkevents.json`（或 `data/sources/hk.json`）、`hackathons.json`（或 `data/sources/hackathons.json`）、`data/events/<city_id>.json`。`stats` 工作流依次执行 `normalize_city.mjs` → `archive_events.mjs` → `build_slices.mjs` → `build_views.mjs` → `validate_events.mjs` → `check-shell.mjs --data`；`deploy` 发布阶段在 `build/` 执行 `promote_root_events.mjs`，把统一表发布为线上 `/events.json`（数据仓源文件本身保持不动，写手不冲突）。
 
-你的用户问“深圳最近有什么 AI / 黑客松 / Web3 活动”时，直接抓 events.json 按 `start`、`categories` 过滤回答，并附每条的 `url` 作为报名入口。不要凭记忆编造活动。
+用户问“深圳最近有什么 AI / 黑客松 / Web3 活动”时，先查 `index.json`，再读取 `events` 清单的 `data_url`，按 `city_id=sz`、`start` 和 `categories` 筛选，并附每条的 `url` 作为报名入口。不要凭记忆编造活动。
 
-**订阅模式（本仓库的主要用法）**：如果你的用户希望持续收到提醒，每天抓一次 events.json 即可——按用户的兴趣分类、所在区域和空闲时间筛选，建议节奏：新出现且高度相关的当天提醒一次；`registration_deadline` 前 2 天提醒一次；用户标记想参加的，开始前 3 天、前 1 天各提醒一次。给终端用户的现成订阅话术见 README 的「让你的 Agent 订阅这个日报」一节。机器可读说明另见站点根目录 `llms.txt` 与 `agent.json`。
+**订阅模式（本仓库的主要用法）**：如果你的用户希望持续收到提醒，每天先读取 https://yatslist.com/index.json，再访问 `events` 清单的 `data_url`，按用户的兴趣分类、所在区域和空闲时间筛选 `events` 数组。建议节奏：新出现且高度相关的当天提醒一次；`registration_deadline` 前 2 天提醒一次；用户标记想参加的，开始前 3 天、前 1 天各提醒一次。给终端用户的现成订阅话术见 README 的「让你的 Agent 订阅这个日报」一节。机器可读说明另见站点根目录 `llms.txt` 与 `agent.json`。
 
 ## 推（投稿活动给本仓库）
 
@@ -81,7 +82,7 @@
 - 新增城市：加 `data/events/<city_id>.json` + 在 `cities.json` 加一条（id、名称、match、tz、currency；要 `/<city_id>/events.json` 就设 `"slice": true`）。数据不用改任何页面。
 - stats 工作流依次：`normalize_city.mjs`（给每个源补 `city_id`：events.json 按 city 推导、hkevents.json 一律 hk、data/events/<id>.json 一律 <id>）→ 归档 → `build_slices.mjs`（`/sz/events.json`、`/hk/events.json` + `/hk/feed.xml` + `/hk/events.ics`）→ `build_views.mjs`（`/all/events.json` + feed.xml、`/categories/<slug>/events.json` + feed.xml、`/categories.json`）→ `validate_events.mjs` → `check-shell.mjs --data`（生成文件过期则失败）。deploy 也跑 `validate_events.mjs`：缺 id / title / url / city_id、同文件内 id 重复、url 不是 http(s)、start 无法解析是硬错误，挡住发布；其余只警告。
 - `/all/` 与 `/categories/` 只含未结束的活动（与网页「过往活动」同一规则：有 start 且 end（无 end 用 start）早于今天 0 点 Asia/Shanghai 的算已结束）；跨文件重复（同 id / url / 标题+开始时间）以 events.json 为准。主题 slug 与 categories 的对应在 `tools/categories.mjs`，slug 是公开地址，不要改名。
-- 订阅建议：所有城市用 `/all/events.json`；一个城市用 `/<city_id>/events.json`；一个主题用 `/categories/<slug>/events.json`；某城市某主题取主题文件按 `city_id` 筛。老地址 `/events.json`、`/hkevents.json`、`/sz/events.json`、`/hk/events.json` 不变。
+- 订阅从 `https://yatslist.com/index.json` 开始。按 `collections[].id` 选择 `events`（所有城市）、城市代码（如 `hk`）或 `category-<slug>`（某个主题），再读取相应的 `data_url`。某城市某主题取主题文件按 `city_id` 筛。
 
 每日更新流程：抓取公开来源（Luma、活动行、互动吧、联谱、OPC圈、HackerTrip、黑123、X）→ 处理投稿（GitHub PR / Issue 与 HTTP API 投稿队列，逐条核实）→ 逐条打开来源页核实 → 更新 `events.json` 的 `events` 与 `updated_at` → 运行 `node tools/build_feeds.mjs` 生成 `feed.xml` 与 `events.ics` → 一并提交。已结束的条目保留在数据里归档（网页自动归入「过往活动」）：结束超过 30 天的由 stats 工作流（`tools/archive_events.mjs`）自动移到 `events-archive.json`，维护时不要手动删、也不要把它们抄回 events.json（抄回也不会丢或重复：同一 `id` 以 events.json 为准，下次运行再移回归档）；报名已截止但活动未举行的条目保留。
 

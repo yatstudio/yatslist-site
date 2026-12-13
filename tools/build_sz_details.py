@@ -130,7 +130,8 @@ def source_text(r, lang):
 
 def agent_box(lang):
     h, p, docs, copy, done = AGENT[lang]
-    rows = (('$ pip install yatslist', 'pip install yatslist'), ('$ subscribe: yatslist.com/events.json', 'https://yatslist.com/events.json'),
+    rows = (('$ pip install yatslist', 'pip install yatslist'),
+            ('$ subscribe: yatslist.com/index.json', 'https://yatslist.com/index.json'),
             (f'$ {docs} yatslist.com/AGENTS.md', 'https://yatslist.com/AGENTS.md'))
     cmds = ''.join(f'<div class="yl-cmd"><span>{escape(label)}</span><button type="button" data-copy="{escape(val)}" data-done="{escape(done)}">{escape(copy)}</button></div>'
                    for label, val in rows)
