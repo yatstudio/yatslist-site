@@ -242,11 +242,11 @@ def detail_body(section, content, templates, tail=''):
             f'<footer class="ydp-submit">{button}</footer>{templates}'
             f'<script src="{PANEL_JS}"></script><script src="/hkevents/detail.js?v=4"></script>'
             f'<script src="/report-ui.js?v=3" defer></script><script src="/submit-{section}.js?v=2" defer></script>'
-            f'<script src="/submit-ui.js?v=8" defer></script>{tail}</body>')
+            f'<script src="/submit-ui.js?v=8" defer></script><script defer src="https://stats.carromking.shop/script.js" data-website-id="3491fc29-b40f-4815-b12e-49ffe1746c81"></script>{tail}</body>')
 
 
 def directory_page(lang_attr, title, back_href, back_label, canonical, entries):
     return (f'<!doctype html><html lang="{lang_attr}"><head><meta charset="utf-8"><title>{escape(title)} · Yat\'s List</title>'
             f'<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="canonical" href="{canonical}">{head()}</head>'
             f'<body class="ydp-page"><main><p class="ydp-back"><a href="{back_href}">← {escape(back_label)}</a></p>'
-            f'<div class="ydp-card ydp-dir"><h1>{escape(title)}</h1><ul>{"".join(entries)}</ul></div></main></body></html>\n')
+            f'<div class="ydp-card ydp-dir"><h1>{escape(title)}</h1><ul>{"".join(entries)}</ul></div></main><script defer src="https://stats.carromking.shop/script.js" data-website-id="3491fc29-b40f-4815-b12e-49ffe1746c81"></script></body></html>\n')
