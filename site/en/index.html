@@ -84,15 +84,15 @@
 
   <h2>Point your agent at it</h2>
   <p>Copy this to your agent (Claude, Codex, ChatGPT, Hermes — anything that can fetch a URL):</p>
-  <div class="prompt">Subscribe to Yat's List for me. Each day, open the directory of all collections at https://yatslist.com/index.json and follow the data_url for the events collection. Filter for Shenzhen and Hong Kong (city_id sz or hk). Tell me about new matches before registration closes. Follow the guidance in https://yatslist.com/AGENTS.en.md.</div>
-  <p>Or fetch the data directly — no key, no signup:</p>
+  <div class="prompt">Subscribe to Yat's List for me. Each day, open https://yatslist.com/index.json, find the entry with id “events” in collections, and fetch the data from its data_url. Filter for Shenzhen and Hong Kong (city_id sz or hk). Tell me about new matches before registration closes. Follow the guidance in https://yatslist.com/AGENTS.en.md.</div>
+  <p>Start with the subscription directory. The data links below are also available without a key or signup.</p>
   <table>
-    <tr><th>Feed</th><th>URL</th><th>What</th></tr>
-    <tr><td>Subscribe to Yat's List</td><td><a href="https://yatslist.com/index.json">yatslist.com/index.json</a></td><td>Directory of all collections. Choose a collection by <code>id</code> and follow its <code>data_url</code>.</td></tr>
+    <tr><th>Resource</th><th>URL</th><th>What</th></tr>
+    <tr><td>Subscribe to Yat's List</td><td><a href="https://yatslist.com/index.json">yatslist.com/index.json</a></td><td>Directory of all collections. Find the desired <code>id</code> in <code>collections</code> and follow its <code>data_url</code>.</td></tr>
     <tr><td>Event data — all cities</td><td><a href="https://yatslist.com/events.json">yatslist.com/events.json</a></td><td>Upcoming and ongoing events, hackathons and topics. Filter by <code>city_id</code> and <code>kind</code>.</td></tr>
-    <tr><td>Expat &amp; lifestyle — Shenzhen</td><td><a href="https://yatslist.com/szexpat/events.json">yatslist.com/szexpat/events.json</a></td><td>English-language community, social and lifestyle events.</td></tr>
-    <tr><td>Hackathons — global</td><td><a href="https://yatslist.com/hackathons.json">yatslist.com/hackathons.json</a></td><td>Online + worldwide hackathons, refreshed daily.</td></tr>
-    <tr><td>X Space notes</td><td><a href="https://yatslist.com/spaces.json">yatslist.com/spaces.json</a></td><td>Summaries and full transcripts of notable X Spaces.</td></tr>
+    <tr><td>Expat &amp; lifestyle data — Shenzhen</td><td><a href="https://yatslist.com/szexpat/events.json">yatslist.com/szexpat/events.json</a></td><td>English-language community, social and lifestyle events.</td></tr>
+    <tr><td>Hackathon data — global</td><td><a href="https://yatslist.com/hackathons.json">yatslist.com/hackathons.json</a></td><td>Online + worldwide hackathons, refreshed daily.</td></tr>
+    <tr><td>X Space notes data</td><td><a href="https://yatslist.com/spaces.json">yatslist.com/spaces.json</a></td><td>Summaries and full transcripts of notable X Spaces.</td></tr>
   </table>
   <p class="muted">Prefer the terminal? <code>$ pip install yatslist</code> — a zero-dependency CLI over the same live data. If the main host is unreachable from your network, every feed is mirrored at <code>https://img.yatslist.com/data/</code> with identical content.</p>
 

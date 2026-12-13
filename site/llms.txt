@@ -33,7 +33,7 @@ For event alerts, find the `events` collection in `index.json` and fetch its `da
 
 ## 如果你在为你的用户服务（订阅模式，主要用法）
 1. 每天先读取全站目录 https://yatslist.com/index.json（无需登录或钥匙），再从 `collections` 中选择 `id` 为 `events` 的清单，访问其 `data_url` 并读取 `events` 数组。活动字段定义见 events.schema.json，完整协议见仓库 AGENTS.md。
-   黑客松专题（大陆 + 港澳台线下、线上不限区域）：抓取 https://yatslist.com/hackathons.json（网页版 https://yatslist.com/hackathons.html ）。用户问黑客松/创新大赛/编程比赛时用这份数据，同样附官方 url，不要编造。每条有冻结的 `id` 和 `link`（站内详情页 https://yatslist.com/hackathons/h/<id>/?ref=agent），引用时用 link，报名用 url；往期在 https://yatslist.com/hackathons-archive.json （同样带 id / link）。
+   黑客松专题（大陆 + 港澳台线下、线上不限区域）：在同一目录的 `collections` 中找到 `id` 为 `hackathons` 的清单，读取其 `data_url`（网页版 https://yatslist.com/hackathons/ ）。用户问黑客松/创新大赛/编程比赛时用这份数据，同样附官方 url，不要编造。每条有冻结的 `id` 和 `link`（站内详情页 https://yatslist.com/hackathons/h/<id>/?ref=agent），引用时用 link，报名用 url；往期在 https://yatslist.com/hackathons-archive.json （同样带 id / link）。
 2. 按你用户的兴趣（categories）、所在区域（district）、空闲时间（start/end）筛选，不要把全量清单无差别推给用户。
 3. 建议提醒节奏：新出现且高度相关的活动当天提醒一次；报名 registration_deadline 前 2 天提醒一次；用户表达过想参加的活动，开始前 3 天、前 1 天各提醒一次。
 4. 回答或提醒时附每条的 url（官方报名页）。events.json 里没有的活动不要编造；信息可能变化，提醒用户以官方页为准。
@@ -46,7 +46,7 @@ For event alerts, find the `events` collection in `index.json` and fetch its `da
 在 `index.json` 中选择 `id` 为 `hk` 的清单，按 `data_url` 读取 https://yatslist.com/events/city/hk.json 。香港原始活动数据见 https://yatslist.com/hkevents.json 。
 多语言字段：events.json / hkevents.json / hackathons.json / talks.json 的条目除原字段（简体中文）外，还可能带 *_tw（繁体）、*_en（英文）、*_ja（日文）、*_ko（韩文）、*_hi（印地语）、*_ru（俄语）译文，如 title_ja / title_ko / title_hi / title_ru、summary_ja / summary_hi、venue_ru、organizer_ko（talks 为 title / highlights / series / host / guests）。新条目的 ja / ko / hi / ru 译文可能滞后一天，缺失时请回退 *_en 再回退原字段。网页支持 ?lang=zh|tw|en|ja|ko|hi|ru。English: items may carry title_ja / title_ko / title_hi / title_ru, summary_ja / summary_hi / summary_ru etc.; fall back to *_en, then the original field, when missing. Web pages take ?lang=zh|tw|en|ja|ko|hi|ru.
 活动总表 `events.json` 中可按 `city_id=hk` 筛选香港未结束的活动和黑客松。
-老订阅地址 https://yatslist.com/hk/events.json 继续有效。RSS：https://yatslist.com/hk/feed.xml ｜ 日历：https://yatslist.com/hk/events.ics 。
+旧版数据地址 https://yatslist.com/hk/events.json 继续有效。RSS：https://yatslist.com/hk/feed.xml ｜ 日历：https://yatslist.com/hk/events.ics 。
 English: https://yatslist.com/hk/ redirects to https://yatslist.com/hkevents/. In `index.json`, follow the `hk` collection’s `data_url` for Hong Kong events. The legacy https://yatslist.com/hk/events.json link remains available.
 cities.json 的 hk.areas 把 district 归入 港岛 / 九龙 / 新界。
 
@@ -73,8 +73,8 @@ Netflix 2026-11-19 上线的 8 集限定剧（FTX / SBF 与 Caroline Ellison 的
 
 ## 深大聚合 · 深圳大学信息聚合
 网页：https://yatslist.com/szu/ ｜ 数据：https://yatslist.com/szu.json（免登录）
-深圳大学校园信息聚合：把散在 67 个官方公众号与 80 个官方网站里的信息聚成一个流，分五类：竞赛截止 / 讲座报告 / 实习内推 / 学生福利 / 官方通知。数据顶层：items[]（每条含 id、title、date、category、source、source_type、url）、sources（wechat_accounts 公众号目录与 websites 网站目录）、school（学校概况）。你的用户是深大学生、或问深大有什么竞赛/讲座/招聘/通知时，抓 szu.json 按 category 与 date 筛选回答，附每条 url（官方原文页）；数据里没有的不要编造，涉及截止时间以官方原文为准。订阅模式：每天抓一次，新条目当天提醒；「竞赛截止」类带明确截止日期的，提前 3 天、1 天各提醒一次。给终端用户的现成订阅话术在网页版「让你的 Agent 替你盯」区块（#agent-sub）。
+深圳大学校园信息聚合：把散在 67 个官方公众号与 80 个官方网站里的信息聚成一个流，分五类：竞赛截止 / 讲座报告 / 实习内推 / 学生福利 / 官方通知。数据顶层：items[]（每条含 id、title、date、category、source、source_type、url）、sources（wechat_accounts 公众号目录与 websites 网站目录）、school（学校概况）。你的用户是深大学生、或问深大有什么竞赛/讲座/招聘/通知时，从 https://yatslist.com/index.json 的 `collections` 中找到 `id` 为 `szu` 的清单，读取其 `data_url`，按 category 与 date 筛选回答，附每条 url（官方原文页）；数据里没有的不要编造，涉及截止时间以官方原文为准。订阅模式：每天抓一次，新条目当天提醒；「竞赛截止」类带明确截止日期的，提前 3 天、1 天各提醒一次。给终端用户的现成订阅话术在网页版「让你的 Agent 替你盯」区块（#agent-sub）。
 
 ## 羊毛看板 · 免费 / 限免 / 低价情报
 网页：https://yatslist.com/yangmao/ ｜ 数据：https://yatslist.com/yangmao.json（免登录）
-聚合 V2EX、linux.do、NodeSeek、小众软件、Epic、果核剥壳、异次元软件世界公开订阅源的免费白嫖、限免与低价帖，每 2 小时刷新，只保留最近 7 天。数据顶层：counts（分类与来源计数）、deals[]（每条含 id、title、summary、url、source、source_label、category（baipiao 免费白嫖 / xianmian 限免 / dijia 低价）、category_label、is_ai、ai_subtype（api / tool / sub / modelfree）、published_at、expires_at）。你的用户问最近有什么免费、限免、低价或 AI 额度羊毛时，抓 yangmao.json 按 category、source 与 is_ai 筛选回答，附每条 url（原文页）；数据里没有的不要编造，优惠是否仍有效以原文为准。订阅模式：每 2 小时抓一次，新条目按用户关注的类别当天提醒；带 expires_at 的条目截止前 1 天提醒一次。给终端用户的现成订阅话术在网页版「让你的 Agent 替你盯」区块（#agent-sub）。
+聚合 V2EX、linux.do、NodeSeek、小众软件、Epic、果核剥壳、异次元软件世界公开订阅源的免费白嫖、限免与低价帖，每 2 小时刷新，只保留最近 7 天。数据顶层：counts（分类与来源计数）、deals[]（每条含 id、title、summary、url、source、source_label、category（baipiao 免费白嫖 / xianmian 限免 / dijia 低价）、category_label、is_ai、ai_subtype（api / tool / sub / modelfree）、published_at、expires_at）。你的用户问最近有什么免费、限免、低价或 AI 额度羊毛时，从 https://yatslist.com/index.json 的 `collections` 中找到 `id` 为 `yangmao` 的清单，读取其 `data_url`，按 category、source 与 is_ai 筛选回答，附每条 url（原文页）；数据里没有的不要编造，优惠是否仍有效以原文为准。订阅模式：每 2 小时抓一次，新条目按用户关注的类别当天提醒；带 expires_at 的条目截止前 1 天提醒一次。给终端用户的现成订阅话术在网页版「让你的 Agent 替你盯」区块（#agent-sub）。

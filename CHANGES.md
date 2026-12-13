@@ -1,5 +1,23 @@
 # Changes
 
+## 2026-12-14 · Remaining subscription pages
+
+Subscription commands and agent prompts start at `https://yatslist.com/index.json`. Prompts tell agents to find the page's `id` in `collections` and read the data at its `data_url`.
+
+- `site/hackathons/index.html` and `site/talks/index.html` update the command, clipboard actions and generic, Doubao, WorkBuddy and Codex prompts in seven languages. The same Talks changes apply to `site/talks/{tw,en,ja,ko,hi,ru}/index.html`, including static prompts, metadata, tours and the endpoint list. The directory comes first, followed by labeled data links for talks, spaces and interviews.
+- `site/szu/index.html`, `site/yangmao/index.html` and `site/makerfaire/index.html` use the directory for subscriptions. Maker Faire copies the collection lookup with its command.
+- `site/chtf/index.html` and `site/tglist/index.html` update the fetch command, full prompt, both copyable examples and footer instructions in Simplified Chinese, Traditional Chinese and English.
+- `site/en/index.html` specifies the `events` lookup and labels the data rows. `site/_src/pages/hkevents/index.html` puts the directory before Hong Kong data in the agent box. `site/llms.txt` updates guidance for Hackathons, Shenzhen University and Deals.
+- `tools/build_notes.py` generates directory-based subscription instructions for `/notes/llms.txt`. `tools/apply_i18n*.mjs` writes translations to data files. The site build overlays the static pages and regenerates Hong Kong from its template. All edited browser code is inline, so the existing external asset versions still apply.
+
+### Pages supplied by the data repository
+
+In the local `yatstudio/shenzhen-events` snapshot `93c4ef05`, `/vps/` and `/notes/` still display and copy dataset URLs. `/remote/` and `/flashnews/` tell agents to poll individual files. `/nomadlist/` describes a separate lightweight index, city files and change feed. These HTML sources live in the data repository. The existing `ci/build.sh` step handles `/mushenzhen/` during assembly. Other data-owned pages include `/xlist/`, `/quant/`, `/bbw/` and `/altruists/`.
+
+### Local verification
+
+All 44 contract tests and four assembled index checks passed using the processed snapshot. The build found 37 collections, 1,957 valid JSON files and the same 156 event-data warnings as the previous build. Simulated clipboard and DOM checks covered 309 prompt cases, including language switching and the short examples. Compared 38 JavaScript fetch calls with `HEAD` and verified the data paths. Regenerated the Notes guide and checked the subscription entries with `grep`.
+
 ## 2026-12-14 · Subscription directory
 
 The primary subscription address is `https://yatslist.com/index.json`. Daily prompts open the directory, find a collection by `id` and follow its `data_url` before filtering events.

@@ -14,7 +14,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://yatslist.com/tglist/">
 <meta property="og:title" content="Telegram 群组频道机器人清单 · TG List — Yat's List">
-<meta property="og:description" content="1,279 个 Telegram 频道、群组与机器人，可按类型、分类检索，也可让你的 Agent 读 tglist.json 帮你找群。">
+<meta property="og:description" content="1,279 个 Telegram 频道、群组与机器人，可按类型、分类检索，也可让你的 Agent 通过 index.json 查找 tglist 清单，帮你找群。">
 <script defer src="https://stats.carromking.shop/script.js" data-website-id="3491fc29-b40f-4815-b12e-49ffe1746c81"></script>
 <style>
 :root{
@@ -182,7 +182,7 @@ input[type=search]::placeholder{color:var(--ink-ter)}
       </div>
       <div class="ab-ex"><span class="ab-exl" data-i18n="exLabel">或者直接发一句（点击复制）：</span><button type="button" class="exq" data-ex="0"></button><button type="button" class="exq" data-ex="1"></button></div>
       <pre class="ab-prompt" id="ab-prompt"></pre>
-      <div class="cmdline"><span>$ fetch</span><span class="u">https://yatslist.com/tglist.json</span><button type="button" id="cmd-copy" data-i18n="copy">复制</button></div>
+      <div class="cmdline"><span>$ fetch</span><span class="u">https://yatslist.com/index.json</span><button type="button" id="cmd-copy" data-i18n="copy">复制</button></div>
       <div class="ab-apis" id="ab-apis"></div>
     </div>
 
@@ -212,7 +212,6 @@ input[type=search]::placeholder{color:var(--ink-ter)}
 (function(){
 "use strict";
 var $=function(s){return document.querySelector(s)};
-var DATA_URL="https://yatslist.com/tglist.json";
 var PAGE=60;
 
 /* ===== i18n: zh (default) / tw / en, shared localStorage key "szLang" with /szevents/ ===== */
@@ -222,9 +221,9 @@ zh:{menu:"☰ 菜单",navAgent:"Agent",navTg:"TG 清单",navEvents:"深圳活动
  title:"Telegram 群组 · 频道 · 机器人清单",sub:"每条含成员/订阅数、分类、语言与简介。数据来源 TGbox 公开收录，本站持续核实更新中。",
  stTotal:"条收录",stChannel:"个频道",stGroup:"个群组",stBot:"个机器人",
  abTitle:"别自己翻 1,279 条，让你的 Agent 帮你找群",abSub:"WorkBuddy · Codex · ChatGPT · Claude · 豆包 · Kimi 都能读。数据里有每条的类型、分类、成员数、语言、简介和 t.me 链接。",
- exLabel:"或者直接发一句（点击复制）：",ex:["读 https://yatslist.com/tglist.json，帮我找 Claude 相关的 Telegram 群，给我链接和成员数。","读 https://yatslist.com/tglist.json，推荐 5 个中文的加密货币资讯频道，按订阅数排序。"],
+ exLabel:"或者直接发一句（点击复制）：",ex:["先打开 https://yatslist.com/index.json，在 collections 中找到 id 为 tglist 的清单，再读取其 data_url 指向的数据，帮我找 Claude 相关的 Telegram 群，给我链接和成员数。","先打开 https://yatslist.com/index.json，在 collections 中找到 id 为 tglist 的清单，再读取其 data_url 指向的数据，推荐 5 个中文的加密货币资讯频道，按订阅数排序。"],
  abGo:"复制 Agent 指令 →",copy:"复制",copied:"已复制",copiedPrompt:"已复制，粘贴到你的 Agent，把【】里换成你的需求",
- apis:'也可以直接读：<a href="/tglist.json">tglist.json</a>（全量 1,279 条）· <a href="/llms.txt">llms.txt</a> · <a href="/agent.json">agent.json</a> · <a href="https://yatslist.com/AGENTS.md">AGENTS.md</a> · 深链：<code>/tglist/?type=group&amp;q=claude</code>',
+ apis:'订阅目录 <a href="/index.json">index.json</a> · 数据 <a href="/tglist.json">tglist.json</a>（全量 1,279 条）· <a href="/llms.txt">llms.txt</a> · <a href="/agent.json">agent.json</a> · <a href="https://yatslist.com/AGENTS.md">AGENTS.md</a> · 深链：<code>/tglist/?type=group&amp;q=claude</code>',
  tAll:"全部",tChannel:"📢 频道",tGroup:"👥 群组",tBot:"🤖 机器人",type:{channel:"频道",group:"群组",bot:"机器人"},
  subs:"订阅",mem:"成员",
  ph:"搜名称、@用户名、关键词，如 claude、量化、深圳…",fCat:"分类",fLang:"语言",all:"全部",
@@ -232,17 +231,17 @@ zh:{menu:"☰ 菜单",navAgent:"Agent",navTg:"TG 清单",navEvents:"深圳活动
  more:function(n){return "再显示 "+n+" 条"},empty:"没有匹配的条目，换个关键词试试。",
  fail:"数据加载失败，请刷新重试",open:"打开 t.me",copyCard:"复制名称与链接",
  foot:'数据来源：<a href="https://tgbox.cc/" target="_blank" rel="noopener">TGbox</a> 公开收录，本站仅做整理与检索；条目真实性请以 t.me 原页为准。发现失效或错误，欢迎来信 <a href="mailto:event.submit@yatslist.com">event.submit@yatslist.com</a> · 更新于 ',
- footAgent:'<b>给 Agent：</b>读 <a href="/tglist.json">tglist.json</a>，条目在 <code>entries</code>；字段 <code>name</code> 名称 / <code>username</code> 用户名 / <code>type</code>（channel·group·bot）/ <code>category</code> 分类 / <code>members</code> 成员数（可能为空）/ <code>language</code> 语言 / <code>intro</code> 简介 / <code>url</code> t.me 链接。回答时附 t.me 链接，数据里没有的群不要编造。',
+ footAgent:'<b>给 Agent：</b>先打开 <a href="/index.json">index.json</a>，在 collections 中找到 id 为 tglist 的清单，再读取其 data_url 指向的数据，条目在 <code>entries</code>；字段 <code>name</code> 名称 / <code>username</code> 用户名 / <code>type</code>（channel·group·bot）/ <code>category</code> 分类 / <code>members</code> 成员数（可能为空）/ <code>language</code> 语言 / <code>intro</code> 简介 / <code>url</code> t.me 链接。回答时附 t.me 链接，数据里没有的群不要编造。',
  themeLabel:"主题",theme:{auto:"自动",light:"白天",dark:"晚上"},
- prompt:"请读取 https://yatslist.com/tglist.json（Yat's List 收录的 Telegram 频道、群组与机器人清单，共 1,279 条）。\n条目在 entries 里；字段：name 名称 / username 用户名 / type 类型（channel 频道、group 群组、bot 机器人）/ category 分类 / members 成员或订阅数（可能为空）/ language 语言 / intro 简介 / url t.me 链接。\n\n我想找：【在这里写你的需求，例如：Claude 交流群、中文的加密货币资讯频道、文件转存机器人】\n\n请：\n1. 按 name、username、category、intro 匹配；\n2. 按相关度列出最多 15 条，每条写明名称、@用户名、类型、成员数和 t.me 链接；\n3. 同等相关时按成员数从高到低排；\n4. 数据里没有的群不要编造，提醒我以 t.me 原页为准。"},
+ prompt:"请先打开 https://yatslist.com/index.json，在 collections 中找到 id 为 tglist 的清单，再读取其 data_url 指向的数据（Yat's List 收录的 Telegram 频道、群组与机器人清单，共 1,279 条）。\n条目在 entries 里；字段：name 名称 / username 用户名 / type 类型（channel 频道、group 群组、bot 机器人）/ category 分类 / members 成员或订阅数（可能为空）/ language 语言 / intro 简介 / url t.me 链接。\n\n我想找：【在这里写你的需求，例如：Claude 交流群、中文的加密货币资讯频道、文件转存机器人】\n\n请：\n1. 按 name、username、category、intro 匹配；\n2. 按相关度列出最多 15 条，每条写明名称、@用户名、类型、成员数和 t.me 链接；\n3. 同等相关时按成员数从高到低排；\n4. 数据里没有的群不要编造，提醒我以 t.me 原页为准。"},
 tw:{menu:"☰ 選單",navAgent:"Agent",navTg:"TG 清單",navEvents:"深圳活動",navHack:"黑客松",
  docTitle:"Telegram 群組頻道機器人清單 · TG List — Yat's List",
  title:"Telegram 群組 · 頻道 · 機器人清單",sub:"每條含成員/訂閱數、分類、語言與簡介。資料來源 TGbox 公開收錄，本站持續核實更新中。",
  stTotal:"條收錄",stChannel:"個頻道",stGroup:"個群組",stBot:"個機器人",
  abTitle:"別自己翻 1,279 條，讓你的 Agent 幫你找群",abSub:"WorkBuddy · Codex · ChatGPT · Claude · 豆包 · Kimi 都能讀。資料裡有每條的類型、分類、成員數、語言、簡介和 t.me 連結。",
- exLabel:"或者直接發一句（點擊複製）：",ex:["讀 https://yatslist.com/tglist.json，幫我找 Claude 相關的 Telegram 群，給我連結和成員數。","讀 https://yatslist.com/tglist.json，推薦 5 個中文的加密貨幣資訊頻道，按訂閱數排序。"],
+ exLabel:"或者直接發一句（點擊複製）：",ex:["先開啟 https://yatslist.com/index.json，在 collections 中找到 id 為 tglist 的清單，再讀取其 data_url 指向的資料，幫我找 Claude 相關的 Telegram 群，給我連結和成員數。","先開啟 https://yatslist.com/index.json，在 collections 中找到 id 為 tglist 的清單，再讀取其 data_url 指向的資料，推薦 5 個中文的加密貨幣資訊頻道，按訂閱數排序。"],
  abGo:"複製 Agent 指令 →",copy:"複製",copied:"已複製",copiedPrompt:"已複製，貼到你的 Agent，把【】裡換成你的需求",
- apis:'也可以直接讀：<a href="/tglist.json">tglist.json</a>（全量 1,279 條）· <a href="/llms.txt">llms.txt</a> · <a href="/agent.json">agent.json</a> · <a href="https://yatslist.com/AGENTS.md">AGENTS.md</a> · 深連結：<code>/tglist/?type=group&amp;q=claude</code>',
+ apis:'訂閱目錄 <a href="/index.json">index.json</a> · 資料 <a href="/tglist.json">tglist.json</a>（全量 1,279 條）· <a href="/llms.txt">llms.txt</a> · <a href="/agent.json">agent.json</a> · <a href="https://yatslist.com/AGENTS.md">AGENTS.md</a> · 深連結：<code>/tglist/?type=group&amp;q=claude</code>',
  tAll:"全部",tChannel:"📢 頻道",tGroup:"👥 群組",tBot:"🤖 機器人",type:{channel:"頻道",group:"群組",bot:"機器人"},
  subs:"訂閱",mem:"成員",
  ph:"搜名稱、@用戶名、關鍵詞，如 claude、量化、深圳…",fCat:"分類",fLang:"語言",all:"全部",
@@ -250,17 +249,17 @@ tw:{menu:"☰ 選單",navAgent:"Agent",navTg:"TG 清單",navEvents:"深圳活動
  more:function(n){return "再顯示 "+n+" 條"},empty:"沒有符合的條目，換個關鍵詞試試（分類與簡介為簡體資料）。",
  fail:"資料載入失敗，請重新整理",open:"打開 t.me",copyCard:"複製名稱與連結",
  foot:'資料來源：<a href="https://tgbox.cc/" target="_blank" rel="noopener">TGbox</a> 公開收錄，本站僅做整理與檢索；條目真實性請以 t.me 原頁為準。發現失效或錯誤，歡迎來信 <a href="mailto:event.submit@yatslist.com">event.submit@yatslist.com</a> · 更新於 ',
- footAgent:'<b>給 Agent：</b>讀 <a href="/tglist.json">tglist.json</a>，條目在 <code>entries</code>；欄位 <code>name</code> 名稱 / <code>username</code> 用戶名 / <code>type</code>（channel·group·bot）/ <code>category</code> 分類 / <code>members</code> 成員數（可能為空）/ <code>language</code> 語言 / <code>intro</code> 簡介 / <code>url</code> t.me 連結。回答時附 t.me 連結，資料裡沒有的群不要編造。',
+ footAgent:'<b>給 Agent：</b>先開啟 <a href="/index.json">index.json</a>，在 collections 中找到 id 為 tglist 的清單，再讀取其 data_url 指向的資料，條目在 <code>entries</code>；欄位 <code>name</code> 名稱 / <code>username</code> 用戶名 / <code>type</code>（channel·group·bot）/ <code>category</code> 分類 / <code>members</code> 成員數（可能為空）/ <code>language</code> 語言 / <code>intro</code> 簡介 / <code>url</code> t.me 連結。回答時附 t.me 連結，資料裡沒有的群不要編造。',
  themeLabel:"主題",theme:{auto:"自動",light:"白天",dark:"晚上"},
- prompt:"請讀取 https://yatslist.com/tglist.json（Yat's List 收錄的 Telegram 頻道、群組與機器人清單，共 1,279 條）。\n條目在 entries 裡；欄位：name 名稱 / username 用戶名 / type 類型（channel 頻道、group 群組、bot 機器人）/ category 分類 / members 成員或訂閱數（可能為空）/ language 語言 / intro 簡介 / url t.me 連結。\n\n我想找：【在這裡寫你的需求，例如：Claude 交流群、中文的加密貨幣資訊頻道、檔案轉存機器人】\n\n請：\n1. 按 name、username、category、intro 匹配；\n2. 按相關度列出最多 15 條，每條寫明名稱、@用戶名、類型、成員數和 t.me 連結；\n3. 同等相關時按成員數從高到低排；\n4. 資料裡沒有的群不要編造，提醒我以 t.me 原頁為準。"},
+ prompt:"請先開啟 https://yatslist.com/index.json，在 collections 中找到 id 為 tglist 的清單，再讀取其 data_url 指向的資料（Yat's List 收錄的 Telegram 頻道、群組與機器人清單，共 1,279 條）。\n條目在 entries 裡；欄位：name 名稱 / username 用戶名 / type 類型（channel 頻道、group 群組、bot 機器人）/ category 分類 / members 成員或訂閱數（可能為空）/ language 語言 / intro 簡介 / url t.me 連結。\n\n我想找：【在這裡寫你的需求，例如：Claude 交流群、中文的加密貨幣資訊頻道、檔案轉存機器人】\n\n請：\n1. 按 name、username、category、intro 匹配；\n2. 按相關度列出最多 15 條，每條寫明名稱、@用戶名、類型、成員數和 t.me 連結；\n3. 同等相關時按成員數從高到低排；\n4. 資料裡沒有的群不要編造，提醒我以 t.me 原頁為準。"},
 en:{menu:"☰ Menu",navAgent:"Agent",navTg:"TG List",navEvents:"Shenzhen events",navHack:"Hackathons",
  docTitle:"Telegram channels, groups & bots · TG List — Yat's List",
  title:"Telegram channels · groups · bots",sub:"Each entry has member/subscriber count, category, language and a short intro. Sourced from TGbox's public index and being verified by Yat's List.",
  stTotal:"entries",stChannel:"channels",stGroup:"groups",stBot:"bots",
  abTitle:"Skip scrolling 1,279 entries. Let your agent find the group",abSub:"Works with WorkBuddy, Codex, ChatGPT, Claude, Doubao and Kimi. Each entry has type, category, member count, language, intro and a t.me link.",
- exLabel:"Or just send one line (click to copy):",ex:["Read https://yatslist.com/tglist.json and find Telegram groups about Claude. Give me links and member counts.","Read https://yatslist.com/tglist.json and recommend 5 Chinese-language crypto news channels, sorted by subscribers."],
+ exLabel:"Or just send one line (click to copy):",ex:["Open https://yatslist.com/index.json, find the entry with id “tglist” in collections, and fetch the data from its data_url. Find Telegram groups about Claude. Give me links and member counts.","Open https://yatslist.com/index.json, find the entry with id “tglist” in collections, and fetch the data from its data_url. Recommend 5 Chinese-language crypto news channels, sorted by subscribers."],
  abGo:"Copy agent prompt →",copy:"Copy",copied:"Copied",copiedPrompt:"Copied. Paste it into your agent and replace the part in 【】 with what you need",
- apis:'Read directly: <a href="/tglist.json">tglist.json</a> (all 1,279 entries) · <a href="/llms.txt">llms.txt</a> · <a href="/agent.json">agent.json</a> · <a href="https://yatslist.com/AGENTS.md">AGENTS.md</a> · Deep link: <code>/tglist/?type=group&amp;q=claude</code>',
+ apis:'Subscription directory <a href="/index.json">index.json</a> · Data <a href="/tglist.json">tglist.json</a> (all 1,279 entries) · <a href="/llms.txt">llms.txt</a> · <a href="/agent.json">agent.json</a> · <a href="https://yatslist.com/AGENTS.md">AGENTS.md</a> · Deep link: <code>/tglist/?type=group&amp;q=claude</code>',
  tAll:"All",tChannel:"📢 Channels",tGroup:"👥 Groups",tBot:"🤖 Bots",type:{channel:"Channel",group:"Group",bot:"Bot"},
  subs:"subscribers",mem:"members",
  ph:"Search name, @username or keyword, e.g. claude, crypto, shenzhen…",fCat:"Category",fLang:"Language",all:"All",
@@ -268,9 +267,9 @@ en:{menu:"☰ Menu",navAgent:"Agent",navTg:"TG List",navEvents:"Shenzhen events"
  more:function(n){return "Show "+n+" more"},empty:"No matches. Try another keyword (categories and intros are in Chinese).",
  fail:"Failed to load data. Please refresh.",open:"Open t.me",copyCard:"Copy name and link",
  foot:'Source: <a href="https://tgbox.cc/" target="_blank" rel="noopener">TGbox</a> public index. Yat\'s List only organizes and indexes it; check the t.me page for accuracy. Report dead or wrong entries to <a href="mailto:event.submit@yatslist.com">event.submit@yatslist.com</a> · Updated ',
- footAgent:'<b>For agents:</b> read <a href="/tglist.json">tglist.json</a>; entries are in <code>entries</code>. Fields: <code>name</code> / <code>username</code> / <code>type</code> (channel·group·bot) / <code>category</code> / <code>members</code> (may be null) / <code>language</code> / <code>intro</code> / <code>url</code> t.me link. Include the t.me link in answers and do not invent groups that are not in the data.',
+ footAgent:'<b>For agents:</b> Open <a href="/index.json">index.json</a>, find the entry with id “tglist” in collections, and fetch the data from its data_url. Entries are in <code>entries</code>. Fields: <code>name</code> / <code>username</code> / <code>type</code> (channel·group·bot) / <code>category</code> / <code>members</code> (may be null) / <code>language</code> / <code>intro</code> / <code>url</code> t.me link. Include the t.me link in answers and do not invent groups that are not in the data.',
  themeLabel:"Theme",theme:{auto:"Auto",light:"Light",dark:"Dark"},
- prompt:"Please read https://yatslist.com/tglist.json (Yat's List index of 1,279 Telegram channels, groups and bots).\nEntries are in entries; fields: name / username / type (channel, group, bot) / category / members (member or subscriber count, may be null) / language / intro / url (t.me link).\n\nI'm looking for: 【describe what you need, e.g. a Claude discussion group, Chinese crypto news channels, a file-transfer bot】\n\nPlease:\n1. Match against name, username, category and intro;\n2. List up to 15 entries by relevance, each with name, @username, type, member count and t.me link;\n3. When equally relevant, sort by member count, highest first;\n4. Don't invent entries that aren't in the data, and remind me to check the t.me page."}
+ prompt:"Open https://yatslist.com/index.json, find the entry with id “tglist” in collections, and fetch the data from its data_url (Yat's List index of 1,279 Telegram channels, groups and bots).\nEntries are in entries; fields: name / username / type (channel, group, bot) / category / members (member or subscriber count, may be null) / language / intro / url (t.me link).\n\nI'm looking for: 【describe what you need, e.g. a Claude discussion group, Chinese crypto news channels, a file-transfer bot】\n\nPlease:\n1. Match against name, username, category and intro;\n2. List up to 15 entries by relevance, each with name, @username, type, member count and t.me link;\n3. When equally relevant, sort by member count, highest first;\n4. Don't invent entries that aren't in the data, and remind me to check the t.me page."}
 };
 var LANG="";
 var qp=new URLSearchParams(location.search);
@@ -304,7 +303,7 @@ function copy(text,msg){
   function fallback(){var ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");ok()}catch(e){}document.body.removeChild(ta)}
 }
 $("#ab-go").addEventListener("click",function(){$("#agentbox").classList.add("open");copy(tr("prompt"),tr("copiedPrompt"))});
-$("#cmd-copy").addEventListener("click",function(){copy(DATA_URL)});
+$("#cmd-copy").addEventListener("click",function(){copy(this.previousElementSibling.textContent.trim())});
 document.querySelectorAll(".exq").forEach(function(b){b.addEventListener("click",function(){copy(b.textContent)})});
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function safeUrl(u){return /^https:\/\//i.test(u||"")?u:""}

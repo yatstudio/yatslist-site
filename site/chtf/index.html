@@ -14,7 +14,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://yatslist.com/chtf/">
 <meta property="og:title" content="高交会专题 · 同期活动 + 展商名单 — Yat's List">
-<meta property="og:description" content="CHTF 2026 全部展商与展位号，可按展馆、行业检索，也可让你的 Agent 读 chtf.json 帮你规划逛展路线。">
+<meta property="og:description" content="CHTF 2026 全部展商与展位号，可按展馆、行业检索，也可让你的 Agent 通过 index.json 查找 chtf 清单，帮你规划逛展路线。">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Dataset","name":"CHTF 2026 (28th China Hi-Tech Fair) exhibitor list","alternateName":"第二十八届高交会展商名单","description":"Exhibitor names, booth numbers, halls and keyword-based industry tags for the 28th China Hi-Tech Fair, Shenzhen World Exhibition & Convention Center, 2026-11-26 to 2026-11-28.","url":"https://yatslist.com/chtf/","isAccessibleForFree":true,"inLanguage":"zh-CN","distribution":[{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://yatslist.com/chtf.json"}],"about":{"@type":"Event","name":"第二十八届中国国际高新技术成果交易会（CHTF 2026）","startDate":"2026-11-26","endDate":"2026-11-28","location":{"@type":"Place","name":"深圳国际会展中心（宝安）","address":"Bao'an, Shenzhen, China"}}}
 </script>
@@ -215,7 +215,7 @@ input[type=search]::placeholder{color:var(--ink-ter)}
       </div>
       <div class="ab-ex"><span class="ab-exl" data-i18n="exLabel">或者直接发一句（点击复制）：</span><button type="button" class="exq" data-ex="0"></button><button type="button" class="exq" data-ex="1"></button></div>
       <pre class="ab-prompt" id="ab-prompt"></pre>
-      <div class="cmdline"><span>$ fetch</span><span class="u">https://yatslist.com/chtf.json</span><button type="button" id="cmd-copy" data-i18n="copy">复制</button></div>
+      <div class="cmdline"><span>$ fetch</span><span class="u">https://yatslist.com/index.json</span><button type="button" id="cmd-copy" data-i18n="copy">复制</button></div>
       <div class="ab-apis" id="ab-apis"></div>
     </div>
 
@@ -247,7 +247,6 @@ input[type=search]::placeholder{color:var(--ink-ter)}
 (function(){
 "use strict";
 var $=function(s){return document.querySelector(s)};
-var DATA_URL="https://yatslist.com/chtf.json";
 var PAGE=60;
 
 /* ===== i18n: zh (default) / tw / en, shared localStorage key "szLang" with /szevents/ ===== */
@@ -281,7 +280,7 @@ zh:{menu:"☰ 菜单",navAgent:"Agent",navChtf:"高交会展商",navEvents:"深�
  secEx:"🏢 展商名单 · 展位查询",secExSub:"输入需求或公司名查展位，也可以按展馆、行业筛。",evEmpty:"暂无",evFail:"活动加载失败，请刷新重试",free:"免费",sub:"2026-11-26 至 11-28 · 深圳国际会展中心（宝安）· 5–16 号馆",
  stTotal:"家展商",stBooth:"已公布展位号",stHall:"个展馆",
  abTitle:"别自己翻 1,529 家，让你的 Agent 帮你查",abSub:"WorkBuddy · Codex · ChatGPT · Claude · 豆包 · Kimi 都能读。数据里有每家的公司简介、主营产品、产品明细、官网、电话/邮箱、联系人和展位号。",
- exLabel:"或者直接发一句（点击复制）：",ex:["读 https://yatslist.com/chtf.json，帮我找做「电子墨水屏」的展商，给我展位号、主营产品和联系方式。","读 https://yatslist.com/chtf.json，我做跨境电商，帮我挑 5 家对口的智能硬件展商，按展馆排一个参观顺序。"],
+ exLabel:"或者直接发一句（点击复制）：",ex:["先打开 https://yatslist.com/index.json，在 collections 中找到 id 为 chtf 的清单，再读取其 data_url 指向的数据，帮我找做「电子墨水屏」的展商，给我展位号、主营产品和联系方式。","先打开 https://yatslist.com/index.json，在 collections 中找到 id 为 chtf 的清单，再读取其 data_url 指向的数据，我做跨境电商，帮我挑 5 家对口的智能硬件展商，按展馆排一个参观顺序。"],
  alt:function(n){return "「"+(SCOPE==="online"?"现场展商":"仅线上参展")+"」里有 "+n+" 家匹配 →"},scOn:"现场展商",scOff:"仅线上参展",onlineHint:"线上会刊参展商，未在展位导航中，展位号以会刊为准",mainProd:"主营",details:"详情",website:"官网",tel:"电话",email:"邮箱",contact:"联系人",address:"地址",official:"会刊页",
  abGo:"复制 Agent 指令 →",copy:"复制",copied:"已复制",copiedPrompt:"已复制，粘贴到你的 Agent，把【】里换成你的需求",
  apis:'全站订阅目录 <a href="/index.json">index.json</a> · <a href="/chtf.json">chtf.json</a>（展商，含简介与联系方式）· <a href="https://img.yatslist.com/data/chtf-full.json">完整版</a>（含全部产品介绍全文）· <a href="/events.json">events.json</a>（活动，筛标题含「高交会」） · <a href="/llms.txt">llms.txt</a> · <a href="/agent.json">agent.json</a> · <a href="https://yatslist.com/AGENTS.md">AGENTS.md</a> · 深链：<code>/chtf/?q=机器人&amp;hall=12号馆</code>',
@@ -290,16 +289,16 @@ zh:{menu:"☰ 菜单",navAgent:"Agent",navChtf:"高交会展商",navEvents:"深�
  more:function(n){return "再显示 "+n+" 家"},empty:"没找到，换个关键词试试（约 1/3 展商没有会刊资料，只能按公司名搜到）",
  fail:"数据加载失败，请刷新重试",tbd:"展位待定",booth:"展位",copyCard:"复制展商与展位",
  foot:'展位/展馆来源：高交会展位导航官方数据（<a href="https://s.whte.cn/zwzl/chtf/?id=12" target="_blank" rel="noopener">s.whte.cn 展位平面图</a>）· 简介、产品、联系方式与行业分类来源：<a href="https://e.chtf.com/" target="_blank" rel="noopener">高交会线上展会会刊</a> · 展位以现场为准 · 更新于 ',
- footAgent:'<b>给 Agent：</b>读 <a href="/chtf.json">chtf.json</a>，只取 <code>type="exhibitor"</code>；字段 <code>name</code> / <code>name_en</code> / <code>booth</code>（可能为 null）/ <code>hall</code> / <code>trades_official</code> 官方行业 / <code>main_products</code> / <code>product_names</code> / <code>profile</code> / <code>website</code> / <code>tel</code> / <code>email</code> / <code>contact</code>；约 1,030 家有会刊资料。另有 <code>online_exhibitors</code>（仅线上参展）。回答时附展位号并注明以现场为准，数据里没有的展商不要编造。',
+ footAgent:'<b>给 Agent：</b>先打开 <a href="/index.json">index.json</a>，在 collections 中找到 id 为 chtf 的清单，再读取其 data_url 指向的数据，只取 <code>type="exhibitor"</code>；字段 <code>name</code> / <code>name_en</code> / <code>booth</code>（可能为 null）/ <code>hall</code> / <code>trades_official</code> 官方行业 / <code>main_products</code> / <code>product_names</code> / <code>profile</code> / <code>website</code> / <code>tel</code> / <code>email</code> / <code>contact</code>；约 1,030 家有会刊资料。另有 <code>online_exhibitors</code>（仅线上参展）。回答时附展位号并注明以现场为准，数据里没有的展商不要编造。',
  themeLabel:"主题",theme:{auto:"自动",light:"白天",dark:"晚上"},
- prompt:"请读取 https://yatslist.com/chtf.json（第二十八届高交会 CHTF 2026 展商名单，2026-11-26 至 11-28，深圳国际会展中心）。\n只看 exhibitors 里 type 为 \"exhibitor\" 的条目（online_exhibitors 是仅线上参展的）；字段：name 展商名 / booth 展位号（可能为空）/ hall 展馆 / trades_official 官方行业 / main_products 主营产品 / product_names 产品名 / profile 简介 / website / tel / email / contact 联系人。\n\n我想找：【在这里写你的需求，例如：做储能电池的厂商、人形机器人、华为】\n\n请：\n1. 按展商名、main_products、product_names、profile 和行业匹配；\n2. 按相关度列出最多 15 家，每家写明展商名、展馆、展位号、主营产品和联系方式；\n3. 按展馆分组排序，方便我规划逛展路线；\n4. 数据里没有的展商不要编造，展位以现场为准。"},
+ prompt:"请先打开 https://yatslist.com/index.json，在 collections 中找到 id 为 chtf 的清单，再读取其 data_url 指向的数据（第二十八届高交会 CHTF 2026 展商名单，2026-11-26 至 11-28，深圳国际会展中心）。\n只看 exhibitors 里 type 为 \"exhibitor\" 的条目（online_exhibitors 是仅线上参展的）；字段：name 展商名 / booth 展位号（可能为空）/ hall 展馆 / trades_official 官方行业 / main_products 主营产品 / product_names 产品名 / profile 简介 / website / tel / email / contact 联系人。\n\n我想找：【在这里写你的需求，例如：做储能电池的厂商、人形机器人、华为】\n\n请：\n1. 按展商名、main_products、product_names、profile 和行业匹配；\n2. 按相关度列出最多 15 家，每家写明展商名、展馆、展位号、主营产品和联系方式；\n3. 按展馆分组排序，方便我规划逛展路线；\n4. 数据里没有的展商不要编造，展位以现场为准。"},
 tw:{menu:"☰ 選單",navAgent:"Agent",navChtf:"高交會展商",navEvents:"深圳活動",navHack:"黑客松",
  docTitle:"高交會專題 · 同期活動 + 展商名單 — Yat's List",
  title:"第二十八屆高交會 · 專題",stEv:"場同期活動",secEv:"📅 同期活動",secEvSub:"高交會主展與同期論壇，點標題去官方頁。",
  secEx:"🏢 展商名單 · 展位查詢",secExSub:"輸入需求或公司名查展位，也可以按展館、行業篩。",evEmpty:"暫無",evFail:"活動載入失敗，請重新整理",free:"免費",sub:"2026-11-26 至 11-28 · 深圳國際會展中心（寶安）· 5–16 號館",
  stTotal:"家展商",stBooth:"已公布展位號",stHall:"個展館",
  abTitle:"別自己翻 1,529 家，讓你的 Agent 幫你查",abSub:"WorkBuddy · Codex · ChatGPT · Claude · 豆包 · Kimi 都能讀。資料裡有每家的公司簡介、主營產品、產品明細、官網、電話/郵箱、聯絡人和展位號。",
- exLabel:"或者直接發一句（點擊複製）：",ex:["讀 https://yatslist.com/chtf.json，幫我找做「電子墨水屏」的展商，給我展位號、主營產品和聯絡方式。","讀 https://yatslist.com/chtf.json，我做跨境電商，幫我挑 5 家對口的智慧硬體展商，按展館排一個參觀順序。"],
+ exLabel:"或者直接發一句（點擊複製）：",ex:["先開啟 https://yatslist.com/index.json，在 collections 中找到 id 為 chtf 的清單，再讀取其 data_url 指向的資料，幫我找做「電子墨水屏」的展商，給我展位號、主營產品和聯絡方式。","先開啟 https://yatslist.com/index.json，在 collections 中找到 id 為 chtf 的清單，再讀取其 data_url 指向的資料，我做跨境電商，幫我挑 5 家對口的智慧硬體展商，按展館排一個參觀順序。"],
  alt:function(n){return "「"+(SCOPE==="online"?"現場展商":"僅線上參展")+"」裡有 "+n+" 家符合 →"},scOn:"現場展商",scOff:"僅線上參展",onlineHint:"線上會刊參展商，未在展位導航中，展位號以會刊為準",mainProd:"主營",details:"詳情",website:"官網",tel:"電話",email:"郵箱",contact:"聯絡人",address:"地址",official:"會刊頁",
  abGo:"複製 Agent 指令 →",copy:"複製",copied:"已複製",copiedPrompt:"已複製，貼到你的 Agent，把【】裡換成你的需求",
  apis:'全站訂閱目錄 <a href="/index.json">index.json</a> · <a href="/chtf.json">chtf.json</a>（展商，含簡介與聯絡方式）· <a href="https://img.yatslist.com/data/chtf-full.json">完整版</a>（含全部產品介紹全文）· <a href="/events.json">events.json</a>（活動，篩標題含「高交会」） · <a href="/llms.txt">llms.txt</a> · <a href="/agent.json">agent.json</a> · <a href="https://yatslist.com/AGENTS.md">AGENTS.md</a> · 深連結：<code>/chtf/?q=机器人&amp;hall=12号馆</code>',
@@ -308,16 +307,16 @@ tw:{menu:"☰ 選單",navAgent:"Agent",navChtf:"高交會展商",navEvents:"深�
  more:function(n){return "再顯示 "+n+" 家"},empty:"沒找到，換個關鍵詞試試（展商名與產品為簡體官方資料，約 1/3 展商沒有會刊資料）",
  fail:"資料載入失敗，請重新整理",tbd:"展位待定",booth:"展位",copyCard:"複製展商與展位",
  foot:'展位/展館來源：高交會展位導航官方資料（<a href="https://s.whte.cn/zwzl/chtf/?id=12" target="_blank" rel="noopener">s.whte.cn 展位平面圖</a>）· 簡介、產品、聯絡方式與行業分類來源：<a href="https://e.chtf.com/" target="_blank" rel="noopener">高交會線上展會會刊</a>（保留官方簡體原文）· 展位以現場為準 · 更新於 ',
- footAgent:'<b>給 Agent：</b>讀 <a href="/chtf.json">chtf.json</a>，只取 <code>type="exhibitor"</code>；欄位 <code>name</code> / <code>name_en</code> / <code>booth</code>（可能為 null）/ <code>hall</code> / <code>trades_official</code> 官方行業 / <code>main_products</code> / <code>product_names</code> / <code>profile</code> / <code>website</code> / <code>tel</code> / <code>email</code> / <code>contact</code>；約 1,030 家有會刊資料。另有 <code>online_exhibitors</code>（僅線上參展）。回答時附展位號並註明以現場為準，資料裡沒有的展商不要編造。',
+ footAgent:'<b>給 Agent：</b>先開啟 <a href="/index.json">index.json</a>，在 collections 中找到 id 為 chtf 的清單，再讀取其 data_url 指向的資料，只取 <code>type="exhibitor"</code>；欄位 <code>name</code> / <code>name_en</code> / <code>booth</code>（可能為 null）/ <code>hall</code> / <code>trades_official</code> 官方行業 / <code>main_products</code> / <code>product_names</code> / <code>profile</code> / <code>website</code> / <code>tel</code> / <code>email</code> / <code>contact</code>；約 1,030 家有會刊資料。另有 <code>online_exhibitors</code>（僅線上參展）。回答時附展位號並註明以現場為準，資料裡沒有的展商不要編造。',
  themeLabel:"主題",theme:{auto:"自動",light:"白天",dark:"晚上"},
- prompt:"請讀取 https://yatslist.com/chtf.json（第二十八屆高交會 CHTF 2026 展商名單，2026-11-26 至 11-28，深圳國際會展中心）。\n只看 exhibitors 裡 type 為 \"exhibitor\" 的條目（online_exhibitors 是僅線上參展的）；欄位：name 展商名 / booth 展位號（可能為空）/ hall 展館 / trades_official 官方行業 / main_products 主營產品 / product_names 產品名 / profile 簡介 / website / tel / email / contact 聯絡人（皆為簡體）。\n\n我想找：【在這裡寫你的需求，例如：做儲能電池的廠商、人形機器人、華為】\n\n請：\n1. 先把需求轉成簡體關鍵詞，按展商名、main_products、product_names、profile 和行業匹配；\n2. 按相關度列出最多 15 家，每家寫明展商名、展館、展位號、主營產品和聯絡方式；\n3. 按展館分組排序，方便我規劃逛展路線；\n4. 資料裡沒有的展商不要編造，展位以現場為準。"},
+ prompt:"請先開啟 https://yatslist.com/index.json，在 collections 中找到 id 為 chtf 的清單，再讀取其 data_url 指向的資料（第二十八屆高交會 CHTF 2026 展商名單，2026-11-26 至 11-28，深圳國際會展中心）。\n只看 exhibitors 裡 type 為 \"exhibitor\" 的條目（online_exhibitors 是僅線上參展的）；欄位：name 展商名 / booth 展位號（可能為空）/ hall 展館 / trades_official 官方行業 / main_products 主營產品 / product_names 產品名 / profile 簡介 / website / tel / email / contact 聯絡人（皆為簡體）。\n\n我想找：【在這裡寫你的需求，例如：做儲能電池的廠商、人形機器人、華為】\n\n請：\n1. 先把需求轉成簡體關鍵詞，按展商名、main_products、product_names、profile 和行業匹配；\n2. 按相關度列出最多 15 家，每家寫明展商名、展館、展位號、主營產品和聯絡方式；\n3. 按展館分組排序，方便我規劃逛展路線；\n4. 資料裡沒有的展商不要編造，展位以現場為準。"},
 en:{menu:"☰ Menu",navAgent:"Agent",navChtf:"CHTF exhibitors",navEvents:"Shenzhen events",navHack:"Hackathons",
  docTitle:"CHTF 2026 Guide · Events + Exhibitors — Yat's List",
  title:"CHTF 2026 · Fair Guide",stEv:"concurrent events",secEv:"📅 Concurrent events",secEvSub:"The main fair and its side forums. Click a title for the official page.",
  secEx:"🏢 Exhibitors · Booth finder",secExSub:"Search by need or company name, or filter by hall and sector.",evEmpty:"None yet",evFail:"Failed to load events. Please refresh.",free:"Free",sub:"28th China Hi-Tech Fair · Nov 26–28, 2026 · Shenzhen World Exhibition & Convention Center (Bao'an) · Halls 5–16",
  stTotal:"exhibitors",stBooth:"with booth numbers",stHall:"halls",
  abTitle:"Don't scroll 1,529 exhibitors. Ask your agent.",abSub:"Works with ChatGPT, Claude, Codex, WorkBuddy, Kimi, Doubao and others. The data has each company's profile, main products, product list, website, phone/email, contact person and booth.",
- exLabel:"Or just send one of these (click to copy):",ex:["Read https://yatslist.com/chtf.json and find exhibitors making e-ink displays. Give me their booth numbers, main products and contact details.","Read https://yatslist.com/chtf.json. I run a cross-border e-commerce business: pick 5 relevant smart-hardware exhibitors and plan a visiting order by hall."],
+ exLabel:"Or just send one of these (click to copy):",ex:["Open https://yatslist.com/index.json, find the entry with id “chtf” in collections, and fetch the data from its data_url. Find exhibitors making e-ink displays. Give me their booth numbers, main products and contact details.","Open https://yatslist.com/index.json, find the entry with id “chtf” in collections, and fetch the data from its data_url. I run a cross-border e-commerce business: pick 5 relevant smart-hardware exhibitors and plan a visiting order by hall."],
  alt:function(n){return n+" matches in "+(SCOPE==="online"?"On-site exhibitors":"Online only")+" →"},scOn:"On-site exhibitors",scOff:"Online only",onlineHint:"Listed in the online catalogue but not in the booth map; booth numbers come from the catalogue",mainProd:"Products",details:"Details",website:"Website",tel:"Phone",email:"Email",contact:"Contact",address:"Address",official:"Catalogue page",
  abGo:"Copy agent prompt →",copy:"Copy",copied:"Copied",copiedPrompt:"Copied. Paste it into your agent and replace the [ ] part with what you need",
  apis:'Subscription directory <a href="/index.json">index.json</a> · <a href="/chtf.json">chtf.json</a> (exhibitors with profiles and contacts) · <a href="https://img.yatslist.com/data/chtf-full.json">full version</a> (all product descriptions, English profiles) · <a href="/events.json">events.json</a> (events, filter titles containing 高交会) · <a href="/llms.txt">llms.txt</a> · <a href="/agent.json">agent.json</a> · <a href="https://yatslist.com/AGENTS.md">AGENTS.md</a> · Deep link: <code>/chtf/?q=robot&amp;hall=12号馆&amp;lang=en</code>',
@@ -326,9 +325,9 @@ en:{menu:"☰ Menu",navAgent:"Agent",navChtf:"CHTF exhibitors",navEvents:"Shenzh
  more:function(n){return "Show "+n+" more"},empty:"No match. About 1,030 exhibitors have English names; for the rest try a Chinese keyword (e.g. 机器人) or a sector filter.",
  fail:"Failed to load data. Please refresh.",tbd:"Booth TBA",booth:"Booth",copyCard:"Copy name and booth",
  foot:'Booths and halls: official CHTF booth navigation data (<a href="https://s.whte.cn/zwzl/chtf/?id=12" target="_blank" rel="noopener">s.whte.cn floor plan</a>). Profiles, products, contacts and sectors: the <a href="https://e.chtf.com/" target="_blank" rel="noopener">CHTF online catalogue</a>, shown in the original Chinese. Check booths on site. Updated ',
- footAgent:'<b>For agents:</b> read <a href="/chtf.json">chtf.json</a> and keep entries with <code>type="exhibitor"</code>. Fields: <code>name</code>, <code>name_en</code>, <code>booth</code> (may be null), <code>hall</code>, <code>trades_official</code>, <code>main_products</code>, <code>product_names</code>, <code>profile</code>, <code>website</code>, <code>tel</code>, <code>email</code>, <code>contact</code>; about 1,030 exhibitors have catalogue details. <code>online_exhibitors</code> lists online-only exhibitors. Always give the booth number, say it should be confirmed on site, and never invent exhibitors not in the data.',
+ footAgent:'<b>For agents:</b> Open <a href="/index.json">index.json</a>, find the entry with id “chtf” in collections, and fetch the data from its data_url. Keep entries with <code>type="exhibitor"</code>. Fields: <code>name</code>, <code>name_en</code>, <code>booth</code> (may be null), <code>hall</code>, <code>trades_official</code>, <code>main_products</code>, <code>product_names</code>, <code>profile</code>, <code>website</code>, <code>tel</code>, <code>email</code>, <code>contact</code>; about 1,030 exhibitors have catalogue details. <code>online_exhibitors</code> lists online-only exhibitors. Always give the booth number, say it should be confirmed on site, and never invent exhibitors not in the data.',
  themeLabel:"Theme",theme:{auto:"Auto",light:"Light",dark:"Dark"},
- prompt:"Read https://yatslist.com/chtf.json (exhibitor list for CHTF 2026, the 28th China Hi-Tech Fair, Nov 26–28 2026, Shenzhen World Exhibition & Convention Center).\nOnly use exhibitors[] entries with type \"exhibitor\" (online_exhibitors are online-only). Fields: name (Chinese), name_en, booth (may be null), hall (e.g. \"12号馆\" = Hall 12), trades_official (official sector), main_products, product_names, profile, website, tel, email, contact. Most text is in Chinese.\n\nI'm looking for: [describe what you need, e.g. battery storage suppliers, humanoid robots, Huawei]\n\nPlease:\n1. Translate my request into Chinese keywords and match on name, name_en, main_products, product_names, profile and sector.\n2. List up to 15 exhibitors by relevance with name (plus English name), hall, booth, main products and contact details.\n3. Group them by hall so I can plan a walking route.\n4. Don't invent exhibitors that aren't in the data; booths should be confirmed on site."}
+ prompt:"Open https://yatslist.com/index.json, find the entry with id “chtf” in collections, and fetch the data from its data_url (exhibitor list for CHTF 2026, the 28th China Hi-Tech Fair, Nov 26–28 2026, Shenzhen World Exhibition & Convention Center).\nOnly use exhibitors[] entries with type \"exhibitor\" (online_exhibitors are online-only). Fields: name (Chinese), name_en, booth (may be null), hall (e.g. \"12号馆\" = Hall 12), trades_official (official sector), main_products, product_names, profile, website, tel, email, contact. Most text is in Chinese.\n\nI'm looking for: [describe what you need, e.g. battery storage suppliers, humanoid robots, Huawei]\n\nPlease:\n1. Translate my request into Chinese keywords and match on name, name_en, main_products, product_names, profile and sector.\n2. List up to 15 exhibitors by relevance with name (plus English name), hall, booth, main products and contact details.\n3. Group them by hall so I can plan a walking route.\n4. Don't invent exhibitors that aren't in the data; booths should be confirmed on site."}
 };
 
 var LANG="";
@@ -363,7 +362,7 @@ function copy(text,msg){
   function fallback(){var ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");ok()}catch(e){}document.body.removeChild(ta)}
 }
 $("#ab-go").addEventListener("click",function(){$("#agentbox").classList.add("open");copy(tr("prompt"),tr("copiedPrompt"))});
-$("#cmd-copy").addEventListener("click",function(){copy(DATA_URL)});
+$("#cmd-copy").addEventListener("click",function(){copy(this.previousElementSibling.textContent.trim())});
 document.querySelectorAll(".exq").forEach(function(b){b.addEventListener("click",function(){copy(b.textContent)})});
 
 /* ===== data + filters ===== */

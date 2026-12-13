@@ -69,8 +69,8 @@ mark{background:rgba(251,191,36,.3);color:inherit;border-radius:2px}
         <div class="ab-text"><div class="ab-title">让你的 Agent 替你盯羊毛</div><div class="ab-sub">豆包工作 · WorkBuddy · Codex · Claude Code 都能订阅。设置一次，有对口的新羊毛才提醒你。</div></div>
         <button type="button" class="ab-go" id="ab-go">复制订阅话术</button>
       </div>
-      <div class="cmdline"><span>$ subscribe</span><span class="u">https://yatslist.com/yangmao.json</span><button type="button" id="cmd-copy">复制</button></div>
-      <div class="ab-apis">每 2 小时更新，无需登录。<button type="button" class="ab-more" id="ab-more">看话术全文</button> · <a href="/yangmao.json">yangmao.json</a> · <a href="/AGENTS.md">AGENTS.md</a></div>
+      <div class="cmdline"><span>$ subscribe</span><span class="u">https://yatslist.com/index.json</span><button type="button" id="cmd-copy">复制</button></div>
+      <div class="ab-apis">每 2 小时更新，无需登录。<button type="button" class="ab-more" id="ab-more">看话术全文</button> · 订阅目录 <a href="/index.json">index.json</a> · 数据 <a href="/yangmao.json">yangmao.json</a> · <a href="/AGENTS.md">AGENTS.md</a></div>
       <div class="prompt-t" id="prompt-t"></div>
     </div>
 
@@ -94,7 +94,7 @@ mark{background:rgba(251,191,36,.3);color:inherit;border-radius:2px}
 var CATS = [["all", "全部"], ["baipiao", "免费白嫖"], ["xianmian", "限免"], ["dijia", "低价"], ["ai", "AI 羊毛"]];
 var SRC_ORDER = ["v2ex", "linuxdo", "nodeseek", "appinn", "epic", "ghxi", "iplaysoft"];
 var WK = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
-var PROMPT = "请订阅「Yat's List · 羊毛看板」并给我羊毛提醒：数据源 https://yatslist.com/yangmao.json（每 2 小时更新，无需登录）。每 2 小时读取一次，只看最近 7 天内的新条目，按我的关注筛选（类别：免费白嫖 / 限免 / 低价；可再限定只看 AI 相关或某个来源）；带截止时间的条目（expires_at），截止前 1 天提醒我一次；其余有高度相关的新条目当天告诉我。每条一行：时间 + 标题 + 来源，并附原文链接。不要编造数据源里没有的信息，优惠是否还有效以原文为准。";
+var PROMPT = "请订阅「Yat's List · 羊毛看板」并给我羊毛提醒。每 2 小时先打开 https://yatslist.com/index.json，在 collections 中找到 id 为 yangmao 的清单，再读取其 data_url 指向的数据（无需登录）。只看最近 7 天内的新条目，按我的关注筛选（类别：免费白嫖 / 限免 / 低价；可再限定只看 AI 相关或某个来源）；带截止时间的条目（expires_at），截止前 1 天提醒我一次；其余有高度相关的新条目当天告诉我。每条一行：时间 + 标题 + 来源，并附原文链接。不要编造数据源里没有的信息，优惠是否还有效以原文为准。";
 var FEED = [], cat = "all", src = "", kw = "";
 var $ = function (s) { return document.getElementById(s); };
 function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -277,7 +277,7 @@ $("feed").addEventListener("click", function (e) {
 $("cats").addEventListener("click", function (e) { var b = e.target.closest("[data-c]"); if (!b || b.disabled) return; cat = b.getAttribute("data-c"); render(); });
 $("srcs").addEventListener("click", function (e) { var b = e.target.closest("[data-s]"); if (!b) return; src = b.getAttribute("data-s"); render(); });
 var t; $("q").addEventListener("input", function () { clearTimeout(t); t = setTimeout(function () { kw = $("q").value.trim(); render(); }, 120); });
-$("cmd-copy").addEventListener("click", function () { copy("https://yatslist.com/yangmao.json", this); });
+$("cmd-copy").addEventListener("click", function () { copy(this.previousElementSibling.textContent.trim(), this); });
 $("ab-go").addEventListener("click", function () { copy(PROMPT, this, "已复制，粘贴给你的 Agent"); });
 $("prompt-t").textContent = PROMPT;
 $("ab-more").addEventListener("click", function () { var p = $("prompt-t"); p.classList.toggle("open"); this.textContent = p.classList.contains("open") ? "收起话术" : "看话术全文"; });
