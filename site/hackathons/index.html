@@ -1214,13 +1214,13 @@ function setView(v){
   if(v==="arch"){
     if(ARCH_DATA){DATA=ARCH_DATA;LOADED=true;render();return}
     $("#list").innerHTML=`<div class="empty">${tr("loading")}</div>`;
-    fetch("/hackathons-archive.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{ARCH_DATA=d.hackathons||[];ARCH_UPD=(d.updated_at||"").slice(0,10);DATA=ARCH_DATA;LOADED=true;render()}).catch(()=>{$("#list").innerHTML=`<div class="empty">${tr("loadFail")}</div>`});
+    fetch("/hackathons-archive.json").then(r=>r.json()).then(d=>{ARCH_DATA=d.hackathons||[];ARCH_UPD=(d.updated_at||"").slice(0,10);DATA=ARCH_DATA;LOADED=true;render()}).catch(()=>{$("#list").innerHTML=`<div class="empty">${tr("loadFail")}</div>`});
     return;
   }
   DATA=OPEN_DATA||[];LOADED=true;render();
 }
 $("#viewseg").addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(b)setView(b.dataset.v)});
-fetch("/hackathons.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{
+fetch("/hackathons.json").then(r=>r.json()).then(d=>{
   OPEN_DATA=d.hackathons||[];if(VIEW==="open")DATA=OPEN_DATA;LOADED=true;
   UPD=(d.updated_at||"").slice(5,10);
   const cnt={};(OPEN_DATA||[]).forEach(h=>(h.topics||[]).forEach(t=>cnt[t]=(cnt[t]||0)+1));
@@ -1245,6 +1245,6 @@ formatCity:[fmt,where].filter(Boolean).join(" · "),prize:pickF(h,"prize"),topic
 <script src="/submit-ui.js?v=8" defer></script>
 <script src="/report-ui.js?v=3" defer></script>
 <script src="/detail-panel.js?v=3" defer></script>
-<script src="/stats.js?v=20261202" defer></script>
+<script src="/stats.js?v=20261213a" defer></script>
 </body>
 </html>

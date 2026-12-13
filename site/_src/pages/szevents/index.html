@@ -1345,8 +1345,8 @@ measureBar();
 });
 $("#q").addEventListener("input",()=>{render();measureBar()});
 applyLang();
-const _ids=fetch("/e/ids.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&Array.isArray(j.ids))PAGE_IDS=new Set(j.ids)}).catch(()=>{});
-const _fetchCity=u=>fetch(u,{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null);
+const _ids=fetch("/e/ids.json").then(r=>r.ok?r.json():null).then(j=>{if(j&&Array.isArray(j.ids))PAGE_IDS=new Set(j.ids)}).catch(()=>{});
+const _fetchCity=u=>fetch(u).then(r=>r.ok?r.json():null).catch(()=>null);
 Promise.all([_fetchCity("/events/city/sz.json"),_fetchCity("/events/city/online.json"),_fetchCity("/events/city/jm.json"),_ids]).then(([sz,on,jm])=>{
 if(!sz&&!on){return _fetchCity("/sz/events.json").then(leg=>{if(!leg)throw new Error("load");return [leg];});}
 return [sz,on,jm].filter(Boolean);
@@ -1371,7 +1371,7 @@ loadArchive();
 /* events ended 30+ days ago live in /events-archive.json: fetch after first render and merge (same id: events.json wins),
    so 过往活动, search, favourites and counts still see them */
 function loadArchive(){
-fetch("/events-archive.json",{cache:"no-store"}).then(r=>r.ok?r.json():{events:[]}).then(j=>{
+fetch("/events-archive.json").then(r=>r.ok?r.json():{events:[]}).then(j=>{
 const have=new Set(DATA.map(e=>e.id).filter(Boolean));
 let arc=(j.events||[]).filter(e=>e&&!(e.id&&have.has(e.id)));
 if(!arc.length)return;DATA=DATA.concat(arc);render();measureBar();if(window.YLDetail)YLDetail.dataReady();
@@ -1394,9 +1394,7 @@ venue:e.venue?fL(e,"venue"):"",district:e.district?fL(e,"district"):"",city:on?"
 organizer:e.organizer?fL(e,"organizer"):"",fee:_feeL(e),agenda:e.agenda||[]}}};
 
 </script>
-<script>fetch("/hackathons.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{var n=(d.hackathons||[]).length;var el=document.getElementById("hackcount");if(el&&n)el.textContent=n;var el2=document.getElementById("hackcount2");if(el2&&n)el2.textContent=n}).catch(function(){})</script>
-<script>fetch("/szexpat/events.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{var n=(d.events||[]).length;var el=document.getElementById("lc-expat-n");if(el&&n)el.textContent=n}).catch(function(){})</script>
-<script>fetch("/spaces.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{var n=(d.spaces||[]).length;var el=document.getElementById("lc-space-n");if(el&&n)el.textContent=n}).catch(function(){})</script>
+<script>fetch("/stats.json").then(r=>r.json()).then(d=>{var L=d.lists||{};function set(id,v){var el=document.getElementById(id);if(el&&v)el.textContent=v}set("hackcount",L.hackathons&&L.hackathons.total);set("hackcount2",L.hackathons&&L.hackathons.total);set("lc-expat-n",L.expat&&L.expat.total);set("lc-space-n",L.spaces&&L.spaces.total)}).catch(function(){})</script>
 
 <style>
 #shareModal{position:fixed;inset:0;background:rgba(4,8,10,.78);display:none;align-items:center;justify-content:center;z-index:999;padding:18px}
@@ -1437,7 +1435,7 @@ document.getElementById("shareCopy").addEventListener("click",function(){
 });
 </script>
 <script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script>
-<script src="/stats.js?v=20261212b" defer></script>
+<script src="/stats.js?v=20261213a" defer></script>
 <script src="/city.js?v=4" defer></script>
 <script src="/events-ui.js?v=3" defer></script>
 <script src="/submit-sz.js?v=1" defer></script>

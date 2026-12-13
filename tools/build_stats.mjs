@@ -23,6 +23,7 @@ const LISTS = {
   vps: { file: "vps.json", arr: (d) => d.plans, keys: ["id"] },
   xlist: { file: "x.json", arr: (d) => d.people, keys: ["handle"] },
   expat: { file: "szexpat/events.json", arr: (d) => d.events, keys: ["id", "url"] },
+  spaces: { file: "spaces.json", arr: (d) => d.spaces, keys: ["url", "id"] },
   remote: { file: "remote.json", arr: (d) => d.jobs, keys: ["id", "url"] },
   nomadlist: { file: "nomadlist.json", arr: (d) => d.cities, keys: ["id"] },
   notes: { file: "notes/notes.json", arr: (d) => d.notes, keys: ["id", "url"] },

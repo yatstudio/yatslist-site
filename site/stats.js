@@ -95,7 +95,7 @@
   }
   window.YLStats = { render: render };
   render();
-  fetch("/stats.json", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) { S = j; render(); }).catch(function () {});
+  fetch("/stats.json").then(function (r) { return r.json(); }).then(function (j) { S = j; render(); }).catch(function () {});
   // re-render after a language switch (pages set szLang, then re-render their own text)
   document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("[data-setlang]")) setTimeout(render, 0); });
   document.addEventListener("yl:lang", function () { setTimeout(render, 0); });

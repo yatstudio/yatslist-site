@@ -1058,7 +1058,7 @@ measureBar();
 });
 $("#q").addEventListener("input",()=>{render();measureBar()});
 applyLang();
-fetch("/events/city/hk.json",{cache:"no-store"}).then(r=>r.ok?r.json():fetch("/hkevents.json",{cache:"no-store"}).then(x=>x.json())).then(j=>{
+fetch("/events/city/hk.json").then(r=>r.ok?r.json():fetch("/hkevents.json").then(x=>x.json())).then(j=>{
 DATA=(j.events||[]).filter(e=>e&&e.kind!=="hackathon");
 window._updRaw=j.updated_at||null;fmtUpd();
 renderDist();render();measureBar();setTimeout(measureBar,400);
@@ -1126,7 +1126,7 @@ if(navigator.share)navigator.share({title:cur?fL(cur,"title"):"Yat's List",url})
 });
 })();
 </script>
-<script src="/stats.js?v=20261212b" defer></script>
+<script src="/stats.js?v=20261213a" defer></script>
 <script src="/city.js?v=4" defer></script>
 <script src="/events-ui.js?v=3" defer></script>
 <script src="/submit-hk.js?v=1" defer></script>

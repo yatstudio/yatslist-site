@@ -97,7 +97,7 @@ function code6(seed) {
   return s.padStart(6, "0").slice(0, 6);
 }
 
-const I18N_LANGS = ["tw", "en", "ja", "ko", "hi", "ru"];
+const I18N_LANGS = ["tw", "en"]; // ja/ko/hi/ru event data discontinued 2026-12-12
 function copyLocalized(src, dest, keys) {
   for (const k of keys) {
     if (src[k] != null && src[k] !== "") dest[k] = src[k];
@@ -285,6 +285,7 @@ export function citySlice(c, data, idOf, base = null, extraEvents = []) {
     city_id: c.id,
     events: events.map((e) => {
       let row = e.city_id === c.id ? { ...e } : { ...e, city_id: c.id };
+      for (const k of Object.keys(row)) if (/_(ja|ko|hi|ru)$/.test(k)) delete row[k];
       if (!row.kind) row.kind = "event";
       return row;
     }),
