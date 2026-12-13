@@ -1,5 +1,6 @@
 {
  "city": "深圳",
+ "index_json": "https://yatslist.com/index.json",
  "description": "深圳 AI·创业·科技·跨境·Web3·加密活动 + 黑客松/硬件 + X Space，每天更新的结构化活动清单，供任何用户的 Agent 读取并生成活动提醒。",
  "for_agents": {
   "auth": "optional",
@@ -18,6 +19,7 @@
   },
   "contribute": "POST JSON per submit.schema.json to https://submit.yatslist.com/v1/events. Securely store the receipt ID and single-submission credential. Alternatively use the web form at https://yatslist.com/szevents/ or https://yatslist.com/hkevents/ or a GitHub pull request or issue per CONTRIBUTING.md.",
   "read": {
+   "index_json": "https://yatslist.com/index.json",
    "events_json": "https://yatslist.com/events.json",
    "events_changelog": "https://yatslist.com/events/changelog.jsonl",
    "events_json_mirror": "https://raw.githubusercontent.com/yatstudio/shenzhen-events/main/events/all.json",
@@ -57,6 +59,7 @@
    "chtf_page": "https://yatslist.com/chtf/",
    "chtf_full_json": "https://img.yatslist.com/data/chtf-full.json"
   },
+  "subscription": "For all collections, subscribe here: https://yatslist.com/index.json. Refresh the directory to discover new collections and follow each selected data_url.",
   "suggested_use": "Fetch events_json daily; filter by your user's interests (categories), district and availability; remind on new matches, 2 days before registration_deadline, and 3 days / 1 day before start of events the user wants to attend. Always link the event url; never invent events not in the data.",
   "update_frequency": "daily, around 09:00 Asia/Shanghai",
   "nomadlist": "NomadList v2.1.1: global + China-domestic digital nomad cities (80 cities, neighborhoods + listings layers). RECOMMENDED FLOW: 1) fetch nomadlist-lite.json (filter fields only), filter by cost_usd_month, internet_mbps, region, visa_type (Chinese passports), best_months_nums; 2) fetch nomadlist/cities/{id}.json for finalists; 3) full dump nomadlist.json. Subscribe via nomadlist-changelog.jsonl (append-only). There is NO composite score: rank by the atomic fields that match the user's priorities and say which. data_tier: seed_v2 = unverified estimate (say so), checked = cross-checked >=2 sources, verified_v1 = v1 batch; fields_provenance gives per-field confidence. Never invent cities not in the data; visa rules change, point users to official immigration pages.",

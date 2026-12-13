@@ -82,6 +82,10 @@ node tools/validate_events.mjs --quiet
 # 7. promote /events/all.json -> /events.json (single unified Agent feed in the published site only)
 node tools/promote_root_events.mjs
 
+# 8. Index the final published files, including the promoted feed and its RSS/calendar.
+node tools/build_index.mjs
+YATSLIST_BUILD_DIR="$BUILD" python3 "$SITE_ROOT/tests/contract/test_index.py"
+
 node -e '
   const fs = require("fs"), path = require("path");
   let bad = 0, n = 0;
