@@ -42,7 +42,8 @@ class IntakeCase(unittest.TestCase):
         source = source or os.environ.get("INTAKE_TEST_SOURCE", SERVER)
         spec = importlib.util.spec_from_file_location("intake", source)
         self.server = importlib.util.module_from_spec(spec)
-        with patch.dict(os.environ, INTAKE_DIR=str(self.root)):
+        with patch.dict(os.environ, INTAKE_DIR=str(self.root)), \
+                patch.object(sys, 'path', [str(Path(source).parent), *sys.path]):
             spec.loader.exec_module(self.server)
         self.assertEqual(Path(self.server.DATA_DIR), self.root)
         self.server._reconcile_agents()

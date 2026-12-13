@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Yat's List open-submission intake.
 
-Single-file, stdlib only. Listens on 127.0.0.1:8791 behind nginx.
-POST /v1/events -> validate basics, honeypot, rate limit, append JSONL queue.
+Stdlib only. Listens on 127.0.0.1:8791 behind nginx.
+POST /v1/events -> validate basics, honeypot, rate limit, queue for review.
 POST /v1/reports -> user reports (举报) on listed items; stored in reports.jsonl with a salted IP hash, never the raw IP.
-Storage: /srv/yatslist-intake/submissions.jsonl (one JSON object per line).
+Storage: INTAKE_STORE=jsonl (default) or sqlite under INTAKE_DIR.
 IP salt for reports: env INTAKE_IP_SALT, else <INTAKE_DIR>/ip_salt.txt (created with mode 600 on first use).
 Review happens elsewhere (maintainer agent pulls the file over SSH).
 """
@@ -14,15 +14,27 @@ import json
 import os
 import re
 import secrets
+import sqlite3
 import tempfile
 import threading
 import time
 from collections import namedtuple
+from contextlib import nullcontext
 from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 CST = timezone(timedelta(hours=8))
 DATA_DIR = os.environ.get("INTAKE_DIR", "/srv/yatslist-intake")
+STORE = os.environ.get("INTAKE_STORE", "jsonl")
+if STORE not in ("jsonl", "sqlite"):
+    raise ValueError("invalid INTAKE_STORE")
+DB_PATH = os.path.join(DATA_DIR, "intake.sqlite3")
+if STORE == "sqlite":
+    if __package__:
+        from . import intake_store as store
+    else:
+        import intake_store as store
+
 QUEUE = os.path.join(DATA_DIR, "submissions.jsonl")
 REVIEWS = os.path.join(DATA_DIR, "event_reviews.json")
 JQUEUE = os.path.join(DATA_DIR, "jobs.jsonl")
@@ -920,7 +932,8 @@ def _redact(value):
     if isinstance(value, dict):
         return {_redact(key): _redact(item) for key, item in value.items()
                 if key.lower() not in {"authorization", "api_key", "agent_key", "edit_key",
-                                      "edit_token", "form_ticket", "idempotency-key", "x-agent-key"}}
+                                      "edit_token", "form_ticket", "idempotency-key", "x-agent-key",
+                                      "x-admin-token", "admin_token", "secret", "access_token"}}
     if isinstance(value, list):
         return [_redact(item) for item in value]
     if isinstance(value, str):
@@ -950,12 +963,16 @@ def _rows(path):
         return []
 
 
+def _safe_admin_row(item):
+    return {k: v for k, v in item.items() if k != 'ip' and not k.endswith('_hash')}
+
+
 def _admin_rows(items):
     with _lock:
         agents = _agents()
     rows = []
     for item in items:
-        row = {k: v for k, v in item.items() if k != 'ip' and not k.endswith('_hash')}
+        row = _safe_admin_row(item)
         agent = agents.get(row.get("agent_id"))
         if agent:
             row["submission_count"] = agent["submission_count"]
@@ -998,6 +1015,13 @@ def _new_agent(agents, name, owner=None):
 
 
 def _reconcile_agents():
+    if STORE == "sqlite":
+        registry = (AGENTS, QUEUE, JQUEUE, HQUEUE, XQUEUE)
+        with store.transaction(DB_PATH, initialize=True) as db:
+            if any(os.path.isfile(path) and os.path.getsize(path) for path in registry):
+                if not db.execute("SELECT 1 FROM agents UNION ALL SELECT 1 FROM submissions LIMIT 1").fetchone():
+                    raise ValueError("existing JSONL requires shadow import")
+            return
     with _lock:
         agents = _agents()
         counts = {}
@@ -1061,6 +1085,44 @@ def _receipt(endpoint, form, record):
     return result
 
 
+def _queue_transaction(read=False):
+    return store.transaction(DB_PATH, read=read) if STORE == "sqlite" else nullcontext()
+
+
+def _find_record(db, endpoint, identifier):
+    if db is not None:
+        return store.find(db, endpoint, identifier)
+    return _forms()[endpoint].find(identifier)
+
+
+def _review(db, endpoint, identifier):
+    if db is not None:
+        return store.review(db, endpoint, identifier)
+    return _forms()[endpoint].reviews().get(identifier, {})
+
+
+def _decide(db, endpoint, identifier, fields):
+    if db is None:
+        return _forms()[endpoint].decide(identifier, fields)
+    rec = store.review(db, endpoint, identifier)
+    if fields.get("human") or fields.get("verdict") in ("rejected", "withdrawn", "listed"):
+        rec.setdefault("edit_closed_at", time.time())
+    for name, value in fields.items():
+        if value is None:
+            rec.pop(name, None)
+        else:
+            rec[name] = value
+    store.save_review(db, endpoint, identifier, rec)
+    return rec
+
+
+def _update_record(db, endpoint, record, fields):
+    if db is None:
+        return _forms()[endpoint].update(record["id"], fields)
+    record.update(fields)
+    store.update_record(db, endpoint, record)
+
+
 class IntakeServer(ThreadingHTTPServer):
     def handle_error(self, request, client_address):
         print("intake request failed", flush=True)
@@ -1069,7 +1131,7 @@ class IntakeServer(ThreadingHTTPServer):
 class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
-    def _authenticate(self, required=False):
+    def _authenticate(self, required=False, operation=None):
         self.agent_id = None
         auth = self.headers.get('Authorization')
         key = self.headers.get('X-Agent-Key')
@@ -1079,18 +1141,33 @@ class Handler(BaseHTTPRequestHandler):
             parts = auth.split()
             bearer = parts[1] if len(parts) == 2 and parts[0].lower() == 'bearer' else ''
             key = bearer if key is None or key == bearer else ''
-        if (key and KEY_PATTERN.fullmatch(key)
+        if (key and (STORE == "sqlite" or KEY_PATTERN.fullmatch(key))
                 and len(self.headers.get_all("Authorization", [])) <= 1
                 and len(self.headers.get_all("X-Agent-Key", [])) <= 1):
-            digest = _hash_edit_key(key)
-            with _lock:
-                for agent in _agents().values():
-                    if secrets.compare_digest(agent['key_hash'], digest):
-                        if _key_status(agent) == "disabled":
-                            break
-                        self.agent_id = agent['agent_id']
-                        self.agent = agent
-                        return True
+            if STORE == "sqlite":
+                with store.transaction(DB_PATH) as db:
+                    now = time.time()
+                    self_check = self.command == "GET" and self._path_only() == "/v1/agents/me"
+                    agent = store.authenticate(db, key, now, self_check)
+                    if agent and operation:
+                        self.usage_id, self.retry_after = store.count_write(db, agent["key_id"], operation, now)
+                if agent:
+                    if operation and not self.usage_id:
+                        self._send(429, {"error": "rate_limited"})
+                        return False
+                    self.agent_id = agent["agent_id"]
+                    self.agent = agent
+                    return True
+            else:
+                digest = _hash_edit_key(key)
+                with _lock:
+                    for agent in _agents().values():
+                        if secrets.compare_digest(agent['key_hash'], digest):
+                            if _key_status(agent) == "disabled":
+                                break
+                            self.agent_id = agent['agent_id']
+                            self.agent = agent
+                            return True
         self.close_connection = True
         self._send(401, {'error': 'invalid_agent_key'})
         return False
@@ -1107,6 +1184,14 @@ class Handler(BaseHTTPRequestHandler):
         ip = self.headers.get('X-Real-IP') or self.client_address[0]
         if not rate_ok(ip, 'register'):
             return self._send(429, {'error': 'rate_limited'})
+        if STORE == "sqlite":
+            with store.transaction(DB_PATH) as db:
+                now = time.time()
+                aid = 'agt_' + secrets.token_hex(4)
+                store.add_agent(db, aid, name.strip(), now, owner_hint=owner)
+                issued = store.issue(db, aid, 'registration', now)
+                issued['save_this'] = {'instruction': '请妥善保管 api_key。仅显示一次，投稿时使用 Authorization: Bearer <api_key>。'}
+            return self._send(201, issued)
         try:
             with _lock:
                 agents = _agents()
@@ -1136,7 +1221,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Access-Control-Allow-Methods", "POST, GET, OPTIONS")
         self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Agent-Key, Idempotency-Key, X-Form-Ticket")
         if code == 429:
-            self.send_header("Retry-After", str(getattr(self, "retry_after", 3600)))
+            self.send_header("Retry-After", str(getattr(self, "retry_after", None) or 3600))
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
         self.wfile.write(body)
@@ -1153,13 +1238,18 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def _public_submission(self, form, identifier, preview):
-        record = form.find(identifier) if re.fullmatch(form.prefix + "[0-9a-f]+", identifier) else None
+    def _public_submission(self, endpoint, identifier, preview):
+        form = _forms()[endpoint]
+        record = None
+        if re.fullmatch(form.prefix + "[0-9a-f]+", identifier):
+            with _queue_transaction(read=True) as db:
+                record = _find_record(db, endpoint, identifier)
+                if record:
+                    status = _derive_status(_review(db, endpoint, identifier))
         if not record:
             if preview:
                 return self._send_html(404, _NOTFOUND_HTML)
             return self._send(404, {"error": "not_found"})
-        status = _derive_status(form.reviews().get(identifier))
         if preview:
             item = record.get("payload", {}).get(form.kind, {})
             title = item.get("title") if isinstance(item, dict) else None
@@ -1181,6 +1271,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(403, {"error": "invalid_origin"})
             if not web and os.environ.get("INTAKE_REQUIRE_TICKET") == "1":
                 return self._send(403, {"error": "form_ticket_required"})
+        elif STORE == "sqlite" and not self.agent["scope"]:
+            return self._send(403, {"error": "forbidden"})
         elif "submissions:create" not in self.agent.get("permissions", SUBMIT_PERMISSIONS):
             return self._send(403, {"error": "forbidden"})
         if issue_ticket:
@@ -1211,52 +1303,72 @@ class Handler(BaseHTTPRequestHandler):
         body_hash = _hash_edit_key(json.dumps(payload, sort_keys=True, separators=(",", ":")))
         payload = _redact(payload)
         form = _forms()[endpoint]
-        if payload.get("website"):
-            return self._send(400, {"error": "rejected"})
-        if endpoint == "xlist":
-            person = self._validate_person(payload)
-            if person is None:
-                return
-            content = {"person": person}
-        else:
-            if not self._validate_item(form, payload):
-                return
-            content = {"payload": payload}
-        if not rate_ok(self.agent_id or ip, "authenticated" if self.agent_id else "anonymous"):
-            return self._send(429, {"error": "rate_limited"})
+        content = self._submission_content(form, payload)
         identity = self.agent_id or ip
+        if not self.agent_id or STORE == "jsonl":
+            if "error" in content:
+                return self._send(400, content)
+            if not rate_ok(identity, "authenticated" if self.agent_id else "anonymous"):
+                return self._send(429, {"error": "rate_limited"})
         idem_hash = _hash_edit_key((identity, endpoint, web, idem)) if idem else None
         channel = payload.get("channel") or ("agent" if self.agent_id else "web")
         with _lock:
-            code, result = self._store_submission(endpoint, form, ip, channel, content, body_hash,
-                                                  ticket_hash, idem_hash)
+            with _queue_transaction() as db:
+                code, result = self._store_submission(db, endpoint, form, ip, channel, content, body_hash,
+                                                      ticket_hash, idem_hash)
+                if db is not None and self.agent_id:
+                    outcome = result.get("error", "created" if self.created else "replay")
+                    db.execute("UPDATE usage SET result=? WHERE rowid=?", (outcome, self.usage_id))
+            if ticket_hash and code == 202:
+                _tickets.pop(ticket_hash, None)
         self._send(code, result)
 
-    def _store_submission(self, endpoint, form, ip, channel, content, body_hash, ticket_hash, idem_hash):
+    def _store_submission(self, db, endpoint, form, ip, channel, content, body_hash, ticket_hash, idem_hash):
         now = time.time()
+        self.created = False
         valid_ticket = ticket_hash and _tickets.get(ticket_hash, 0) > now
-        if ticket_hash or idem_hash:
+        agent = None
+        if db is not None and self.agent_id:
+            # Revocation, freeze or transfer may have happened while the body was read.
+            agent = store.resolve(db, self.agent["key_id"], now)
+            if agent is None:
+                return 401, {"error": "invalid_agent_key"}
+            if not agent["scope"]:
+                return 403, {"error": "forbidden"}
+        previous = None
+        if db is not None:
+            previous = store.retry(db, endpoint, self.agent_id, ticket_hash, valid_ticket, idem_hash, now)
+        elif ticket_hash or idem_hash:
             for row in reversed(_rows(form.queue)):
                 if row.get("retry_until", 0) <= now or row.get("agent_id") != self.agent_id:
                     continue
                 same_ticket = ticket_hash and row.get("ticket_hash") == ticket_hash
                 same_key = idem_hash and row.get("idempotency_hash") == idem_hash
                 if same_ticket or (same_key and (not ticket_hash or valid_ticket)):
-                    if row["body_hash"] != body_hash:
-                        return 409, {"error": "idempotency_conflict"}
-                    if valid_ticket:
-                        _tickets.pop(ticket_hash)
-                    return 202, _receipt(endpoint, form, row)
+                    previous = row
+                    break
+        if previous:
+            if previous["body_hash"] != body_hash:
+                return 409, {"error": "idempotency_conflict"}
+            return 202, _receipt(endpoint, form, previous)
+        # For a signed retry, even a changed body with missing fields is a conflict.
+        if "error" in content:
+            return 400, content
         if ticket_hash and not valid_ticket:
             return 403, {"error": "invalid_form_ticket"}
-        if self.agent_id:
+        if agent:
+            limited = store.quota(db, agent, now)
+            if limited:
+                error, self.retry_after = limited
+                return 429, {"error": error}
+        elif self.agent_id:
             agents = _agents()
             agent = agents[self.agent_id]
             if _key_status(agent) == "pending_review" and agent.get("quota_until", 0) > now:
                 self.retry_after = int(agent["quota_until"] - now) + 1
                 return 429, {"error": "pending_review_quota"}
-        record = dict(content, id=form.prefix + secrets.token_hex(6), ip=ip, channel=channel,
-                      received_at=datetime.now(CST).isoformat(timespec="seconds"), status="pending",
+        record = dict(content, id=form.prefix + secrets.token_hex(6), ip=_redact(ip), channel=channel,
+                      received_at=datetime.fromtimestamp(now, CST).isoformat(timespec="seconds"), status="pending",
                       agent_id=self.agent_id, anonymous=self.agent_id is None)
         if ticket_hash or idem_hash:
             record.update(body_hash=body_hash, ticket_hash=ticket_hash,
@@ -1270,6 +1382,10 @@ class Handler(BaseHTTPRequestHandler):
                 result["edit_token"] = "yle_" + secrets.token_urlsafe(32)
                 record["edit_token_hash"] = _token_digest(record["id"], result["edit_token"])
                 record["edit_expires_at"] = result["edit_expires_at"] = now + DAY
+        if db is not None:
+            store.enqueue(db, endpoint, record, agent, now)
+            self.created = True
+            return 202, result
         if self.agent_id:
             original = agent.copy()
             agent["submission_count"] += 1
@@ -1283,31 +1399,34 @@ class Handler(BaseHTTPRequestHandler):
                 agents[self.agent_id] = original
                 _save_agents(agents)
             raise
-        if ticket_hash:
-            _tickets.pop(ticket_hash, None)
         return 202, result
 
-    def _validate_item(self, form, payload):
+    def _submission_content(self, form, payload):
+        if payload.get("website"):
+            return {"error": "rejected"}
+        if form.kind == "person":
+            return self._validate_person(payload)
         item = payload.get(form.kind)
         if not isinstance(item, dict):
-            return self._send(400, {"error": "missing_" + form.kind})
+            return {"error": "missing_" + form.kind}
         required = ("title", "company", "url") if form.kind == "job" else ("title", "url")
         missing = [field for field in required if not isinstance(item.get(field), str) or not item[field].strip()]
         if missing:
-            return self._send(400, {"error": "missing_fields", "fields": missing})
+            return {"error": "missing_fields", "fields": missing}
         if not item["url"].startswith(("http://", "https://")):
-            return self._send(400, {"error": "invalid_url"})
-        return True
+            return {"error": "invalid_url"}
+        return {"payload": payload}
 
-    def _owner_action(self, form, identifier, action):
+    def _owner_action(self, endpoint, identifier, action):
+        form = _forms()[endpoint]
         payload = self._read_json_body(raw_json=True)
         if payload is None:
             return
-        with _lock:
-            record = form.find(identifier) if re.fullmatch(form.prefix + "[0-9a-f]+", identifier) else None
+        with _lock, _queue_transaction() as db:
+            record = _find_record(db, endpoint, identifier) if re.fullmatch(form.prefix + "[0-9a-f]+", identifier) else None
             if not record:
                 return self._send(404, {"error": "not_found"})
-            review = form.reviews().get(identifier, {})
+            review = _review(db, endpoint, identifier)
             if not _edit_allowed(record, review, payload):
                 error = "invalid_edit_key" if record.get("edit_key_hash") else "no_edit_key"
                 return self._send(403, {"error": "invalid_edit_token" if record.get("edit_token_hash") else error})
@@ -1317,145 +1436,97 @@ class Handler(BaseHTTPRequestHandler):
             now = datetime.now(CST).isoformat(timespec="seconds")
             payload = _redact(payload)
             if action == "withdraw":
-                form.decide(identifier, {"verdict": "withdrawn", "by": "submitter", "at": now,
+                _decide(db, endpoint, identifier, {"verdict": "withdrawn", "by": "submitter", "at": now,
                                          "reason": str(payload.get("reason") or "投稿人撤回")[:300],
                                          "needs_recheck": None, "human": None, "human_at": None})
-                form.update(identifier, {"status": "withdrawn"})
+                _update_record(db, endpoint, record, {"status": "withdrawn"})
                 status = "withdrawn"
             else:
-                if payload.get("website"):
-                    return self._send(400, {"error": "rejected"})
-                if not self._validate_item(form, payload):
-                    return
+                content = self._submission_content(form, payload)
+                if "error" in content:
+                    return self._send(400, content)
                 revised = dict(record["payload"])
                 revised[form.kind] = payload[form.kind]
-                form.update(identifier, {"payload": revised, "amended_at": now, "status": "pending"})
-                form.decide(identifier, {"needs_recheck": True, "amended_at": now, "verdict": None,
+                _update_record(db, endpoint, record, {"payload": revised, "amended_at": now, "status": "pending"})
+                _decide(db, endpoint, identifier, {"needs_recheck": True, "amended_at": now, "verdict": None,
                                          "reason": None, "by": None, "at": None, "human": None,
                                          "human_at": None, "listed_url": None})
                 status = "queued_for_review"
         self._send(200, {"ok": True, "id": identifier, "status": status})
 
-    def _admin_job_review(self, who):
+    def _admin_review(self, endpoint, action):
         if not self._admin_ok():
-            self._send(401, {"error": "unauthorized"})
+            return self._send(401, {"error": "unauthorized"})
+        payload = self._read_json_body()
+        if payload is None:
             return
-        try:
-            length = int(self.headers.get("Content-Length") or 0)
-        except ValueError:
-            length = 0
-        if length <= 0 or length > MAX_BODY:
-            self._send(413, {"error": "body_size"})
-            return
-        try:
-            payload = _parse_payload(self.rfile.read(length))
-        except Exception:
-            self._send(400, {"error": "invalid_json"})
-            return
-        job_id = str(payload.get("id") or "")
-        if not job_id:
-            self._send(400, {"error": "id_required"})
-            return
-        now = datetime.now(CST).strftime("%Y-%m-%dT%H:%M:%S+08:00")
-        if who == "agent":
-            verdict = str(payload.get("verdict") or "")
+        identifier = str(payload.get("id") or "")
+        if not identifier:
+            return self._send(400, {"error": "id_required"})
+        now = datetime.now(CST).isoformat(timespec="seconds")
+        if action == "verdict":
+            verdict = payload.get("verdict")
             if verdict not in ("listed", "rejected", "pending_human"):
-                self._send(400, {"error": "bad_verdict"})
-                return
-            fields = {"verdict": verdict, "reason": str(payload.get("reason") or "")[:300], "by": "agent", "at": now}
+                return self._send(400, {"error": "bad_verdict"})
+            fields = {"verdict": verdict, "reason": str(payload.get("reason") or "")[:300],
+                      "by": "agent", "at": now, "needs_recheck": None}
             if payload.get("listed_url"):
-                fields["listed_url"] = str(payload.get("listed_url"))[:300]
-            if verdict == "listed":
-                # Check and persist under the same lock as human decisions and amendments.
-                with _lock:
-                    reviews = _read_jreviews()
-                    rec = reviews.get(job_id) or {}
-                    if rec.get("human") == "approved":
-                        rec.update(fields)
-                        rec.pop("needs_recheck", None)
-                        tmp = JREVIEWS + ".tmp"
-                        with open(tmp, "w", encoding="utf-8") as f:
-                            json.dump(reviews, f, ensure_ascii=False, indent=1)
-                        os.replace(tmp, JREVIEWS)
-                if rec.get("human") != "approved":
-                    self._send(400, {"error": "listed_requires_human_approval"})
-                    return
-            else:
-                fields["needs_recheck"] = None
-                rec = _update_jreview(job_id, fields)
+                fields["listed_url"] = str(payload["listed_url"])[:300]
         else:
-            decision = str(payload.get("decision") or "")
+            decision = payload.get("decision")
             if decision not in ("approved", "rejected"):
-                self._send(400, {"error": "bad_decision"})
-                return
-            rec = _update_jreview(job_id, {"human": decision, "human_at": now})
-        self._send(200, {"ok": True, "id": job_id, "review": rec})
+                return self._send(400, {"error": "bad_decision"})
+            fields = {"human": decision, "human_at": now}
+        with _lock, _queue_transaction() as db:
+            if db is not None and not store.find(db, endpoint, identifier):
+                return self._send(404, {"error": "not_found"})
+            if fields.get("verdict") == "listed":
+                if _review(db, endpoint, identifier).get("human") != "approved":
+                    return self._send(400, {"error": "listed_requires_human_approval"})
+            rec = _decide(db, endpoint, identifier, fields)
+        self._send(200, {"ok": True, "id": identifier, "review": rec})
 
-    def _admin_hackathon_review(self, who):
+    def _admin_queue(self, endpoint):
         if not self._admin_ok():
-            self._send(401, {"error": "unauthorized"})
-            return
-        try:
-            length = int(self.headers.get("Content-Length") or 0)
-        except ValueError:
-            length = 0
-        if length <= 0 or length > MAX_BODY:
-            self._send(413, {"error": "body_size"})
-            return
-        try:
-            payload = _parse_payload(self.rfile.read(length))
-        except Exception:
-            self._send(400, {"error": "invalid_json"})
-            return
-        hack_id = str(payload.get("id") or "")
-        if not hack_id:
-            self._send(400, {"error": "id_required"})
-            return
-        now = datetime.now(CST).strftime("%Y-%m-%dT%H:%M:%S+08:00")
-        if who == "agent":
-            verdict = str(payload.get("verdict") or "")
-            if verdict not in ("listed", "rejected", "pending_human"):
-                self._send(400, {"error": "bad_verdict"})
-                return
-            fields = {"verdict": verdict, "reason": str(payload.get("reason") or "")[:300], "by": "agent", "at": now}
-            if payload.get("listed_url"):
-                fields["listed_url"] = str(payload.get("listed_url"))[:300]
-            if verdict == "listed":
-                # Check and persist under the same lock as human decisions and amendments.
-                with _lock:
-                    reviews = _read_hreviews()
-                    rec = reviews.get(hack_id) or {}
-                    if rec.get("human") == "approved":
-                        rec.update(fields)
-                        rec.pop("needs_recheck", None)
-                        tmp = HREVIEWS + ".tmp"
-                        with open(tmp, "w", encoding="utf-8") as f:
-                            json.dump(reviews, f, ensure_ascii=False, indent=1)
-                        os.replace(tmp, HREVIEWS)
-                if rec.get("human") != "approved":
-                    self._send(400, {"error": "listed_requires_human_approval"})
-                    return
+            return self._send(401, {"error": "unauthorized"})
+        with _lock, _queue_transaction(read=True) as db:
+            if db is None:
+                items = _admin_rows(_rows(_forms()[endpoint].queue))
             else:
-                fields["needs_recheck"] = None
-                rec = _update_hreview(hack_id, fields)
-        else:
-            decision = str(payload.get("decision") or "")
-            if decision not in ("approved", "rejected"):
-                self._send(400, {"error": "bad_decision"})
-                return
-            rec = _update_hreview(hack_id, {"human": decision, "human_at": now})
-        self._send(200, {"ok": True, "id": hack_id, "review": rec})
+                items = []
+                for row in db.execute("""SELECT record, (SELECT count(*) FROM submissions other
+                        WHERE other.agent_id=s.agent_id) AS total FROM submissions s
+                        WHERE kind=? ORDER BY rowid""", (endpoint,)):
+                    item = json.loads(row['record'])
+                    if item.get('agent_id'):
+                        item['submission_count'] = row['total']
+                    items.append(_safe_admin_row(item))
+            result = {"items": items, "count": len(items)}
+            if endpoint != "xlist":
+                items.reverse()
+                result["reviews"] = store.reviews(db, endpoint) if db is not None else _forms()[endpoint].reviews()
+        self._send(200, result)
 
     def do_GET(self):
         try:
             self._get()
-        except (OSError, ValueError):
+        except (OSError, ValueError, sqlite3.Error):
             self._send(500, {"error": "storage"})
 
     def _get(self):
         _p = self._path_only()
+        if STORE == "sqlite" and _p.startswith("/v1/admin/agents/"):
+            return self._manage_agent(_p)
         if _p in ("/v1/agents/me", "/v1/agents/me/submissions"):
             if self._authenticate(required=True):
+                if STORE == "sqlite":
+                    if _p.endswith("/submissions") or not self.agent["can_self"]:
+                        return self._send(403, {"error": "forbidden"})
+                    profile = {k: self.agent[k] for k in ("agent_id", "name", "status", "publisher_id",
+                                                         "signature", "key_id", "expires_at")}
+                    profile["scopes"] = [self.agent["scope"]] if self.agent["scope"] else []
+                    profile["permissions"] = profile["scopes"] + ["agents:self"]
+                    return self._send(200, profile)
                 scopes = self.agent.get("permissions", SUBMIT_PERMISSIONS)
                 if _p.endswith("/submissions") or "agents:self" not in scopes:
                     return self._send(403, {"error": "forbidden"})
@@ -1467,7 +1538,7 @@ class Handler(BaseHTTPRequestHandler):
             if form.preview:
                 for prefix in ("/v1/" + endpoint + "/", form.preview):
                     if _p.startswith(prefix):
-                        return self._public_submission(form, _p[len(prefix):], prefix == form.preview)
+                        return self._public_submission(endpoint, _p[len(prefix):], prefix == form.preview)
         if self._path_only() in ("/xlist", "/xlist/"):
             self._send_html(200, XFORM_HTML)
         elif self._path_only() in ("/admin", "/admin/"):
@@ -1496,70 +1567,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.wfile.write(body)
         elif self._path_only() == "/health":
             self._send(200, {"ok": True})
-        elif self._path_only() == "/v1/admin/xlist":
-            if not self._admin_ok():
-                self._send(401, {"error": "unauthorized"})
-            else:
-                items = _read_xqueue()
-                items = _admin_rows(items)
-                self._send(200, {"items": items, "count": len(items)})
-        elif self._path_only() == "/v1/admin/events":
-            if not self._admin_ok():
-                self._send(401, {"error": "unauthorized"})
-            else:
-                items = []
-                try:
-                    with open(QUEUE, encoding="utf-8") as f:
-                        for ln in f:
-                            ln = ln.strip()
-                            if ln:
-                                try:
-                                    items.append(json.loads(ln))
-                                except Exception:
-                                    pass
-                except FileNotFoundError:
-                    pass
-                items = _admin_rows(items)
-                items.reverse()
-                self._send(200, {"items": items, "count": len(items), "reviews": _read_reviews()})
-        elif self._path_only() == "/v1/admin/jobs":
-            if not self._admin_ok():
-                self._send(401, {"error": "unauthorized"})
-            else:
-                items = []
-                try:
-                    with open(JQUEUE, encoding="utf-8") as f:
-                        for ln in f:
-                            ln = ln.strip()
-                            if ln:
-                                try:
-                                    items.append(json.loads(ln))
-                                except Exception:
-                                    pass
-                except FileNotFoundError:
-                    pass
-                items = _admin_rows(items)
-                items.reverse()
-                self._send(200, {"items": items, "count": len(items), "reviews": _read_jreviews()})
-        elif self._path_only() == "/v1/admin/hackathons":
-            if not self._admin_ok():
-                self._send(401, {"error": "unauthorized"})
-            else:
-                items = []
-                try:
-                    with open(HQUEUE, encoding="utf-8") as f:
-                        for ln in f:
-                            ln = ln.strip()
-                            if ln:
-                                try:
-                                    items.append(json.loads(ln))
-                                except Exception:
-                                    pass
-                except FileNotFoundError:
-                    pass
-                items = _admin_rows(items)
-                items.reverse()
-                self._send(200, {"items": items, "count": len(items), "reviews": _read_hreviews()})
+        elif re.fullmatch(r"/v1/admin/(events|jobs|hackathons|xlist)", _p):
+            return self._admin_queue(_p.rsplit("/", 1)[1])
         elif self._path_only() == "/v1/admin/xpeople":
             if not self._admin_ok():
                 self._send(401, {"error": "unauthorized"})
@@ -1587,36 +1596,110 @@ class Handler(BaseHTTPRequestHandler):
     def _validate_person(self, payload):
         p = payload.get("person")
         if not isinstance(p, dict):
-            self._send(400, {"error": "missing_person"})
-            return
+            return {"error": "missing_person"}
         handle = str(p.get("handle") or "").strip()
         handle = re.sub(r"^(https?://)?(www\.)?(x\.com|twitter\.com)/", "", handle)
         handle = handle.lstrip("@").split("/")[0].split("?")[0].strip()
         if not re.fullmatch(r"[A-Za-z0-9_]{1,15}", handle or ""):
-            self._send(400, {"error": "invalid_handle"})
-            return
+            return {"error": "invalid_handle"}
         cats = p.get("categories")
         if not isinstance(cats, list) or not cats:
-            self._send(400, {"error": "missing_categories"})
-            return
+            return {"error": "missing_categories"}
         cats = [str(c)[:20] for c in cats if str(c) in XCATS]
         if not cats:
-            self._send(400, {"error": "invalid_categories"})
-            return
+            return {"error": "invalid_categories"}
         relation = str(p.get("relation") or "")
         if relation not in XRELS:
-            self._send(400, {"error": "invalid_relation"})
-            return
+            return {"error": "invalid_relation"}
         if p.get("consent") is not True:
-            self._send(400, {"error": "consent_required"})
-            return
+            return {"error": "consent_required"}
         intro = str(p.get("intro") or "").replace("<", "").replace(">", "").strip()[:160]
         github = str(p.get("github") or "").replace("<", "").replace(">", "").replace(" ", "").strip()[:120]
-        return {"handle": handle, "categories": cats, "intro": intro,
-                "github": github, "relation": relation, "consent": True}
+        return {"person": {"handle": handle, "categories": cats, "intro": intro,
+                           "github": github, "relation": relation, "consent": True}}
 
-    def _admin_ok(self):
+    def _manage_agent(self, path):
+        if not self._authenticate():
+            return
+        if self.agent_id:
+            return self._send(403, {"error": "forbidden"})
+        if not self._admin_ok(header_only=True):
+            return self._send(401, {"error": "unauthorized"})
+        match = re.fullmatch(r"/v1/admin/agents/([^/]+)/(credentials|freeze|restore|owner)"
+                             r"(?:/([^/]+)/(revoke|rotate))?", path)
+        if not match:
+            return self._send(404, {"error": "not_found"})
+        aid, resource, key_id, action = match.groups()
+        listing = self.command == "GET"
+        if (key_id and resource != "credentials") or (listing and (resource != "credentials" or key_id)):
+            return self._send(404, {"error": "not_found"})
+        payload = {}
+        if not listing and self.headers.get("Content-Length", "0") != "0":
+            payload = self._read_json_body()
+            if payload is None:
+                return
+        with store.transaction(DB_PATH, read=listing) as db:
+            code, result = self._manage(db, aid, action or resource, key_id, listing, payload)
+        self._send(code, result)
+
+    def _manage(self, db, aid, action, key_id, listing, payload):
+        now = time.time()
+        agent = db.execute("SELECT status,frozen_at FROM agents WHERE agent_id=?", (aid,)).fetchone()
+        if not agent:
+            return 404, {"error": "not_found"}
+        if listing:
+            return 200, {"agent_id": aid, "frozen": agent["frozen_at"] is not None,
+                         "credentials": store.credential_list(db, aid)}
+        if action in ("freeze", "restore"):
+            frozen = action == "freeze"
+            db.execute("UPDATE agents SET frozen_at=? WHERE agent_id=?", (now if frozen else None, aid))
+            return 200, {"agent_id": aid, "frozen": frozen}
+        if action == "revoke":
+            changed = db.execute("""UPDATE credentials SET revoked_at=coalesce(revoked_at,?)
+                                    WHERE key_id=? AND agent_id=?""", (now, key_id, aid))
+            if not changed.rowcount:
+                return 404, {"error": "not_found"}
+            return 200, {"key_id": key_id, "revoked": True}
+        if agent["status"] != "active" or agent["frozen_at"] is not None:
+            return 403, {"error": "agent_unavailable"}
+        if action == "owner":
+            owner = payload.get("owner_id")
+            if (payload.get("verified") is not True or not isinstance(owner, str)
+                    or not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", owner)):
+                return 400, {"error": "verified_owner_required"}
+            period = store.bind_owner(db, aid, owner, now)
+            return 200, {"agent_id": aid, "period_id": period}
+        options = {"label", "expires_in"}
+        if action == "rotate":
+            options.add("overlap_seconds")
+        if set(payload) - options:
+            return 400, {"error": "invalid_options"}
+        lifetime = payload.get("expires_in", 30 * DAY)
+        if type(lifetime) is not int or not 1 <= lifetime <= 365 * DAY:
+            return 400, {"error": "invalid_expiry"}
+        label = payload.get("label")
+        if action == "rotate":
+            old = store.resolve(db, key_id, now)
+            if not old or old["agent_id"] != aid or not old["scope"]:
+                return 404, {"error": "not_found"}
+            if db.execute("SELECT 1 FROM credentials WHERE predecessor=?", (key_id,)).fetchone():
+                return 409, {"error": "already_rotated"}
+            overlap = payload.get("overlap_seconds", DAY)
+            if type(overlap) is not int or not 0 <= overlap <= DAY:
+                return 400, {"error": "invalid_overlap"}
+            if label is None:
+                label = db.execute("SELECT label FROM credentials WHERE key_id=?", (key_id,)).fetchone()[0]
+        if not isinstance(label, str) or not label.strip() or len(label) > 80:
+            return 400, {"error": "invalid_label"}
+        if action == "rotate":
+            deadline = min(now + overlap, old["expires_at"] or now + overlap)
+            db.execute("UPDATE credentials SET expires_at=? WHERE key_id=?", (deadline, key_id))
+        return 201, store.issue(db, aid, label.strip(), now, now + lifetime, key_id)
+
+    def _admin_ok(self, header_only=False):
         given = self.headers.get("X-Admin-Token") or ""
+        if header_only and len(self.headers.get_all("X-Admin-Token", [])) != 1:
+            return False
         try:
             from urllib.parse import urlparse, parse_qs
             q = parse_qs(urlparse(self.path).query)
@@ -1624,8 +1707,8 @@ class Handler(BaseHTTPRequestHandler):
         except Exception:
             cand = ""
         tok = _admin_token()
-        for g in (given, cand):
-            if not g:
+        for g in ((given,) if header_only else (given, cand)):
+            if not g or not g.isascii():
                 continue
             if tok and secrets.compare_digest(g, tok):
                 return True
@@ -1677,20 +1760,20 @@ class Handler(BaseHTTPRequestHandler):
         if not rid:
             self._send(400, {"error": "missing_id"})
             return
-        with _lock:
-            items = _read_xqueue()
-            found = None
-            for it in items:
-                if it.get("id") == rid:
-                    it["status"] = new_status
-                    it["reviewed_at"] = datetime.now(CST).strftime("%Y-%m-%dT%H:%M:%S+08:00")
-                    it["reviewed_via"] = "admin-page"
-                    found = it
-                    break
+        with _lock, _queue_transaction() as db:
+            if db is None:
+                items = _read_xqueue()
+                found = next((item for item in items if item.get("id") == rid), None)
+            else:
+                found = store.find(db, "xlist", rid)
             if found is None:
-                self._send(404, {"error": "not_found"})
-                return
-            _write_xqueue(items)
+                return self._send(404, {"error": "not_found"})
+            found.update(status=new_status, reviewed_at=datetime.now(CST).isoformat(timespec="seconds"),
+                         reviewed_via="admin-page")
+            if db is None:
+                _write_xqueue(items)
+            else:
+                store.update_record(db, "xlist", found)
         self._send(200, {"id": rid, "status": new_status})
 
     def _admin_xpeople(self):
@@ -1717,61 +1800,6 @@ class Handler(BaseHTTPRequestHandler):
             _write_xpeople(people)
         self._send(200, {"ok": True, "count": len(people)})
 
-
-    def _admin_event_review(self, who):
-        if not self._admin_ok():
-            self._send(401, {"error": "unauthorized"})
-            return
-        try:
-            length = int(self.headers.get("Content-Length") or 0)
-        except ValueError:
-            length = 0
-        if length <= 0 or length > MAX_BODY:
-            self._send(413, {"error": "body_size"})
-            return
-        try:
-            payload = _parse_payload(self.rfile.read(length))
-        except Exception:
-            self._send(400, {"error": "invalid_json"})
-            return
-        sub_id = str(payload.get("id") or "")
-        if not sub_id:
-            self._send(400, {"error": "id_required"})
-            return
-        now = datetime.now(CST).strftime("%Y-%m-%dT%H:%M:%S+08:00")
-        if who == "agent":
-            verdict = str(payload.get("verdict") or "")
-            if verdict not in ("listed", "rejected", "pending_human"):
-                self._send(400, {"error": "bad_verdict"})
-                return
-            fields = {"verdict": verdict, "reason": str(payload.get("reason") or "")[:300], "by": "agent", "at": now}
-            if payload.get("listed_url"):
-                fields["listed_url"] = str(payload.get("listed_url"))[:300]
-            if verdict == "listed":
-                # Check and persist under the same lock as human decisions and amendments.
-                with _lock:
-                    reviews = _read_reviews()
-                    rec = reviews.get(sub_id) or {}
-                    if rec.get("human") == "approved":
-                        rec.update(fields)
-                        rec.pop("needs_recheck", None)
-                        tmp = REVIEWS + ".tmp"
-                        with open(tmp, "w", encoding="utf-8") as f:
-                            json.dump(reviews, f, ensure_ascii=False, indent=1)
-                        os.replace(tmp, REVIEWS)
-                if rec.get("human") != "approved":
-                    self._send(400, {"error": "listed_requires_human_approval"})
-                    return
-            else:
-                fields["needs_recheck"] = None
-                rec = _update_review(sub_id, fields)
-        else:
-            decision = str(payload.get("decision") or "")
-            if decision not in ("approved", "rejected"):
-                self._send(400, {"error": "bad_decision"})
-                return
-            rec = _update_review(sub_id, {"human": decision, "human_at": now})
-        self._send(200, {"ok": True, "id": sub_id, "review": rec})
 
     def _read_json_body(self, limit=MAX_BODY, raw_json=False):
         """Return the parsed JSON object, or None after sending an error response."""
@@ -1882,11 +1910,24 @@ class Handler(BaseHTTPRequestHandler):
         self.close_connection = True
         try:
             self._post()
-        except (OSError, ValueError):
+        except (OSError, ValueError, sqlite3.Error):
             self._send(500, {"error": "storage"})
 
     def _post(self):
         path = self._path_only()
+        if STORE == "sqlite" and path.startswith("/v1/admin/agents/"):
+            return self._manage_agent(path)
+        if STORE == "sqlite" and path == "/v1/agents/me/revoke":
+            if self._authenticate(required=True, operation="revoke"):
+                with store.transaction(DB_PATH) as db:
+                    db.execute("UPDATE credentials SET revoked_at=coalesce(revoked_at,?) WHERE key_id=?",
+                               (time.time(), self.agent["key_id"]))
+                self._send(200, {"revoked": True})
+            return
+        if STORE == "sqlite" and path.startswith("/v1/agents/"):
+            if self._authenticate(required=True):
+                self._send(403, {"error": "forbidden"})
+            return
         if path == "/v1/agents":
             if self._authenticate():
                 if self.agent_id:
@@ -1895,18 +1936,18 @@ class Handler(BaseHTTPRequestHandler):
             return
         match = re.fullmatch(r"/v1/(web/)?(events|jobs|hackathons|xlist)(/ticket)?", path)
         if match:
-            if not self._authenticate():
-                return
             web, endpoint, ticket = match.groups()
+            if not self._authenticate(operation=endpoint):
+                return
             if ticket and not web:
                 return self._send(404, {"error": "not_found"})
             return self._submission_request(endpoint, bool(web), bool(ticket))
         match = re.fullmatch(r"/v1/(events|jobs|hackathons)/([^/]+)/(amend|withdraw)", path)
         if match:
-            if not self._authenticate():
-                return
             endpoint, identifier, action = match.groups()
-            return self._owner_action(_forms()[endpoint], identifier, action)
+            if not self._authenticate(operation=action):
+                return
+            return self._owner_action(endpoint, identifier, action)
         if self._path_only() == "/v1/reports":
             self._post_report()
             return
@@ -1922,24 +1963,9 @@ class Handler(BaseHTTPRequestHandler):
         if self._path_only() == "/v1/admin/xpeople":
             self._admin_xpeople()
             return
-        if self._path_only() == "/v1/admin/events/verdict":
-            self._admin_event_review("agent")
-            return
-        if self._path_only() == "/v1/admin/events/decide":
-            self._admin_event_review("human")
-            return
-        if self._path_only() == "/v1/admin/jobs/verdict":
-            self._admin_job_review("agent")
-            return
-        if self._path_only() == "/v1/admin/jobs/decide":
-            self._admin_job_review("human")
-            return
-        if self._path_only() == "/v1/admin/hackathons/verdict":
-            self._admin_hackathon_review("agent")
-            return
-        if self._path_only() == "/v1/admin/hackathons/decide":
-            self._admin_hackathon_review("human")
-            return
+        match = re.fullmatch(r"/v1/admin/(events|jobs|hackathons)/(verdict|decide)", path)
+        if match:
+            return self._admin_review(*match.groups())
         self._send(404, {"error": "not_found"})
 
 
