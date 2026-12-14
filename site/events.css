@@ -558,12 +558,14 @@ input[type=search]{font-size:16px}
 
 /* ===== sz/hk consistency + mobile pass 2026-11-28 ===== */
 /* promo cards (other city, 黑客松, 高交会): same size everywhere; stats.js fills them */
-.promos{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:0 0 14px}
+.promos{display:grid;grid-template-columns:1fr;gap:10px;margin:0 0 14px}
 .promos .hackhero{margin:0;min-width:0}
 .promos .hackhero .ht b,.promos .hackhero .ht span{overflow-wrap:anywhere}
-.promos .hackhero{padding:12px 16px;gap:12px}
-.promos .hackhero .hn{font-size:1.6rem}
-.promos .hackhero .hgo{display:none}
+.promos .hackhero{padding:16px 20px;gap:16px;border-radius:16px}
+.promos .hackhero .hn{font-size:2.1rem}
+.promos .hackhero .ht b{font-size:1.12rem}
+.promos .hackhero .ht span{font-size:.9rem;margin-top:2px}
+.promos .hackhero .hgo{display:block;font-size:.95rem}
 .promos .hackhero .ht b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .promos .hackhero .ht span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.45}
 /* long URLs / English words never widen the page */
@@ -587,12 +589,12 @@ html.fs-lock body{position:fixed;left:0;right:0;width:100%}
   .cityswitch{margin-top:10px}
   .cityswitch a{display:inline-flex;align-items:center;min-height:40px;padding:0 18px;font-size:.92rem}
   /* promo cards: one compact row that scrolls sideways (title + number on one line) */
-  .promos{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;scroll-padding:0 16px;margin:0 -16px 12px;padding:0 16px}
-  .promos::-webkit-scrollbar{display:none}
-  .promos .hackhero{flex:0 0 auto;width:auto;max-width:78vw;scroll-snap-align:start;padding:9px 14px;gap:10px;border-radius:12px;min-height:48px}
-  .promos .hackhero .hn{font-size:1.2rem}
-  .promos .hackhero .ht b{font-size:.9rem;white-space:nowrap}
-  .promos .hackhero .ht span{display:none}
+  .promos{display:block;margin:0 0 12px}
+  .promos .hackhero{width:100%;box-sizing:border-box;padding:14px 16px;gap:12px;border-radius:14px;min-height:64px}
+  .promos .hackhero .hn{font-size:1.7rem}
+  .promos .hackhero .ht b{font-size:1rem;white-space:nowrap}
+  .promos .hackhero .ht span{display:block;font-size:.82rem}
+  .promos .hackhero .hgo{display:none}
   /* agent box: title + subscribe button; ▾ reveals the command line */
   .agentbox{position:relative;padding:12px 14px;gap:10px}
   .ab-title{font-size:.95rem;padding-right:40px}
