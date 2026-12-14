@@ -1,5 +1,13 @@
 # Changes
 
+## 2026-12-14 · Homepage promo expiry
+
+`site/stats.js` hides dated promos after their end date in Shanghai, even when `/stats.json` is unavailable. It hides the promo strip when all its children are hidden and keeps November 28, 2026 as the default end date for legacy CHTF banners.
+
+The Shenzhen and Hong Kong templates mark the global hackathon list as `data-end="evergreen"`, document the date requirement for temporary promos and load `stats.js?v=20261214a`.
+
+All 44 Python contract tests and four LinkeDOM tests in `tests/contract/promo_expiry.cjs` passed. `node --check site/stats.js` and `git diff --check` passed.
+
 ## 2026-12-14 · Remaining subscription pages
 
 Subscription commands and agent prompts start at `https://yatslist.com/index.json`. Prompts tell agents to find the page's `id` in `collections` and read the data at its `data_url`.

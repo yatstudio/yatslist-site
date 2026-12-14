@@ -51,7 +51,22 @@
     "@media (max-width:640px){.ylstat .n{font-size:1.3rem}.hackhero{padding:12px 14px;gap:12px}.hackhero .hn{font-size:1.6rem}.hackhero .hgo{display:none}}";
   var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
   var S = null;
+  function expirePromos(today) {
+    document.querySelectorAll(".promos [data-end], a.hackhero[data-end], a.chtfhero").forEach(function (promo) {
+      var end = promo.getAttribute("data-end");
+      if (end === null) end = "2026-11-28"; // Legacy CHTF banners predate data-end.
+      if (/^\d{4}-\d{2}-\d{2}$/.test(end) && today > end) promo.style.display = "none";
+    });
+    document.querySelectorAll(".promos").forEach(function (group) {
+      var allHidden = Array.from(group.children).every(function (child) {
+        return child.hidden || child.style.display === "none";
+      });
+      if (allHidden) group.style.display = "none";
+    });
+  }
   function render() {
+    var today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Shanghai", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+    expirePromos(today);
     var L = lang(), T = U[L];
     var maker = S && S.lists && S.lists.makerfaire;
     var makerCard = document.querySelector("a.makerfairehero");
@@ -61,7 +76,6 @@
     }
     if (!S) return;
     // stats.json is rebuilt on each data push; after midnight (Shanghai) yesterday's "new today" no longer counts
-    var today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Shanghai", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
     var stale = S.today !== today;
     document.querySelectorAll(".ylstat[data-list]").forEach(function (el) {
       var s = S.lists[el.getAttribute("data-list")]; if (!s) return;
@@ -87,9 +101,8 @@
       if (!s || !(c === "hk" || c === "sz")) return;
       a.innerHTML = '<span class="hn">' + s.total + '</span><span class="ht"><b>' + T[c + "Title"] + "</b><span>" + T[c + "Sub"] + '</span></span><span class="hgo">' + T.go + "</span>";
     });
-    // CHTF topic banner: only while the fair runs (through 2026-11-28, Shanghai time)
     document.querySelectorAll("a.chtfhero").forEach(function (a) {
-      if (today > "2026-11-28") { a.style.display = "none"; return; }
+      if (a.style.display === "none") return;
       a.innerHTML = '<span class="hn">1529</span><span class="ht"><b>' + T.chtfTitle + "</b><span>" + T.chtfSub + '</span></span><span class="hgo">' + T.go + "</span>";
     });
   }
