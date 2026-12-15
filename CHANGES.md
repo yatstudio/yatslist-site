@@ -1,5 +1,12 @@
 # Changes
 
+## 2026-12-15 · Microsoft Clarity site-wide
+
+Follow-up to the entry below, maintainer approved full-site coverage.
+
+- Added in footer position (before `</body>`, exactly once): `site/{astra6.3,btc,chtf,claudeteam,en,szu,tglist,yangmao}/index.html`. Every content page in this repo now carries Clarity; the only exceptions are the pure redirects `site/index.html` (root → /szevents/) and `site/hk/index.html` (→ /hkevents/), deliberately skipped.
+- New `tools/inject_clarity.py`, run by `ci/build.sh` (step 7b) against the assembled build tree: any published HTML still missing the tag gets it before `</body>`; pages already carrying it are untouched, meta-refresh redirects and `_src/` templates are skipped. This covers data-repo-owned pages (`vps/`, `quant/`, `altruists/`, `nomadlist/`, `remote/`, `notes/`, `spaces/`, `interviews/`, …) and future pages without editing each source. Injection happens only in the build tree — source files in either repo are not rewritten, and the `--check` steps run before it.
+
 ## 2026-12-15 · Microsoft Clarity in footer + detail page site footer
 
 Clarity (same snippet, ID `z6a9pxyr63`) now loads once per page from footer position — immediately before `</body>`, after the footer markup — instead of `<head>`, and detail pages get a real site footer.
