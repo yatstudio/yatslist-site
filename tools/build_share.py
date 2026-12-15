@@ -106,81 +106,73 @@ def venue_line(e):
     if len(v) <= 10: line += '（详细地址见官方页）'
     return line
 
-def make_card(e, out_png):
-    from PIL import Image, ImageDraw, ImageFont
-    import qrcode
-    W, H = 1080, 1350
-    BG=(13,18,24); PANEL=(18,26,35); PANEL2=(10,15,20); LINE=(31,43,54)
-    INK=(220,235,228); MUT=(143,168,156); GRN=(46,230,168); COR=(255,92,0); WHITE=(255,255,255)
-    def F(p,s): return ImageFont.truetype(p,s)
-    img = Image.new('RGB',(W,H),BG); d = ImageDraw.Draw(img)
-    def rr(x,y,w,h,r,fill=None,outline=None,width=1): d.rounded_rectangle([x,y,x+w,y+h],r,fill=fill,outline=outline,width=width)
-    def txt(x,y,s,font,fill=INK,anchor='la'): d.text((x,y),s,font=font,fill=fill,anchor=anchor)
-    def wrap(s,font,maxw):
-        lines,cur = [],''
-        for ch in s:
-            if d.textlength(cur+ch,font=font) <= maxw: cur += ch
-            else: lines.append(cur); cur = ch
-        if cur: lines.append(cur)
-        return lines
-    MX = 72
-    txt(MX,64,"> yat's list",F(FMB,44),INK)
-    cur_w = d.textlength("> yat's list",font=F(FMB,44))
-    d.text((MX+cur_w,64),"_",font=F(FMB,44),fill=GRN)
-    city = (e.get('city') or '深圳').strip()
-    pill = (city if city != '线上' else '线上') + ' · 活动'
-    pw = int(d.textlength(pill,font=F(FB,26))) + 56
-    rr(W-MX-pw,58,pw,54,27,outline=GRN,width=2)
-    txt(W-MX-pw/2,86,pill,F(FB,26),GRN,anchor='mm')
-    d.line([MX,150,W-MX,150],fill=LINE,width=2)
-    x = MX
-    for c in (e.get('categories') or [])[:3]:
-        w = int(d.textlength(c,font=F(FB,26))) + 44
-        rr(x,182,w,52,26,fill=PANEL,outline=LINE,width=1)
-        txt(x+w/2,209,c,F(FB,26),GRN,anchor='mm'); x += w+16
-    txt(W-MX,208,"已核实 · 逐条回官方页核对",F(FR,24),MUT,anchor='ra')
-    y = 268
-    size = 62
-    lines = wrap(e.get('title') or '', F(FB,size), W-2*MX)
-    while len(lines) > 3 and size > 44:
-        size -= 6; lines = wrap(e.get('title') or '', F(FB,size), W-2*MX)
-    for line in lines[:3]:
-        txt(MX,y,line,F(FB,size),WHITE); y += size + 24
-    rows = [("时间", fmt_time(e)), ("地点", venue_line(e)),
-            ("主办", (e.get('organizer') or '见官方页')), ("费用", (e.get('fee') or '票价见官方页'))]
-    dl = fmt_deadline(e)
-    if dl: rows.append(("报名截止", dl))
-    panel_h = 54 + len(rows)*70 + 8
-    rr(MX,y+16,W-2*MX,panel_h,18,fill=PANEL)
-    iy = y + 54
-    for k,v in rows:
-        if len(v) > 34: v = v[:33] + '…'
-        txt(MX+36,iy,k,F(FB,26),GRN); txt(MX+196,iy,v,F(FR,29),INK); iy += 70
-    by = iy + 58
-    band_h = 352
-    rr(MX,by,W-2*MX,band_h,18,fill=PANEL2,outline=GRN,width=2)
-    txt(MX+36,by+34,"不想刷列表？把整个清单喂给你的 Agent",F(FB,33),WHITE)
-    txt(MX+36,by+102,"订阅一次，它按自己的巡检节奏替你盯新活动、",F(FR,26),MUT)
-    txt(MX+36,by+136,"截止与余位，命中就喊你。",F(FR,26),MUT)
-    txt(MX+36,by+188,"$ pip install yatslist",F(FMR,29),GRN)
-    for j,(lab,u) in enumerate([("订阅", SITE + "/index.json"), ("说明", SITE + "/AGENTS.md")]):
-        yy = by + 242 + j*54
-        txt(MX+36,yy,"$ ",F(FMR,29),GRN)
-        w1 = d.textlength("$ ",font=F(FMR,29))
-        txt(MX+36+w1,yy+2,lab,F(FB,26),GRN)
-        w2 = d.textlength(lab,font=F(FB,26))
-        txt(MX+52+w1+w2,yy,"  " + u.replace('https://',''),F(FMR,29),GRN)
-    short = f"{SITE}/e/{e['id']}"
-    qr = qrcode.QRCode(border=1, box_size=10); qr.add_data(short); qr.make()
-    qimg = qr.make_image(fill_color=(13,18,24), back_color=(220,235,228)).convert('RGB').resize((196,196), Image.NEAREST)
-    img.paste(qimg,(W-MX-196,by+86))
-    txt(W-MX-98,by+296,"扫码看本场",F(FR,21),MUT,anchor='ma')
-    fy = by + band_h + 40
-    txt(MX,fy,"短链接",F(FB,27),GRN); txt(MX+118,fy,short.replace('https://',''),F(FMR,28),GRN)
-    txt(W-MX,fy+2,"逐条核实 · 免费无广告",F(FR,24),MUT,anchor='ra')
-    txt(MX,fy+52,"© 2026 Yat's List · 深圳活动清单",F(FR,22),MUT)
-    os.makedirs(os.path.dirname(out_png), exist_ok=True)
-    img.save(out_png)
+def make_card(e, out_png, kind='sz'):
+    """v3 白天风格分享卡（白色版 logo），实现见 tools/share_card.py。"""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from share_card import make_card as _mk
+    return _mk(e, out_png, kind=kind)
+
+def _card_hash(payload):
+    return hashlib.md5(json.dumps(payload, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
+
+def _gen_extra_cards(manifest, made, skipped):
+    """香港 / 黑客松 / 专题分享卡（v3 白天风格，与深圳同版式）。
+    输出 IMG_DIR/hk/<id>.png、IMG_DIR/hackathon/<id>.png、IMG_DIR/topic/<slug>.png，
+    线上即 img.yatslist.com/share/{hk,hackathon,topic}/<...>.png。"""
+    from share_card import make_card as _mk
+    # 香港
+    hk_path = os.path.join(REPO, 'hkevents.json')
+    if os.path.exists(hk_path):
+        for e in json.load(open(hk_path)).get('events', []):
+            if not e.get('id') or e.get('visibility') == 'agent': continue
+            key = 'hk:' + e['id']
+            payload = {'gen': 6, 'kind': 'hk'}
+            payload.update({k: e.get(k) for k in ['id','title','start','end','venue','district','city','fee','organizer','categories','registration_deadline']})
+            h = _card_hash(payload); png = os.path.join(IMG_DIR, 'hk', e['id'] + '.png')
+            if manifest.get(key) == h and os.path.exists(png): skipped.append(key); continue
+            _mk(e, png, kind='hk'); manifest[key] = h; made.append(key)
+    # 黑客松（id 与 build_hack_details.assign_ids 同规则：已有保留，缺失按 detail_url||url+start 确定性生成）
+    for feed in ('hackathons.json', 'hackathons-archive.json'):
+        p = os.path.join(REPO, feed)
+        if not os.path.exists(p): continue
+        items = json.load(open(p)).get('hackathons', [])
+        owner = {h['id']: (h.get('detail_url') or h.get('url') or '') + (h.get('start') or '') for h in items if h.get('id')}
+        for h0 in items:
+            h = dict(h0)
+            if not h.get('id'):
+                n, hid = 0, code_for(h.get('detail_url') or h.get('url') or '', h.get('start'))
+                k = (h.get('detail_url') or h.get('url') or '') + (h.get('start') or '')
+                while hid in owner and owner[hid] != k:
+                    n += 1; hid = code_for(h.get('detail_url') or h.get('url') or '', (h.get('start') or '') + f'#{n}')
+                owner[hid] = k; h['id'] = hid
+            key = 'hackathon:' + h['id']
+            if key in made or key in skipped: continue
+            card = {'id': h['id'], 'title': h.get('title'), 'themes': h.get('topics') or h.get('categories'),
+                    'start': h.get('start'), 'end': h.get('end'), 'city': h.get('city'), 'region': h.get('region'),
+                    'format': h.get('format'), 'organizer': h.get('organizer'), 'prize': h.get('prize'),
+                    'registration_deadline': h.get('deadline') or h.get('registration_deadline')}
+            payload = {'gen': 6, 'kind': 'hackathon'}; payload.update(card)
+            hh = _card_hash(payload); png = os.path.join(IMG_DIR, 'hackathon', h['id'] + '.png')
+            if manifest.get(key) == hh and os.path.exists(png): skipped.append(key); continue
+            _mk(card, png, kind='hackathon'); manifest[key] = hh; made.append(key)
+    # 专题
+    tp = os.path.join(REPO, 'topics.json')
+    if os.path.exists(tp):
+        for t in json.load(open(tp)):
+            slug = (t.get('url') or '').strip('/')
+            if not slug: continue
+            title_zh = (t.get('title') or {}).get('zh') or slug
+            title_en = (t.get('title') or {}).get('en') or ''
+            meta_zh = (t.get('meta') or {}).get('zh') or ''
+            card = {'slug': slug, 'title': title_zh + (f" / {title_en}" if title_en and title_en != title_zh else ''),
+                    'meta': meta_zh, 'scale': meta_zh, 'start': t.get('start'), 'end': t.get('end'),
+                    'city': meta_zh.split('·')[0].strip() if '·' in meta_zh else ''}
+            key = 'topic:' + slug
+            payload = {'gen': 6, 'kind': 'topic'}; payload.update(card)
+            hh = _card_hash(payload); png = os.path.join(IMG_DIR, 'topic', slug + '.png')
+            if manifest.get(key) == hh and os.path.exists(png): skipped.append(key); continue
+            _mk(card, png, kind='topic'); manifest[key] = hh; made.append(key)
+
 
 PAGE = """<!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
@@ -364,7 +356,7 @@ def main():
     for e in data['events']:
         if e.get('visibility') == 'agent':
             skipped.append(e.get('id')); continue
-        payload = {'gen': 5}
+        payload = {'gen': 6}
         payload.update({k: e.get(k) for k in ['id','title','start','end','venue','district','city','fee','organizer','categories','url','summary','registration_deadline']})
         h = hashlib.md5(json.dumps(payload, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
         png = os.path.join(IMG_DIR, e['id'] + '.png')
@@ -373,6 +365,7 @@ def main():
             skipped.append(e['id']); continue
         make_card(e, png); make_page(e)
         manifest[e['id']] = h; made.append(e['id'])
+    _gen_extra_cards(manifest, made, skipped)
     json.dump(manifest, open(MANIFEST, 'w'), ensure_ascii=False, indent=1)
     import time
     json.dump({'generated_at': time.strftime('%Y-%m-%dT%H:%M:%S+08:00'), 'generated_ids': made},

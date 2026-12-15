@@ -107,7 +107,7 @@ def build(e):
     translations = ''.join(f'<template id="{lang}">{article(e,lang)}</template>' for lang in LABELS)
     return f'''<!doctype html><html lang="zh-HK"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 {dc.head()}<title>{escape(name)} · 香港活動 · Yat's List</title><meta name="description" content="{escape(summary)}"><link rel="canonical" href="{url}">
-<meta property="og:title" content="{escape(name)}"><meta property="og:description" content="{escape(summary)}"><meta property="og:url" content="{url}">
+<meta property="og:title" content="{escape(name)}"><meta property="og:description" content="{escape(summary)}"><meta property="og:url" content="{url}"><meta property="og:image" content="https://img.yatslist.com/share/hk/{e['id']}.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://img.yatslist.com/share/hk/{e['id']}.png">
 {alternates(url)}<script type="application/ld+json">{markup}</script></head>{dc.detail_body('hk', article(e,'tw'), translations)}</html>\n'''
 
 
