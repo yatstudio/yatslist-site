@@ -12,8 +12,8 @@ from html import escape
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-CSS_HREF = '/detail.css?v=2'
-PANEL_JS = '/detail-panel.js?v=1'
+CSS_HREF = '/detail.css?v=3'
+PANEL_JS = '/detail-panel.js?v=4'
 LANGS = ('zh', 'tw', 'en', 'ja', 'ko', 'hi', 'ru')
 HTML_LANG = {'zh': 'zh-CN', 'tw': 'zh-TW', 'en': 'en', 'ja': 'ja', 'ko': 'ko', 'hi': 'hi', 'ru': 'ru'}
 TZ8 = timezone(timedelta(hours=8))
@@ -23,6 +23,44 @@ THEME_BOOT = ('<script>(function(){try{var t=localStorage.getItem("szTheme")||"a
               'var d=t==="dark"||(t==="auto"&&window.matchMedia("(prefers-color-scheme: dark)").matches);'
               'document.documentElement.setAttribute("data-theme",d?"dark":"light");document.documentElement.setAttribute("data-theme-mode",t)}'
               'catch(e){document.documentElement.setAttribute("data-theme","dark")}})();</script>')
+
+UMAMI = ('<script defer src="https://stats.carromking.shop/script.js" '
+         'data-website-id="3491fc29-b40f-4815-b12e-49ffe1746c81"></script>')
+
+# Microsoft Clarity, same snippet/ID as the list pages. Footer position only: emitted once,
+# immediately before </body> (after the sitefoot footer), never in <head>.
+CLARITY = ('<!-- Microsoft Clarity --><script type="text/javascript">'
+           '(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};'
+           't=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;'
+           'y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);'
+           '})(window, document, "clarity", "script", "z6a9pxyr63");</script>')
+
+# Site footer, same markup/classes as the list pages (styled by .sitefoot in /events.css, which
+# head() loads). Static in the section's default language, like the submit button label.
+_FOOTER = {
+    'sz': ('深圳活动，喂给你的 Agent 吃。', ('深圳活动', '香港活动', '黑客松', 'Space 纪要', '订阅说明'),
+           '数据每日更新 · 逐条核实自官方页面 · 免费无广告', '合作联系：', '/szevents/#agent-section'),
+    'hk': ('香港活動，喂給你的 Agent 吃。', ('深圳活動', '香港活動', '黑客松', 'Space 紀要', '訂閱說明'),
+           '資料每日更新 · 免費無廣告', '合作聯繫：', '/hkevents/#agent-section'),
+    'hackathon': ('深圳活动，喂给你的 Agent 吃。', ('深圳活动', '香港活动', '黑客松', 'Space 纪要', '订阅说明'),
+                  '数据每日更新 · 逐条核实自官方页面 · 免费无广告', '合作联系：', '/szevents/#agent-section'),
+}
+_FOOTER_HREFS = ('/szevents/', '/hkevents/', '/hackathons/', '/spaces/')
+_FOOTER_IDS = ('sf-home', 'sf-hk', 'sf-hack', 'sf-spaces', 'sf-sub')
+
+
+def sitefoot(section):
+    tag, nav, small, contact, sub_href = _FOOTER.get(section, _FOOTER['sz'])
+    links = ''.join(f'<a href="{href}" id="{fid}">{label}</a>'
+                    for href, fid, label in zip((*_FOOTER_HREFS, sub_href), _FOOTER_IDS, nav))
+    year = datetime.now(TZ8).year
+    return ('<footer class="sitefoot" id="site-footer"><div class="wrap">'
+            '<div class="sf-brand">&gt; yat\'s list<span class="sf-cur">_</span></div>'
+            f'<p class="sf-tag" id="sf-tag">{tag}</p><nav class="sf-nav">{links}</nav>'
+            f'<p class="sf-small" id="sf-small">{small}</p>'
+            f'<p class="sf-contact" id="sf-contact">{contact}<a href="mailto:yat@yatslist.com">yat@yatslist.com</a></p>'
+            f'<p class="sf-copy">© {year} Yat\'s List · yatslist.com</p>'
+            '</div></footer>')
 
 
 _DETAILS_STRINGS = {
@@ -239,14 +277,14 @@ def detail_body(section, content, templates, tail=''):
     button = f'<button type="button" class="nav-submit" data-yl-submit aria-haspopup="dialog" hidden>{label}</button>'
     return (f'<body class="ydp-page"><div id="yl-topbar" data-active="{active}"{default_lang}>{button}</div>'
             f'<script src="/shell.js?v=7"></script>\n<main>{content}</main>'
-            f'<footer class="ydp-submit">{button}</footer>{templates}'
+            f'<footer class="ydp-submit">{button}</footer>{sitefoot(section)}{templates}'
             f'<script src="{PANEL_JS}"></script><script src="/hkevents/detail.js?v=4"></script>'
             f'<script src="/report-ui.js?v=3" defer></script><script src="/submit-{section}.js?v=2" defer></script>'
-            f'<script src="/submit-ui.js?v=8" defer></script><script defer src="https://stats.carromking.shop/script.js" data-website-id="3491fc29-b40f-4815-b12e-49ffe1746c81"></script>{tail}</body>')
+            f'<script src="/submit-ui.js?v=8" defer></script>{UMAMI}{tail}{CLARITY}</body>')
 
 
-def directory_page(lang_attr, title, back_href, back_label, canonical, entries):
+def directory_page(lang_attr, title, back_href, back_label, canonical, entries, section='sz'):
     return (f'<!doctype html><html lang="{lang_attr}"><head><meta charset="utf-8"><title>{escape(title)} · Yat\'s List</title>'
             f'<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="canonical" href="{canonical}">{head()}</head>'
             f'<body class="ydp-page"><main><p class="ydp-back"><a href="{back_href}">← {escape(back_label)}</a></p>'
-            f'<div class="ydp-card ydp-dir"><h1>{escape(title)}</h1><ul>{"".join(entries)}</ul></div></main><script defer src="https://stats.carromking.shop/script.js" data-website-id="3491fc29-b40f-4815-b12e-49ffe1746c81"></script></body></html>\n')
+            f'<div class="ydp-card ydp-dir"><h1>{escape(title)}</h1><ul>{"".join(entries)}</ul></div></main>{sitefoot(section)}{UMAMI}{CLARITY}</body></html>\n')

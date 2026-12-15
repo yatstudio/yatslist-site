@@ -180,7 +180,7 @@ def main():
     for f, d in zip(FEEDS, docs):
         d['hackathons'] = [with_id_link(h) for h in d['hackathons']]
         (ROOT / f).write_text(json.dumps(d, ensure_ascii=False, indent=1))
-    (ROOT / DIRECTORY.strip('/') / 'index.html').write_text(dc.directory_page('zh-CN', '黑客松详情目录', '/hackathons/', '全球黑客松', BASE + DIRECTORY, entries))
+    (ROOT / DIRECTORY.strip('/') / 'index.html').write_text(dc.directory_page('zh-CN', '黑客松详情目录', '/hackathons/', '全球黑客松', BASE + DIRECTORY, entries, 'hackathon'))
     print(f'{len(built)} hackathon pages ({len(feeds[0])} open, {len(feeds[1])} archived)')
 
 

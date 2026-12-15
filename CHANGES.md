@@ -1,5 +1,24 @@
 # Changes
 
+## 2026-12-15 · Microsoft Clarity in footer + detail page site footer
+
+Clarity (same snippet, ID `z6a9pxyr63`) now loads once per page from footer position — immediately before `</body>`, after the footer markup — instead of `<head>`, and detail pages get a real site footer.
+
+- Moved head → footer: `site/_src/pages/szevents/index.html`, `site/hackathons/index.html`, `site/makerfaire/index.html`, `site/talks/index.html` and `site/talks/{tw,en,ja,ko,hi,ru}/index.html` (10 pages).
+- Added in footer position: `site/_src/pages/hkevents/index.html`, `site/_src/pages/topics/index.html` (topics keeps its existing `.foot` block; it still has no `.sitefoot`).
+- Detail pages: `tools/detail_common.py` is the single owner of the body markup for `/e/<id>/` (`tools/build_sz_details.py`), `/hkevents/e/<id>/` (`tools/build_hk_details.py`) and `/hackathons/h/<id>/` (`tools/build_hack_details.py`), plus the HK/hackathon directory pages. `detail_body()` now emits the existing `.ydp-submit` submit button, then `<footer class="sitefoot" id="site-footer">` matching the list pages (`> yat's list_`, tagline, nav 深圳活动/香港活动/黑客松/Space 纪要/订阅说明， small print, contact, © year Yat's List · yatslist.com; HK section in Traditional Chinese with 香港 tagline), styled by the existing `.sitefoot` rules in `/events.css` (already loaded by `detail_common.head()`). Clarity is emitted once, last before `</body>`. `directory_page()` got the same footer + Clarity (new `section` argument; HK/hackathon builders pass theirs). The footer is static in the section's default language, like the submit-button label — language switching does not translate it.
+- `tools/build_site.mjs` checked: it only copies `_src/pages/` templates (plus topics JSON inlining); it injects no head/footer, so the template pages were edited directly. Generated `szevents/`, `hkevents/`, `topics/` copies are rebuilt from the templates by `ci/build.sh` / `ci/process.sh`.
+- `site/detail.css`: `.ydp-submit` bottom padding 56px → 36px now that the site footer follows; cache versions bumped (`/detail.css?v=3` in `tools/detail_common.py` and `site/detail-panel.js`, `/detail-panel.js?v=4` in detail pages and the sz/hk/hackathon list pages).
+- `tools/build_share.py` untouched: its legacy page template is overwritten by `tools/build_sz_details.py` in both `ci/build.sh` (deploy) and `ci/process.sh` (stats), so it never reaches the live site.
+
+Coverage in this repo: before, 10 of 22 `site/**/*.html` pages had Clarity (all in `<head>`) and no detail page had Clarity or a site footer (only the `.ydp-submit` button). After, 12 of 22 have it in footer position, and every generated detail/directory page (sz, hk, hackathon) has sitefoot + Clarity exactly once. Still without Clarity (out of scope, unchanged): `astra6.3`, `btc`, `chtf`, `claudeteam`, `en`, `hk`, `szu`, `tglist`, `yangmao`, and the root redirect `index.html`; data-repo-owned pages are likewise untouched.
+
+Regeneration on deploy: `ci/process.sh` reruns `build_hk_details.py`, `build_hack_details.py`, `build_sz_details.py` and `build_site.mjs` against the data checkout and commits `e/`, `hkevents/e/`, `hackathons/h/`, `szevents/index.html`, `hkevents/index.html`, `topics/index.html` back; `ci/build.sh` overlays this repo, reruns `build_site.mjs` + `build_sz_details.py`, then `--check` both. No data files were touched here.
+
+Risks/notes: Clarity now loads after page scripts at end of body, so very short visits may record fewer sessions than the head placement did. Shenzhen detail pages still emit Umami twice (head in `build_sz_details.py` + body in `detail_body()`) — pre-existing, left as is. Footer year is generated (Asia/Shanghai), so detail pages change once a year even without data changes; both pipelines rebuild before checking, so `--check` stays green.
+
+Verified locally in a simulated overlay (`/tmp/yl-sample`: `site/` + `tools/` + fixture data): `build_site.mjs`, `build_sz_details.py` + `--check`, `build_hk_details.py`, `build_hack_details.py`, `build_site.mjs --check` all pass; sample sz/hk/hackathon detail and directory pages plus generated sz/hk/topics list pages each contain Clarity exactly once, after the footer and before `</body>`, never in `<head>`. `python3 -m unittest` intake contract tests: 40 passed. `node --check` on `site/detail-panel.js`/`tools/build_site.mjs`, `py_compile` on the detail builders, and `git diff --check` pass. `tools/check-shell.mjs` in the sample only flags data-repo pages missing from the fixture (mushenzhen/xlist/vps/quant/altruists/nomadlist), none of the changed pages.
+
 ## 2026-12-14 · Homepage promo expiry
 
 `site/stats.js` hides dated promos after their end date in Shanghai, even when `/stats.json` is unavailable. It hides the promo strip when all its children are hidden and keeps November 28, 2026 as the default end date for legacy CHTF banners.
