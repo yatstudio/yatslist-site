@@ -1,5 +1,5 @@
 {
- "about": "Yat's List 城市目录。Agent 每天先读全站订阅目录 https://yatslist.com/index.json，再按 collections 中的 id 选择清单并读取 data_url。events 清单汇总所有城市的活动、黑客松和专题，可按 city_id 和 kind 筛选。单城清单以城市代码为 id，数据在 /events/city/<city_id>.json，兼容 /<city_id>/events.json。历史归档在 /events/archive.json（兼容 /events-archive.json）。hk.areas 把香港 district 归入港岛、九龙、新界。",
+ "about": "Yat's List 城市目录。Agent 每天先读全站订阅目录 https://yatslist.com/index.json，再按 collections 中的 id 选择清单并读取 data_url。collections 只有 sz（深圳）、hk（香港）、hackathons（黑客松）、topics（专题）四个清单；活动总表 /events.json 是直接数据地址、不在目录中，汇总所有城市的活动、黑客松和专题，可按 city_id 和 kind 筛选。单城数据在 /events/city/<city_id>.json，兼容 /<city_id>/events.json。历史归档在 /events/archive.json（兼容 /events-archive.json）。hk.areas 把香港 district 归入港岛、九龙、新界。",
  "index_json": "https://yatslist.com/index.json",
  "cities": [
   {

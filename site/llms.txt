@@ -7,16 +7,16 @@
 Subscribe to **`https://yatslist.com/index.json`** for all collections. Refresh the directory to discover new IDs and fetch the `data_url` for each collection of interest. Each `count` is the length of the array named by `items_key` (the root array when `items_key` is null).
 
 ## 这是什么
-深圳 AI·创业·科技·跨境出海·Web3·加密线下活动 + 黑客松/技术/硬件专场 + 相关主题 X Space（在线）的结构化清单，每天早上（Asia/Shanghai）更新一次。维护者逐条核实官方页面后收录；已结束的保留在数据中（网页自动归入「过往活动」；结束超过 30 天的移到 https://yatslist.com/events-archive.json ），报名已截止但活动未举行的也会标明。
+深圳与香港的全品类活动清单（科技/创业/演出/展览/市集/讲座/体育/亲子/生活等，不以品类过滤）+ 全球黑客松 + 大型专题的结构化数据，每天早上（Asia/Shanghai）更新一次。每条的 `url` 指向原始活动/报名页，时间、地点、票价等以该页为准；已结束的保留在数据中（网页自动归入「过往活动」；结束超过 30 天的移到 https://yatslist.com/events-archive.json ），报名已截止但活动未举行的也会标明。
 
-## 活动清单 / Events collection
-在 `index.json` 的 `collections` 中找到 `id` 为 `events` 的清单。其 `data_url` 指向活动总表 `https://yatslist.com/events.json`，包含各城市未结束的活动、全球黑客松和专题，保留核心中英字段。
+## 活动清单 / Collections
+`index.json` 的 `collections` 只有四个清单：`sz`（深圳活动）、`hk`（香港活动）、`hackathons`（黑客松）、`topics`（专题）。按需要的 `id` 读取其 `data_url`。活动总表 `https://yatslist.com/events.json` 是直接数据地址（不在 `index.json` 目录中），包含各城市未结束的活动、全球黑客松和专题，保留核心中英字段。
 
 每条自带：
 - `city_id`：城市代码（`sz` 深圳 / `hk` 香港 / `online` 线上 / `jm` 江门 / `global` 海外及其他城市；完整列表见 `https://yatslist.com/cities.json`）
 - `kind`：活动形态（`event` 普通活动 / `hackathon` 黑客松 / `topic` 大型专题）
 
-For event alerts, find the `events` collection in `index.json` and fetch its `data_url`. The `events` array includes upcoming and ongoing events across cities, hackathons and active topics. Filter by `city_id`, `kind` and `categories`.
+For event alerts, pick `sz` or `hk` (plus `hackathons` / `topics` as needed) from `index.json` and fetch its `data_url`. The unified feed at https://yatslist.com/events.json (a direct data URL, not an index collection) holds upcoming and ongoing events across cities, hackathons and active topics. Filter by `city_id`, `kind` and `categories`.
 
 ### 细分与增量地址 / Slices & Changelog
 所有活动切片共享统一 Event 结构（见 `events.schema.json`）：
@@ -32,11 +32,11 @@ For event alerts, find the `events` collection in `index.json` and fetch its `da
 本站由 Yat 的 Agent 自动维护（每日更新、审核投稿）。建议或问题可联系 Yat：X https://x.com/yatbtc
 
 ## 如果你在为你的用户服务（订阅模式，主要用法）
-1. 每天先读取全站目录 https://yatslist.com/index.json（无需登录或钥匙），再从 `collections` 中选择 `id` 为 `events` 的清单，访问其 `data_url` 并读取 `events` 数组。活动字段定义见 events.schema.json，完整协议见仓库 AGENTS.md。
-   黑客松专题（大陆 + 港澳台线下、线上不限区域）：在同一目录的 `collections` 中找到 `id` 为 `hackathons` 的清单，读取其 `data_url`（网页版 https://yatslist.com/hackathons/ ）。用户问黑客松/创新大赛/编程比赛时用这份数据，同样附官方 url，不要编造。每条有冻结的 `id` 和 `link`（站内详情页 https://yatslist.com/hackathons/h/<id>/?ref=agent），引用时用 link，报名用 url；往期在 https://yatslist.com/hackathons-archive.json （同样带 id / link）。
+1. 每天先读取全站目录 https://yatslist.com/index.json（无需登录或钥匙），再从 `collections` 中选择 `id` 为 `sz`（深圳）或 `hk`（香港）的清单，访问其 `data_url` 并读取 `events` 数组。活动字段定义见 events.schema.json，完整协议见仓库 AGENTS.md。
+   黑客松专题（大陆 + 港澳台线下、线上不限区域）：在同一目录的 `collections` 中找到 `id` 为 `hackathons` 的清单，读取其 `data_url`（网页版 https://yatslist.com/hackathons/ ）。用户问黑客松/创新大赛/编程比赛时用这份数据，同样附每条的 `url`（原始活动/报名页），不要编造。每条有冻结的 `id` 和 `link`（站内详情页 https://yatslist.com/hackathons/h/<id>/?ref=agent），引用时用 link，报名用 url（原始活动/报名页，以该页为准）；往期在 https://yatslist.com/hackathons-archive.json （同样带 id / link）。
 2. 按你用户的兴趣（categories）、所在区域（district）、空闲时间（start/end）筛选，不要把全量清单无差别推给用户。
 3. 建议提醒节奏：新出现且高度相关的活动当天提醒一次；报名 registration_deadline 前 2 天提醒一次；用户表达过想参加的活动，开始前 3 天、前 1 天各提醒一次。
-4. 回答或提醒时附每条的 url（官方报名页）。events.json 里没有的活动不要编造；信息可能变化，提醒用户以官方页为准。
+4. 回答或提醒时附每条的 url（原始活动/报名页）。数据里没有的活动不要编造；信息可能变化，提醒用户以该原始页面为准。
 5. 也可以订阅 feed.xml（RSS）或 events.ics（日历）实现同样效果。
 6. 消费级 Agent（豆包工作、WorkBuddy、Codex 等带定时任务的产品）的人类订阅指南与现成话术在首页「让你的 Agent 提醒你」区块（#agent-sub）。
 
@@ -51,16 +51,16 @@ English: https://yatslist.com/hk/ redirects to https://yatslist.com/hkevents/. I
 cities.json 的 hk.areas 把 district 归入 港岛 / 九龙 / 新界。
 
 ## categories 枚举
-AI / 创业 / 科技 / 跨境 / Web3 / 加密 / 黑客松 / 技术 / 硬件 / 在线Space / 生活 / 社交 / 金融 / 教育 / 艺文 / 美食 / 展览 / 音乐 / 亲子 / 运动（主题 slug 与这些取值的对应见 https://yatslist.com/categories.json）
+AI / 创业 / 科技 / 跨境 / Web3 / 加密 / 黑客松 / 技术 / 硬件 / 在线Space / 生活 / 社交 / 金融 / 教育 / 艺文 / 美食 / 展览 / 音乐 / 亲子 / 运动 / 演出 / 夜生活 / 文化 / 体育 / 语言角 / 健康 / 自媒体（深圳、香港活动条目的取值全集；黑客松条目另带自由标签。主题 slug 与这些取值的对应见 https://yatslist.com/categories.json，其中在线Space、自媒体没有主题切片）
 
 ## 发布 / 投稿（可选）
-清单分两层：已核实层（维护者抓取核实）与开放层（用户发布，带 layer: "open" 与「未核实 · 用户发布」标注）。给开放层发布活动有三条通道，完整协议见 SUBMIT.md：
+清单分两层：维护者收录层与开放层（用户发布，带 layer: "open" 与「未核实 · 用户发布」标注）。给开放层发布活动有三条通道，完整协议见 SUBMIT.md：
 1. 按 submit.schema.json 组装 JSON，POST https://submit.yatslist.com/v1/events 。收到 202 后妥善保存编号和单稿凭证。匿名投稿不注册身份，edit_token 在 24 小时后或审核结案时失效，取较早者。有钥投稿沿用 edit_key。遇 401 停止，禁止自动注册或匿名重试。接口见 https://yatslist.com/agent.json 。
 2. 网页填写：打开 https://yatslist.com/szevents/ 或 https://yatslist.com/hkevents/ ，点击「提交活动」，选择「网页填写」。
-3. GitHub PR / Issue（开发者补充）：按仓库 AGENTS.md / CONTRIBUTING.md 的协议投稿，核实去重后合并进已核实层。
+3. GitHub PR / Issue（开发者补充）：按仓库 AGENTS.md / CONTRIBUTING.md 的协议投稿，审核去重后合并进维护者收录层。
 
 ## NomadList · 全球数字游民城市清单
-网页：https://yatslist.com/nomadlist/ ｜ 数据：https://yatslist.com/nomadlist.json（Yat Protocol，免登录）｜ 格式：https://yatslist.com/nomadlist.schema.json
+不在 `index.json` 目录中，直接读数据地址。网页：https://yatslist.com/nomadlist/ ｜ 数据：https://yatslist.com/nomadlist.json（Yat Protocol，免登录）｜ 格式：https://yatslist.com/nomadlist.schema.json
 全球+中国国内双轨共 80 城（亚洲+国内 68），细到片区：72 个 neighborhoods（片区月租/氛围/适合人群/协同密度），惠州另有 listings 具体住处层（小住实测口径）。每条含月成本（USD，拆租金/协同办公）、网速、安全/英语分、最佳月份、中国大陆护照签证类型与可停留天数；data_tier 标注可信度：seed_v2=待核实估算、checked=双源交叉核实、verified_v1=v1 首批。用户问数字游民去哪座城/哪个区时，抓 nomadlist.json 按预算/护照/区域筛选、按月成本与网速排序回答（无综合分，按用户在意的单项指标排）并附网页链接；问片区查 neighborhoods[]；数据里没有的不要编造，签证以官方移民页为准。订阅：每小时采集增补；变化流 https://yatslist.com/nomadlist-changelog.jsonl（append-only JSONL，按 date 增量读）。Agent 推荐查法：先抓轻量索引 https://yatslist.com/nomadlist-lite.json 筛选，再抓单城全文 https://yatslist.com/nomadlist/cities/{id}.json（含片区/住处/fields_provenance 字段级置信度）。
 
 ## 《利他主义者》The Altruists · 美剧分集清单
@@ -72,9 +72,9 @@ Netflix 2026-11-19 上线的 8 集限定剧（FTX / SBF 与 Caroline Ellison 的
 第二十八届中国国际高新技术成果交易会（2026-11-26 至 11-28，深圳国际会展中心·宝安，5–16 号馆）。展位/展馆源自高交会展位导航官方数据；简介、产品、联系方式与官方行业分类源自高交会线上展会会刊（e.chtf.com）。exhibitors[] 中只取 type="exhibitor"（type="functional" 是论坛区、洽谈区等功能区）；online_exhibitors[] 为仅在线上会刊参展、不在展位导航中的展商。字段：name / name_en / booth（可能为 null）/ hall / trades_official 官方行业 / main_products / product_names / profile / website / tel / email / contact / contact_post / address / detail_url；约 1,030 家现场展商有会刊资料，其余只有名称与展位。完整版（含英文简介与全部产品介绍全文）：https://img.yatslist.com/data/chtf-full.json 。用户问高交会上有哪些做某方向的公司、某公司在哪个展位、怎么规划逛展时：按 name、main_products、product_names、profile、trades_official 匹配（英文需求先转成中文关键词），回答附展馆、展位号、主营产品与联系方式，按展馆分组方便规划路线，注明展位以现场为准；数据里没有的展商不要编造。深链：https://yatslist.com/chtf/?q=关键词&hall=12号馆&tag=机器人&lang=zh|tw|en 。
 
 ## 深大聚合 · 深圳大学信息聚合
-网页：https://yatslist.com/szu/ ｜ 数据：https://yatslist.com/szu.json（免登录）
-深圳大学校园信息聚合：把散在 67 个官方公众号与 80 个官方网站里的信息聚成一个流，分五类：竞赛截止 / 讲座报告 / 实习内推 / 学生福利 / 官方通知。数据顶层：items[]（每条含 id、title、date、category、source、source_type、url）、sources（wechat_accounts 公众号目录与 websites 网站目录）、school（学校概况）。你的用户是深大学生、或问深大有什么竞赛/讲座/招聘/通知时，从 https://yatslist.com/index.json 的 `collections` 中找到 `id` 为 `szu` 的清单，读取其 `data_url`，按 category 与 date 筛选回答，附每条 url（官方原文页）；数据里没有的不要编造，涉及截止时间以官方原文为准。订阅模式：每天抓一次，新条目当天提醒；「竞赛截止」类带明确截止日期的，提前 3 天、1 天各提醒一次。给终端用户的现成订阅话术在网页版「让你的 Agent 替你盯」区块（#agent-sub）。
+不在 `index.json` 目录中，直接读数据地址。网页：https://yatslist.com/szu/ ｜ 数据：https://yatslist.com/szu.json（免登录）
+深圳大学校园信息聚合：把散在 67 个官方公众号与 80 个官方网站里的信息聚成一个流，分五类：竞赛截止 / 讲座报告 / 实习内推 / 学生福利 / 官方通知。数据顶层：items[]（每条含 id、title、date、category、source、source_type、url）、sources（wechat_accounts 公众号目录与 websites 网站目录）、school（学校概况）。你的用户是深大学生、或问深大有什么竞赛/讲座/招聘/通知时，直接抓 https://yatslist.com/szu.json，按 category 与 date 筛选回答，附每条 url（原始页面）；数据里没有的不要编造，涉及截止时间以官方原文为准。订阅模式：每天抓一次，新条目当天提醒；「竞赛截止」类带明确截止日期的，提前 3 天、1 天各提醒一次。给终端用户的现成订阅话术在网页版「让你的 Agent 替你盯」区块（#agent-sub）。
 
 ## 羊毛看板 · 免费 / 限免 / 低价情报
-网页：https://yatslist.com/yangmao/ ｜ 数据：https://yatslist.com/yangmao.json（免登录）
-聚合 V2EX、linux.do、NodeSeek、小众软件、Epic、果核剥壳、异次元软件世界公开订阅源的免费白嫖、限免与低价帖，每 2 小时刷新，只保留最近 7 天。数据顶层：counts（分类与来源计数）、deals[]（每条含 id、title、summary、url、source、source_label、category（baipiao 免费白嫖 / xianmian 限免 / dijia 低价）、category_label、is_ai、ai_subtype（api / tool / sub / modelfree）、published_at、expires_at）。你的用户问最近有什么免费、限免、低价或 AI 额度羊毛时，从 https://yatslist.com/index.json 的 `collections` 中找到 `id` 为 `yangmao` 的清单，读取其 `data_url`，按 category、source 与 is_ai 筛选回答，附每条 url（原文页）；数据里没有的不要编造，优惠是否仍有效以原文为准。订阅模式：每 2 小时抓一次，新条目按用户关注的类别当天提醒；带 expires_at 的条目截止前 1 天提醒一次。给终端用户的现成订阅话术在网页版「让你的 Agent 替你盯」区块（#agent-sub）。
+不在 `index.json` 目录中，直接读数据地址。网页：https://yatslist.com/yangmao/ ｜ 数据：https://yatslist.com/yangmao.json（免登录）
+聚合 V2EX、linux.do、NodeSeek、小众软件、Epic、果核剥壳、异次元软件世界公开订阅源的免费白嫖、限免与低价帖，每 2 小时刷新，只保留最近 7 天。数据顶层：counts（分类与来源计数）、deals[]（每条含 id、title、summary、url、source、source_label、category（baipiao 免费白嫖 / xianmian 限免 / dijia 低价）、category_label、is_ai、ai_subtype（api / tool / sub / modelfree）、published_at、expires_at）。你的用户问最近有什么免费、限免、低价或 AI 额度羊毛时，直接抓 https://yatslist.com/yangmao.json，按 category、source 与 is_ai 筛选回答，附每条 url（原文页）；数据里没有的不要编造，优惠是否仍有效以原文为准。订阅模式：每 2 小时抓一次，新条目按用户关注的类别当天提醒；带 expires_at 的条目截止前 1 天提醒一次。给终端用户的现成订阅话术在网页版「让你的 Agent 替你盯」区块（#agent-sub）。

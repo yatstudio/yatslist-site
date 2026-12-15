@@ -1,7 +1,7 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "title": "YatsListEvents",
- "description": "Unified event shape for every city, hackathon, topic and view. The subscription directory at https://yatslist.com/index.json links to the events collection at /events.json (upcoming and ongoing events, hackathons and topics across all cities, zh+en). Slices live at /events/city/<city_id>.json, /events/kind/<kind>.json, and /events/category/<slug>.json. Legacy views (/all/events.json, /<city_id>/events.json, /categories/<slug>/events.json) keep the same shape.",
+ "description": "Unified event shape for every city, hackathon, topic and view. The subscription directory at https://yatslist.com/index.json lists four collections: sz, hk, hackathons and topics. The unified feed /events.json (upcoming and ongoing events, hackathons and topics across all cities, zh+en) is a direct data URL, not an index collection. Slices live at /events/city/<city_id>.json, /events/kind/<kind>.json, and /events/category/<slug>.json. Legacy views (/all/events.json, /<city_id>/events.json, /categories/<slug>/events.json) keep the same shape.",
  "type": "object",
  "properties": {
   "updated_at": {
@@ -40,12 +40,19 @@
         "展览",
         "音乐",
         "亲子",
-        "运动"
+        "运动",
+        "演出",
+        "夜生活",
+        "文化",
+        "体育",
+        "语言角",
+        "健康",
+        "自媒体"
        ]
       },
       "minItems": 1,
       "type": "array",
-      "description": "主题标签；/categories.json 把这些取值归入稳定的 slug（ai / web3 / startup / crossborder / tech / hackathon / finance / education / arts / food / lifestyle）"
+      "description": "主题标签（深圳、香港活动条目的取值全集；黑客松条目另带自由标签）；/categories.json 把这些取值归入稳定的 slug（ai / web3 / startup / crossborder / tech / hackathon / finance / education / arts / food / lifestyle / performance / culture / sports / nightlife / health；在线Space、自媒体没有主题切片）"
      },
      "city": {
       "default": "深圳",
@@ -201,7 +208,7 @@
       "type": "array"
      },
      "url": {
-      "description": "官方活动/报名页，唯一去重键之一",
+      "description": "原始活动/报名页，以该页为准；唯一去重键之一",
       "format": "uri",
       "type": "string"
      },

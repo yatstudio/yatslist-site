@@ -96,7 +96,7 @@ function writeDualFeed(newRel, legacyRel, events, { name, page, note, rss }) {
 writeDualFeed("events/all.json", "all", slimLive, {
   name: "Yat's List · 全部城市与黑客松活动清单",
   page: `${SITE}/`,
-  note: `Yat's List 全站订阅目录 ${SITE}/index.json 中的 events 清单。合并所有城市的活动、黑客松和专题，按 id / url / 标题+开始时间去重。` + NOTE_RULE,
+  note: `Yat's List 活动总表（直接数据地址，不在全站订阅目录 ${SITE}/index.json 中；目录只有 sz / hk / hackathons / topics 四个清单）。合并所有城市的活动、黑客松和专题，按 id / url / 标题+开始时间去重。` + NOTE_RULE,
   rss: { title: "Yat's List 全部城市活动与黑客松", link: `${SITE}/`, description: "Yat's List 所有城市的未结束活动与全球黑客松（深圳、香港、线上…），每天更新" },
 });
 
@@ -164,7 +164,7 @@ for (const v of CATEGORY_VIEWS) {
 }
 put("categories.json", json({
   updated_at: merged.updated_at,
-  about: "Yat's List 主题目录：每个 slug 对应一组 categories 取值，/events/category/<slug>.json（兼容 /categories/<slug>/events.json）是该主题所有城市与黑客松的未结束活动，每条带 city_id 与 kind。只要某城市某主题：取主题文件再按 city_id 筛。",
+  about: "Yat's List 主题目录：每个 slug 对应一组 categories 取值，/events/category/<slug>.json（兼容 /categories/<slug>/events.json）是该主题所有城市与黑客松的未结束活动，每条带 city_id 与 kind。只要某城市某主题：取主题文件再按 city_id 筛。在线Space、自媒体两个 categories 取值没有主题切片。",
   all_url: `${SITE}/events.json`,
   legacy_all_url: `${SITE}/all/events.json`,
   cities_url: `${SITE}/cities.json`,
