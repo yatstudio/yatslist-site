@@ -13,15 +13,10 @@ REPO = Path(__file__).resolve().parents[2]
 SITE = "https://yatslist.com"
 INDEX = SITE + "/index.json"
 CORE = {
-    "events": ("events.json", "events"),
     "sz": ("events/city/sz.json", "events"),
     "hk": ("events/city/hk.json", "events"),
     "hackathons": ("hackathons.json", "hackathons"),
-    "talks": ("talks.json", "talks"),
-    "spaces": ("spaces.json", "spaces"),
-    "x": ("x.json", "people"),
     "topics": ("topics.json", None),
-    "szexpat": ("szexpat/events.json", "events"),
 }
 
 
@@ -82,7 +77,7 @@ class IndexContract(unittest.TestCase):
         timestamp = datetime.fromisoformat(self.index["generated_at"].replace("Z", "+00:00"))
         self.assertIsNotNone(timestamp.tzinfo)
         self.assertIsInstance(self.index["collections"], list)
-        self.assertIn("events", self.entries)
+        self.assertEqual(set(self.entries), set(CORE))
         self.assertEqual(len(self.entries), len(self.index["collections"]))
         for name, (file, key) in CORE.items():
             if not (self.root / file).is_file():
@@ -90,9 +85,6 @@ class IndexContract(unittest.TestCase):
                 continue
             self.assertEqual(self.entries[name]["data_url"], f"{SITE}/{file}")
             self.assertEqual(self.entries[name]["items_key"], key)
-        if "szexpat" in self.entries:
-            self.assertIs(self.entries["szexpat"]["deprecated"], True)
-            self.assertEqual(self.entries["szexpat"]["sunset"], "2027-01-08")
 
     def test_links_and_counts(self):
         for name, entry in self.entries.items():
@@ -117,19 +109,12 @@ class IndexContract(unittest.TestCase):
                 self.assertEqual(entry.get("updated_at"), updated)
 
     def test_feeds_and_categories(self):
-        for name, folder in (("events", ""), ("hk", "hk/"), ("szexpat", "szexpat/"), ("notes", "notes/")):
-            for key, file in (("rss", "feed.xml"), ("ics", "events.ics")):
-                if name in self.entries and (self.root / folder / file).is_file():
-                    self.assertEqual(self.entries[name][key], f"{SITE}/{folder}{file}")
-        categories = self.root / "categories.json"
-        if categories.is_file():
-            for category in read_json(categories)["categories"]:
-                slug = category["slug"]
-                if (self.root / f"events/category/{slug}.json").is_file():
-                    entry = self.entries[f"category-{slug}"]
-                    self.assertEqual(entry["data_url"], f"{SITE}/events/category/{slug}.json")
-                    if (self.root / f"categories/{slug}/feed.xml").is_file():
-                        self.assertEqual(entry["rss"], f"{SITE}/categories/{slug}/feed.xml")
+        # Catalogue limited to sz/hk/hackathons/topics (2026-12-15);
+        # category data files exist but are not listed.
+        self.assertFalse(any(name.startswith("category-") for name in self.entries))
+        for key, file in (("rss", "feed.xml"), ("ics", "events.ics")):
+            if (self.root / "hk" / file).is_file():
+                self.assertEqual(self.entries["hk"][key], f"{SITE}/hk/{file}")
 
     def test_discovery(self):
         agent = read_json(self.root / "agent.json")
