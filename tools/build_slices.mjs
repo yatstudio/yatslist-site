@@ -33,6 +33,12 @@ for (const c of cities) {
   // New unified city slice: events/city/<city_id>.json (includes city hackathons, full 7-language fields)
   const fullSlice = citySlice(c, data, idOf, base, hackNorm.events);
   const wNew = put(`events/city/${c.id}.json`, JSON.stringify(fullSlice, null, 1) + "\n");
+  // Web first-paint slice: upcoming/ongoing/no-date only, minified, no duplicate link.
+  // List pages render from this, then merge the full slice + archive in background.
+  const _t0 = Math.floor((Date.now() + 8*3600e3) / 864e5) * 864e5 - 8*3600e3;
+  const webEvents = fullSlice.events.filter(e => { const ref = e.end || e.start; return !ref || Date.parse(ref) >= _t0; })
+    .map(e => { const { link, ...rest } = e; return rest; });
+  put(`events/city/${c.id}-web.json`, JSON.stringify({ ...fullSlice, events: webEvents }));
   let note = `${c.id}=${fullSlice.events.length}`;
 
   // Legacy slice: /<city_id>/events.json (+ /hk/feed.xml, /hk/events.ics)

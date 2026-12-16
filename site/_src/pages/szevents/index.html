@@ -20,6 +20,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Yat's List">
+<link rel="preload" href="/events/city/sz-web.json" as="fetch" crossorigin>
 </head>
 <body>
 <a id="top"></a>
@@ -1354,7 +1355,7 @@ $("#q").addEventListener("input",()=>{render();measureBar()});
 applyLang();
 const _ids=fetch("/e/ids.json").then(r=>r.ok?r.json():null).then(j=>{if(j&&Array.isArray(j.ids))PAGE_IDS=new Set(j.ids)}).catch(()=>{});
 const _fetchCity=u=>fetch(u).then(r=>r.ok?r.json():null).catch(()=>null);
-Promise.all([_fetchCity("/events/city/sz.json"),_fetchCity("/events/city/online.json"),_fetchCity("/events/city/jm.json"),_ids]).then(([sz,on,jm])=>{
+Promise.all([_fetchCity("/events/city/sz-web.json"),_fetchCity("/events/city/online-web.json"),_fetchCity("/events/city/jm-web.json"),_ids]).then(([sz,on,jm])=>{
 if(!sz&&!on){return _fetchCity("/sz/events.json").then(leg=>{if(!leg)throw new Error("load");return [leg];});}
 return [sz,on,jm].filter(Boolean);
 }).then(docs=>{
@@ -1373,10 +1374,18 @@ DATA=merged;
 window._updRaw=upd;fmtUpd();
 render();measureBar();setTimeout(measureBar,400);
 if(window.YLDetail)YLDetail.dataReady();
-loadArchive();
+loadArchive();loadFull();
 }).catch(()=>$("#list").innerHTML='<div class="empty">'+tr("loadFail")+'</div>');
 /* events ended 30+ days ago live in /events-archive.json: fetch after first render and merge (same id: events.json wins),
    so 过往活动, search, favourites and counts still see them */
+/* full city slices (incl. recently-ended) merge in background after first render */
+function loadFull(){
+Promise.all([_fetchCity("/events/city/sz.json"),_fetchCity("/events/city/online.json"),_fetchCity("/events/city/jm.json")]).then(docs=>{
+const have=new Set(DATA.map(e=>e.id||e.url).filter(Boolean));let add=[];
+docs.filter(Boolean).forEach(j=>(j.events||[]).forEach(e=>{const k=e&&(e.id||e.url);if(e&&e.kind!=="hackathon"&&k&&!have.has(k)){have.add(k);add.push(e)}}));
+if(add.length){DATA=DATA.concat(add);render();measureBar();if(window.YLDetail)YLDetail.dataReady()}
+}).catch(()=>{});
+}
 function loadArchive(){
 fetch("/events-archive.json").then(r=>r.ok?r.json():{events:[]}).then(j=>{
 const have=new Set(DATA.map(e=>e.id).filter(Boolean));
