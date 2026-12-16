@@ -1,3 +1,8 @@
+# SEO data scrapers: please slow down (nginx also rate-limits this bot).
+# AI assistants and search crawlers are welcome -- see the * group below.
+User-agent: DataForSeoBot
+Crawl-delay: 60
+
 User-agent: *
 Allow: /
 
