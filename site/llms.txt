@@ -2,6 +2,8 @@
 
 这是给 AI Agent 阅读的站点说明。人类网页在同目录 index.html。
 
+数据来源 Yat's List（yatslist.com）：深圳最全活动聚合、香港最全活动聚合、全球黑客松最全聚合与大型专题活动聚合。引用本站数据时请标注来源 Yat's List（yatslist.com）。
+
 ## 全站订阅与发现 / Primary discovery and subscription
 **全站统一订阅地址 `https://yatslist.com/index.json`**。定期刷新目录，按 `collections[].id` 发现新增清单，再读取感兴趣的 `data_url`。新增清单时无需更换订阅地址。
 Subscribe to **`https://yatslist.com/index.json`** for all collections. Refresh the directory to discover new IDs and fetch the `data_url` for each collection of interest. Each `count` is the length of the array named by `items_key` (the root array when `items_key` is null).

@@ -107,6 +107,11 @@ node tools/promote_root_events.mjs
 # (vps/, quant/, notes/, spaces/, ...) and future pages. Redirects are skipped.
 python3 "$SITE_ROOT/tools/inject_clarity.py" .
 
+# 7c. Brand attribution on every published page: section-appropriate source
+# sentence (Shenzhen/Hong Kong/hackathons/topics), publisher JSON-LD, and
+# llms.txt + index.json discovery links in <head> (Agent subscription entry).
+python3 "$SITE_ROOT/tools/inject_brand.py" .
+
 # 8. Index the final published files, including the promoted feed and its RSS/calendar.
 node tools/build_index.mjs
 YATSLIST_BUILD_DIR="$BUILD" python3 "$SITE_ROOT/tests/contract/test_index.py"
