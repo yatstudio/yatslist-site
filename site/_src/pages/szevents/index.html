@@ -346,7 +346,7 @@ loading:"加载中…",loadFail:"数据加载失败，请刷新页面重试",
 pastTitle:"📚 过往活动",pastHint:"点开看历史记录",pastEmpty:"暂无过往记录，活动结束后会自动归档到这里",
 noResults:"没有符合条件的活动",fres:function(n){return "共 "+n+" 场"},
 favTitle:"⭐ 我的收藏",favEmpty:"还没有收藏。看到想去的活动，点「···」里的「收藏」就会存到这里——收藏只存在这台设备的浏览器里，不用注册、不会上传。",
-dateTBD:"时间待定（看报名截止）",ongoingFold:function(n){return "持续进行中 · "+n+" 场长活动"},
+dateTBD:"时间待定（看报名截止）",ongoingFold:function(n){return "进行中 · 近30天结束 "+n+" 场"},evergreenFold:function(n){return "常设长活动 · "+n+" 场（剩余超30天）"},
 dlSoon:function(d){return "报名剩 "+d+" 天"},dlClose:"报名截止 ",dlClosed:"报名已截止",
 onlineStrip:"线上活动 · ONLINE",hybridStrip:"🌐+📍 线上 + 线下均可参加",joinOnline:"线上参加",venueTBA:"地点待公布",
 hk:"🇭🇰 香港",liveNow:"进行中",organizer:"主办方：",tbd:"待定",
@@ -405,7 +405,7 @@ loading:"Loading…",loadFail:"Failed to load data — please refresh and try ag
 pastTitle:"📚 Past events",pastHint:"Tap to view history",pastEmpty:"No past events yet — finished events are archived here automatically.",
 noResults:"No events match your filters",fres:function(n){return n+" events"},
 favTitle:"⭐ My saved events",favEmpty:"Nothing saved yet. When you spot an event you like, tap “···” → “Save” and it will live here — saved only in this device's browser, no account, nothing uploaded.",
-dateTBD:"Date TBD (see registration deadline)",ongoingFold:function(n){return "Ongoing · "+n+" multi-day events"},
+dateTBD:"Date TBD (see registration deadline)",ongoingFold:function(n){return "Ongoing · "+n+" ending within 30 days"},evergreenFold:function(n){return "Long-running · "+n+" events (over 30 days left)"},
 dlSoon:function(d){return "Registration closes in "+d+(d===1?" day":" days")},dlClose:"Registration closes ",dlClosed:"Registration closed",
 onlineStrip:"ONLINE EVENT",hybridStrip:"🌐+📍 Join online or in person",joinOnline:"Join online",venueTBA:"Venue TBA",
 hk:"🇭🇰 Hong Kong",liveNow:"Happening now",organizer:"Organizer: ",tbd:"TBD",
@@ -464,7 +464,7 @@ loading:"加載中…",loadFail:"數據加載失敗，請刷新頁面重試",
 pastTitle:"📚 過往活動",pastHint:"點開看歷史記錄",pastEmpty:"暫無過往記錄，活動結束後會自動歸檔到這裡",
 noResults:"沒有符合條件的活動",fres:function(n){return "共 "+n+" 場"},
 favTitle:"⭐ 我的收藏",favEmpty:"還沒有收藏。看到想去的活動，點「···」裡的「收藏」就會存到這裡——收藏只存在這臺設備的瀏覽器裡，不用註冊、不會上傳。",
-dateTBD:"時間待定（看報名截止）",ongoingFold:function(n){return "持續進行中 · "+n+" 場長活動"},
+dateTBD:"時間待定（看報名截止）",ongoingFold:function(n){return "進行中 · 近30天結束 "+n+" 場"},evergreenFold:function(n){return "常設長活動 · "+n+" 場（剩餘超30天）"},
 dlSoon:function(d){return "報名剩 "+d+" 天"},dlClose:"報名截止 ",dlClosed:"報名已截止",
 onlineStrip:"線上活動 · ONLINE",hybridStrip:"🌐+📍 線上 + 線下均可參加",joinOnline:"線上參加",venueTBA:"地點待公佈",
 hk:"🇭🇰 香港",liveNow:"進行中",organizer:"主辦方：",tbd:"待定",
@@ -591,7 +591,7 @@ fres:function(n){return n+" 件"},
 favTitle:"⭐ 保存したイベント",
 favEmpty:"保存したイベントはまだありません。気になるイベントを見つけたら「···」から「保存」をタップすると、ここに表示されます。保存先はこの端末のブラウザだけで、アカウントは不要、データがアップロードされることもありません。",
 dateTBD:"日程未定（参加登録の締切をご確認ください）",
-ongoingFold:function(n){return "開催中 · 長期イベント "+n+" 件"},
+ongoingFold:function(n){return "開催中 · 30日以内に終了 "+n+" 件"},evergreenFold:function(n){return "長期開催 · "+n+" 件（残り30日超）"},
 dlSoon:function(d){return "締切まであと "+d+" 日"},
 dlClose:"参加登録締切 ",
 dlClosed:"参加登録は締め切りました",
@@ -755,7 +755,7 @@ fres:function(n){return "총 "+n+"개"},
 favTitle:"⭐ 저장한 이벤트",
 favEmpty:"아직 저장한 이벤트가 없어요. 마음에 드는 이벤트를 발견하면 “···” → “저장”을 누르세요. 이 기기의 브라우저에만 저장되며, 계정이 필요 없고 업로드되는 정보도 없어요.",
 dateTBD:"날짜 미정(신청 마감일 참고)",
-ongoingFold:function(n){return "진행 중 · 장기 이벤트 "+n+"개"},
+ongoingFold:function(n){return "진행 중 · 30일 이내 종료 "+n+"개"},evergreenFold:function(n){return "장기 진행 · "+n+"개 (30일 이상 남음)"},
 dlSoon:function(d){return "신청 마감 "+d+"일 전"},
 dlClose:"신청 마감 ",
 dlClosed:"신청 마감됨",
@@ -850,7 +850,7 @@ loading:"लोड हो रहा है…",loadFail:"डेटा लोड 
 pastTitle:"📚 पिछले इवेंट्स",pastHint:"इतिहास देखने के लिए टैप करें",pastEmpty:"अभी कोई पिछला इवेंट नहीं है। खत्म हुए इवेंट्स अपने-आप यहाँ आर्काइव हो जाते हैं।",
 noResults:"आपके फ़िल्टर से कोई इवेंट मेल नहीं खाता",fres:function(n){return n+" इवेंट्स"},
 favTitle:"⭐ मेरे सेव किए इवेंट्स",favEmpty:"अभी कुछ सेव नहीं किया है। कोई पसंद का इवेंट दिखे तो “···” → “सेव करें” दबाएँ, वह यहाँ दिखेगा। यह सिर्फ़ इसी डिवाइस के ब्राउज़र में सेव होता है, न अकाउंट चाहिए, न कुछ अपलोड होता है।",
-dateTBD:"तारीख तय नहीं (रजिस्ट्रेशन की आख़िरी तारीख देखें)",ongoingFold:function(n){return "जारी · "+n+" कई दिनों के इवेंट्स"},
+dateTBD:"तारीख तय नहीं (रजिस्ट्रेशन की आख़िरी तारीख देखें)",ongoingFold:function(n){return "जारी · 30 दिनों में समाप्त "+n},evergreenFold:function(n){return "लंबे समय तक चलने वाले · "+n+" (30+ दिन शेष)"},
 dlSoon:function(d){return "रजिस्ट्रेशन "+d+" दिन में बंद"},dlClose:"रजिस्ट्रेशन बंद होगा ",dlClosed:"रजिस्ट्रेशन बंद",
 onlineStrip:"ऑनलाइन इवेंट",hybridStrip:"🌐+📍 ऑनलाइन या व्यक्तिगत रूप से जुड़ें",joinOnline:"ऑनलाइन जुड़ें",venueTBA:"स्थान जल्द घोषित",
 hk:"🇭🇰 हांगकांग",liveNow:"अभी चल रहा है",organizer:"आयोजक: ",tbd:"तय नहीं",
@@ -908,7 +908,7 @@ loading:"Загрузка…",loadFail:"Не удалось загрузить �
 pastTitle:"📚 Прошедшие события",pastHint:"Нажмите, чтобы открыть архив",pastEmpty:"Прошедших событий пока нет — завершённые события попадают сюда автоматически.",
 noResults:"Нет событий по вашим фильтрам",fres:function(n){var a=n%100,b=n%10;return n+" "+(a>10&&a<20?"событий":b===1?"событие":b>=2&&b<=4?"события":"событий")},
 favTitle:"⭐ Мои сохранённые события",favEmpty:"Пока ничего не сохранено. Понравилось событие — нажмите «···» → «Сохранить», и оно появится здесь. Данные хранятся только в браузере этого устройства: без аккаунта, ничего не загружается.",
-dateTBD:"Дата уточняется (см. срок регистрации)",ongoingFold:function(n){var a=n%100,b=n%10;return "Идут сейчас · "+n+" "+(a>10&&a<20?"многодневных событий":b===1?"многодневное событие":b>=2&&b<=4?"многодневных события":"многодневных событий")},
+dateTBD:"Дата уточняется (см. срок регистрации)",ongoingFold:function(n){var a=n%100,b=n%10;return "Идут сейчас · завершатся в течение 30 дней: "+n},evergreenFold:function(n){return "Долгосрочные · "+n+" (осталось более 30 дней)"},
 dlSoon:function(d){var a=d%100,b=d%10;return "До конца регистрации "+d+(a>10&&a<20?" дней":b===1?" день":b>=2&&b<=4?" дня":" дней")},dlClose:"Регистрация до ",dlClosed:"Регистрация закрыта",
 onlineStrip:"ОНЛАЙН-СОБЫТИЕ",hybridStrip:"🌐+📍 Онлайн или очно",joinOnline:"Подключиться онлайн",venueTBA:"Место уточняется",
 hk:"🇭🇰 Гонконг",liveNow:"Идёт сейчас",organizer:"Организатор: ",tbd:"Уточняется",
@@ -1220,7 +1220,23 @@ function render(){
       const own=g.items.filter(e=>shDayNum(e.start)>=todayNum);
       const ongoing=g.items.filter(e=>shDayNum(e.start)<todayNum);
       html+=dlist(own);
-      if(ongoing.length)html+=`<button class="foldhead" onclick="this.nextElementSibling.classList.toggle('open');this.classList.toggle('open')"><span>${tr("ongoingFold",ongoing.length)}</span><span class="chev">▾</span></button><div class="foldbody">${dlist(ongoing)}</div>`;
+      /* tiering (2026-12-16): ongoing ending within 30 days = main flow, shown open sorted by end;
+         longer = evergreen, folded, grouped by organizer (>=3 gets its own sub-fold).
+         Search/category filters still match evergreen items; data stays in events.json for agents. */
+      const endMs=e=>new Date(e.end||e.start).getTime();
+      const mainOngoing=ongoing.filter(e=>endMs(e)<=t0+31*DAY).sort((a,b)=>endMs(a)-endMs(b));
+      const evergreen=ongoing.filter(e=>endMs(e)>t0+31*DAY).sort((a,b)=>endMs(a)-endMs(b));
+      if(mainOngoing.length)html+=`<div class="dayhead"><span class="dmeta">${tr("ongoingFold",mainOngoing.length)}</span></div>`+dlist(mainOngoing);
+      if(evergreen.length){
+        const byOrg=new Map();
+        for(const e of evergreen){const k=fL(e,"organizer")||e.organizer||"";if(!byOrg.has(k))byOrg.set(k,[]);byOrg.get(k).push(e)}
+        let inner="";
+        for(const [org,items] of [...byOrg.entries()].sort((a,b)=>b[1].length-a[1].length)){
+          if(org&&items.length>=3)inner+=`<button class="foldhead" onclick="this.nextElementSibling.classList.toggle('open');this.classList.toggle('open')"><span>${org} · ${items.length}</span><span class="chev">▾</span></button><div class="foldbody">${dlist(items)}</div>`;
+          else inner+=dlist(items);
+        }
+        html+=`<button class="foldhead" onclick="this.nextElementSibling.classList.toggle('open');this.classList.toggle('open')"><span>${tr("evergreenFold",evergreen.length)}</span><span class="chev">▾</span></button><div class="foldbody">${inner}</div>`;
+      }
     }else{
       html+=dlist(g.items);
     }
