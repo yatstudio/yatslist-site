@@ -32,7 +32,6 @@ BASE = 'https://yatslist.com'
 DIR = ROOT / 'e'
 FEEDS = ('events.json', 'events-archive.json')
 DEFAULT = 'zh'
-UMAMI = '<script defer src="https://stats.carromking.shop/script.js" data-website-id="3491fc29-b40f-4815-b12e-49ffe1746c81"></script>'
 CATDISP = dc.load_catdisp('_src/pages/szevents/index.html')
 
 # fields kept in the page's JSON blob (enough to rebuild the page once the event has left the data files)
@@ -251,7 +250,7 @@ def build(r):
     templates = ''.join(f'<template id="{l}">{content(r, l)}</template>' for l in langs)
     return (f'<!doctype html><html lang="{dc.HTML_LANG[DEFAULT]}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">\n'
             f'{dc.head()}{STYLE}<title>{escape(title)} · Yat\'s List 深圳活动</title><meta name="description" content="{desc}"><link rel="canonical" href="{url}"><link rel="icon" type="image/svg+xml" href="/logo-icon.svg">\n'
-            f'{meta}\n{alts}{jsonld(r, url, summary)}\n{blob}{UMAMI}</head>'
+            f'{meta}\n{alts}{jsonld(r, url, summary)}\n{blob}</head>'
             f'{dc.detail_body("sz", content(r, DEFAULT), templates, TAIL.format(id=eid))}</html>\n')
 
 
