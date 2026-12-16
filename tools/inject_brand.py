@@ -89,7 +89,7 @@ def main() -> int:
         sentence, sub_label = BRAND[section_of(rel)]
         # 1+2. head: discovery links + publisher JSON-LD, right before </head>
         head_add = ''
-        if 'href="/llms.txt"' not in html:
+        if 'title="llms.txt' not in html:
             head_add += HEAD_LINKS
         head_add += publisher_ld(sentence, rel)
         if '</head>' in html:
