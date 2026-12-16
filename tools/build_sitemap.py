@@ -44,7 +44,7 @@ TOP_PAGES = [
     ("/remote/", "daily", "0.6"),
     ("/nomadlist/", "weekly", "0.6"),
     ("/bbw/", "daily", "0.6"),
-    ("/ces/", "weekly", "0.8"),
+    ("/ces2027/", "weekly", "0.8"),
     ("/chtf/", "weekly", "0.6"),
     ("/vps/", "weekly", "0.5"),
     ("/claudeteam/", "weekly", "0.5"),
