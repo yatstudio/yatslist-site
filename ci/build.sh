@@ -112,6 +112,10 @@ python3 "$SITE_ROOT/tools/inject_clarity.py" .
 # llms.txt + index.json discovery links in <head> (Agent subscription entry).
 python3 "$SITE_ROOT/tools/inject_brand.py" .
 
+# 7d. Markdown detail pages for Agents (/e/<id>.md etc) + alternate links.
+python3 "$SITE_ROOT/tools/build_md.py" --data-dir . --out .
+python3 "$SITE_ROOT/tools/inject_md_alternate.py" .
+
 # 8. Index the final published files, including the promoted feed and its RSS/calendar.
 node tools/build_index.mjs
 YATSLIST_BUILD_DIR="$BUILD" python3 "$SITE_ROOT/tests/contract/test_index.py"

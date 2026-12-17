@@ -229,6 +229,16 @@ def jsonld(r, url, summary):
     o = offer(r)
     if o:
         s['offers'] = o
+        fee = (r.get('fee') or '').strip().casefold()
+        if o.get('price') == 0 and fee in ('免费', '免費', 'free', 'free admission'):
+            s['isAccessibleForFree'] = True
+        raw = r.get('registration_deadline') or ''
+        desc = ' '.join(r.get(k) or '' for k in ('title', 'summary', 'summary_en'))
+        if ('T' in raw and raw <= (r.get('start') or '')
+                and (fee in ('免费', '免費', 'free', 'free admission')
+                     or re.fullmatch(r'(?:[¥￥]|hk\$|us\$|\$|cny|hkd|usd)\s*\d+(?:\.\d+)?', fee))
+                and not re.search(r'早鸟|早鳥|early[ -]?bird|售罄|sold out', desc, re.I)):
+            o['validThrough'] = raw
     return dc.json_script(s)
 
 
