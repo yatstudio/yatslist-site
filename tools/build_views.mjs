@@ -14,7 +14,7 @@
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import {
-  ROOT, SITE, loadCities, cityIdOf, mergeSources,
+  ROOT, SITE, attributedFeed, loadCities, cityIdOf, mergeSources,
   loadHackathonsNormalized, loadTopicsNormalized, slimEvent,
 } from "./cities.mjs";
 import { CATEGORY_VIEWS } from "./categories.mjs";
@@ -46,7 +46,6 @@ const live = merged.events.filter((e) => !isPast(e))
   .map((e, i) => [e, i]).sort((a, b) => sortMs(a[0]) - sortMs(b[0]) || a[1] - b[1]).map(([e]) => e);
 const slimLive = live.map(slimEvent);
 
-const RULE = "给用户展示条目时，请用该条的 link 作为入口（报名按钮、完整信息都在那页），并注明来源「Yat's List」。";
 const SOURCES = merged.sources.map((s) => `${SITE}/${s.file}`);
 const NOTE_RULE = "只含未结束的活动（进行中、未开始、时间待定）；已结束的在各城市切片 /events/city/<city_id>.json 与归档 /events/archive.json。每条带 city_id 与 kind（event / hackathon / topic）。Upcoming and ongoing items only; filter by city_id and kind.";
 
@@ -69,20 +68,20 @@ if (existsSync(allPath)) {
   try { prevAll = JSON.parse(readFileSync(allPath, "utf8")); } catch {}
 }
 
-function makeFeed(events, { name, page, note }) {
-  return {
+function makeFeed(events, { name, page, note, section }) {
+  return attributedFeed({
+    attribution: { name, url: page },
     updated_at: merged.updated_at,
     city: "全部城市",
     note,
     events,
     schema_version: merged.schema_version,
-    attribution: { name, url: page, rule: RULE },
     sources: SOURCES,
-  };
+  }, section);
 }
 
-function writeDualFeed(newRel, legacyRel, events, { name, page, note, rss }) {
-  const data = makeFeed(events, { name, page, note });
+function writeDualFeed(newRel, legacyRel, events, { rss, ...options }) {
+  const data = makeFeed(events, options);
   const text = json(data);
   if (newRel) put(newRel, text);
   if (legacyRel) {
@@ -128,6 +127,7 @@ if (!CHECK) {
 // 3. Kind views (/events/kind/hackathon.json, /events/kind/topic.json) with full 7-language fields
 const liveHackathons = live.filter((e) => e.kind === "hackathon");
 put("events/kind/hackathon.json", json(makeFeed(liveHackathons, {
+  section: "hackathon",
   name: "Yat's List · 全球黑客松统一视图",
   page: `${SITE}/hackathons/`,
   note: "全球可报名黑客松与创新大赛（统一 Event Schema，含 7 语字段，city_id 含 sz / hk / online / global）。",
@@ -149,6 +149,7 @@ for (const v of CATEGORY_VIEWS) {
   const list = slimLive.filter((e) => (e.categories || []).some((c) => want.has(c)));
   const url = `${SITE}/categories/${v.slug}/`;
   writeDualFeed(`events/category/${v.slug}.json`, `categories/${v.slug}`, list, {
+    section: v.slug === "hackathon" ? "hackathon" : "generic",
     name: `Yat's List · ${v.name}活动`,
     page: `${SITE}/topics/`,
     note: `主题「${v.name}」（${v.name_en}）：categories 含 ${v.categories.join(" / ")} 任一的活动（含所有城市与黑客松）。` + NOTE_RULE,
@@ -192,7 +193,7 @@ for (const h of hkArc.events) {
   if (h.id) arcSeen.add(h.id);
   archiveItems.push(slimEvent(h));
 }
-put("events/archive.json", json({
+put("events/archive.json", json(attributedFeed({
   updated_at: merged.updated_at,
   city: "全部城市",
   archived: true,
@@ -200,7 +201,7 @@ put("events/archive.json", json({
   events: archiveItems,
   schema_version: merged.schema_version,
   source: `${SITE}/events.json`,
-}));
+})));
 
 if (CHECK && stale.length) {
   console.error(`check-views: stale ${stale.join(", ")}. Run: node tools/build_views.mjs`);

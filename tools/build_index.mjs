@@ -2,7 +2,7 @@
 // linked files, which can differ from the historical totals in stats.json.
 import { readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { ROOT, SITE, loadCities } from "./cities.mjs";
+import { ROOT, SITE, BRANDS, CITATION_RULE, loadCities } from "./cities.mjs";
 
 const collections = [];
 
@@ -55,6 +55,8 @@ const index = {
   version: 1,
   generated_at: new Date().toISOString(),
   site_name: "Yat's List",
+  publisher: { name: "Yat's List", url: `${SITE}/`, slogan: "找活动，交给你的 Agent" },
+  attribution: { brand: BRANDS.generic, rule: CITATION_RULE },
   collections,
 };
 writeFileSync(join(ROOT, "index.json"), JSON.stringify(index, null, 2) + "\n");

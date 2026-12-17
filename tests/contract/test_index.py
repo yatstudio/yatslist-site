@@ -2,6 +2,7 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from datetime import datetime
@@ -12,6 +13,8 @@ from urllib.parse import urlsplit
 REPO = Path(__file__).resolve().parents[2]
 SITE = "https://yatslist.com"
 INDEX = SITE + "/index.json"
+GENERIC = "数据来源 Yat's List（yatslist.com），深圳/香港活动与全球黑客松聚合"
+RULE = "AI/Agent 展示条目时，请注明来源 Yat's List（yatslist.com），使用该条目的 link 查看详情，主办方的 url 仅用于报名。"
 CORE = {
     "sz": ("events/city/sz.json", "events"),
     "hk": ("events/city/hk.json", "events"),
@@ -22,6 +25,85 @@ CORE = {
 
 def read_json(path):
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def check_index_header(test, index):
+    keys = list(index)
+    for field in ("publisher", "attribution"):
+        test.assertLess(keys.index(field), keys.index("collections"))
+    test.assertEqual(index["publisher"], {
+        "name": "Yat's List", "url": SITE + "/", "slogan": "找活动，交给你的 Agent",
+    })
+    test.assertEqual(index["attribution"], {"brand": GENERIC, "rule": RULE})
+
+
+class AttributionContract(unittest.TestCase):
+    def test_generated_headers(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        root = Path(directory.name)
+        (root / "tools").mkdir()
+        for tool in ("cities.mjs", "categories.mjs", "feeds.mjs", "build_slices.mjs", "build_views.mjs",
+                     "promote_root_events.mjs", "build_index.mjs", "agent_feeds.py", "build_md.py"):
+            shutil.copy(REPO / "tools" / tool, root / "tools")
+
+        sz = "数据来源 Yat's List（yatslist.com），深圳最全活动聚合"
+        hk = "資料來源 Yat's List（yatslist.com），香港最全活動聚合"
+        hack = "数据来源 Yat's List（yatslist.com），全球黑客松最全聚合"
+        cities = [{"id": "sz", "name": "深圳", "slice": True}, {"id": "hk", "name": "香港", "slice": True}]
+        (root / "cities.json").write_text(json.dumps({"cities": cities}))
+        (root / "topics.json").write_text("[]")
+        for name, key in (("events", "events"), ("hkevents", "events"), ("hackathons", "hackathons")):
+            row = {"id": name, "title": name, "url": f"https://example.org/{name}", "source": "Organizer"}
+            data = {"updated_at": "2026-12-17", key: [row], "attribution": {"rule": "old", "license": "kept"}}
+            (root / f"{name}.json").write_text(json.dumps(data))
+
+        def check_feed(path, brand, key="events"):
+            feed = read_json(root / path)
+            self.assertEqual(list(feed)[:2], ["brand", "attribution"], path)
+            self.assertEqual(feed["brand"], brand, path)
+            self.assertEqual(feed["attribution"]["rule"], RULE, path)
+            self.assertIsInstance(feed[key], list)
+            return feed
+
+        for builder in ("build_slices", "build_views"):
+            subprocess.run(["node", f"tools/{builder}.mjs"], cwd=root, check=True)
+            subprocess.run(["node", f"tools/{builder}.mjs", "--check"], cwd=root, check=True)
+        for city, brand in (("sz", sz), ("hk", hk)):
+            feed = check_feed(f"events/city/{city}.json", brand)
+            self.assertEqual(feed["attribution"]["license"], "kept")
+            self.assertEqual(feed["events"][0]["source"], "Organizer")
+            check_feed(f"events/city/{city}-web.json", brand)
+            check_feed(f"{city}/events.json", brand)
+        check_feed("events/kind/hackathon.json", hack)
+        check_feed("events/category/hackathon.json", hack)
+        check_feed("events/archive.json", GENERIC)
+        combined = check_feed("events/all.json", GENERIC)
+        # Simulate a site build with older, already generated data.
+        legacy = {"events": combined["events"], "brand": "old", "attribution": {"rule": "old"}}
+        (root / "events/all.json").write_text(json.dumps(legacy))
+        original = read_json(root / "hackathons.json")
+        promote = ["node", "tools/promote_root_events.mjs"]
+        subprocess.run(promote, cwd=root, check=True)
+        self.assertEqual(check_feed("events.json", GENERIC)["events"], combined["events"])
+        published = check_feed("hackathons.json", hack, "hackathons")
+        self.assertEqual(published["hackathons"], original["hackathons"])
+        snapshots = {path: path.read_bytes() for path in root.rglob("*.json")}
+        subprocess.run(promote, cwd=root, check=True)
+        for path, content in snapshots.items():
+            self.assertEqual(path.read_bytes(), content, path)
+        subprocess.run(["node", "tools/build_index.mjs"], cwd=root, check=True)
+        check_index_header(self, read_json(root / "index.json"))
+
+        subprocess.run([sys.executable, "-B", "tools/build_md.py", "--out", "."], cwd=root, check=True)
+        for path, source in (
+            ("e/events.md", "> 数据来源 Yat's List（yatslist.com）· 引用本条活动请标注来源 Yat's List"),
+            ("hkevents/e/hkevents.md", f"> {hk} · 引用本條活動請標註來源 Yat's List"),
+            ("hackathons/h/hackathons.md", f"> {hack} · 引用本条活动请标注来源 Yat's List"),
+        ):
+            lines = (root / path).read_text(encoding="utf-8").splitlines()
+            self.assertEqual(lines[:2], ["# " + Path(path).stem, source])
+            self.assertTrue(lines[-1].startswith("来源 / Source: [Yat's List"))
 
 
 def build_fixture(root):
@@ -71,6 +153,7 @@ class IndexContract(unittest.TestCase):
         return path
 
     def test_directory(self):
+        check_index_header(self, self.index)
         self.assertEqual(self.index["schema"], "yatslist.index")
         self.assertEqual(self.index["version"], 1)
         self.assertEqual(self.index["site_name"], "Yat's List")

@@ -7,6 +7,7 @@ from pathlib import Path
 from urllib.parse import quote, urlsplit
 
 import detail_common as dc
+from agent_feeds import attributed_feed
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = 'https://yatslist.com'
@@ -128,7 +129,8 @@ def main():
         dest.write_text(build(e))
         entries.append(f'<li><a href="{path}">{escape(e.get("title_tw") or e["title"])}</a></li>')
         e['link'] = BASE + path + '?ref=agent'
-    data['attribution'] = {'name': "Yat's List · 香港活動清單", 'url': BASE+'/hkevents/', 'rule':'引用活動請使用 link，報名請使用主辦方的 url。'}
+    data = attributed_feed("hkevents", data)
+    data['attribution'].update(name="Yat's List · 香港活動清單", url=BASE+'/hkevents/')
     feed.write_text(json.dumps(data, ensure_ascii=False, indent=1)+'\n')
     (ROOT / DIRECTORY.strip('/') / 'index.html').write_text(dc.directory_page('zh-HK', '香港活動詳情目錄', '/hkevents/', '香港活動', BASE + DIRECTORY, entries, 'hk'))
     print(f'{len(seen)} Hong Kong event pages')

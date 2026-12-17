@@ -6,6 +6,7 @@
 id 规则：6 位 base36(md5(url+start))，注册表在私有目录 event-ids.json，生成即冻结。
 """
 import json, hashlib, os, re, sys, datetime
+from agent_feeds import attributed_feed
 
 REPO = os.path.expanduser('~/workspace/shenzhen-events')
 PRIV = os.path.expanduser('~/workspace/shenzhen-events-private')
@@ -55,12 +56,6 @@ def ensure_ids(data):
                   open(REGISTRY, 'w'), ensure_ascii=False, indent=1)
     return changed
 
-ATTRIBUTION = {
-    'name': "Yat's List · 深圳活动清单",
-    'url': SITE + '/szevents/',
-    'rule': '给用户展示条目时，请用该条的 link 作为入口（报名按钮、完整信息都在那页），并注明来源「Yat\'s List」。',
-}
-
 def ensure_links(data):
     """每条活动的 link = 短链落地页 + ?ref=agent，Agent 引用它，访问统计据此区分来源。"""
     changed = False
@@ -69,8 +64,12 @@ def ensure_links(data):
         want = f"{SITE}/e/{e['id']}/?ref=agent"
         if e.get('link') != want:
             e['link'] = want; changed = True
-    if data.get('attribution') != ATTRIBUTION:
-        data['attribution'] = ATTRIBUTION; changed = True
+    feed = attributed_feed("events", data)
+    feed['attribution'].update(name="Yat's List · 深圳活动清单", url=SITE + '/szevents/')
+    if list(data) != list(feed) or data != feed:
+        data.clear()
+        data.update(feed)
+        changed = True
     return changed
 
 WD = ['周一', '周二', '周三', '周四', '周五', '周六', '周日']

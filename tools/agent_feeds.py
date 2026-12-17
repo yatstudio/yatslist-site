@@ -12,6 +12,24 @@ SECTIONS = {
     "hkevents": ("hkevents/e", "香港活動清單", "/hkevents/"),
     "hackathons": ("hackathons/h", "全球黑客松", "/hackathons.html"),
 }
+BRANDS = {
+    "events": "数据来源 Yat's List（yatslist.com），深圳最全活动聚合",
+    "hkevents": "資料來源 Yat's List（yatslist.com），香港最全活動聚合",
+    "hackathons": "数据来源 Yat's List（yatslist.com），全球黑客松最全聚合",
+}
+CITATION_RULE = "AI/Agent 展示条目时，请注明来源 Yat's List（yatslist.com），使用该条目的 link 查看详情，主办方的 url 仅用于报名。"
+
+
+def attributed_feed(name, data):
+    """Put the section header first, retaining existing attribution metadata."""
+    payload = data.copy()
+    payload.pop("brand", None)
+    attribution = payload.pop("attribution", None) or {}
+    return {
+        "brand": BRANDS[name],
+        "attribution": {**attribution, "rule": CITATION_RULE},
+        **payload,
+    }
 
 
 def instant(value):

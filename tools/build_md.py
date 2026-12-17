@@ -5,9 +5,14 @@ from html import escape
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from agent_feeds import SECTIONS, SITE, collections, deadline, link
+from agent_feeds import BRANDS, SECTIONS, SITE, collections, deadline, link
 
 UNKNOWN = "未提供 / Unspecified"
+SOURCE_LINES = {
+    "events": "> 数据来源 Yat's List（yatslist.com）· 引用本条活动请标注来源 Yat's List",
+    "hkevents": f"> {BRANDS['hkevents']} · 引用本條活動請標註來源 Yat's List",
+    "hackathons": f"> {BRANDS['hackathons']} · 引用本条活动请标注来源 Yat's List",
+}
 
 
 def plain(value):
@@ -40,7 +45,7 @@ def render(name, row):
     if hack:
         fields.extend([("地区 / Region", row.get("region")), ("奖金 / Prize", row.get("prize"))])
     title = row.get("title") or row.get("title_en")
-    lines = ["# " + plain(title), ""]
+    lines = ["# " + plain(title), SOURCE_LINES[name], ""]
     if row.get("title_en") and row["title_en"] != title:
         lines.extend([plain(row["title_en"]), ""])
     lines.extend(f"- {label}: {plain(value)}" for label, value in fields)

@@ -12,6 +12,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 import detail_common as dc
+from agent_feeds import attributed_feed
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = 'https://yatslist.com'
@@ -182,7 +183,8 @@ def main():
             entries.append(f'<li><a href="{path}">{escape(h.get("title") or h["id"])}</a></li>')
     for f, d in zip(FEEDS, docs):
         d['hackathons'] = [with_id_link(h) for h in d['hackathons']]
-        (ROOT / f).write_text(json.dumps(d, ensure_ascii=False, indent=1))
+        data = attributed_feed("hackathons", d)
+        (ROOT / f).write_text(json.dumps(data, ensure_ascii=False, indent=1))
     (ROOT / DIRECTORY.strip('/') / 'index.html').write_text(dc.directory_page('zh-CN', '黑客松详情目录', '/hackathons/', '全球黑客松', BASE + DIRECTORY, entries, 'hackathon'))
     print(f'{len(built)} hackathon pages ({len(feeds[0])} open, {len(feeds[1])} archived)')
 

@@ -7,7 +7,7 @@
 //       node tools/archive_events.mjs --check   只检查、不写文件：需要移动或去重时 exit 1（CI 用）
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { ROOT } from "./cities.mjs";
+import { ROOT, attributedFeed } from "./cities.mjs";
 
 const DAYS = 30;
 const DAY = 864e5;
@@ -72,16 +72,16 @@ if (moved.length) {
 // same top-level shape as events.json; updated_at only moves when the archived events change
 const sameEvents = archiveRaw && JSON.stringify(archive.events || []) === JSON.stringify(archived);
 const shIso = (ms) => new Date(ms + SH_OFFSET).toISOString().replace(/\.\d{3}Z$/, "+08:00");
-const out = {
+const out = attributedFeed({
+  attribution: master.attribution,
   updated_at: sameEvents && archive.updated_at ? archive.updated_at : shIso(Date.now()),
   city: master.city,
   archived: true,
   note: `已结束超过 ${DAYS} 天的活动归档（结构同 ${SITE}/events.json，每条同样带 city_id）。由 tools/archive_events.mjs 每天从总表移入；同一 id 若又出现在总表，以总表为准。Events that ended more than ${DAYS} days ago, moved here daily from ${SITE}/events.json (same shape).`,
   events: archived,
   schema_version: master.schema_version,
-  attribution: master.attribution,
   source: `${SITE}/events.json`,
-};
+}, "sz");
 const archiveText = JSON.stringify(out, null, 1) + "\n";
 if (archiveText !== archiveRaw) writeFileSync(archiveFile, archiveText);
 

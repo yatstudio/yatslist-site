@@ -10,6 +10,22 @@ import { fileURLToPath } from "node:url";
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const SITE = "https://yatslist.com";
+export const BRANDS = {
+  sz: "数据来源 Yat's List（yatslist.com），深圳最全活动聚合",
+  hk: "資料來源 Yat's List（yatslist.com），香港最全活動聚合",
+  hackathon: "数据来源 Yat's List（yatslist.com），全球黑客松最全聚合",
+  generic: "数据来源 Yat's List（yatslist.com），深圳/香港活动与全球黑客松聚合",
+};
+export const CITATION_RULE = "AI/Agent 展示条目时，请注明来源 Yat's List（yatslist.com），使用该条目的 link 查看详情，主办方的 url 仅用于报名。";
+
+// Remove old headers before spreading the payload so a trailing rule cannot override the new one.
+export function attributedFeed({ brand, attribution, ...payload }, section = "generic") {
+  return {
+    brand: Object.hasOwn(BRANDS, section) ? BRANDS[section] : BRANDS.generic,
+    attribution: { ...attribution, rule: CITATION_RULE },
+    ...payload,
+  };
+}
 
 export function loadCities() {
   return JSON.parse(readFileSync(join(ROOT, "cities.json"), "utf8")).cities;
@@ -279,7 +295,12 @@ export function citySlice(c, data, idOf, base = null, extraEvents = []) {
   }
   const baseFile = base && CITY_BASE[c.id];
   const updated = [data.updated_at, base && base.updated_at].filter(Boolean).sort((a, b) => Date.parse(b) - Date.parse(a))[0] || null;
-  const slice = {
+  const slice = attributedFeed({
+    attribution: {
+      ...data.attribution,
+      name: `Yat's List · ${c.name}活动清单`,
+      url: c.page_url || data.attribution?.url || `${SITE}/`,
+    },
     updated_at: updated,
     city: c.name,
     city_id: c.id,
@@ -290,13 +311,8 @@ export function citySlice(c, data, idOf, base = null, extraEvents = []) {
       return row;
     }),
     schema_version: data.schema_version,
-    attribution: {
-      ...(data.attribution || {}),
-      name: `Yat's List · ${c.name}活动清单`,
-      url: c.page_url || (data.attribution && data.attribution.url) || `${SITE}/`,
-    },
     source: baseFile ? `${SITE}/${baseFile}` : `${SITE}/events.json`,
-  };
+  }, c.id);
   if (baseFile) slice.sources = [`${SITE}/${baseFile}`, `${SITE}/events.json?city_id=${c.id}`];
   Object.defineProperty(slice, "stats", { value: { base: base ? events.length - (own.length - overlap) : 0, master: own.length, overlap }, enumerable: false });
   return slice;
