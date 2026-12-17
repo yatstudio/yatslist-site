@@ -149,6 +149,9 @@ def build(h):
             if h.get('city') and h['city'] != '线上':
                 schema['location'] = {'@type': 'Place', 'name': h['city'],
                                       'address': {'@type': 'PostalAddress', 'addressLocality': h['city'], 'addressRegion': h.get('region') or ''}}
+            else:
+                # GSC flags Event without location as critical; city unknown -> virtual fallback
+                schema['location'] = {'@type': 'VirtualLocation', 'url': h['url']}
         markup = json.dumps(schema, ensure_ascii=False).replace('<', '\\u003c')
         head_ld = f'\n<script type="application/ld+json">{markup}</script>'
     head_ld = alternates(url) + head_ld
