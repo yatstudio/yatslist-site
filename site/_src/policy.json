@@ -1,0 +1,272 @@
+{
+ "schema": "yatslist.policy",
+ "version": "1.0.0",
+ "updated_at": "2026-12-18",
+ "effective_date": "2026-12-18",
+ "site_name": "Yat's List",
+ "scope": "sz",
+ "policy_url": "https://yatslist.com/policy/",
+ "machine_url": "https://yatslist.com/policy.json",
+ "publisher": {
+  "name": "Yat's List",
+  "url": "https://yatslist.com/",
+  "slogan": "找活动，交给你的 Agent"
+ },
+ "attribution": {
+  "brand": "数据来源 Yat's List（yatslist.com），深圳最全活动聚合",
+  "rule": "AI/Agent 展示条目时，请注明来源 Yat's List（yatslist.com），使用该条目的 link 查看详情，主办方的 url 仅用于报名。"
+ },
+ "title": "Yat's List 活动收录与审核规则（深圳版）",
+ "title_en": "Yat's List Event Curation & Review Policy (Shenzhen)",
+ "summary": "本规则定义 Yat's List 深圳活动清单的收录质量标准、硬过滤红线与人工复核口径。机器端读 /policy.json，人读页 /policy/ 与之同源自动生成；投稿审结若触发规则，会返回对应的规则代码。",
+ "summary_en": "Curation quality standards, hard-filter rejection rules, and human-review escalation criteria for Yat's List Shenzhen events. Both /policy.json and /policy/ are generated from the same versioned source.",
+ "review_principles": [
+  "所有条目以主办方官方页面为准；时间、地点、票价或议程尚未公布时如实标注，绝不编造。",
+  "AI 仅负责辅助抓取、查重与初审；投稿正式收录上线（listed）及争议下架须经人工维护者终审确认。",
+  "触发硬过滤（REJECT-*）直接拒绝；仅缺字段（QUALITY-*）标注需补充，补全后可 amend 或重投；边界/新主体转人工审核（REVIEW-HUMAN-CHECK）。"
+ ],
+ "dispositions": {
+  "reject": {
+   "label_zh": "拒绝",
+   "label_en": "Reject",
+   "description": "命中硬过滤红线，直接拒绝不予收录；不进入人工待审队列。"
+  },
+  "needs_info": {
+   "label_zh": "需补充",
+   "label_en": "Needs Info",
+   "description": "缺少必填质量要素或链接不规范；投稿人按对应规则补齐官方信息后可通过 amend 修改或重新提交。"
+  },
+  "pending_human": {
+   "label_zh": "待人工",
+   "label_en": "Pending Human Review",
+   "description": "基本字段齐全且未命中硬过滤，但需人工维护者核验确认后才正式上线。"
+  }
+ },
+ "groups": [
+  {
+   "id": "quality",
+   "title_zh": "一、深圳版质量清单（必填要素）",
+   "title_en": "1. Shenzhen Quality Checklist",
+   "description": "每条进入深圳活动清单的投稿，至少须满足以下五项基础质量要求。"
+  },
+  {
+   "id": "hard_filter",
+   "title_zh": "二、硬过滤规则（直接拒绝）",
+   "title_en": "2. Hard Filters (Reject)",
+   "description": "命中以下任一条即直接拒稿，不收录进清单。"
+  },
+  {
+   "id": "human_review",
+   "title_zh": "三、人工复核机制（待人工终审）",
+   "title_en": "3. Human Review Escalation",
+   "description": "满足基础质量且未命中硬过滤的投稿，须经人工确认后方能正式收录上线。"
+  }
+ ],
+ "rules": [
+  {
+   "code": "QUALITY-TIME",
+   "group": "quality",
+   "title_zh": "时间明确",
+   "title_en": "Clear Date & Time",
+   "disposition": "needs_info",
+   "fields": ["start", "end", "registration_deadline"],
+   "description": "须提供明确的开始日期与时间（ISO 8601 带时区 +08:00）；多日活动须标明结束时间，有报名截止的须标明 registration_deadline。",
+   "allowed_examples": [
+    "2026-12-25T19:00:00+08:00 至 21:30，官方页清楚写明具体日期与入场时段",
+    "跨日展览注明 2026-12-20 至 2026-12-28 起止日期及每日开放时间"
+   ],
+   "disallowed_examples": [
+    "仅写「近期举行」「下月待定」且官方页无任何排期时间",
+    "海报日期与报名页正文日期互相冲突且未说明以哪个为准"
+   ]
+  },
+  {
+   "code": "QUALITY-LOCATION",
+   "group": "quality",
+   "title_zh": "地点到区",
+   "title_en": "Location Down to District",
+   "disposition": "needs_info",
+   "fields": ["city", "district", "venue", "format"],
+   "description": "深圳线下活动须明确到深圳行政区（南山区、福田区、宝安区、罗湖区、龙华区、龙岗区、光明区、坪山区、盐田区、大鹏新区）及具体场地或片区；线上/线上+线下活动须明确标明 format 与参与平台。",
+   "allowed_examples": [
+    "深圳市宝安区宝安中心某路演空间（district: 宝安区，venue 明确）",
+    "深圳市南山区科技园片区（闭门活动审核通过后下发门牌，但已明确到行政区与片区）",
+    "format 填「线上」或「线上Space」，写明 X Space / 腾讯会议等线上参与方式"
+   ],
+   "disallowed_examples": [
+    "地点只写「深圳」或「广东省」，未说明在哪个区或片区",
+    "既未标明线上，又没有任何深圳线下场地或片区信息"
+   ]
+  },
+  {
+   "code": "QUALITY-OFFICIAL-URL",
+   "group": "quality",
+   "title_zh": "报名链接（官方页）",
+   "title_en": "Official Event / Registration URL",
+   "disposition": "needs_info",
+   "fields": ["url", "source"],
+   "description": "须提供主办方一手官方活动页或官方报名页（如 Luma、活动行、互动吧、主办方官网、官方公众号活动原文），不接受二手聚合转载链接、推广返佣短链或打不开的死链。",
+   "allowed_examples": [
+    "主办方在 Luma / 活动行 / 互动吧 / 官网发布的原始活动与报名页面",
+    "主办方官方微信公众号发布的活动推文原文链接（含公开报名入口）"
+   ],
+   "disallowed_examples": [
+    "只发活动海报图片或群聊截图，没有公开可访问的官方 URL",
+    "二手资讯号转载页、带返佣跳转参数的广告短链或 404 失效链接"
+   ]
+  },
+  {
+   "code": "QUALITY-FEE",
+   "group": "quality",
+   "title_zh": "费用明示",
+   "title_en": "Transparent Pricing / Fee",
+   "disposition": "needs_info",
+   "fields": ["fee"],
+   "description": "须如实写明费用口径（如「免费」「¥99」「早鸟 ¥68 / 现场 ¥128」「报名审核制」）；若官方页确未公示价格，须写明「票价见官方页」，禁止隐瞒收费或虚假标称免费。",
+   "allowed_examples": [
+    "免费（需提前报名审核）",
+    "早鸟票 ¥99 / 普通票 ¥199，与官方报名页票档一致",
+    "票价见官方页（官方页面暂未公布具体售价）"
+   ],
+   "disallowed_examples": [
+    "投稿写「免费」，点进官方页实为必须购买收费门票或高价会员",
+    "明显为付费峰会或收费课程却留空费用或故意弱化收费门槛"
+   ]
+  },
+  {
+   "code": "QUALITY-ORGANIZER",
+   "group": "quality",
+   "title_zh": "主办方明确",
+   "title_en": "Identifiable Organizer",
+   "disposition": "needs_info",
+   "fields": ["organizer"],
+   "description": "须明确写出主办方、联合主办社区或机构名称，并能与官方页署名相互印证；不收录匿名、无署名主体或冒用机构名义的活动。",
+   "allowed_examples": [
+    "明确的科技公司、高校院系、开源社区或行业协会主办（与官方页署名一致）",
+    "多家社区联合主办，清楚列出牵头主办方名称"
+   ],
+   "disallowed_examples": [
+    "主办方留空或只写「个人」「神秘组织」，官方页也查无主办主体",
+    "标题冒用知名机构或大学名义，但官方渠道查无该活动"
+   ]
+  },
+  {
+   "code": "REJECT-ENDED",
+   "group": "hard_filter",
+   "title_zh": "已结束或报名已截止",
+   "title_en": "Event Ended or Registration Closed",
+   "disposition": "reject",
+   "fields": ["start", "end", "registration_deadline"],
+   "description": "活动已结束，或投稿时官方报名已明确截止/售罄且无法继续参与的条目，不予新收录。",
+   "allowed_examples": [
+    "尚未开始的活动，或仍在进行且仍可前往/报名的多日展览与市集",
+    "黑客松虽已启动预热但官方报名截止时间仍在未来"
+   ],
+   "disallowed_examples": [
+    "已经结束的活动回顾文章或往期总结贴",
+    "官方页面已明确显示「报名已截止 / 票已售罄关闭」的新投稿"
+   ]
+  },
+  {
+   "code": "REJECT-DUPLICATE",
+   "group": "hard_filter",
+   "title_zh": "重复投稿",
+   "title_en": "Duplicate Submission",
+   "disposition": "reject",
+   "fields": ["url", "title", "start"],
+   "description": "同一活动已存在于清单中（同官方 URL、同活动不同平台分发页、或同标题+同开始时间）不重复建条；如原条目信息变更请走纠错/举报或 amend。",
+   "allowed_examples": [
+    "同一系列活动的新一期（不同日期、不同主题的新场次）",
+    "通过举报入口或 amend 补充已收录活动的改期或新场地信息"
+   ],
+   "disallowed_examples": [
+    "将已在清单中的活动换一个票务平台链接重复提交",
+    "仅改动标题措辞但实为同一时间、同一主办方的同一场活动"
+   ]
+  },
+  {
+   "code": "REJECT-NON-SZ",
+   "group": "hard_filter",
+   "title_zh": "非深圳线下活动",
+   "title_en": "Outside Shenzhen Scope",
+   "disposition": "reject",
+   "fields": ["city", "city_id", "format"],
+   "description": "深圳活动清单仅收录深圳本地线下活动及主题相关的线上活动。香港活动请投香港清单（/hkevents/），全球黑客松请投黑客松清单（/hackathons/），其他城市线下活动不收录进深圳清单。",
+   "allowed_examples": [
+    "在深圳任一行政区线下举办的开放活动",
+    "标明 format 为「线上」或「线上Space」且不限地域参与的线上分享"
+   ],
+   "disallowed_examples": [
+    "仅在北京、上海、广州、杭州或海外举办的线下活动（非全球黑客松）",
+    "宣传语带「大湾区/深圳」但实际线下会场在东莞、惠州或外地城市"
+   ]
+  },
+  {
+   "code": "REJECT-AD",
+   "group": "hard_filter",
+   "title_zh": "纯广告招商 / 促销",
+   "title_en": "Pure Advertising, Franchising or Sales Promo",
+   "disposition": "reject",
+   "fields": ["title", "summary", "url"],
+   "description": "以纯招商加盟、代理拉新、楼盘/理财推销、带货特卖或扫码领券引流为核心目的，缺乏实质社区交流或公共议程的商业促销页面一律拒绝。",
+   "allowed_examples": [
+    "企业举办的开源技术分享、开发者日、含公开议程的行业产品交流沙龙",
+    "具备明确主题策展与公共参与价值的文化市集或科技展"
+   ],
+   "disallowed_examples": [
+    "「全国招商加盟说明会」「零门槛副业项目推介会」「品牌清仓特卖」",
+    "无实质活动议程、核心目的为加销售微信卖货或引导付费买产品的引流页"
+   ]
+  },
+  {
+   "code": "REJECT-SPAM-TRAINING",
+   "group": "hard_filter",
+   "title_zh": "培训招募 / 招聘垃圾",
+   "title_en": "Paid Training Funnel or Recruiting Spam",
+   "disposition": "reject",
+   "fields": ["title", "summary", "categories"],
+   "description": "卖课转化型训练营招生、考证辅导班、试听引流课、常规企业招聘宣讲/猎头拉群及刷屏式社群推广一律拒绝（深圳科技岗位请走专门招聘通道，不占活动清单）。",
+   "allowed_examples": [
+    "开源社区或非营利组织举办的免费技术 Workshop / 编程实践工作坊",
+    "高校、实验室或行业协会举办的公开学术/技术讲座"
+   ],
+   "disallowed_examples": [
+    "「3 天 AI 变现特训营」「高薪大模型就业班免费试听（实为卖课转化）」",
+    "纯企业社招/校招广告、猎头内推拉群或无具体场次的常年拉新广告"
+   ]
+  },
+  {
+   "code": "REJECT-UNVERIFIABLE",
+   "group": "hard_filter",
+   "title_zh": "不可核实或高风险",
+   "title_en": "Unverifiable or High-Risk Activity",
+   "disposition": "reject",
+   "fields": ["url", "title", "start", "organizer"],
+   "description": "官方链接无法打开、核心信息（时间/地点/主办方）在公开页无法核实，或涉及高风险要求（如索要助记词/私钥、钱包危险签名、可疑资金盘/非法集资）的活动一律拒绝。",
+   "allowed_examples": [
+    "公开可访问的官方页面，标题、日期、地点、主办方与投稿信息一致",
+    "官方页写明时间、片区与主办方，仅具体门牌号在审核通过后通知的闭门沙龙"
+   ],
+   "disallowed_examples": [
+    "官方页打不开、内容为空、必须私聊微信才肯告知时间地点，或与投稿严重不符",
+    "要求提交助记词/私钥、不明合约授权或承诺高额收益返利的活动"
+   ]
+  },
+  {
+   "code": "REVIEW-HUMAN-CHECK",
+   "group": "human_review",
+   "title_zh": "边界或新主体待人工确认",
+   "title_en": "Escalated for Human Maintainer Review",
+   "disposition": "pending_human",
+   "fields": ["organizer", "fee", "categories", "url"],
+   "description": "字段完整且未命中硬过滤，但属于首次投稿的新主办方、跨界/边缘主题、高票价活动，或进入正式收录前的终审环节，须由人工维护者核验确认后方可上线。",
+   "allowed_examples": [
+    "新成立的本地开发者社区首次投稿，字段齐全、官方页可核实，转人工确认后收录",
+    "含公开完整嘉宾名单与议程的高票价行业大会，经人工复核无卖课/招商性质后收录"
+   ],
+   "disallowed_examples": [
+    "已明确触发已结束、重复、非深圳、纯广告、卖课垃圾或不可核实等硬过滤的投稿（应直接按 REJECT-* 拒稿，不占人工复核队列）"
+   ]
+  }
+ ]
+}

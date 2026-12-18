@@ -12,6 +12,8 @@
 <meta name="theme-color" content="#0d1218">
 <link rel="canonical" href="https://yatslist.com/hkevents/">
 <link rel="alternate" type="application/json" title="香港活動清單 hkevents.json" href="https://yatslist.com/hkevents.json">
+<link rel="alternate" type="application/json" title="Yat's List 香港活動清單 (JSON)" href="https://yatslist.com/events/city/hk.json">
+<link rel="alternate" type="application/rss+xml" title="Yat's List 香港活動清單 (RSS)" href="https://yatslist.com/hk/feed.xml">
 <!-- Umami -->
 <script defer src="https://stats.carromking.shop/script.js" data-website-id="3491fc29-b40f-4815-b12e-49ffe1746c81"></script>
 <link rel="manifest" href="/manifest.webmanifest">
@@ -145,7 +147,7 @@
 <div class="foot">
 <a href="/hkevents/e/" lang="zh-HK">香港活動詳情目錄</a>
 <div id="foot-note">🤖 本站由 <b>Yat 的 Agent</b> 自动维护（每日更新）· 有建议或问题，欢迎联系 Yat：<a href="https://x.com/yatbtc" target="_blank" rel="noopener"><b>X @yatbtc</b></a></div>
-<span id="foot-apis">数据接口（任何人 / 任何 Agent 可直接读取，无需登录）：</span><a href="/index.json">index.json</a> · <a href="/hkevents.json">hkevents.json</a> · <a href="/llms.txt">llms.txt</a> · <a href="/agent.json">agent.json</a><br>
+<span id="foot-apis">数据接口（任何人 / 任何 Agent 可直接读取，无需登录）：</span><a href="/index.json">index.json</a> · <a href="/events/city/hk.json">hk.json</a> · <a href="/hk/feed.xml">RSS</a> · <a href="/hk/events.ics">日历.ics</a> · <a href="/hkevents.json">hkevents.json</a> · <a href="/llms.txt">llms.txt</a> · <a href="/agent.json">agent.json</a><br>
 <span id="foot-tail-post">报名前请以官方页面最新信息为准。</span>
 </div>
 </div>
@@ -201,6 +203,18 @@
 <span class="endpoint-url">https://yatslist.com/events/city/hk.json</span>
 <button class="btn-copy" onclick="navigator.clipboard&&navigator.clipboard.writeText('https://yatslist.com/events/city/hk.json').then(()=>{this.textContent=tr('copiedShort');setTimeout(()=>this.textContent=tr('copy'),1200)})">复制</button>
 <span class="endpoint-desc">香港活动数据</span>
+</div>
+<div class="endpoint-item">
+<span class="endpoint-name">hk/feed.xml</span>
+<span class="endpoint-url">https://yatslist.com/hk/feed.xml</span>
+<button class="btn-copy" onclick="navigator.clipboard&&navigator.clipboard.writeText(this.previousElementSibling.textContent.trim()).then(()=>{this.textContent=tr('copiedShort');setTimeout(()=>this.textContent=tr('copy'),1200)})">复制</button>
+<span class="endpoint-desc">香港活动 RSS 订阅源</span>
+</div>
+<div class="endpoint-item">
+<span class="endpoint-name">hk/events.ics</span>
+<span class="endpoint-url">https://yatslist.com/hk/events.ics</span>
+<button class="btn-copy" onclick="navigator.clipboard&&navigator.clipboard.writeText(this.previousElementSibling.textContent.trim()).then(()=>{this.textContent=tr('copiedShort');setTimeout(()=>this.textContent=tr('copy'),1200)})">复制</button>
+<span class="endpoint-desc">香港活动日历订阅文件</span>
 </div>
 <div class="endpoint-item">
 <span class="endpoint-name">llms.txt</span>
@@ -290,7 +304,7 @@ termPrompt:"$ subscribe: yat's list · 香港活动清单",evListed:"场活动�
 tbTitle:"🤖 订阅话术（给 Agent）",
 tbSum:'豆包工作、WorkBuddy、Codex、Claude Code 等主流 Agent 都可以订阅。下方是<b>通用版</b>话术（任何能联网的 Agent 都适用）：',
 tbAll:"其他 Agent 版本（豆包 / WorkBuddy / Codex）",
-epDescs:["全站订阅目录（所有清单）","香港活动数据","给 AI 的站点说明"],
+epDescs:["全站订阅目录（所有清单）","香港活动数据","香港活动 RSS 订阅源","香港活动日历订阅文件","给 AI 的站点说明"],
 
 chipGeneric:"通用版",chipDoubao:"🫘 豆包工作",chipWorkbuddy:"💼 WorkBuddy",chipCodex:"🧑‍💻 Codex",
 copyPrompt:"复制这段话",copy:"复制",copied:"已复制 ✓",copiedShort:"已复制",copiedGo:"已复制 ✓ 去粘贴给你的 Agent",
@@ -332,7 +346,7 @@ termPrompt:"$ subscribe: yat's list · 香港活動清單",evListed:"場活動�
 tbTitle:"🤖 訂閱話術（給 Agent）",
 tbSum:'豆包工作、WorkBuddy、Codex、Claude Code 等主流 Agent 都可以訂閱。下方是<b>通用版</b>話術（任何能聯網的 Agent 都適用）：',
 tbAll:"其他 Agent 版本（豆包 / WorkBuddy / Codex）",
-epDescs:["全站訂閱目錄（所有清單）","香港活動資料","給 AI 的站點說明"],
+epDescs:["全站訂閱目錄（所有清單）","香港活動資料","香港活動 RSS 訂閱源","香港活動日曆訂閱文件","給 AI 的站點說明"],
 
 chipGeneric:"通用版",chipDoubao:"🫘 豆包工作",chipWorkbuddy:"💼 WorkBuddy",chipCodex:"🧑‍💻 Codex",
 copyPrompt:"複製這段話",copy:"複製",copied:"已複製 ✓",copiedShort:"已複製",copiedGo:"已複製 ✓ 去粘貼給你的 Agent",
@@ -374,7 +388,7 @@ termPrompt:"$ subscribe: yat's list · Hong Kong events",evListed:"events listed
 tbTitle:"🤖 Subscription prompt (for your Agent)",
 tbSum:'Doubao Workspace, WorkBuddy, Codex, Claude Code and other mainstream Agents can all subscribe. Below is the <b>generic version</b> (works with any Agent that can access the web):',
 tbAll:"Other Agent versions (Doubao / WorkBuddy / Codex)",
-epDescs:["Subscription directory for all collections","Hong Kong event data","Site guide for AI"],
+epDescs:["Subscription directory for all collections","Hong Kong event data","Hong Kong RSS feed","Hong Kong calendar subscription (.ics)","Site guide for AI"],
 
 chipGeneric:"Generic",chipDoubao:"🫘 Doubao",chipWorkbuddy:"💼 WorkBuddy",chipCodex:"🧑‍💻 Codex",
 copyPrompt:"Copy this prompt",copy:"Copy",copied:"Copied ✓",copiedShort:"Copied",copiedGo:"Copied ✓ — now paste it to your Agent",
@@ -438,7 +452,7 @@ lastUpd:"最終更新",
 tbTitle:"🤖 購読用プロンプト（Agent 向け）",
 tbSum:"Doubao（豆包）、WorkBuddy、Codex、Claude Code など主要な Agent で購読できます。以下は<b>汎用版</b>です（Web にアクセスできる Agent ならどれでも使えます）：",
 tbAll:"その他の Agent 版（Doubao / WorkBuddy / Codex）",
-epDescs:["全コレクションの購読用ディレクトリ","香港のイベントデータ","AI 向けサイトガイド"],
+epDescs:["全コレクションの購読用ディレクトリ","香港のイベントデータ","香港 RSS フィード","香港 カレンダー購読ファイル","AI 向けサイトガイド"],
 chipGeneric:"汎用版",
 chipDoubao:"🫘 Doubao",
 chipWorkbuddy:"💼 WorkBuddy",
@@ -541,7 +555,7 @@ lastUpd:"최근 업데이트",
 tbTitle:"🤖 구독 프롬프트 (Agent용)",
 tbSum:"Doubao(더우바오), WorkBuddy, Codex, Claude Code 등 주요 Agent 모두 구독할 수 있어요. 아래는 <b>범용 버전</b>입니다 (웹에 접속할 수 있는 모든 Agent에서 사용 가능):",
 tbAll:"다른 Agent 버전 (Doubao / WorkBuddy / Codex)",
-epDescs:["모든 목록의 구독 디렉터리","홍콩 이벤트 데이터","AI를 위한 사이트 안내"],
+epDescs:["모든 목록의 구독 디렉터리","홍콩 이벤트 데이터","홍콩 RSS 피드","홍콩 캘린더 구독 파일","AI를 위한 사이트 안내"],
 chipGeneric:"범용",
 chipDoubao:"🫘 Doubao",
 chipWorkbuddy:"💼 WorkBuddy",
@@ -621,7 +635,7 @@ termPrompt:"$ subscribe: yat's list · हांगकांग इवेंट�
 tbTitle:"🤖 सब्सक्रिप्शन प्रॉम्प्ट (आपके Agent के लिए)",
 tbSum:'Doubao Workspace, WorkBuddy, Codex, Claude Code और दूसरे प्रमुख Agent सब्सक्राइब कर सकते हैं। नीचे <b>सामान्य वर्शन</b> है (वेब एक्सेस वाले किसी भी Agent के साथ काम करता है):',
 tbAll:"Agent के दूसरे वर्शन (Doubao / WorkBuddy / Codex)",
-epDescs:["सभी सूचियों की सब्सक्रिप्शन डायरेक्टरी","हांगकांग का इवेंट डेटा","AI के लिए साइट गाइड"],
+epDescs:["सभी सूचियों की सब्सक्रिप्शन डायरेक्टरी","हांगकांग का इवेंट डेटा","हांगकांग RSS फ़ीड","हांगकांग कैलेंडर फ़ाइल (.ics)","AI के लिए साइट गाइड"],
 
 chipGeneric:"सामान्य",chipDoubao:"🫘 Doubao",chipWorkbuddy:"💼 WorkBuddy",chipCodex:"🧑‍💻 Codex",
 copyPrompt:"यह प्रॉम्प्ट कॉपी करें",copy:"कॉपी",copied:"कॉपी हो गया ✓",copiedShort:"कॉपी हुआ",copiedGo:"कॉपी हो गया ✓ — अब इसे अपने Agent में पेस्ट करें",
@@ -662,7 +676,7 @@ termPrompt:"$ subscribe: yat's list · события в Гонконге",evLis
 tbTitle:"🤖 Промпт для подписки (для вашего Agent)",
 tbSum:'Подписаться могут Doubao Workspace, WorkBuddy, Codex, Claude Code и другие популярные Agent. Ниже <b>универсальная версия</b> (подходит любому Agent с доступом в интернет):',
 tbAll:"Версии для других Agent (Doubao / WorkBuddy / Codex)",
-epDescs:["Каталог всех подборок для подписки","Данные о событиях Гонконга","Путеводитель по сайту для AI"],
+epDescs:["Каталог всех подборок для подписки","Данные о событиях Гонконга","RSS-лента Гонконга","Календарь Гонконга (.ics)","Путеводитель по сайту для AI"],
 
 chipGeneric:"Универсальный",chipDoubao:"🫘 Doubao",chipWorkbuddy:"💼 WorkBuddy",chipCodex:"🧑‍💻 Codex",
 copyPrompt:"Скопировать промпт",copy:"Копировать",copied:"Скопировано ✓",copiedShort:"Скопировано",copiedGo:"Скопировано ✓ — теперь вставьте промпт в Agent",

@@ -72,9 +72,10 @@ if page.is_file():
     page.write_text(html, encoding="utf-8")
 PY
 
-# 5. rebuild template pages (the topics page inlines /topics.json) and /e/<id>/ pages
+# 5. rebuild template pages (the topics page inlines /topics.json), /e/<id>/ pages, and /policy/ + /policy.json
 node tools/build_site.mjs
 python3 tools/build_sz_details.py
+python3 tools/build_policy.py
 
 # pages generated from site/_src/pages/ count as owned too (szevents/, hkevents/, topics/)
 while read -r p; do
@@ -94,8 +95,10 @@ fi
 # 6. checks: any failure stops the deploy and the site keeps the last good version
 node tools/build_site.mjs --check
 python3 tools/build_sz_details.py --check
+python3 tools/build_policy.py --check
 node --check shell.js
 node --check city.js
+node --check search.js
 node tools/check-shell.mjs
 node tools/validate_events.mjs --quiet
 

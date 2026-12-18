@@ -93,7 +93,15 @@ class AttributionContract(unittest.TestCase):
         for path, content in snapshots.items():
             self.assertEqual(path.read_bytes(), content, path)
         subprocess.run(["node", "tools/build_index.mjs"], cwd=root, check=True)
-        check_index_header(self, read_json(root / "index.json"))
+        index = read_json(root / "index.json")
+        check_index_header(self, index)
+        by_id = {c["id"]: c for c in index["collections"]}
+        self.assertEqual(by_id["sz"]["rss"], f"{SITE}/sz/feed.xml")
+        self.assertEqual(by_id["sz"]["ics"], f"{SITE}/sz/events.ics")
+        self.assertEqual(by_id["hk"]["rss"], f"{SITE}/hk/feed.xml")
+        self.assertEqual(by_id["hk"]["ics"], f"{SITE}/hk/events.ics")
+        self.assertEqual(by_id["hackathons"]["rss"], f"{SITE}/hackathons/feed.xml")
+        self.assertEqual(by_id["hackathons"]["ics"], f"{SITE}/hackathons/events.ics")
 
         subprocess.run([sys.executable, "-B", "tools/build_md.py", "--out", "."], cwd=root, check=True)
         for path, source in (
@@ -116,7 +124,9 @@ def build_fixture(root):
     for page in ("", "szevents", "hkevents", "hackathons", "talks", "xlist", "topics", "szexpat"):
         (root / page).mkdir(exist_ok=True)
         (root / page / "index.html").touch()
-    for file in ("feed.xml", "events.ics", "hk/feed.xml", "szexpat/events.ics"):
+    for file in ("feed.xml", "events.ics", "sz/feed.xml", "sz/events.ics",
+                 "hk/feed.xml", "hk/events.ics", "hackathons/feed.xml", "hackathons/events.ics",
+                 "szexpat/events.ics"):
         (root / file).parent.mkdir(exist_ok=True)
         (root / file).touch()
     (root / "categories.json").write_text('{"categories":[{"slug":"ai"}]}')
@@ -195,9 +205,10 @@ class IndexContract(unittest.TestCase):
         # Catalogue limited to sz/hk/hackathons/topics (2026-12-15);
         # category data files exist but are not listed.
         self.assertFalse(any(name.startswith("category-") for name in self.entries))
-        for key, file in (("rss", "feed.xml"), ("ics", "events.ics")):
-            if (self.root / "hk" / file).is_file():
-                self.assertEqual(self.entries["hk"][key], f"{SITE}/hk/{file}")
+        for cid, folder in (("sz", "sz"), ("hk", "hk"), ("hackathons", "hackathons")):
+            for key, file in (("rss", "feed.xml"), ("ics", "events.ics")):
+                if (self.root / folder / file).is_file():
+                    self.assertEqual(self.entries[cid][key], f"{SITE}/{folder}/{file}")
 
     def test_discovery(self):
         agent = read_json(self.root / "agent.json")

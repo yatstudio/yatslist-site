@@ -18,7 +18,7 @@ import {
   loadHackathonsNormalized, loadTopicsNormalized, slimEvent,
 } from "./cities.mjs";
 import { CATEGORY_VIEWS } from "./categories.mjs";
-import { publicEvents, buildRss } from "./feeds.mjs";
+import { publicEvents, buildRss, buildIcs } from "./feeds.mjs";
 
 const DAY = 864e5;
 const SH_OFFSET = 8 * 3600e3; // Asia/Shanghai has no DST
@@ -86,8 +86,7 @@ function writeDualFeed(newRel, legacyRel, events, { rss, ...options }) {
   if (newRel) put(newRel, text);
   if (legacyRel) {
     put(`${legacyRel}/events.json`, text);
-    const x = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    put(`${legacyRel}/feed.xml`, buildRss(data, publicEvents(data), { ...rss, title: x(rss.title), description: x(rss.description) }));
+    put(`${legacyRel}/feed.xml`, buildRss(data, publicEvents(data), rss));
   }
 }
 
@@ -126,12 +125,20 @@ if (!CHECK) {
 
 // 3. Kind views (/events/kind/hackathon.json, /events/kind/topic.json) with full 7-language fields
 const liveHackathons = live.filter((e) => e.kind === "hackathon");
-put("events/kind/hackathon.json", json(makeFeed(liveHackathons, {
+const hackFeed = makeFeed(liveHackathons, {
   section: "hackathon",
   name: "Yat's List · 全球黑客松统一视图",
   page: `${SITE}/hackathons/`,
   note: "全球可报名黑客松与创新大赛（统一 Event Schema，含 7 语字段，city_id 含 sz / hk / online / global）。",
-})));
+});
+put("events/kind/hackathon.json", json(hackFeed));
+const pubHackathons = publicEvents(hackFeed);
+put("hackathons/feed.xml", buildRss(hackFeed, pubHackathons, {
+  title: "Yat's List 全球黑客松清单",
+  link: `${SITE}/hackathons/`,
+  description: "全球可报名黑客松与创新大赛（线下 + 线上），每天更新",
+}));
+put("hackathons/events.ics", buildIcs(hackFeed, pubHackathons, { prodid: "-//yatslist//hackathons//CN" }));
 
 const allTopics = loadTopicsNormalized(idOf);
 put("events/kind/topic.json", json(makeFeed(allTopics, {

@@ -36,6 +36,7 @@ const PAGES = [
   "nomadlist/index.html",
   "szu/index.html",
   "yangmao/index.html",
+  "policy/index.html",
 ];
 
 const errors = [];

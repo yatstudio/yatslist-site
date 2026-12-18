@@ -63,6 +63,62 @@ TICKET_TTL = 600
 SUBMIT_PERMISSIONS = ["submissions:create", "agents:self"]
 _tickets = {}
 _lock = threading.RLock()
+
+POLICY_URL = "https://yatslist.com/policy.json"
+POLICY_PAGE_URL = "https://yatslist.com/policy/"
+_DEFAULT_POLICY_VERSION = "1.0.0"
+_DEFAULT_RULE_CODES = (
+    "QUALITY-TIME", "QUALITY-LOCATION", "QUALITY-OFFICIAL-URL",
+    "QUALITY-FEE", "QUALITY-ORGANIZER",
+    "REJECT-ENDED", "REJECT-DUPLICATE", "REJECT-NON-SZ",
+    "REJECT-AD", "REJECT-SPAM-TRAINING", "REJECT-UNVERIFIABLE",
+    "REVIEW-HUMAN-CHECK",
+)
+
+
+def _load_policy():
+    here = os.path.dirname(os.path.abspath(__file__))
+    candidates = [
+        os.environ.get("INTAKE_POLICY_FILE") or "",
+        os.path.join(here, "..", "policy.json"),
+        os.path.join(here, "..", "site", "_src", "policy.json"),
+    ]
+    for path in candidates:
+        if not path or not os.path.isfile(path):
+            continue
+        try:
+            with open(path, encoding="utf-8") as f:
+                doc = json.load(f)
+            codes = tuple(
+                r["code"] for r in doc.get("rules", [])
+                if isinstance(r, dict) and isinstance(r.get("code"), str)
+            )
+            if codes:
+                return str(doc.get("version") or _DEFAULT_POLICY_VERSION), codes
+        except Exception:
+            continue
+    return _DEFAULT_POLICY_VERSION, _DEFAULT_RULE_CODES
+
+
+POLICY_VERSION, POLICY_RULE_CODES = _load_policy()
+_POLICY_CODE_SET = frozenset(POLICY_RULE_CODES)
+
+
+def _normalize_rule_codes(payload):
+    raw = payload.get("rule_codes")
+    if raw is None and payload.get("rule_code") is not None:
+        raw = [payload.get("rule_code")]
+    if raw is None:
+        return None, None
+    if not isinstance(raw, list) or len(raw) > 10:
+        return None, "invalid_rule_code"
+    seen = []
+    for item in raw:
+        if not isinstance(item, str) or item not in _POLICY_CODE_SET:
+            return None, "invalid_rule_code"
+        if item not in seen:
+            seen.append(item)
+    return seen, None
 _hits = {}  # ip -> [timestamps]
 
 
@@ -372,10 +428,17 @@ _STATUS_LABEL = {
     "withdrawn": ("\U0001f6ab 已撤回", "这条投稿已被投稿人撤回，不会再被处理。"),
 }
 
-def _preview_html(rec, status, title):
+def _preview_html(rec, status, title, rule_codes=None):
     esc = html.escape
     label, note = _STATUS_LABEL[status]
     extra = "<p class='why'>" + esc(note) + "</p>" if note else ""
+    safe_codes = [c for c in (rule_codes or ()) if isinstance(c, str) and c in _POLICY_CODE_SET]
+    if safe_codes:
+        links = " ".join(
+            "<a class='rc' href='" + POLICY_PAGE_URL + "#" + esc(c) + "' target='_blank' rel='noopener'>" + esc(c) + "</a>"
+            for c in safe_codes
+        )
+        extra += "<p class='why'>规则代码：" + links + "</p>"
     bcls = " bad" if status == "rejected" else (" wait" if status in ("queued_for_review", "pending_human") else "")
     return ("<!DOCTYPE html>\n<html lang='zh-CN'>\n<head>\n<meta charset='utf-8'>\n"
         "<meta name='viewport' content='width=device-width, initial-scale=1'>\n"
@@ -387,6 +450,7 @@ def _preview_html(rec, status, title):
         ".banner{border:1px solid var(--green);border-radius:14px;padding:16px 18px;margin-bottom:16px;background:var(--panel)}\n"
         ".banner.bad{border-color:var(--red)}.banner.wait{border-color:#ffb454}\n"
         ".banner b{font-size:1.15rem}.why{color:var(--sec);margin:6px 0 0;font-size:.92rem}\n"
+        ".rc{display:inline-block;margin:2px 6px 2px 0;padding:1px 8px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--green);font-family:ui-monospace,Menlo,monospace;font-size:.82rem;text-decoration:none}\n"
         ".card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:18px}\n"
         ".card h1{font-size:1.3rem;margin:0 0 10px;line-height:1.4}\n"
         ".meta{color:var(--sec);font-size:.92rem;margin:4px 0}.meta .k{display:inline-block;min-width:3.2em;color:var(--ink)}\n"
@@ -457,6 +521,8 @@ button,input{font:inherit;color:inherit}
 .pill{font-size:.74rem;font-weight:600;border-radius:999px;padding:1px 9px;border:1px solid currentColor;white-space:nowrap}
 .c-green{color:var(--green)}.c-red{color:var(--red)}.c-amber{color:var(--amber)}.c-sec{color:var(--sec)}.c-blue{color:var(--blue)}
 .acts{display:flex;flex-direction:column;gap:8px;min-width:92px}
+.rcode-sel{background:var(--bg);color:var(--sec);border:1px solid var(--border);border-radius:8px;padding:5px 6px;font-size:.78rem;max-width:140px}
+.rc-badge{display:inline-block;margin:2px 6px 2px 0;padding:1px 7px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--green);font-family:ui-monospace,Menlo,monospace;font-size:.78rem}
 .btn{border-radius:10px;padding:8px 16px;font-weight:700;cursor:pointer;border:1.5px solid var(--green);background:var(--green);color:#06130d;font-size:.9rem}
 .btn.no{background:transparent;color:var(--red);border-color:var(--red)}
 .btn:hover{filter:brightness(1.1)}
@@ -496,6 +562,7 @@ button,input{font:inherit;color:inherit}
   <header class="top"><div class="top-in">
     <div class="brand">Yat's List<span>审核台</span></div>
     <nav class="nav" id="nav"></nav>
+    <a class="tool" href="https://yatslist.com/policy/" target="_blank" rel="noopener">规则</a>
     <button class="tool" onclick="load(true)" title="重新拉取">刷新</button>
     <button class="tool" onclick="logout()" title="清除本机保存的口令">退出</button>
   </div></header>
@@ -656,9 +723,11 @@ function foot(it,extra){
   const attribution=it.agent_id?metaLine(["Agent "+esc(it.agent_id)+" · 累计投稿 "+esc(String(it.submission_count))]):"";
   return attribution+'<div class="foot"><span>收到 '+when(it.received_at)+"</span>"+(it.channel?"<span>渠道 "+esc(it.channel)+"</span>":"")+(extra||"")+'<code title="点击复制" onclick="copyId(this)">'+esc(it.id||"")+"</code></div>";
 }
+const POLICY_CODES=["REJECT-ENDED","REJECT-DUPLICATE","REJECT-NON-SZ","REJECT-AD","REJECT-SPAM-TRAINING","REJECT-UNVERIFIABLE","QUALITY-TIME","QUALITY-LOCATION","QUALITY-OFFICIAL-URL","QUALITY-FEE","QUALITY-ORGANIZER","REVIEW-HUMAN-CHECK"];
 function acts(sec,it){
   const id=esc(it.id);
-  return '<div class="acts"><button class="btn" onclick="act(\''+sec+'\',\''+id+'\',true,this)">通过</button><button class="btn no" onclick="act(\''+sec+'\',\''+id+'\',false,this)">拒绝</button></div>';
+  const sel=sec==="x"?"":'<select class="rcode-sel" aria-label="规则代码"><option value="">规则代码(选填)</option>'+POLICY_CODES.map(c=>'<option value="'+c+'">'+c+"</option>").join("")+"</select>";
+  return '<div class="acts"><button class="btn" onclick="act(\''+sec+'\',\''+id+'\',true,this)">通过</button>'+sel+'<button class="btn no" onclick="act(\''+sec+'\',\''+id+'\',false,this)">拒绝</button></div>';
 }
 
 function xCard(it,st){
@@ -684,7 +753,8 @@ function qCard(sec,it,st){
   const tagsSrc=isEv?e.categories:sec==="hack"?e.topics:e.tags;
   const tags=(Array.isArray(tagsSrc)?tagsSrc:(tagsSrc?[tagsSrc]:[])).map(c=>'<span class="tag">'+esc(c)+"</span>").join("");
   let reason="";
-  if(r.reason)reason='<div class="reason"><b>AI 初审意见：</b>'+esc(r.reason)+"</div>";
+  if(Array.isArray(r.rule_codes)&&r.rule_codes.length)reason+='<div class="reason"><b>规则代码：</b>'+r.rule_codes.map(c=>'<a class="rc-badge" href="https://yatslist.com/policy/#'+encodeURIComponent(c)+'" target="_blank" rel="noopener">'+esc(c)+"</a>").join("")+"</div>";
+  if(r.reason)reason+='<div class="reason"><b>AI 初审意见：</b>'+esc(r.reason)+"</div>";
   if(r.needs_recheck)reason+='<div class="reason">投稿人在初审后改过内容。</div>';
   return '<div class="card noav'+(st.act?" todo":"")+'" data-id="'+esc(it.id)+'"><div>'
     +'<div class="title">'+esc(e.title||"（无标题）")+" "+pill(st)+(lu?' <a href="'+esc(lu)+'" target="_blank" rel="noopener">线上条目 ↗</a>':"")+"</div>"
@@ -710,7 +780,9 @@ async function act(sec,id,ok,btn){
       const it=S.data.x.find(x=>x.id===id);
       if(it){it.status=ok?"approved":"rejected";it.reviewed_at=new Date().toISOString()}
     }else{
-      const d=await api("/v1/admin/"+(sec==="ev"?"events":sec==="hack"?"hackathons":"jobs")+"/decide",{method:"POST",body:JSON.stringify({id,decision:ok?"approved":"rejected"})});
+      const body={id,decision:ok?"approved":"rejected"};
+      if(!ok){const sel=card.querySelector(".rcode-sel");if(sel&&sel.value)body.rule_codes=[sel.value]}
+      const d=await api("/v1/admin/"+(sec==="ev"?"events":sec==="hack"?"hackathons":"jobs")+"/decide",{method:"POST",body:JSON.stringify(body)});
       S.rev[sec][id]=d.review||Object.assign({},S.rev[sec][id],{human:ok?"approved":"rejected",human_at:new Date().toISOString()});
     }
     toast(ok?"已通过":"已拒绝");
@@ -1241,23 +1313,31 @@ class Handler(BaseHTTPRequestHandler):
     def _public_submission(self, endpoint, identifier, preview):
         form = _forms()[endpoint]
         record = None
+        review = {}
         if re.fullmatch(form.prefix + "[0-9a-f]+", identifier):
             with _queue_transaction(read=True) as db:
                 record = _find_record(db, endpoint, identifier)
                 if record:
-                    status = _derive_status(_review(db, endpoint, identifier))
+                    review = _review(db, endpoint, identifier)
+                    status = _derive_status(review)
         if not record:
             if preview:
                 return self._send_html(404, _NOTFOUND_HTML)
             return self._send(404, {"error": "not_found"})
+        safe_codes = [c for c in (review.get("rule_codes") or ()) if isinstance(c, str) and c in _POLICY_CODE_SET]
         if preview:
             item = record.get("payload", {}).get(form.kind, {})
             title = item.get("title") if isinstance(item, dict) else None
             if not isinstance(title, str) or re.search(r"@|://|[0-9a-f]{32}", title, re.I):
                 title = "投稿预览"
-            return self._send_html(200, _preview_html(record, status, _redact(title)))
-        self._send(200, {"id": identifier, "status": status, "received_at": record.get("received_at"),
-                         "amended_at": record.get("amended_at")})
+            return self._send_html(200, _preview_html(record, status, _redact(title), rule_codes=safe_codes))
+        out = {"id": identifier, "status": status, "received_at": record.get("received_at"),
+               "amended_at": record.get("amended_at")}
+        if safe_codes:
+            out["rule_codes"] = safe_codes
+            out["policy_version"] = review.get("policy_version") or POLICY_VERSION
+            out["policy_url"] = POLICY_URL
+        self._send(200, out)
 
     def _submission_request(self, endpoint, web, issue_ticket):
         ip = self.headers.get("X-Real-IP") or self.client_address[0]
@@ -1438,7 +1518,8 @@ class Handler(BaseHTTPRequestHandler):
             if action == "withdraw":
                 _decide(db, endpoint, identifier, {"verdict": "withdrawn", "by": "submitter", "at": now,
                                          "reason": str(payload.get("reason") or "投稿人撤回")[:300],
-                                         "needs_recheck": None, "human": None, "human_at": None})
+                                         "needs_recheck": None, "human": None, "human_at": None,
+                                         "rule_codes": None, "policy_version": None})
                 _update_record(db, endpoint, record, {"status": "withdrawn"})
                 status = "withdrawn"
             else:
@@ -1450,7 +1531,8 @@ class Handler(BaseHTTPRequestHandler):
                 _update_record(db, endpoint, record, {"payload": revised, "amended_at": now, "status": "pending"})
                 _decide(db, endpoint, identifier, {"needs_recheck": True, "amended_at": now, "verdict": None,
                                          "reason": None, "by": None, "at": None, "human": None,
-                                         "human_at": None, "listed_url": None})
+                                         "human_at": None, "listed_url": None,
+                                         "rule_codes": None, "policy_version": None})
                 status = "queued_for_review"
         self._send(200, {"ok": True, "id": identifier, "status": status})
 
@@ -1463,6 +1545,9 @@ class Handler(BaseHTTPRequestHandler):
         identifier = str(payload.get("id") or "")
         if not identifier:
             return self._send(400, {"error": "id_required"})
+        codes, code_err = _normalize_rule_codes(payload)
+        if code_err:
+            return self._send(400, {"error": code_err})
         now = datetime.now(CST).isoformat(timespec="seconds")
         if action == "verdict":
             verdict = payload.get("verdict")
@@ -1472,11 +1557,23 @@ class Handler(BaseHTTPRequestHandler):
                       "by": "agent", "at": now, "needs_recheck": None}
             if payload.get("listed_url"):
                 fields["listed_url"] = str(payload["listed_url"])[:300]
+            if verdict == "listed":
+                fields["rule_codes"] = None
+                fields["policy_version"] = None
+            elif codes is not None:
+                fields["rule_codes"] = codes or None
+                fields["policy_version"] = POLICY_VERSION if codes else None
         else:
             decision = payload.get("decision")
             if decision not in ("approved", "rejected"):
                 return self._send(400, {"error": "bad_decision"})
             fields = {"human": decision, "human_at": now}
+            if decision == "approved":
+                fields["rule_codes"] = None
+                fields["policy_version"] = None
+            elif codes is not None:
+                fields["rule_codes"] = codes or None
+                fields["policy_version"] = POLICY_VERSION if codes else None
         with _lock, _queue_transaction() as db:
             if db is not None and not store.find(db, endpoint, identifier):
                 return self._send(404, {"error": "not_found"})
@@ -1580,6 +1677,8 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, {
                 "service": "Yat's List submission intake",
                 "protocol": "https://yatslist.com/SUBMIT.md",
+                "policy": POLICY_URL,
+                "policy_page": POLICY_PAGE_URL,
                 "agent_register": "POST /v1/agents",
                 "agent_profile": "GET /v1/agents/me",
                 "submit": "POST /v1/events",

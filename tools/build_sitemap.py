@@ -53,6 +53,7 @@ TOP_PAGES = [
     ("/szu/", "daily", "0.6"),
     ("/yangmao/", "daily", "0.5"),
     ("/gowest/", "weekly", "0.6"),
+    ("/policy/", "weekly", "0.6"),
     ("/en/", "daily", "0.6"),
 ]
 

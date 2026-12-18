@@ -48,7 +48,10 @@ for (const city of loadCities().filter((c) => c.id === "sz" || c.id === "hk")) {
     ics: `${city.id}/events.ics`,
   });
 }
-add("hackathons", "黑客松", "Hackathons", "Competitions, registration deadlines and prizes.", "hackathons");
+add("hackathons", "黑客松", "Hackathons", "Competitions, registration deadlines and prizes.", "hackathons", {
+  rss: "hackathons/feed.xml",
+  ics: "hackathons/events.ics",
+});
 add("topics", "专题", "Topics", "Featured events and their guides.", null);
 const index = {
   schema: "yatslist.index",
