@@ -203,6 +203,21 @@
    "notes": "机器能力摘要、事件与投稿 JSON Schema、城市目录 /cities.json 与主题目录 /categories.json。"
   },
   {
+   "id": "a2a-agent-card",
+   "group": "discovery_governance",
+   "name": "A2A Agent 名片（/.well-known/agent-card.json）",
+   "method": "GET",
+   "url": "https://yatslist.com/.well-known/agent-card.json",
+   "format": "application/json",
+   "auth": "none",
+   "auth_label": "免认证",
+   "cost": "free",
+   "cost_label": "免费",
+   "side_effect": "read_only",
+   "side_effect_label": "只读",
+   "notes": "A2A（Agent2Agent）1.0 协议 Agent Card，声明 Yat's List 技能与 JSON-RPC 入口 https://submit.yatslist.com/a2a。"
+  },
+  {
    "id": "sz-events",
    "group": "data_feeds",
    "name": "深圳活动数据与 Feeds（sz）",
@@ -371,6 +386,21 @@
    "side_effect": "write_report_queue",
    "side_effect_label": "写入纠错举报队列",
    "notes": "对已上线条目报告信息有误、取消/改期、死链、重复或虚假风险；24 小时同 IP 同条目同原因去重，仅存加盐 IP 哈希。"
+  },
+  {
+   "id": "a2a-endpoint",
+   "group": "submission_write",
+   "name": "A2A 收信入口（JSON-RPC 2.0 message/send）",
+   "method": "POST",
+   "url": "https://submit.yatslist.com/a2a",
+   "format": "application/json (JSON-RPC 2.0)",
+   "auth": "none",
+   "auth_label": "免认证",
+   "cost": "free",
+   "cost_label": "免费",
+   "side_effect": "write_review_queue",
+   "side_effect_label": "写入人工审核队列（活动查询直接回复入口）",
+   "notes": "A2A 1.0 接口（支持 message/send 与 tasks/send 别名；单条上限 8000 字，限每 IP 10 次/小时、40 次/天）。活动查询自动回复公开数据入口与署名句；商务合作与投稿留言写入人工审核队列并返回 YL-A2A- 工单号，不自动发布任何活动、不承诺回复时效。"
   },
   {
    "id": "agent-register",

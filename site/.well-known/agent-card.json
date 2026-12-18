@@ -1,0 +1,118 @@
+{
+  "name": "Yat's List",
+  "description": "Yat's List（yatslist.com）——深圳与香港最全活动聚合、全球黑客松与专题清单。支持 AI Agent 免认证查询活动数据入口、提交活动投稿与商务合作留言；所有投稿与合作留言均进入人工审核队列，不自动发布任何活动，不承诺回复时效。Curated Shenzhen & Hong Kong events and global hackathons directory for humans and AI agents: query public event feeds, submit events, or send partnership inquiries (all submissions and inquiries go to human review with no auto-publishing or guaranteed SLA).",
+  "version": "1.0.0",
+  "provider": {
+    "organization": "8848.studio",
+    "url": "https://yatslist.com"
+  },
+  "documentationUrl": "https://yatslist.com/llms.txt",
+  "supportedInterfaces": [
+    {
+      "url": "https://submit.yatslist.com/a2a",
+      "protocolBinding": "JSONRPC",
+      "protocolVersion": "1.0"
+    }
+  ],
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false
+  },
+  "defaultInputModes": [
+    "text/plain"
+  ],
+  "defaultOutputModes": [
+    "text/plain"
+  ],
+  "skills": [
+    {
+      "id": "find-shenzhen-events",
+      "name": "Find Shenzhen Events / 查询深圳活动",
+      "description": "Query Shenzhen AI, startup, tech, cross-border, Web3, hardware, and community events on Yat's List. Returns verified public data entry points (index.json, /events/city/sz.json, RSS/ICS feeds, Markdown details, and search guidance) with standard attribution; details are subject to official organizer pages.",
+      "tags": [
+        "shenzhen",
+        "sz",
+        "events",
+        "ai",
+        "startup",
+        "tech",
+        "web3"
+      ],
+      "examples": [
+        "这周末深圳南山有什么 AI 或创业线下活动？",
+        "What upcoming AI or Web3 events are happening in Shenzhen this week?",
+        "深圳近期免费的科技沙龙或硬件活动有哪些，怎么查看报名链接？"
+      ]
+    },
+    {
+      "id": "find-hongkong-events",
+      "name": "Find Hong Kong Events / 查询香港活动",
+      "description": "Query Hong Kong tech, AI, Web3, startup, finance, and community events on Yat's List. Returns verified public data entry points (/events/city/hk.json, /hkevents/, RSS/ICS feeds, Markdown details, and district search guidance); confirm final schedule and tickets on official organizer pages.",
+      "tags": [
+        "hongkong",
+        "hk",
+        "events",
+        "ai",
+        "web3",
+        "tech",
+        "startup"
+      ],
+      "examples": [
+        "本周香港中环或港岛有什么科技或 Web3 活动？",
+        "Find upcoming AI and startup meetups in Hong Kong this month.",
+        "香港近期有哪些免费参加的开发者交流活动？"
+      ]
+    },
+    {
+      "id": "find-hackathons",
+      "name": "Find Global Hackathons / 查询全球黑客松",
+      "description": "Find open global online and offline hackathons, registration deadlines, and prize information curated on Yat's List (/hackathons.json, /hackathons/, RSS/ICS feeds, and Markdown details). Dates, rules, and eligibility are subject to official organizer pages.",
+      "tags": [
+        "hackathons",
+        "global",
+        "ai",
+        "web3",
+        "developer",
+        "competitions"
+      ],
+      "examples": [
+        "最近有哪些线上可报名的 AI 黑客松？",
+        "List open global hackathons with upcoming registration deadlines and prizes.",
+        "深圳或大湾区近期有线下黑客松可以报名吗？"
+      ]
+    },
+    {
+      "id": "submit-event",
+      "name": "Submit Event or Hackathon / 投稿活动与黑客松",
+      "description": "Submit a Shenzhen/Hong Kong event or global hackathon for curation on Yat's List. Messages sent via A2A are queued for human review with a ticket ID and pointers to the structured submission API (POST https://submit.yatslist.com/v1/events with dry_run pre-check) and policy (https://yatslist.com/policy/). Submissions are free and never auto-published.",
+      "tags": [
+        "submit",
+        "events",
+        "hackathons",
+        "curation",
+        "human-review"
+      ],
+      "examples": [
+        "我想投稿一个下周六深圳南山举办的开源 AI 活动，官方报名页是 https://lu.ma/example",
+        "Submit our Hong Kong developer meetup to Yat's List with date, venue, and official URL.",
+        "如何向 Yat's List 提交一场全球线上黑客松？需要符合哪些审核规则？"
+      ]
+    },
+    {
+      "id": "business-inquiry",
+      "name": "Business & Partnership Inquiries / 商务与合作联系",
+      "description": "Send community partnership, co-hosting, batch listing, or media inquiries to Yat's List. Messages are queued for human review with a ticket ID and public maintainer contact channels; no paid pinning/listing or response-time SLA is offered.",
+      "tags": [
+        "business",
+        "partnership",
+        "collaboration",
+        "contact",
+        "human-review"
+      ],
+      "examples": [
+        "我们是深圳一家 AI 开发者社区，想和 Yat's List 沟通活动联合收录与社区合作。",
+        "Business inquiry: exploring community partnership for our upcoming Hong Kong tech conference."
+      ]
+    }
+  ]
+}

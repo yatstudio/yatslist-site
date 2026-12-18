@@ -129,6 +129,38 @@ python3 "$SITE_ROOT/tools/inject_md_alternate.py" .
 node tools/build_index.mjs
 YATSLIST_BUILD_DIR="$BUILD" python3 "$SITE_ROOT/tests/contract/test_index.py"
 
+python3 - <<'PY'
+import json
+from pathlib import Path
+
+card_path = Path(".well-known/agent-card.json")
+if not card_path.is_file():
+    raise SystemExit("build: missing .well-known/agent-card.json")
+card = json.loads(card_path.read_text(encoding="utf-8"))
+for key in ("name", "description", "version", "provider", "supportedInterfaces", "capabilities",
+            "defaultInputModes", "defaultOutputModes", "skills"):
+    if key not in card:
+        raise SystemExit(f"build: agent-card.json missing {key}")
+ifaces = card["supportedInterfaces"]
+if (not ifaces or ifaces[0].get("url") != "https://submit.yatslist.com/a2a"
+        or ifaces[0].get("protocolBinding") != "JSONRPC"
+        or ifaces[0].get("protocolVersion") != "1.0"):
+    raise SystemExit("build: agent-card.json invalid supportedInterfaces")
+if card["capabilities"] != {"streaming": False, "pushNotifications": False}:
+    raise SystemExit("build: agent-card.json capabilities must disable streaming and pushNotifications")
+if card["defaultInputModes"] != ["text/plain"] or card["defaultOutputModes"] != ["text/plain"]:
+    raise SystemExit("build: agent-card.json default modes must be ['text/plain']")
+if len(card["skills"]) < 4:
+    raise SystemExit("build: agent-card.json requires at least 4 skills")
+for s in card["skills"]:
+    if not all(s.get(k) for k in ("id", "name", "description", "tags", "examples")):
+        raise SystemExit(f"build: agent-card.json incomplete skill {s.get('id')!r}")
+cfg = Path("_config.yml").read_text(encoding="utf-8")
+if ".well-known" not in cfg:
+    raise SystemExit("build: _config.yml must include .well-known for Jekyll")
+print(f"agent-card: ok ({card['name']} v{card['version']}, {len(card['skills'])} skills)")
+PY
+
 node -e '
   const fs = require("fs"), path = require("path");
   let bad = 0, n = 0;

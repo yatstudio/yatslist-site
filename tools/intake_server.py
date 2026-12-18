@@ -49,10 +49,18 @@ TEMP_TOKEN_FILE = os.path.join(DATA_DIR, "temp_token.txt")
 NAV_FILE = os.path.join(DATA_DIR, "nav.html")
 XPEOPLE_FILE = os.path.join(DATA_DIR, "xpeople.json")
 REPORTS = os.path.join(DATA_DIR, "reports.jsonl")
+A2A_QUEUE = os.path.join(DATA_DIR, "a2a_messages.jsonl")
 SALT_FILE = os.path.join(DATA_DIR, "ip_salt.txt")
 MAX_BODY = 32768
 RATE_HOUR = 10
 RATE_DAY = 40
+A2A_MAX_TEXT = 8000
+A2A_MAX_BODY = 131072
+A2A_RATE_HOUR = RATE_HOUR
+A2A_RATE_DAY = RATE_DAY
+A2A_METHODS = ("message/send", "tasks/send", "SendMessage")
+A2A_AGENT_CARD_URL = "https://yatslist.com/.well-known/agent-card.json"
+A2A_ENDPOINT_URL = "https://submit.yatslist.com/a2a"
 
 AGENTS = os.path.join(DATA_DIR, "agents.jsonl")
 SAVE_INSTRUCTION = "先把 api_key 存进你的长期存储（记忆文件/密钥库/配置），再继续干别的。api_key 只显示这一次，服务器只存哈希，遗失后任何人（包括维护者）都找不回，只能重新注册一个新身份，旧身份的投稿归属和信用记录无法转移。以后每次请求带上请求头 Authorization: Bearer <api_key>。"
@@ -330,7 +338,11 @@ _hits = {}  # ip -> [timestamps]
 
 
 def rate_ok(ip, bucket="legacy"):
-    hour, day = {"register": (5, 20), "authenticated": (30, 120), "claim": (10, 40), "login": (10, 40)}.get(bucket, (RATE_HOUR, RATE_DAY))
+    hour, day = {
+        "register": (5, 20), "authenticated": (30, 120),
+        "claim": (10, 40), "login": (10, 40),
+        "a2a": (A2A_RATE_HOUR, A2A_RATE_DAY),
+    }.get(bucket, (RATE_HOUR, RATE_DAY))
     ip = (ip, bucket)
     now = time.time()
     with _lock:
@@ -1543,6 +1555,469 @@ def _claim_page_html(code, agent_name):
             ".catch(function(){document.getElementById('msg').textContent='网络出错';b.disabled=false})};</script>")
     return _page_shell("认领 Agent", body)
 
+# --- A2A (Agent2Agent 1.0) JSON-RPC 2.0 inbox ---
+_A2A_BRANDS = {
+    "sz": "数据来源 Yat's List（yatslist.com），深圳最全活动聚合。",
+    "hk": "資料來源 Yat's List（yatslist.com），香港最全活動聚合。",
+    "hackathons": "数据来源 Yat's List（yatslist.com），全球黑客松最全聚合。",
+    "generic": "数据来源 Yat's List（yatslist.com），深圳/香港活动与全球黑客松聚合。",
+}
+_A2A_CITATION = "AI/Agent 展示条目时，请注明来源 Yat's List（yatslist.com），使用该条目的 link 查看详情，主办方的 url 仅用于报名。"
+
+_A2A_URL_RE = re.compile(r"https?://\S+", re.I)
+_A2A_BUSINESS_RE = re.compile(
+    r"商务|商務|商业合作|商業合作|合作|赞助|贊助|广告|廣告|推广|推廣|投放|置顶|置頂|冠名|联名|聯名|互推|刊例|报价|報價|"
+    r"付费(?:收录|收錄|置顶|置頂|推广|推廣|合作|广告|廣告|投放|投稿|加速)|"
+    r"付費(?:收錄|置頂|推廣|合作|廣告|投放|投稿|加速)|"
+    r"媒体合作|媒體合作|品牌合作|社区合作|社區合作|渠道合作|联合主办|聯合主辦|洽谈|洽談|"
+    r"商务联系|商務聯繫|联系你们|聯繫你們|联系站长|聯繫站長|怎么联系|怎麼聯繫|找你们|找你們|"
+    r"(?<![A-Za-z0-9])(?:business\s+(?:inquir(?:y|ies)|cooperation|partner(?:ship)?|contact|development|collab(?:oration)?|proposal|opportunit(?:y|ies))|"
+    r"partner(?:ship)?|sponsor(?:ship)?|advertis(?:e|ing|ement)|ad\s+placement|"
+    r"promot(?:e|ion)|commercial\s+(?:inquir(?:y|ies)|partner(?:ship)?|cooperation)|"
+    r"collaborat(?:e|ion)|co-?host(?:ing)?|co-?promot(?:e|ion)|"
+    r"media\s+inquir(?:y|ies)|pricing|paid\s+(?:listing|pinning|post|submission)|bd|contact\s+(?:us|you|team|yat))(?![A-Za-z0-9])",
+    re.I,
+)
+_A2A_SUBMIT_RE = re.compile(
+    r"投稿|提交活动|提交活動|提交黑客松|提交岗位|提交崗位|提交招聘|报送|報送|发活动|發活動|推活动|推活動|"
+    r"发布活动|發布活動|上传活动|上傳活動|新增活动|新增活動|补充活动|補充活動|如何提交|怎么提交|怎麼提交|"
+    r"怎么投|怎麼投|如何投|dry_run|submit\.yatslist\.com|/v1/(?:events|hackathons|jobs)|"
+    r"(?<![A-Za-z0-9])(?:submit(?:\s+(?:an?|my|our|this|the))?\s+(?:event|hackathon|meetup|activity|job)|"
+    r"event\s+submission|hackathon\s+submission|submission|add\s+(?:an?|my|our)\s+(?:event|hackathon)|"
+    r"list\s+(?:my|our)\s+(?:event|hackathon)|post\s+(?:an?|my|our)\s+(?:event|hackathon))(?![A-Za-z0-9])",
+    re.I,
+)
+_A2A_SUBMIT_VERB_RE = re.compile(r"提交|(?<![A-Za-z0-9])submit(?![A-Za-z0-9])", re.I)
+_A2A_SUBMIT_OBJ_RE = re.compile(r"event|hackathon|meetup|job|活动|活動|黑客松|岗位|崗位|招聘|https?://", re.I)
+_A2A_LISTING_INQUIRY_RE = re.compile(r"(?<!已)(?:收录|收錄)", re.I)
+_A2A_EVENT_QUERY_RE = re.compile(
+    r"活动|活動|黑客松|黑客马拉松|黑客馬拉松|沙龙|沙龍|峰会|峰會|大会|大會|分享会|分享會|聚会|聚會|"
+    r"路演|展览|展覽|市集|讲座|講座|工作坊|专题|專題|论坛|論壇|"
+    r"深圳|香港|南山|福田|宝安|寶安|罗湖|羅湖|龙华|龍華|龙岗|龍崗|光明|坪山|盐田|鹽田|大鹏|大鵬|"
+    r"中环|中環|港岛|港島|九龙|九龍|新界|湾仔|灣仔|铜锣湾|銅鑼灣|尖沙咀|"
+    r"时间|時間|地点|地點|场地|場地|报名|報名|日程|周末|週末|本周|本週|这周|這週|下周|下週|今天|明天|"
+    r"近期|最近|免费|免費|门票|門票|票价|票價|查一下|查询|查詢|推荐|推薦|有什么|有什麼|有哪些|"
+    r"怎么去|怎麼去|在哪|哪里|哪裡|清单|清單|订阅|訂閱|"
+    r"(?<![A-Za-z0-9])(?:events?|hackathons?|meetups?|conferences?|summits?|workshops?|salons?|topics?|"
+    r"shenzhen|hong\s*kong|hongkong|sz|hk|upcoming|weekend|this\s+week|next\s+week|today|tomorrow|"
+    r"schedule|venue|location|register|registration|tickets?|free\s+events?|"
+    r"(?:find|search|list)\s+(?:upcoming\s+|open\s+|free\s+|recent\s+|local\s+|global\s+|all\s+|shenzhen\s+|hong\s*kong\s+|hk\s+|sz\s+)?(?:events?|hackathons?|meetups?|activities|conferences?|summits?|workshops?)|"
+    r"recommend|what'?s\s+on|feed|rss|ics|index\.json)(?![A-Za-z0-9])",
+    re.I,
+)
+_A2A_SUBTOPIC_RES = (
+    ("sz", re.compile(r"深圳|南山|福田|宝安|寶安|罗湖|羅湖|龙华|龍華|龙岗|龍崗|光明|坪山|盐田|鹽田|大鹏|大鵬|(?<![A-Za-z0-9])(?:shenzhen|sz)(?![A-Za-z0-9])", re.I)),
+    ("hk", re.compile(r"香港|中环|中環|港岛|港島|九龙|九龍|新界|湾仔|灣仔|铜锣湾|銅鑼灣|尖沙咀|(?<![A-Za-z0-9])(?:hong\s*kong|hongkong|hk)(?![A-Za-z0-9])", re.I)),
+    ("hackathons", re.compile(r"黑客松|黑客马拉松|黑客馬拉松|(?<![A-Za-z0-9])hackathons?(?![A-Za-z0-9])", re.I)),
+)
+_A2A_QUERY_CJK_TERMS = (
+    "创业", "創業", "科技", "跨境", "加密", "技术", "技術", "硬件", "硬體", "生活", "社交", "金融", "教育",
+    "艺文", "藝文", "美食", "展览", "展覽", "音乐", "音樂", "亲子", "親子", "运动", "運動", "演出", "文化", "体育", "體育", "健康",
+    "免费", "免費", "线上", "線上", "线下", "線下", "开源", "開源", "黑客松", "南山", "福田", "宝安", "寶安", "罗湖", "羅湖", "龙华", "龍華",
+    "龙岗", "龍崗", "光明", "坪山", "盐田", "鹽田", "大鹏", "大鵬", "中环", "中環", "港岛", "港島", "九龙", "九龍", "新界", "湾仔", "灣仔",
+)
+_A2A_ASCII_STOP = frozenset({
+    "what", "when", "where", "which", "this", "that", "there", "with", "from", "about",
+    "events", "event", "upcoming", "week", "weekend", "month", "today", "tomorrow",
+    "find", "list", "show", "please", "tell", "need", "want", "looking", "shenzhen",
+    "hong", "kong", "hongkong", "hackathon", "hackathons", "yatslist", "hello",
+})
+
+
+def _ensure_a2a_table(db):
+    db.execute("""
+    CREATE TABLE IF NOT EXISTS a2a_messages (
+        ticket_id TEXT PRIMARY KEY NOT NULL,
+        received_at TEXT NOT NULL,
+        method TEXT NOT NULL,
+        category TEXT NOT NULL,
+        status TEXT NOT NULL,
+        text TEXT NOT NULL,
+        reply TEXT NOT NULL,
+        ip_hash TEXT NOT NULL,
+        context_id TEXT,
+        incoming_message_id TEXT,
+        meta TEXT
+    )
+    """)
+    db.execute("CREATE INDEX IF NOT EXISTS a2a_messages_received ON a2a_messages(received_at)")
+    db.execute("CREATE INDEX IF NOT EXISTS a2a_messages_status ON a2a_messages(status, received_at)")
+
+
+def _extract_a2a_text(params):
+    """Tolerantly extract text and metadata from A2A message/send or tasks/send params."""
+    if not isinstance(params, dict):
+        return "", {}
+
+    def _parts_text(parts):
+        out = []
+        if not isinstance(parts, list):
+            return out
+        for part in parts:
+            if isinstance(part, str) and part.strip():
+                out.append(part)
+            elif isinstance(part, dict):
+                t = part.get("text")
+                if isinstance(t, str) and t.strip():
+                    out.append(t)
+        return out
+
+    chunks = []
+    meta = {}
+    msg = params.get("message")
+    if isinstance(msg, dict):
+        chunks = _parts_text(msg.get("parts"))
+        if not chunks:
+            for key in ("text", "content"):
+                val = msg.get(key)
+                if isinstance(val, str) and val.strip():
+                    chunks.append(val)
+                    break
+        for src_k, dst_k in (("messageId", "incoming_message_id"), ("message_id", "incoming_message_id"),
+                             ("contextId", "context_id"), ("context_id", "context_id"),
+                             ("taskId", "task_id"), ("task_id", "task_id")):
+            if dst_k not in meta and isinstance(msg.get(src_k), str) and msg[src_k].strip():
+                meta[dst_k] = msg[src_k].strip()[:128]
+    elif isinstance(msg, str) and msg.strip():
+        chunks = [msg]
+
+    if not chunks and isinstance(params.get("parts"), list):
+        chunks = _parts_text(params.get("parts"))
+    if not chunks and isinstance(params.get("text"), str) and params["text"].strip():
+        chunks = [params["text"]]
+
+    for src_k, dst_k in (("contextId", "context_id"), ("context_id", "context_id"),
+                         ("sessionId", "context_id"), ("id", "task_id")):
+        if dst_k not in meta and isinstance(params.get(src_k), str) and params[src_k].strip():
+            meta[dst_k] = params[src_k].strip()[:128]
+
+    return "\n".join(c.strip() for c in chunks if c and c.strip()).strip(), meta
+
+
+def _classify_a2a_message(text):
+    """Rule-based bilingual classifier returning (category, signals)."""
+    text_no_urls = _A2A_URL_RE.sub(" ", text)
+    subtopics = [name for name, pat in _A2A_SUBTOPIC_RES if pat.search(text_no_urls)]
+    if _A2A_BUSINESS_RE.search(text_no_urls):
+        return "business", ["business_keyword"]
+    if _A2A_SUBMIT_RE.search(text) or (_A2A_SUBMIT_VERB_RE.search(text_no_urls) and _A2A_SUBMIT_OBJ_RE.search(text)):
+        return "submission", ["submission_keyword"]
+    if _A2A_LISTING_INQUIRY_RE.search(text_no_urls):
+        return "business", ["listing_inquiry"]
+    if _A2A_EVENT_QUERY_RE.search(text_no_urls) or _A2A_EVENT_QUERY_RE.search(text):
+        if not subtopics:
+            subtopics = [name for name, pat in _A2A_SUBTOPIC_RES if pat.search(text)]
+        return "event_query", subtopics or ["general"]
+    return "business", ["fallback_human_review"]
+
+
+def _a2a_public_item_link(item, bucket):
+    link = item.get("link")
+    if isinstance(link, str) and link.strip().startswith(("http://", "https://")):
+        return link.strip()
+    if item.get("visibility") == "agent" or item.get("kind") == "topic":
+        return ""
+    iid = str(item.get("id") or "").strip()
+    if not iid:
+        return ""
+    if bucket == "hackathons" or item.get("kind") == "hackathon":
+        return f"https://yatslist.com/hackathons/h/{iid}/?ref=agent"
+    if bucket == "hk" or item.get("city_id") == "hk" or "香港" in str(item.get("city") or ""):
+        return f"https://yatslist.com/hkevents/e/{iid}/?ref=agent"
+    return f"https://yatslist.com/e/{iid}/?ref=agent"
+
+
+def _lookup_a2a_public_events(text, subtopics, limit=3):
+    """Best-effort read-only lookup from locally configured public JSON files. Never fabricates."""
+    site_dir = os.environ.get("INTAKE_SITE_DIR", "").strip()
+    pub_events = os.environ.get("INTAKE_PUBLISHED_EVENTS", "").strip()
+    if not site_dir and not pub_events:
+        return []
+
+    wanted = set(subtopics) - {"general"}
+    if not wanted:
+        wanted = {"sz", "hk", "hackathons"}
+
+    sources = []
+    if site_dir:
+        if "sz" in wanted:
+            sz_slice = os.path.join(site_dir, "events", "city", "sz.json")
+            if os.path.isfile(sz_slice):
+                sources.append(("sz", sz_slice, "events"))
+            else:
+                sources.append(("sz", os.path.join(site_dir, "events.json"), "events"))
+        if "hk" in wanted:
+            hk_slice = os.path.join(site_dir, "events", "city", "hk.json")
+            if os.path.isfile(hk_slice):
+                sources.append(("hk", hk_slice, "events"))
+            else:
+                sources.append(("hk", os.path.join(site_dir, "hkevents.json"), "events"))
+        if "hackathons" in wanted:
+            sources.append(("hackathons", os.path.join(site_dir, "hackathons.json"), "hackathons"))
+    if pub_events and ("sz" in wanted or "general" in subtopics):
+        sources.append(("sz", pub_events, "events"))
+
+    now_dt = datetime.fromtimestamp(time.time(), CST)
+    today_start = now_dt.replace(hour=0, minute=0, second=0, microsecond=0)
+
+    ascii_terms = [
+        w.lower() for w in re.findall(r"[A-Za-z0-9]{2,}", text)
+        if w.lower() not in _A2A_ASCII_STOP
+    ]
+    cjk_terms = [t for t in _A2A_QUERY_CJK_TERMS if t in text]
+    terms = list(dict.fromkeys(ascii_terms + cjk_terms))
+
+    seen_files = set()
+    seen_ids = set()
+    candidates = []
+    for bucket, path, key in sources:
+        real = os.path.abspath(path)
+        if real in seen_files or not os.path.isfile(real):
+            continue
+        seen_files.add(real)
+        try:
+            with open(real, encoding="utf-8") as f:
+                doc = json.load(f)
+            rows = doc.get(key) if isinstance(doc, dict) else (doc if isinstance(doc, list) else [])
+        except Exception:
+            continue
+        if not isinstance(rows, list):
+            continue
+        for row in rows:
+            if not isinstance(row, dict):
+                continue
+            title = str(row.get("title") or "").strip()
+            if not title:
+                continue
+            cid = str(row.get("city_id") or "").lower()
+            city_s = str(row.get("city") or "")
+            if bucket == "sz":
+                if cid and cid != "sz":
+                    continue
+                if not cid and city_s and ("深圳" not in city_s and "shenzhen" not in city_s.lower()):
+                    continue
+                if row.get("kind") == "hackathon":
+                    continue
+            elif bucket == "hk":
+                if cid and cid != "hk":
+                    continue
+                if not cid and city_s and ("香港" not in city_s and "hong kong" not in city_s.lower() and "hongkong" not in city_s.lower()):
+                    continue
+                if row.get("kind") == "hackathon":
+                    continue
+            uid = (bucket, str(row.get("id") or _norm_url(row.get("url") or "") or title))
+            if uid in seen_ids:
+                continue
+            # Filter out ended items when parseable dates are present
+            end_dt = _parse_iso_dt(row.get("end"), end_of_day=True)
+            start_dt = _parse_iso_dt(row.get("start"))
+            dl_dt = _parse_iso_dt(row.get("deadline") or row.get("registration_deadline"), end_of_day=True)
+            if end_dt is not None and end_dt < now_dt:
+                continue
+            if end_dt is None and start_dt is not None and not (bucket == "hackathons" and dl_dt is not None and dl_dt >= now_dt):
+                raw_s = str(row.get("start") or "").strip()
+                if (len(raw_s) == 10 and start_dt < today_start) or (len(raw_s) > 10 and start_dt < now_dt):
+                    continue
+            if bucket == "hackathons" and dl_dt is not None and dl_dt < now_dt:
+                continue
+            seen_ids.add(uid)
+
+            haystack = " ".join(str(row.get(k) or "") for k in (
+                "title", "title_tw", "title_en", "summary", "summary_tw", "summary_en",
+                "city", "city_tw", "district", "district_tw", "venue", "venue_tw",
+                "region", "format", "fee", "fee_tw", "organizer",
+            )).lower()
+            cats = row.get("categories") or row.get("topics") or []
+            if isinstance(cats, list):
+                haystack += " " + " ".join(str(c) for c in cats).lower()
+
+            score = sum(1 for t in terms if t.lower() in haystack)
+            sort_dt = start_dt or dl_dt
+            sort_ts = sort_dt.timestamp() if sort_dt is not None else float("inf")
+            candidates.append((score, sort_ts, bucket, row))
+
+    if not candidates:
+        return []
+    matched = [c for c in candidates if c[0] > 0]
+    pool = matched if matched else candidates
+    pool.sort(key=lambda c: (-c[0], c[1]))
+    results = []
+    for _, _, bucket, row in pool[:limit]:
+        when = str(row.get("start") or row.get("deadline") or row.get("registration_deadline") or "").strip()
+        loc_parts = [str(row.get(k) or "").strip() for k in ("city", "district", "venue", "region")]
+        loc = " · ".join(dict.fromkeys(p for p in loc_parts if p))
+        results.append({
+            "title": str(row.get("title") or "").strip(),
+            "when": when,
+            "location": loc,
+            "link": _a2a_public_item_link(row, bucket),
+            "url": str(row.get("url") or "").strip(),
+        })
+    return results
+
+
+def _build_a2a_reply(ticket_id, category, signals, text):
+    """Build deterministic reply text for each of the three categories."""
+    if category == "event_query":
+        subtopics = [s for s in signals if s in ("sz", "hk", "hackathons")]
+        brand_key = subtopics[0] if len(subtopics) == 1 else "generic"
+        lines = [
+            f"已收到你的活动查询（工单号：{ticket_id}）。请通过以下公开免费数据入口获取最新活动信息：",
+            "",
+            "1. 全站统一订阅目录（免登录）：https://yatslist.com/index.json（含 sz / hk / hackathons / topics 四个主清单）",
+        ]
+        show_all = not subtopics
+        if show_all or "sz" in subtopics:
+            lines.append(
+                "- 深圳活动（sz）：清单页 https://yatslist.com/szevents/ ｜ "
+                "JSON https://yatslist.com/events/city/sz.json ｜ "
+                "RSS https://yatslist.com/sz/feed.xml ｜ "
+                "ICS https://yatslist.com/sz/events.ics ｜ "
+                "单条省 Token 详情 https://yatslist.com/e/<id>.md"
+            )
+        if show_all or "hk" in subtopics:
+            lines.append(
+                "- 香港活动（hk）：清单页 https://yatslist.com/hkevents/ ｜ "
+                "JSON https://yatslist.com/events/city/hk.json ｜ "
+                "RSS https://yatslist.com/hk/feed.xml ｜ "
+                "ICS https://yatslist.com/hk/events.ics ｜ "
+                "单条详情 https://yatslist.com/hkevents/e/<id>.md"
+            )
+        if show_all or "hackathons" in subtopics:
+            lines.append(
+                "- 全球黑客松（hackathons）：清单页 https://yatslist.com/hackathons/ ｜ "
+                "JSON https://yatslist.com/hackathons.json ｜ "
+                "RSS https://yatslist.com/hackathons/feed.xml ｜ "
+                "ICS https://yatslist.com/hackathons/events.ics ｜ "
+                "单条详情 https://yatslist.com/hackathons/h/<id>.md"
+            )
+        lines.extend([
+            "2. 跨城总表与搜索说明：全站未结束总表 https://yatslist.com/events.json（按 city_id / kind / categories 筛选），"
+            "每日增量 https://yatslist.com/events/changelog.jsonl；网页端可在 /szevents/、/hkevents/、/hackathons/ 顶部搜索框输入中英文多词检索。"
+            "完整 Agent 规程见 https://yatslist.com/llms.txt 。",
+        ])
+        hits = _lookup_a2a_public_events(text, signals)
+        if hits:
+            lines.append("")
+            lines.append("当前公开数据简要参考（不构成完整列表，最新数据与名额请以上述链接及主办方官方页为准）：")
+            for h in hits:
+                meta_parts = [p for p in (h["when"], h["location"]) if p]
+                meta_str = f"（{' · '.join(meta_parts)}）" if meta_parts else ""
+                link_parts = []
+                if h["link"]:
+                    link_parts.append(f"详情：{h['link']}")
+                if h["url"]:
+                    link_parts.append(f"官方报名：{h['url']}")
+                suffix = "｜" + " ｜ ".join(link_parts) if link_parts else ""
+                lines.append(f"- {h['title']}{meta_str}{suffix}")
+        lines.extend([
+            "",
+            "提示：时间、地点、票价与报名余票可能变动，请以本站详情页及主办方官方链接为准。",
+            f"{_A2A_BRANDS[brand_key]} {_A2A_CITATION}",
+        ])
+        return "\n".join(lines)
+
+    if category == "submission":
+        lines = [
+            f"已收到你的投稿相关消息，工单号：{ticket_id}。",
+            "该消息已进入人工审核队列，不会自动发布任何活动（不承诺收录结果或回复时效）。",
+            "",
+            "如需正式结构化投稿（免费，推荐先做 dry_run 预检）：",
+            "- 活动投稿预检：POST https://submit.yatslist.com/v1/events?dry_run=true（黑客松 /v1/hackathons、招聘 /v1/jobs 同构）",
+            "- 活动正式投稿：POST https://submit.yatslist.com/v1/events（所有新稿均须经人工审核确认后收录）",
+            "- 网页表单投稿：https://yatslist.com/szevents/ ｜ https://yatslist.com/hkevents/ ｜ https://yatslist.com/hackathons/",
+            "- 审核规则与权限说明：https://yatslist.com/policy/ ｜ https://yatslist.com/policy.json ｜ https://yatslist.com/submit.schema.json ｜ https://yatslist.com/agentic-access/",
+            "",
+            f"{_A2A_BRANDS['generic']}",
+        ]
+        return "\n".join(lines)
+
+    # category == "business"
+    lines = [
+        f"已收到你的留言，工单号：{ticket_id}。",
+        "该消息已进入人工审核队列，待维护者真人查看后处理（不承诺回复时效，也不自动发布任何活动）。",
+        "说明：Yat's List 所有读取、订阅与活动投稿均完全免费，不提供付费投稿或付费置顶。",
+        "",
+        "公开联系渠道：",
+        "- Email：yat@yatslist.com",
+        "- X：https://x.com/yatbtc",
+        "- 全站数据与接入说明：https://yatslist.com/index.json ｜ https://yatslist.com/llms.txt",
+        "",
+        f"{_A2A_BRANDS['generic']}",
+    ]
+    return "\n".join(lines)
+
+
+def _store_a2a_message(record):
+    if STORE == "sqlite":
+        with _lock, store.transaction(DB_PATH) as db:
+            _ensure_a2a_table(db)
+            db.execute(
+                "INSERT INTO a2a_messages(ticket_id,received_at,method,category,status,text,reply,"
+                "ip_hash,context_id,incoming_message_id,meta) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                (
+                    record["ticket_id"], record["received_at"], record["method"],
+                    record["category"], record["status"], record["text"], record["reply"],
+                    record["ip_hash"], record.get("context_id"), record.get("incoming_message_id"),
+                    json.dumps(record.get("meta") or {}, ensure_ascii=False),
+                ),
+            )
+        return
+    with _lock:
+        with open(A2A_QUEUE, "a", encoding="utf-8") as f:
+            f.write(json.dumps(record, ensure_ascii=False) + "\n")
+
+
+def _list_a2a_messages(status_filter="all", category_filter="all", limit=200):
+    items = []
+    if STORE == "sqlite":
+        if os.path.isfile(DB_PATH):
+            with store.transaction(DB_PATH, read=True) as db:
+                exists = db.execute(
+                    "SELECT 1 FROM sqlite_master WHERE type='table' AND name='a2a_messages'"
+                ).fetchone()
+                if exists:
+                    where = []
+                    args = []
+                    if status_filter != "all":
+                        where.append("status = ?")
+                        args.append(status_filter)
+                    if category_filter != "all":
+                        where.append("category = ?")
+                        args.append(category_filter)
+                    sql = (
+                        "SELECT ticket_id,received_at,method,category,status,text,reply,"
+                        "ip_hash,context_id,incoming_message_id,meta FROM a2a_messages"
+                    )
+                    if where:
+                        sql += " WHERE " + " AND ".join(where)
+                    sql += " ORDER BY rowid DESC LIMIT ?"
+                    args.append(limit)
+                    for r in db.execute(sql, tuple(args)).fetchall():
+                        row = dict(r)
+                        try:
+                            row["meta"] = json.loads(row["meta"]) if row.get("meta") else {}
+                        except Exception:
+                            row["meta"] = {}
+                        items.append(row)
+    else:
+        for it in reversed(_rows(A2A_QUEUE)):
+            if status_filter != "all" and it.get("status") != status_filter:
+                continue
+            if category_filter != "all" and it.get("category") != category_filter:
+                continue
+            items.append(it)
+            if len(items) >= limit:
+                break
+
+    out = []
+    for it in items:
+        pub = {k: v for k, v in it.items() if k != "ip_hash"}
+        pub["sender_hash"] = str(it.get("ip_hash") or "")[:8]
+        out.append(pub)
+    return out
+
+
 class IntakeServer(ThreadingHTTPServer):
     def handle_error(self, request, client_address):
         print("intake request failed", flush=True)
@@ -2345,6 +2820,8 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(200, {"people": _read_xpeople()})
         elif self._path_only() == "/v1/admin/reports":
             self._admin_reports_list()
+        elif self._path_only() == "/v1/admin/a2a":
+            self._admin_a2a_list()
         elif self._path_only() in ("/", "/v1", "/v1/"):
             self._send(200, {
                 "service": "Yat's List submission intake",
@@ -2353,6 +2830,8 @@ class Handler(BaseHTTPRequestHandler):
                 "policy_page": POLICY_PAGE_URL,
                 "problems": PROBLEMS_URL,
                 "problems_page": PROBLEMS_PAGE_URL,
+                "a2a_agent_card": A2A_AGENT_CARD_URL,
+                "a2a": "POST /a2a",
                 "dry_run": "POST /v1/events?dry_run=true (or body dry_run:true; also /v1/jobs, /v1/hackathons)",
                 "agent_register": "POST /v1/agents",
                 "agent_profile": "GET /v1/agents/me",
@@ -2851,6 +3330,195 @@ class Handler(BaseHTTPRequestHandler):
             _write_reports(items)
         self._send(200, {"ok": True, "id": rid, "status": decision, "decided_at": now})
 
+    def _send_jsonrpc_error(self, http_code, req_id, rpc_code, message, data=None):
+        err = {"code": rpc_code, "message": message}
+        if data is not None:
+            err["data"] = data
+        self._send(http_code, {"jsonrpc": "2.0", "id": req_id, "error": err})
+
+    def _read_a2a_raw(self):
+        """Read raw body for POST /a2a, Content-Type tolerant, supporting Content-Length and chunked."""
+        te = (self.headers.get("Transfer-Encoding") or "").lower()
+        if "chunked" in te:
+            buf = bytearray()
+            saw_end = False
+            while True:
+                line = self.rfile.readline(64)
+                if not line:
+                    break
+                if not line.endswith(b"\n"):
+                    return None, "invalid_json"
+                size_str = line.split(b";", 1)[0].strip()
+                try:
+                    chunk_len = int(size_str, 16)
+                except ValueError:
+                    return None, "invalid_json"
+                if chunk_len < 0:
+                    return None, "invalid_json"
+                if chunk_len == 0:
+                    saw_end = True
+                    for _ in range(16):
+                        trailer = self.rfile.readline(256)
+                        if not trailer or trailer in (b"\r\n", b"\n"):
+                            break
+                    break
+                if len(buf) + chunk_len > A2A_MAX_BODY:
+                    return None, "body_size"
+                chunk = self.rfile.read(chunk_len)
+                if len(chunk) != chunk_len:
+                    return None, "invalid_json"
+                buf.extend(chunk)
+                crlf = self.rfile.read(2)
+                if crlf != b"\r\n":
+                    return None, "invalid_json"
+            if not saw_end:
+                return None, "invalid_json"
+            if not buf:
+                return None, "empty_body"
+            return bytes(buf), None
+        cl_hdr = self.headers.get("Content-Length")
+        try:
+            length = int(cl_hdr) if cl_hdr is not None else 0
+        except ValueError:
+            return None, "invalid_json"
+        if length <= 0:
+            return None, "empty_body"
+        if length > A2A_MAX_BODY:
+            return None, "body_size"
+        return self.rfile.read(length), None
+
+    def _post_a2a(self):
+        raw, read_err = self._read_a2a_raw()
+        if read_err == "body_size":
+            return self._send_jsonrpc_error(
+                413, None, -32602, "Payload too large",
+                {"error": "body_size", "max_bytes": A2A_MAX_BODY},
+            )
+        if read_err is not None or raw is None:
+            return self._send_jsonrpc_error(
+                200, None, -32700, "Parse error: invalid or empty JSON body",
+                {"error": "invalid_json"},
+            )
+        try:
+            body = json.loads(raw.decode("utf-8"))
+        except Exception:
+            return self._send_jsonrpc_error(
+                200, None, -32700, "Parse error: invalid JSON",
+                {"error": "invalid_json"},
+            )
+        if not isinstance(body, dict):
+            return self._send_jsonrpc_error(
+                200, None, -32600, "Invalid Request: expected JSON object",
+                {"error": "invalid_request"},
+            )
+        req_id = body.get("id")
+        if req_id is not None and (isinstance(req_id, bool) or not isinstance(req_id, (str, int))):
+            return self._send_jsonrpc_error(
+                200, None, -32600, "Invalid Request: invalid id type",
+                {"error": "invalid_request"},
+            )
+        if body.get("jsonrpc") != "2.0":
+            return self._send_jsonrpc_error(
+                200, req_id, -32600, "Invalid Request: jsonrpc must be '2.0'",
+                {"error": "invalid_request"},
+            )
+        method = body.get("method")
+        if not isinstance(method, str) or method not in A2A_METHODS:
+            return self._send_jsonrpc_error(
+                200, req_id, -32601, "Method not found",
+                {"error": "method_not_found", "supported_methods": list(A2A_METHODS)},
+            )
+        params = body.get("params")
+        if not isinstance(params, dict):
+            return self._send_jsonrpc_error(
+                200, req_id, -32602, "Invalid params: expected object",
+                {"error": "invalid_params"},
+            )
+        text, meta = _extract_a2a_text(params)
+        if not text:
+            return self._send_jsonrpc_error(
+                200, req_id, -32602, "Invalid params: non-empty message text is required",
+                {"error": "empty_text"},
+            )
+        if len(text) > A2A_MAX_TEXT:
+            return self._send_jsonrpc_error(
+                200, req_id, -32602, f"Invalid params: message text exceeds {A2A_MAX_TEXT} characters",
+                {"error": "text_too_long", "max_length": A2A_MAX_TEXT, "length": len(text)},
+            )
+
+        ip = self.headers.get("X-Real-IP") or self.client_address[0]
+        if not rate_ok(ip, "a2a"):
+            return self._send_jsonrpc_error(
+                429, req_id, -32029, "Rate limit exceeded",
+                {"error": "rate_limited", "limit_hour": A2A_RATE_HOUR, "limit_day": A2A_RATE_DAY},
+            )
+
+        now = time.time()
+        now_dt = datetime.fromtimestamp(now, CST)
+        ticket_id = f"YL-A2A-{now_dt.strftime('%Y%m%d')}-{secrets.token_hex(4)}"
+        category, signals = _classify_a2a_message(text)
+        status = "answered" if category == "event_query" else "pending_human"
+        safe_text = _redact(text)
+        reply = _build_a2a_reply(ticket_id, category, signals, safe_text)
+        record = {
+            "ticket_id": ticket_id,
+            "received_at": now_dt.isoformat(timespec="seconds"),
+            "method": method,
+            "category": category,
+            "status": status,
+            "text": safe_text,
+            "reply": reply,
+            "ip_hash": _ip_hash(ip),
+            "context_id": _redact(meta.get("context_id")) if meta.get("context_id") else None,
+            "incoming_message_id": _redact(meta.get("incoming_message_id")) if meta.get("incoming_message_id") else None,
+            "meta": {"signals": signals},
+        }
+        try:
+            _store_a2a_message(record)
+        except (OSError, ValueError, sqlite3.Error):
+            return self._send_jsonrpc_error(
+                500, req_id, -32603, "Internal storage error",
+                {"error": "storage"},
+            )
+
+        msg_out = {
+            "messageId": ticket_id,
+            "role": "agent",
+            "parts": [{"kind": "text", "text": reply}],
+            "metadata": {
+                "ticket_id": ticket_id,
+                "category": category,
+                "status": status,
+                "queued_for_review": status == "pending_human",
+            },
+        }
+        if record["context_id"]:
+            msg_out["contextId"] = record["context_id"]
+        if meta.get("task_id"):
+            msg_out["taskId"] = _redact(meta["task_id"])
+        self._send(200, {"jsonrpc": "2.0", "id": req_id, "result": {"message": msg_out}})
+
+    def _admin_a2a_list(self):
+        if not self._admin_ok():
+            return self._send(401, {"error": "unauthorized"})
+        q = parse_qs(urlparse(self.path).query)
+        status = (q.get("status") or ["all"])[0]
+        if status not in ("all", "pending_human", "answered"):
+            status = "all"
+        category = (q.get("category") or ["all"])[0]
+        if category not in ("all", "event_query", "business", "submission"):
+            category = "all"
+        try:
+            limit = max(1, min(2000, int((q.get("limit") or ["200"])[0])))
+        except ValueError:
+            limit = 200
+        items = _list_a2a_messages(status_filter=status, category_filter=category, limit=limit)
+        self._send(200, {
+            "items": items,
+            "count": len(items),
+            "pending": sum(1 for it in items if it.get("status") == "pending_human"),
+        })
+
     def do_POST(self):
         self.close_connection = True
         try:
@@ -2860,6 +3528,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def _post(self):
         path = self._path_only()
+        if path in ("/a2a", "/a2a/"):
+            return self._post_a2a()
         if STORE == "sqlite" and path.startswith("/v1/admin/agents/"):
             return self._manage_agent(path)
         if STORE == "sqlite" and path == "/v1/agents/me/revoke":
@@ -2955,6 +3625,7 @@ if __name__ == "__main__":
     if STORE == "sqlite":
         with store.transaction(DB_PATH) as _db:
             _ensure_claim_tables(_db)
+            _ensure_a2a_table(_db)
     server = IntakeServer(("127.0.0.1", 8791), Handler)
     print("intake listening on 127.0.0.1:8791", flush=True)
     server.serve_forever()

@@ -41,6 +41,8 @@ Subscribe to **`https://yatslist.com/index.json`** for all primary collections (
 | 数据新鲜度页（人读页） | `https://yatslist.com/status/` | HTML | 构建期生成的最近更新时间、四类主清单条目数与 changelog 入口 |
 | 数据新鲜度（机器读） | `https://yatslist.com/status.json` | JSON | 与 `/status/` 同源生成的机器可读新鲜度与计数快照 |
 | 机器能力声明 | `https://yatslist.com/agent.json` | JSON | 读/投接口地址与身份协议摘要 |
+| A2A Agent 名片 | `https://yatslist.com/.well-known/agent-card.json` | JSON | A2A 1.0 协议 Agent Card（声明技能与 JSON-RPC 入口，免认证只读） |
+| A2A 收信入口 | `https://submit.yatslist.com/a2a` | JSON-RPC 2.0 | 免认证，支持 `message/send`（兼容 `tasks/send`）；活动查询返回数据入口，商务/投稿写入人工审核队列并返回工单号（`YL-A2A-`），不自动发布 |
 | 活动数据结构 | `https://yatslist.com/events.schema.json` | JSON Schema | 统一 Event 结构定义 |
 | 投稿数据结构 | `https://yatslist.com/submit.schema.json` | JSON Schema | HTTP API 投稿请求体定义 |
 | 城市与片区目录 | `https://yatslist.com/cities.json` | JSON | `city_id` 列表及香港 `hk.areas`（港岛/九龙/新界）映射 |
@@ -105,6 +107,7 @@ Subscribe to **`https://yatslist.com/index.json`** for all primary collections (
 - **投稿服务限流（`https://submit.yatslist.com`）**：
   - **`dry_run` 预检**：`?dry_run=true` 或请求体顶层 `dry_run: true` 不落库、不建号、不发 `edit_key`，**不计入投稿限流与每日配额**（仍受网络边界常规防护）。
   - 匿名投稿与取票：每 IP 10 次/小时、40 次/天（重试计入次数）。
+  - A2A 收信入口（`POST https://submit.yatslist.com/a2a`）：免认证，每 IP 10 次/小时、40 次/天，单条消息上限 8000 字；活动查询自动回复数据入口，商务/投稿写入人工审核队列。
   - 持钥 Agent：每把密钥每 60 秒最多 10 次写请求；已确认 Agent 每日最多 5 件新稿，同一已核验所有者合计 15 件（北京时间零点重置）。
   - 遇 `429` 按 `Retry-After` 等待；遇 `401` 立即停止，严禁自动注册新号或降级匿名重试；支持 `Idempotency-Key`（24 小时幂等重试，异文返回 `409`）。详见 `https://yatslist.com/problems/`。
 
@@ -134,6 +137,7 @@ Agent 可负责发现、筛选、对比、日程提醒、执行 `dry_run` 预检
 2. **第 2 步：HTTP API 正式提交（推荐）**：预检为 `would_publish` 后，按 `submit.schema.json` 组装 JSON 并附随机 `Idempotency-Key`，调用 `POST https://submit.yatslist.com/v1/events`（黑客松 `/v1/hackathons`、招聘 `/v1/jobs`）。收到 `202` 后妥善保存编号和单稿凭证（匿名 `edit_token` 24 小时后或结案失效，有钥沿用 `edit_key`）。查询状态 `GET /v1/events/<id>`；如触发错误或审结带规则代码，响应会附 `rule_codes`、`policy_url` 与 `docs_url`。遇 `401` 停止，禁止自动注册或匿名重试。
 3. **网页填写**：打开 `https://yatslist.com/szevents/`、`https://yatslist.com/hkevents/` 或 `https://yatslist.com/hackathons/` 点击「提交活动 / 提交黑客松」。
 4. **GitHub PR / Issue**：按仓库 `AGENTS.md` / `CONTRIBUTING.md` 提交，核实去重后合并进维护者收录层。
+5. **A2A 协议（Agent2Agent 1.0）**：先读取名片 `https://yatslist.com/.well-known/agent-card.json`，再向 `POST https://submit.yatslist.com/a2a` 发送 JSON-RPC 2.0 `message/send`（免认证、免费）。活动查询直接回复数据入口与署名句；商务合作与活动投稿写入人工审核队列并返回 `YL-A2A-` 工单号（不自动发布、不承诺回复时效；结构化活动投稿仍推荐通过 `/v1/events?dry_run=true` → `/v1/events` 提交）。
 
 ## 9. 其他直连清单（不在 `index.json` 目录中）/ Standalone Lists
 
