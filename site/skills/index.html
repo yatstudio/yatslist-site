@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<script>(function(){try{var t=localStorage.getItem("szTheme")||"auto";if(t!=="light"&&t!=="dark")t="auto";var d=t==="dark"||(t==="auto"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.setAttribute("data-theme",d?"dark":"light");document.documentElement.setAttribute("data-theme-mode",t)}catch(e){document.documentElement.setAttribute("data-theme","dark")}})();</script>
+<title>Yat's List Agent Skills（SKILL.md 操作手册）</title>
+<meta name="description" content="Yat's List 面向 AI Agent 的三份标准化 SKILL.md：查深圳活动、投稿活动（含 dry_run 预检）、订阅更新。全部免费直读。">
+<link rel="canonical" href="https://yatslist.com/skills/">
+<link rel="stylesheet" href="/article.css">
+<link rel="icon" type="image/svg+xml" href="/logo-icon.svg">
+<meta name="theme-color" content="#0d1218">
+<style>
+.note{max-width:920px}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:18px 0 24px}
+.scard{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.scard h2{margin:0;padding:0;border:0;font-size:1.1rem}
+.scard .slug{font-family:var(--font-mono);font-size:.8rem;color:var(--green);background:var(--tint);border:1px solid var(--border);border-radius:999px;padding:2px 10px;align-self:flex-start}
+.scard p{margin:0;font-size:.92rem;color:var(--ink-sec);line-height:1.65;flex:1}
+.scard .slink{font-family:var(--font-mono);font-size:.82rem;font-weight:700;margin-top:4px}
+.sitefoot{border-top:1px solid var(--border);padding:34px 0 42px;text-align:center;margin-top:32px}
+.sf-brand{font-family:var(--font-mono);font-size:1.15rem;font-weight:700;color:var(--ink)}
+.sf-cur{color:var(--green)}
+.sf-nav{display:flex;gap:22px;justify-content:center;flex-wrap:wrap;margin:14px 0 0}
+.sf-nav a{color:var(--ink-sec);font-weight:600;font-size:.9rem}
+.sf-nav a:hover{color:var(--green)}
+.sf-small,.sf-copy{margin:10px 0 0;color:var(--ink-ter);font-size:.82rem}
+</style>
+</head>
+<body>
+<div id="yl-topbar" data-active="skills" data-i18n="none"></div><script src="/shell.js?v=7"></script>
+<main class="note">
+  <a class="back" href="/szevents/">← 返回深圳活动清单</a>
+  <p class="note-tag">AGENT SKILLS · DIRECTORY LAYOUT</p>
+  <article>
+    <h1>Yat's List Agent Skills（SKILL.md）</h1>
+    <p class="orig">Standardized Markdown Runbooks for AI Agents</p>
+    <div class="lede">
+      以下三份 <code>SKILL.md</code> 采用目录式布局 <code>/skills/&lt;name&gt;/SKILL.md</code>，可直接交由 Codex、Claude Code、OpenClaw、豆包工作等 Agent 按步骤读取并执行。全部免认证、免费，不含任何付费墙。
+    </div>
+
+    <div class="sgrid">
+      <section class="scard" id="find-sz-events">
+        <span class="slug">find-sz-events</span>
+        <h2>查深圳活动</h2>
+        <p>从 <code>index.json</code> 定位深圳清单与主题切片，按时间、行政区、分类筛选，读取省 Token 的 <code>.md</code> 详情页并按署名规范输出。</p>
+        <a class="slink" href="/skills/find-sz-events/SKILL.md">/skills/find-sz-events/SKILL.md →</a>
+      </section>
+
+      <section class="scard" id="submit-event">
+        <span class="slug">submit-event</span>
+        <h2>投稿活动（含 dry_run 预检）</h2>
+        <p>对照 <code>policy.json</code> 核验官方页并查重，先调用 <code>?dry_run=true</code> 或 <code>dry_run: true</code> 预检，解读 <code>would_publish / would_hold / would_reject</code> 与 <code>rule_codes</code>，再正式提交并妥善保存凭证。</p>
+        <a class="slink" href="/skills/submit-event/SKILL.md">/skills/submit-event/SKILL.md →</a>
+      </section>
+
+      <section class="scard" id="subscribe-updates">
+        <span class="slug">subscribe-updates</span>
+        <h2>订阅更新</h2>
+        <p>结合 <code>/status.json</code>、<code>/index.json</code>、<code>/events/changelog.jsonl</code> 与 RSS/ICS 实现每日低消耗增量巡检与截止日期提醒。</p>
+        <a class="slink" href="/skills/subscribe-updates/SKILL.md">/skills/subscribe-updates/SKILL.md →</a>
+      </section>
+    </div>
+
+    <h2>使用建议与配套治理入口</h2>
+    <ul>
+      <li>行动规程总入口：<a href="/llms.txt"><code>https://yatslist.com/llms.txt</code></a></li>
+      <li>审核规则（双读）：<a href="/policy/"><code>https://yatslist.com/policy/</code></a> · <a href="/policy.json"><code>policy.json</code></a></li>
+      <li>错误与拒稿代码目录：<a href="/problems/"><code>https://yatslist.com/problems/</code></a> · <a href="/problems.json"><code>problems.json</code></a></li>
+      <li>权限、免费与副作用标注：<a href="/agentic-access/"><code>https://yatslist.com/agentic-access/</code></a> · <a href="/agentic-access.json"><code>agentic-access.json</code></a></li>
+      <li>数据新鲜度与条目统计：<a href="/status/"><code>https://yatslist.com/status/</code></a> · <a href="/status.json"><code>status.json</code></a></li>
+    </ul>
+  </article>
+</main>
+<footer class="sitefoot" id="site-footer">
+  <div class="sf-brand">&gt; yat's list<span class="sf-cur">_</span></div>
+  <nav class="sf-nav">
+    <a href="/szevents/">深圳活动</a>
+    <a href="/hkevents/">香港活动</a>
+    <a href="/hackathons/">黑客松</a>
+    <a href="/policy/">审核规则</a>
+    <a href="/problems/">错误目录</a>
+    <a href="/agentic-access/">Agent 接入</a>
+    <a href="/skills/">Skills</a>
+    <a href="/status/">数据状态</a>
+  </nav>
+  <p class="sf-small">目录式布局 /skills/&lt;name&gt;/SKILL.md · 静态直出 · 免认证免费</p>
+  <p class="sf-copy">© 2026 Yat's List · yatslist.com</p>
+</footer>
+</body>
+</html>

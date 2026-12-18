@@ -54,6 +54,10 @@ TOP_PAGES = [
     ("/yangmao/", "daily", "0.5"),
     ("/gowest/", "weekly", "0.6"),
     ("/policy/", "weekly", "0.6"),
+    ("/problems/", "weekly", "0.6"),
+    ("/agentic-access/", "weekly", "0.6"),
+    ("/skills/", "weekly", "0.6"),
+    ("/status/", "daily", "0.6"),
     ("/en/", "daily", "0.6"),
 ]
 

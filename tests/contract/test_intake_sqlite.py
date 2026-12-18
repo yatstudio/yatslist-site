@@ -71,7 +71,9 @@ class SQLiteCase(IntakeCase):
         self.assertEqual(profile['scopes'], ['submissions:create'])
         self.assertIsNone(profile['expires_at'])
         self.assertNotIn('owner_id', profile)
-        self.request(HISTORY, 403, headers=auth(first))
+        # Live SQLite intake (2026-12-16 claim/owner edition) allows an agent to list its own submissions.
+        self.assertEqual(self.request(HISTORY, 200, headers=auth(first)),
+                         {'agent_id': first['agent_id'], 'submissions': []})
         root = management(first)
         for path in ('/v1/agents', root + '/credentials', root + '/owner', root + '/freeze', '/v1/agents/me/bind'):
             self.request(path, 403, {}, auth(first))

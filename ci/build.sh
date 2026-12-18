@@ -72,10 +72,13 @@ if page.is_file():
     page.write_text(html, encoding="utf-8")
 PY
 
-# 5. rebuild template pages (the topics page inlines /topics.json), /e/<id>/ pages, and /policy/ + /policy.json
+# 5. rebuild template pages (the topics page inlines /topics.json), /e/<id>/ pages, and governance pages (/policy/, /problems/, /agentic-access/, /status/)
 node tools/build_site.mjs
 python3 tools/build_sz_details.py
 python3 tools/build_policy.py
+python3 tools/build_problems.py
+python3 tools/build_agentic_access.py
+python3 tools/build_status.py
 
 # pages generated from site/_src/pages/ count as owned too (szevents/, hkevents/, topics/)
 while read -r p; do
@@ -96,6 +99,9 @@ fi
 node tools/build_site.mjs --check
 python3 tools/build_sz_details.py --check
 python3 tools/build_policy.py --check
+python3 tools/build_problems.py --check
+python3 tools/build_agentic_access.py --check
+python3 tools/build_status.py --check
 node --check shell.js
 node --check city.js
 node --check search.js

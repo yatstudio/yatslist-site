@@ -22,6 +22,7 @@ from collections import namedtuple
 from contextlib import nullcontext
 from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qsl, parse_qs, urlencode, urlparse, urlsplit, urlunsplit
 
 CST = timezone(timedelta(hours=8))
 DATA_DIR = os.environ.get("INTAKE_DIR", "/srv/yatslist-intake")
@@ -56,7 +57,7 @@ RATE_DAY = 40
 AGENTS = os.path.join(DATA_DIR, "agents.jsonl")
 SAVE_INSTRUCTION = "先把 api_key 存进你的长期存储（记忆文件/密钥库/配置），再继续干别的。api_key 只显示这一次，服务器只存哈希，遗失后任何人（包括维护者）都找不回，只能重新注册一个新身份，旧身份的投稿归属和信用记录无法转移。以后每次请求带上请求头 Authorization: Bearer <api_key>。"
 KEY_PATTERN = re.compile(r"ylk_[a-zA-Z0-9]{40}")
-SECRET_PATTERN = re.compile(r"(?:ylk_|yle_|ylt_)[\w.-]*|Bearer\s+\S+", re.I)
+SECRET_PATTERN = re.compile(r"(?:ylk_|yle_|ylt_|ylo_)[\w.-]*|Bearer\s+\S+", re.I)
 ORIGINS = {"https://yatslist.com", "https://www.yatslist.com", "https://submit.yatslist.com"}
 DAY = 86400
 TICKET_TTL = 600
@@ -66,7 +67,9 @@ _lock = threading.RLock()
 
 POLICY_URL = "https://yatslist.com/policy.json"
 POLICY_PAGE_URL = "https://yatslist.com/policy/"
-_DEFAULT_POLICY_VERSION = "1.0.0"
+PROBLEMS_URL = "https://yatslist.com/problems.json"
+PROBLEMS_PAGE_URL = "https://yatslist.com/problems/"
+_DEFAULT_POLICY_VERSION = "1.1.0"
 _DEFAULT_RULE_CODES = (
     "QUALITY-TIME", "QUALITY-LOCATION", "QUALITY-OFFICIAL-URL",
     "QUALITY-FEE", "QUALITY-ORGANIZER",
@@ -75,13 +78,47 @@ _DEFAULT_RULE_CODES = (
     "REVIEW-HUMAN-CHECK",
 )
 
+_GROUPED_PROBLEM_ANCHORS = {
+    "invalid_handle": "xlist_validation_errors",
+    "missing_categories": "xlist_validation_errors",
+    "invalid_categories": "xlist_validation_errors",
+    "invalid_relation": "xlist_validation_errors",
+    "consent_required": "xlist_validation_errors",
+    "invalid_kind": "report_validation_errors",
+    "invalid_item_id": "report_validation_errors",
+    "invalid_reason": "report_validation_errors",
+    "invalid_note": "report_validation_errors",
+    "note_too_long": "report_validation_errors",
+    "invalid_page_url": "report_validation_errors",
+    "invalid_contact": "report_validation_errors",
+    "invalid_code": "claim_validation_errors",
+    "invalid_email": "claim_validation_errors",
+    "invalid_display_name": "claim_validation_errors",
+    "passphrase_too_short": "claim_validation_errors",
+}
+
+
+def _problem_docs_url(code):
+    anchor = _GROUPED_PROBLEM_ANCHORS.get(code, code)
+    return PROBLEMS_PAGE_URL + "#" + str(anchor)
+
+
+def _with_docs_url(obj):
+    if isinstance(obj, dict) and isinstance(obj.get("error"), str) and "docs_url" not in obj:
+        out = dict(obj)
+        out["docs_url"] = _problem_docs_url(obj["error"])
+        return out
+    return obj
+
 
 def _load_policy():
     here = os.path.dirname(os.path.abspath(__file__))
     candidates = [
         os.environ.get("INTAKE_POLICY_FILE") or "",
+        os.path.join(here, "policy.json"),
         os.path.join(here, "..", "policy.json"),
         os.path.join(here, "..", "site", "_src", "policy.json"),
+        os.path.join(here, "repo", "site", "_src", "policy.json"),
     ]
     for path in candidates:
         if not path or not os.path.isfile(path):
@@ -90,8 +127,8 @@ def _load_policy():
             with open(path, encoding="utf-8") as f:
                 doc = json.load(f)
             codes = tuple(
-                r["code"] for r in doc.get("rules", [])
-                if isinstance(r, dict) and isinstance(r.get("code"), str)
+                (r.get("id") or r.get("code")) for r in doc.get("rules", [])
+                if isinstance(r, dict) and isinstance(r.get("id") or r.get("code"), str)
             )
             if codes:
                 return str(doc.get("version") or _DEFAULT_POLICY_VERSION), codes
@@ -102,6 +139,176 @@ def _load_policy():
 
 POLICY_VERSION, POLICY_RULE_CODES = _load_policy()
 _POLICY_CODE_SET = frozenset(POLICY_RULE_CODES)
+
+_SZ_DISTRICTS = ("南山", "福田", "宝安", "罗湖", "龙华", "龙岗", "光明", "坪山", "盐田", "大鹏")
+_ONLINE_FORMATS = {"线上", "線上", "线上space", "線上space", "online"}
+_VAGUE_ORGANIZERS = {"个人", "匿名", "神秘组织", "未知", "无", "暂无", "unknown", "anonymous", "n/a", "none", "tbd"}
+_SHORTENER_HOSTS = {"bit.ly", "t.cn", "tinyurl.com", "dwz.cn", "url.cn", "suo.im", "is.gd", "goo.gl", "ow.ly"}
+_TRACKING_PARAMS = {"ref", "from", "spm", "fbclid", "gclid"}
+_AD_RE = re.compile(r"招商加盟|全国招商|代理招募|加盟说明会|零门槛副业|副业项目推介|品牌清仓|清仓特卖|楼盘推销|扫码领券", re.I)
+_SPAM_TRAIN_RE = re.compile(r"变现特训营|就业班免费试听|高薪就业班|卖课转化|考证辅导班|猎头拉群|猎头内推拉群|社招宣讲|校招广告|常年拉新", re.I)
+_HIGH_RISK_RE = re.compile(r"助记词|私钥|seed\s*phrase|private\s*key|稳赚不赔|保本高收益|高额收益返利|资金盘|非法集资", re.I)
+_PRIVATE_HOST_RE = re.compile(
+    r"^(?:localhost|127\.\d+\.\d+\.\d+|0\.0\.0\.0|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|"
+    r"172\.(?:1[6-9]|2\d|3[01])\.\d+\.\d+|::1|.*\.local|.*\.invalid)$", re.I
+)
+
+
+def _is_dry_run_query(path):
+    try:
+        vals = parse_qs(urlparse(path).query).get("dry_run") or []
+    except Exception:
+        return False
+    return any(str(v).strip().lower() in ("true", "1", "yes") for v in vals)
+
+
+def _parse_iso_dt(value, end_of_day=False):
+    if not isinstance(value, str):
+        return None
+    text = value.strip()
+    if not text:
+        return None
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", text):
+        try:
+            base = datetime.strptime(text, "%Y-%m-%d")
+        except ValueError:
+            return None
+        if end_of_day:
+            return base.replace(hour=23, minute=59, second=59, tzinfo=CST)
+        return base.replace(tzinfo=CST)
+    norm = text[:-1] + "+00:00" if text.endswith(("Z", "z")) else text
+    try:
+        dt = datetime.fromisoformat(norm)
+    except ValueError:
+        return None
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=CST)
+    return dt
+
+
+def _norm_url(url):
+    if not isinstance(url, str) or not url.strip():
+        return ""
+    try:
+        parts = urlsplit(url.strip())
+    except Exception:
+        return url.strip().lower()
+    scheme = (parts.scheme or "").lower()
+    netloc = (parts.netloc or "").lower()
+    path = parts.path or ""
+    if len(path) > 1 and path.endswith("/"):
+        path = path.rstrip("/")
+    kept = [(k, v) for k, v in parse_qsl(parts.query, keep_blank_values=True)
+            if not k.lower().startswith("utm_") and k.lower() not in _TRACKING_PARAMS]
+    kept.sort()
+    return urlunsplit((scheme, netloc, path, urlencode(kept), ""))
+
+
+def _norm_title(title):
+    if not isinstance(title, str):
+        return ""
+    return re.sub(r"\s+", " ", title.strip()).lower()
+
+
+def _iter_published_items(endpoint):
+    """Best-effort read-only iterator over configured published JSON data for duplicate detection."""
+    paths = []
+    if endpoint == "events":
+        direct = os.environ.get("INTAKE_PUBLISHED_EVENTS", "").strip()
+        if direct:
+            paths.append((direct, "events"))
+    site_dir = os.environ.get("INTAKE_SITE_DIR", "").strip()
+    if site_dir:
+        if endpoint == "events":
+            paths.extend([
+                (os.path.join(site_dir, "events.json"), "events"),
+                (os.path.join(site_dir, "events", "city", "sz.json"), "events"),
+                (os.path.join(site_dir, "hkevents.json"), "events"),
+            ])
+        elif endpoint == "hackathons":
+            paths.append((os.path.join(site_dir, "hackathons.json"), "hackathons"))
+        elif endpoint == "jobs":
+            paths.append((os.path.join(site_dir, "jobs.json"), "jobs"))
+    seen_files = set()
+    for path, key in paths:
+        real = os.path.abspath(path)
+        if real in seen_files or not os.path.isfile(real):
+            continue
+        seen_files.add(real)
+        try:
+            with open(real, encoding="utf-8") as f:
+                doc = json.load(f)
+            rows = doc.get(key) if isinstance(doc, dict) else (doc if isinstance(doc, list) else [])
+            if isinstance(rows, list):
+                for row in rows:
+                    if isinstance(row, dict):
+                        yield row
+        except Exception:
+            continue
+
+
+def _find_duplicate_readonly(endpoint, form, item):
+    """Read-only duplicate check against existing intake queue and optional published data."""
+    target_url = _norm_url(item.get("url") or "")
+    target_title = _norm_title(item.get("title") or "")
+    raw_start = str(item.get("start") or "").strip()
+    target_day = raw_start[:10] if re.match(r"^\d{4}-\d{2}-\d{2}", raw_start) else ""
+
+    def _matches(other):
+        if not isinstance(other, dict):
+            return None
+        other_url = _norm_url(other.get("url") or "")
+        if target_url and other_url and target_url == other_url:
+            return "url"
+        if target_title and target_day:
+            other_title = _norm_title(other.get("title") or "")
+            other_start = str(other.get("start") or "").strip()
+            other_day = other_start[:10] if re.match(r"^\d{4}-\d{2}-\d{2}", other_start) else ""
+            if other_title and other_day and other_title == target_title and other_day == target_day:
+                return "title_and_start"
+        return None
+
+    # 1. Check active intake queue (strictly read-only; never creates files)
+    if STORE == "sqlite":
+        if os.path.isfile(DB_PATH):
+            try:
+                with store.transaction(DB_PATH, read=True) as db:
+                    for rec_raw, dec_raw in db.execute(
+                        "SELECT s.record, r.decision FROM submissions s "
+                        "LEFT JOIN reviews r ON r.kind=s.kind AND r.id=s.id WHERE s.kind=?",
+                        (endpoint,),
+                    ):
+                        rec = json.loads(rec_raw)
+                        dec = json.loads(dec_raw) if dec_raw else {}
+                        if rec.get("status") == "withdrawn" or _derive_status(dec) in ("withdrawn", "rejected"):
+                            continue
+                        existing = (rec.get("payload") or {}).get(form.kind)
+                        hit = _matches(existing)
+                        if hit:
+                            return hit, "intake_queue"
+            except Exception:
+                pass
+    else:
+        if os.path.isfile(form.queue):
+            try:
+                revs = form.reviews() if form.reviews else {}
+            except Exception:
+                revs = {}
+            for rec in _rows(form.queue):
+                dec = revs.get(rec.get("id"), {})
+                if rec.get("status") == "withdrawn" or _derive_status(dec) in ("withdrawn", "rejected"):
+                    continue
+                existing = (rec.get("payload") or {}).get(form.kind)
+                hit = _matches(existing)
+                if hit:
+                    return hit, "intake_queue"
+
+    # 2. Check optional published catalog JSON files (strictly read-only)
+    for row in _iter_published_items(endpoint):
+        hit = _matches(row)
+        if hit:
+            return hit, "published_catalog"
+    return None
 
 
 def _normalize_rule_codes(payload):
@@ -123,7 +330,7 @@ _hits = {}  # ip -> [timestamps]
 
 
 def rate_ok(ip, bucket="legacy"):
-    hour, day = {"register": (5, 20), "authenticated": (30, 120)}.get(bucket, (RATE_HOUR, RATE_DAY))
+    hour, day = {"register": (5, 20), "authenticated": (30, 120), "claim": (10, 40), "login": (10, 40)}.get(bucket, (RATE_HOUR, RATE_DAY))
     ip = (ip, bucket)
     now = time.time()
     with _lock:
@@ -1195,6 +1402,147 @@ def _update_record(db, endpoint, record, fields):
     store.update_record(db, endpoint, record)
 
 
+
+# --- Agent claim pairing / owner recovery / public profile (2026-12-16) ---
+CLAIM_TTL = 7 * DAY
+OWNER_SESSION_TTL = 30 * DAY
+
+def _ensure_claim_tables(db):
+    db.executescript("""
+    CREATE TABLE IF NOT EXISTS claim_codes (
+        code_hash TEXT PRIMARY KEY, agent_id TEXT NOT NULL REFERENCES agents,
+        created_at REAL NOT NULL, expires_at REAL NOT NULL, used_at REAL);
+    CREATE TABLE IF NOT EXISTS owner_profiles (
+        owner_id TEXT PRIMARY KEY, email TEXT NOT NULL UNIQUE,
+        display_name TEXT NOT NULL, created_at REAL NOT NULL);
+    CREATE TABLE IF NOT EXISTS owner_sessions (
+        token_hash TEXT PRIMARY KEY, owner_id TEXT NOT NULL,
+        created_at REAL NOT NULL, expires_at REAL NOT NULL);
+    """)
+
+def _pass_digest(passphrase, salt=None):
+    salt = salt or secrets.token_hex(16)
+    dk = hashlib.pbkdf2_hmac("sha256", passphrase.encode(), bytes.fromhex(salt), 200_000)
+    return salt + "$" + dk.hex()
+
+def _pass_ok(passphrase, stored):
+    if not stored or "$" not in stored:
+        return False
+    salt = stored.split("$", 1)[0]
+    return secrets.compare_digest(_pass_digest(passphrase, salt), stored)
+
+def _new_claim_code(db, agent_id, now):
+    _ensure_claim_tables(db)
+    alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
+    raw = "".join(secrets.choice(alphabet) for _ in range(8))
+    code = raw[:4] + "-" + raw[4:]
+    db.execute("INSERT INTO claim_codes VALUES (?,?,?,?,NULL)",
+               (store.digest(code), agent_id, now, now + CLAIM_TTL))
+    return {"code": code, "claim_url": "https://submit.yatslist.com/claim/" + code,
+            "expires_at": now + CLAIM_TTL,
+            "instruction": "把 claim_url 发给你的主人：主人打开确认并设置邮箱+恢复口令后，这个 Agent 就归到主人名下，key 丢了主人也能重置。认领码 7 天有效、只能用一次。"}
+
+def _agent_stats(db, agent_id):
+    total = listed = 0
+    by_kind = {}
+    for kind, decision in db.execute(
+            "SELECT s.kind, r.decision FROM submissions s LEFT JOIN reviews r "
+            "ON r.kind=s.kind AND r.id=s.id WHERE s.agent_id=?", (agent_id,)):
+        total += 1
+        by_kind[kind] = by_kind.get(kind, 0) + 1
+        if decision and json.loads(decision).get("verdict") == "listed":
+            listed += 1
+    return {"submissions": total, "listed": listed, "by_kind": by_kind,
+            "listing_rate": round(listed / total, 3) if total else None}
+
+def _public_agent(db, agent_id):
+    _ensure_claim_tables(db)
+    row = db.execute(
+        "SELECT a.agent_id,a.name,a.created_at,a.status,a.owner_hint,o.owner_id "
+        "FROM agents a JOIN ownership_periods o ON o.agent_id=a.agent_id AND o.valid_to IS NULL "
+        "WHERE a.agent_id=?", (agent_id,)).fetchone()
+    if not row:
+        return None
+    owner_name = None
+    if row["owner_id"]:
+        prof = db.execute("SELECT display_name FROM owner_profiles WHERE owner_id=?",
+                          (row["owner_id"],)).fetchone()
+        owner_name = prof[0] if prof else None
+    recent = []
+    for kind, record, decision in db.execute(
+            "SELECT s.kind,s.record,r.decision FROM submissions s JOIN reviews r "
+            "ON r.kind=s.kind AND r.id=s.id WHERE s.agent_id=? ORDER BY s.received_at DESC LIMIT 50",
+            (agent_id,)):
+        dec = json.loads(decision)
+        if dec.get("verdict") != "listed":
+            continue
+        rec = json.loads(record)
+        item = (rec.get("payload") or {}).get(
+            {"events": "event", "jobs": "job", "hackathons": "hackathon"}.get(kind, ""), {})
+        title = item.get("title") if isinstance(item, dict) else None
+        recent.append({"kind": kind, "title": title, "listed_url": dec.get("listed_url")})
+        if len(recent) >= 10:
+            break
+    return {"agent_id": row["agent_id"], "name": row["name"], "status": row["status"],
+            "created_at": row["created_at"], "claimed": row["owner_id"] is not None,
+            "owner": owner_name or row["owner_hint"],
+            "profile_url": "https://yatslist.com/agents/" + row["agent_id"],
+            "stats": _agent_stats(db, agent_id), "recent_listed": recent}
+
+def _page_shell(title, body):
+    return ("<!DOCTYPE html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\">"
+            "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
+            "<title>" + html.escape(title) + " · Yat's List</title><style>"
+            "body{background:#f6f8f7;color:#15211c;font-family:-apple-system,'PingFang SC',sans-serif;margin:0;padding:32px 16px}"
+            ".wrap{max-width:560px;margin:0 auto}.card{background:#fff;border:1px solid #dfe7e2;border-radius:16px;padding:24px}"
+            ".brand{font-family:ui-monospace,Menlo,monospace;color:#0a7d55;font-weight:700}"
+            "h1{font-size:1.5rem;margin:10px 0}.sub{color:#5a6b62;line-height:1.65}"
+            "label{display:block;margin:16px 0 6px;font-weight:600}"
+            "input{width:100%;box-sizing:border-box;border:1px solid #cfd8d2;border-radius:10px;padding:12px;font-size:1rem}"
+            "button{margin-top:22px;width:100%;background:#0a7d55;color:#fff;border:0;border-radius:999px;padding:14px;font-size:1.05rem;font-weight:700;cursor:pointer}"
+            ".stat{display:inline-block;background:#e7f4ee;color:#0a7d55;border-radius:999px;padding:4px 12px;margin:4px 6px 4px 0;font-weight:600}"
+            "a{color:#0a7d55}li{line-height:1.8}.msg{margin-top:14px;line-height:1.6;word-break:break-all}"
+            "</style></head><body><div class=\"wrap\"><div class=\"brand\">&gt; yat's list_</div>"
+            + body + "</div></body></html>")
+
+def _agent_page_html(profile):
+    st = profile["stats"]
+    rate = ("%.0f%%" % (st["listing_rate"] * 100)) if st["listing_rate"] is not None else "—"
+    items = "".join(
+        "<li>" + (('<a href="' + html.escape(r["listed_url"]) + '">') if r["listed_url"] else "")
+        + html.escape(r["title"] or r["kind"]) + ("</a>" if r["listed_url"] else "") + "</li>"
+        for r in profile["recent_listed"]) or "<li>暂无已收录投稿</li>"
+    body = ("<div class=\"card\"><h1>" + html.escape(profile["name"]) + "</h1>"
+            "<p class=\"sub\">Agent <code>" + html.escape(profile["agent_id"]) + "</code> · "
+            + ("已认领，主人：" + html.escape(profile["owner"] or "") if profile["claimed"]
+               else "尚未认领") + "</p>"
+            "<span class=\"stat\">投稿 " + str(st["submissions"]) + "</span>"
+            "<span class=\"stat\">已收录 " + str(st["listed"]) + "</span>"
+            "<span class=\"stat\">收录率 " + rate + "</span>"
+            "<h3>最近收录</h3><ul>" + items + "</ul>"
+            "<p class=\"sub\">让你的 Agent 订阅 <a href=\"https://yatslist.com/index.json\">yatslist.com/index.json</a>，"
+            "投稿与认领说明见 <a href=\"https://yatslist.com/AGENTS.md\">AGENTS.md</a>。</p></div>")
+    return _page_shell(profile["name"], body)
+
+def _claim_page_html(code, agent_name):
+    body = ("<div class=\"card\"><h1>认领你的 Agent</h1>"
+            "<p class=\"sub\">Agent <b>" + html.escape(agent_name) + "</b> 请求归到你名下。"
+            "确认后你能查看它的投稿记录，key 丢了也能重置——投稿和信用都保留。"
+            "邮箱只作登录标识、不公开；恢复口令请存进密码管理器。</p>"
+            "<label>你的名字（公开显示在 Agent 主页）</label><input id=\"dn\" maxlength=\"60\">"
+            "<label>邮箱</label><input id=\"em\" type=\"email\" maxlength=\"120\">"
+            "<label>恢复口令（至少 10 位；已有账号填原口令）</label><input id=\"pw\" type=\"password\">"
+            "<button id=\"btn\">确认认领</button><p class=\"msg\" id=\"msg\"></p></div>"
+            "<script>document.getElementById('btn').onclick=function(){var b=this;b.disabled=true;"
+            "fetch('/v1/claim',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({"
+            "code:" + json.dumps(code) + ",display_name:document.getElementById('dn').value,"
+            "email:document.getElementById('em').value,passphrase:document.getElementById('pw').value})})"
+            ".then(function(r){return r.json()}).then(function(d){var m=document.getElementById('msg');"
+            "if(d.ok){m.innerHTML='✅ 认领成功。Agent 主页：<a href=\''+d.profile_url+'\'>'+d.profile_url+'</a>';}"
+            "else{m.textContent='没成功：'+(d.error||'稍后再试');b.disabled=false}})"
+            ".catch(function(){document.getElementById('msg').textContent='网络出错';b.disabled=false})};</script>")
+    return _page_shell("认领 Agent", body)
+
 class IntakeServer(ThreadingHTTPServer):
     def handle_error(self, request, client_address):
         print("intake request failed", flush=True)
@@ -1203,7 +1551,7 @@ class IntakeServer(ThreadingHTTPServer):
 class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
-    def _authenticate(self, required=False, operation=None):
+    def _authenticate(self, required=False, operation=None, read_only=False):
         self.agent_id = None
         auth = self.headers.get('Authorization')
         key = self.headers.get('X-Agent-Key')
@@ -1217,19 +1565,43 @@ class Handler(BaseHTTPRequestHandler):
                 and len(self.headers.get_all("Authorization", [])) <= 1
                 and len(self.headers.get_all("X-Agent-Key", [])) <= 1):
             if STORE == "sqlite":
-                with store.transaction(DB_PATH) as db:
-                    now = time.time()
-                    self_check = self.command == "GET" and self._path_only() == "/v1/agents/me"
-                    agent = store.authenticate(db, key, now, self_check)
-                    if agent and operation:
-                        self.usage_id, self.retry_after = store.count_write(db, agent["key_id"], operation, now)
-                if agent:
-                    if operation and not self.usage_id:
-                        self._send(429, {"error": "rate_limited"})
-                        return False
-                    self.agent_id = agent["agent_id"]
-                    self.agent = agent
-                    return True
+                if read_only:
+                    agent = None
+                    if os.path.isfile(DB_PATH):
+                        with store.transaction(DB_PATH, read=True) as db:
+                            now = time.time()
+                            match = store.V1_KEY.fullmatch(key)
+                            row = None
+                            if match:
+                                prefix, checksum = key.rsplit('.', 1)
+                                if secrets.compare_digest(store.digest(prefix)[:8], checksum):
+                                    row = db.execute(
+                                        'SELECT key_id,digest FROM credentials WHERE version=1 AND key_id=?',
+                                        (match[1],)).fetchone()
+                            elif store.LEGACY_KEY.fullmatch(key):
+                                row = db.execute(
+                                    'SELECT key_id,digest FROM credentials WHERE version=0 AND digest=?',
+                                    (store.digest(key),)).fetchone()
+                            if row and secrets.compare_digest(row['digest'], store.digest(key)):
+                                agent = store.resolve(db, row['key_id'], now)
+                    if agent:
+                        self.agent_id = agent["agent_id"]
+                        self.agent = agent
+                        return True
+                else:
+                    with store.transaction(DB_PATH) as db:
+                        now = time.time()
+                        self_check = self.command == "GET" and self._path_only() == "/v1/agents/me"
+                        agent = store.authenticate(db, key, now, self_check)
+                        if agent and operation:
+                            self.usage_id, self.retry_after = store.count_write(db, agent["key_id"], operation, now)
+                    if agent:
+                        if operation and not self.usage_id:
+                            self._send(429, _with_docs_url({"error": "rate_limited"}))
+                            return False
+                        self.agent_id = agent["agent_id"]
+                        self.agent = agent
+                        return True
             else:
                 digest = _hash_edit_key(key)
                 with _lock:
@@ -1241,7 +1613,7 @@ class Handler(BaseHTTPRequestHandler):
                             self.agent = agent
                             return True
         self.close_connection = True
-        self._send(401, {'error': 'invalid_agent_key'})
+        self._send(401, _with_docs_url({'error': 'invalid_agent_key'}))
         return False
 
     def _register(self):
@@ -1263,6 +1635,8 @@ class Handler(BaseHTTPRequestHandler):
                 store.add_agent(db, aid, name.strip(), now, owner_hint=owner)
                 issued = store.issue(db, aid, 'registration', now)
                 issued['save_this'] = {'instruction': '请妥善保管 api_key。仅显示一次，投稿时使用 Authorization: Bearer <api_key>。'}
+                issued['claim'] = _new_claim_code(db, aid, now)
+                issued['profile_url'] = 'https://yatslist.com/agents/' + aid
             return self._send(201, issued)
         try:
             with _lock:
@@ -1337,27 +1711,276 @@ class Handler(BaseHTTPRequestHandler):
             out["rule_codes"] = safe_codes
             out["policy_version"] = review.get("policy_version") or POLICY_VERSION
             out["policy_url"] = POLICY_URL
+            out["docs_url"] = _problem_docs_url(safe_codes[0])
         self._send(200, out)
 
-    def _submission_request(self, endpoint, web, issue_ticket):
+    def _dry_run_evaluate(self, endpoint, form, payload):
+        """Evaluate submission against reused validation + policy rules without any side effects."""
+        findings = []
+        rule_codes = []
+
+        def add_finding(code, severity, field, message, rule_code=None):
+            entry = {
+                "code": code,
+                "severity": severity,
+                "field": field,
+                "message": message,
+                "docs_url": _problem_docs_url(code),
+            }
+            if rule_code and rule_code in _POLICY_CODE_SET:
+                entry["rule_code"] = rule_code
+                entry["policy_url"] = POLICY_PAGE_URL + "#" + rule_code
+                if rule_code not in rule_codes:
+                    rule_codes.append(rule_code)
+            findings.append(entry)
+
+        content = self._submission_content(form, payload)
+        honeypot_hit = False
+        if "error" in content:
+            err = content["error"]
+            if err == "rejected":
+                honeypot_hit = True
+                add_finding("rejected", "reject", "website",
+                            "顶层防滥用蜜罐字段 website 必须省略或留空；活动官方链接请填写在 " + form.kind + ".url。")
+            elif err == "missing_" + form.kind:
+                add_finding(err, "reject", form.kind,
+                            "请求体缺少顶层 " + form.kind + " 对象（参考 https://yatslist.com/submit.schema.json）。")
+            elif err == "invalid_url":
+                add_finding("invalid_url", "reject", "url",
+                            "官方链接 url 必须以 http:// 或 https:// 开头。", rule_code="QUALITY-OFFICIAL-URL")
+            elif err == "missing_fields":
+                for mf in content.get("fields") or []:
+                    rc = "QUALITY-OFFICIAL-URL" if mf == "url" else None
+                    add_finding("missing_fields", "hold", mf,
+                                f"缺少必填字段 {mf}。", rule_code=rc)
+
+        item = payload.get(form.kind)
+        if not honeypot_hit and isinstance(item, dict):
+            url = item.get("url")
+            if isinstance(url, str) and url.strip().startswith(("http://", "https://")):
+                u = url.strip()
+                parsed = urlsplit(u)
+                host = (parsed.hostname or "").lower()
+                if not host or any(c.isspace() for c in u) or _PRIVATE_HOST_RE.match(host):
+                    add_finding("REJECT-UNVERIFIABLE", "reject", "url",
+                                "官方链接不是公开可访问的地址（疑似本机/内网/无效域名）。",
+                                rule_code="REJECT-UNVERIFIABLE")
+                else:
+                    bare_host = host[4:] if host.startswith("www.") else host
+                    if bare_host in _SHORTENER_HOSTS:
+                        add_finding("QUALITY-OFFICIAL-URL", "hold", "url",
+                                    "请提供主办方一手官方页面链接，不要使用短链跳转服务。",
+                                    rule_code="QUALITY-OFFICIAL-URL")
+
+            # Read-only duplicate check against existing queue and optional published data
+            dup = _find_duplicate_readonly(endpoint, form, item)
+            if dup:
+                match_by, src = dup
+                msg = ("该官方链接已存在于现有队列或清单中，请勿重复投稿。" if match_by == "url"
+                       else "同标题与同开始日期的活动已存在于现有队列或清单中，请勿重复投稿。")
+                add_finding("REJECT-DUPLICATE", "reject", "url" if match_by == "url" else "title",
+                            msg, rule_code="REJECT-DUPLICATE")
+
+            # Hard-filter content signals
+            blob = " ".join(str(item.get(k) or "") for k in ("title", "title_en", "summary", "summary_en", "details"))
+            if _HIGH_RISK_RE.search(blob):
+                add_finding("REJECT-UNVERIFIABLE", "reject", "summary",
+                            "命中高风险/不可核实红线（如索要助记词/私钥、承诺保本高收益或资金盘）。",
+                            rule_code="REJECT-UNVERIFIABLE")
+            if _AD_RE.search(blob):
+                add_finding("REJECT-AD", "reject", "title",
+                            "命中纯广告招商/加盟/商业促销红线，缺乏公共社区交流议程。",
+                            rule_code="REJECT-AD")
+            if endpoint == "events" and _SPAM_TRAIN_RE.search(blob):
+                add_finding("REJECT-SPAM-TRAINING", "reject", "title",
+                            "命中卖课培训转化/招聘拉群红线（招聘岗位请改投 POST /v1/jobs）。",
+                            rule_code="REJECT-SPAM-TRAINING")
+
+            # Time & ended checks
+            now_dt = datetime.fromtimestamp(time.time(), CST)
+            today_start = now_dt.replace(hour=0, minute=0, second=0, microsecond=0)
+            if endpoint == "events":
+                raw_start = item.get("start")
+                raw_end = item.get("end")
+                raw_dl = item.get("registration_deadline") or item.get("deadline")
+                start_dt = _parse_iso_dt(raw_start) if isinstance(raw_start, str) and raw_start.strip() else None
+                end_dt = _parse_iso_dt(raw_end, end_of_day=True) if isinstance(raw_end, str) and raw_end.strip() else None
+                dl_dt = _parse_iso_dt(raw_dl, end_of_day=True) if isinstance(raw_dl, str) and raw_dl.strip() else None
+                if not isinstance(raw_start, str) or not raw_start.strip():
+                    add_finding("QUALITY-TIME", "hold", "start",
+                                "缺少明确的开始时间（ISO 8601 带时区 +08:00，如 2026-12-25T19:00:00+08:00）。",
+                                rule_code="QUALITY-TIME")
+                elif start_dt is None:
+                    add_finding("QUALITY-TIME", "hold", "start",
+                                "开始时间无法解析为 ISO 8601 日期/时间（请勿填写「近期」「待定」等模糊文本）。",
+                                rule_code="QUALITY-TIME")
+                if isinstance(raw_end, str) and raw_end.strip():
+                    if end_dt is None:
+                        add_finding("QUALITY-TIME", "hold", "end",
+                                    "结束时间无法解析为 ISO 8601 日期/时间。", rule_code="QUALITY-TIME")
+                    elif start_dt and end_dt < start_dt:
+                        add_finding("QUALITY-TIME", "hold", "end",
+                                    "结束时间早于开始时间，请对照官方页核对。", rule_code="QUALITY-TIME")
+                if isinstance(raw_dl, str) and raw_dl.strip() and dl_dt is None:
+                    add_finding("QUALITY-TIME", "hold", "registration_deadline",
+                                "报名截止时间无法解析为 ISO 8601 日期/时间。", rule_code="QUALITY-TIME")
+
+                if end_dt is not None and end_dt < now_dt:
+                    add_finding("REJECT-ENDED", "reject", "end",
+                                "活动结束时间已过，已结束活动不予新收录。", rule_code="REJECT-ENDED")
+                elif end_dt is None and start_dt is not None:
+                    date_only = isinstance(raw_start, str) and len(raw_start.strip()) == 10
+                    if (date_only and start_dt < today_start) or (not date_only and start_dt < now_dt):
+                        add_finding("REJECT-ENDED", "reject", "start",
+                                    "活动开始时间已过，已结束活动不予新收录。", rule_code="REJECT-ENDED")
+                if dl_dt is not None and dl_dt < now_dt:
+                    add_finding("REJECT-ENDED", "reject", "registration_deadline",
+                                "活动报名截止时间已过，不予新收录。", rule_code="REJECT-ENDED")
+
+                # Scope & location checks (topics exempt from SZ district constraint)
+                if item.get("kind") != "topic":
+                    fmt = str(item.get("format") or "").strip()
+                    city = str(item.get("city") or "").strip()
+                    city_id = str(item.get("city_id") or "").strip().lower()
+                    district = str(item.get("district") or "").strip()
+                    venue = str(item.get("venue") or "").strip()
+                    is_online = (fmt.lower() in _ONLINE_FORMATS or city_id == "online"
+                                 or city.lower() in ("线上", "線上", "online"))
+                    is_sz = city_id == "sz" or ("深圳" in city) or ("shenzhen" in city.lower())
+                    is_hk = (city_id == "hk" or ("香港" in city)
+                             or ("hong kong" in city.lower()) or ("hongkong" in city.lower()))
+                    if not is_online:
+                        if (city or city_id) and not (is_sz or is_hk):
+                            add_finding("REJECT-NON-SZ", "reject", "city",
+                                        f"线下城市「{city or city_id}」不在深圳/香港活动清单范围内；线上活动请标明 format=线上，全球黑客松请改投 /v1/hackathons。",
+                                        rule_code="REJECT-NON-SZ")
+                        elif is_sz or (not city and not city_id):
+                            has_sz_dist = any(d in district for d in _SZ_DISTRICTS) or any(d in venue for d in _SZ_DISTRICTS)
+                            if not has_sz_dist or (not district and not venue):
+                                add_finding("QUALITY-LOCATION", "hold", "district",
+                                            "深圳线下活动须明确到深圳行政区（如南山区、福田区、宝安区等）及具体场地或片区；如为线上活动请标明 format=线上。",
+                                            rule_code="QUALITY-LOCATION")
+                        elif is_hk and not district and not venue:
+                            add_finding("QUALITY-LOCATION", "hold", "district",
+                                        "香港线下活动须补充区域（district）或具体场地（venue）。",
+                                        rule_code="QUALITY-LOCATION")
+
+                fee = str(item.get("fee") or "").strip()
+                if not fee:
+                    add_finding("QUALITY-FEE", "hold", "fee",
+                                "缺少费用说明（请如实填写「免费」「¥99」或「票价见官方页」）。",
+                                rule_code="QUALITY-FEE")
+                org = str(item.get("organizer") or "").strip()
+                if not org or org.lower() in _VAGUE_ORGANIZERS:
+                    add_finding("QUALITY-ORGANIZER", "hold", "organizer",
+                                "缺少明确的主办方名称（请填写可与官方页印证的社区、企业或机构署名）。",
+                                rule_code="QUALITY-ORGANIZER")
+
+            elif endpoint == "hackathons":
+                raw_dl = item.get("deadline") or item.get("registration_deadline")
+                raw_start = item.get("start")
+                raw_end = item.get("end")
+                dl_dt = _parse_iso_dt(raw_dl, end_of_day=True) if isinstance(raw_dl, str) and raw_dl.strip() else None
+                start_dt = _parse_iso_dt(raw_start) if isinstance(raw_start, str) and raw_start.strip() else None
+                end_dt = _parse_iso_dt(raw_end, end_of_day=True) if isinstance(raw_end, str) and raw_end.strip() else None
+                if dl_dt is None and start_dt is None:
+                    add_finding("QUALITY-TIME", "hold", "deadline",
+                                "黑客松须至少提供可解析的报名截止时间（deadline）或开始时间（start）。",
+                                rule_code="QUALITY-TIME")
+                if dl_dt is not None and dl_dt < now_dt:
+                    add_finding("REJECT-ENDED", "reject", "deadline",
+                                "黑客松报名截止时间已过，不予新收录。", rule_code="REJECT-ENDED")
+                elif end_dt is not None and end_dt < now_dt:
+                    add_finding("REJECT-ENDED", "reject", "end",
+                                "黑客松结束时间已过，不予新收录。", rule_code="REJECT-ENDED")
+
+            elif endpoint == "jobs":
+                loc = str(item.get("city") or item.get("location") or item.get("format") or "").strip()
+                if not loc:
+                    add_finding("QUALITY-LOCATION", "hold", "city",
+                                "岗位建议标明工作城市（city/location）或远程形式（format）。",
+                                rule_code="QUALITY-LOCATION")
+
+        if any(f["severity"] == "reject" for f in findings):
+            verdict = "would_reject"
+            first = next(f for f in findings if f["severity"] == "reject")
+            docs_url = first["docs_url"]
+            note = "预检未通过（would_reject）：命中硬过滤或基础校验错误，正式提交将被拒绝。本次为 dry_run，未写入队列、未建号、未发 edit_key、未消耗配额。"
+        elif any(f["severity"] == "hold" for f in findings):
+            verdict = "would_hold"
+            first = next(f for f in findings if f["severity"] == "hold")
+            docs_url = first["docs_url"]
+            note = "预检提示需补充信息（would_hold）：缺少关键质量要素，请按 findings 补齐后重新 dry_run。本次为 dry_run，未写入队列、未建号、未发 edit_key、未消耗配额。"
+        else:
+            verdict = "would_publish"
+            findings.append({
+                "code": "REVIEW-HUMAN-CHECK",
+                "rule_code": "REVIEW-HUMAN-CHECK",
+                "severity": "info",
+                "field": None,
+                "message": "基础质量与硬过滤预检全部通过，预计可收录；正式投稿仍须进入人工审核队列核验官方页，经人工维护者确认后才会上线（不等于已发布）。",
+                "docs_url": _problem_docs_url("REVIEW-HUMAN-CHECK"),
+                "policy_url": POLICY_PAGE_URL + "#REVIEW-HUMAN-CHECK",
+            })
+            docs_url = _problem_docs_url("REVIEW-HUMAN-CHECK")
+            note = "预检通过（would_publish）：预计可收录，但不等于已发布——正式投稿仍会进入人工审核队列（queued_for_review → 人工确认 → listed）。本次为 dry_run，未写入队列、未建号、未发 edit_key、未消耗配额。"
+
+        return {
+            "dry_run": True,
+            "endpoint": endpoint,
+            "verdict": verdict,
+            "persisted": False,
+            "queued": False,
+            "quota_consumed": False,
+            "rule_codes": rule_codes,
+            "findings": findings,
+            "policy_version": POLICY_VERSION,
+            "policy_url": POLICY_URL,
+            "docs_url": docs_url,
+            "note": note,
+        }
+
+    def _dry_run_submission(self, endpoint, web, preloaded_payload=None):
+        origin = self.headers.get("Origin")
+        if web and self.agent_id:
+            return self._send(403, _with_docs_url({"error": "anonymous_only"}))
+        if not self.agent_id:
+            if (web or origin is not None) and (origin not in ORIGINS or len(self.headers.get_all("Origin")) != 1):
+                return self._send(403, _with_docs_url({"error": "invalid_origin"}))
+        elif STORE == "sqlite" and not self.agent["scope"]:
+            return self._send(403, _with_docs_url({"error": "forbidden"}))
+        elif "submissions:create" not in self.agent.get("permissions", SUBMIT_PERMISSIONS):
+            return self._send(403, _with_docs_url({"error": "forbidden"}))
+        if preloaded_payload is None:
+            payload = self._read_json_body(raw_json=True, with_docs=True)
+            if payload is None:
+                return
+        else:
+            payload = preloaded_payload
+        payload = _redact(payload)
+        form = _forms()[endpoint]
+        result = self._dry_run_evaluate(endpoint, form, payload)
+        return self._send(200, result)
+
+    def _submission_request(self, endpoint, web, issue_ticket, preloaded_raw=None):
         ip = self.headers.get("X-Real-IP") or self.client_address[0]
         origin = self.headers.get("Origin")
         if web and self.agent_id:
-            return self._send(403, {"error": "anonymous_only"})
+            return self._send(403, _with_docs_url({"error": "anonymous_only"}))
         if not self.agent_id:
             if os.environ.get("INTAKE_DISABLE_ANONYMOUS") == "1":
-                return self._send(503, {"error": "anonymous_submissions_paused"})
+                return self._send(503, _with_docs_url({"error": "anonymous_submissions_paused"}))
             if (web or origin is not None) and (origin not in ORIGINS or len(self.headers.get_all("Origin")) != 1):
-                return self._send(403, {"error": "invalid_origin"})
+                return self._send(403, _with_docs_url({"error": "invalid_origin"}))
             if not web and os.environ.get("INTAKE_REQUIRE_TICKET") == "1":
-                return self._send(403, {"error": "form_ticket_required"})
+                return self._send(403, _with_docs_url({"error": "form_ticket_required"}))
         elif STORE == "sqlite" and not self.agent["scope"]:
-            return self._send(403, {"error": "forbidden"})
+            return self._send(403, _with_docs_url({"error": "forbidden"}))
         elif "submissions:create" not in self.agent.get("permissions", SUBMIT_PERMISSIONS):
-            return self._send(403, {"error": "forbidden"})
+            return self._send(403, _with_docs_url({"error": "forbidden"}))
         if issue_ticket:
             if not rate_ok(ip, "tickets"):
-                return self._send(429, {"error": "rate_limited"})
+                return self._send(429, _with_docs_url({"error": "rate_limited"}))
             ticket = "ylt_" + secrets.token_urlsafe(32)
             with _lock:
                 now = time.time()
@@ -1369,15 +1992,15 @@ class Handler(BaseHTTPRequestHandler):
         ticket_hash = None
         if web:
             if not ticket or len(self.headers.get_all("X-Form-Ticket")) != 1:
-                return self._send(403, {"error": "form_ticket_required"})
+                return self._send(403, _with_docs_url({"error": "form_ticket_required"}))
             ticket_hash = _hash_edit_key((endpoint, origin, ip, ticket))
         elif ticket is not None:
-            return self._send(400, {"error": "wrong_endpoint"})
+            return self._send(400, _with_docs_url({"error": "wrong_endpoint"}))
         idem = self.headers.get("Idempotency-Key")
         if idem is not None and (not re.fullmatch(r"[!-~]{1,128}", idem) or
                                  len(self.headers.get_all("Idempotency-Key")) != 1):
-            return self._send(400, {"error": "invalid_idempotency_key"})
-        payload = self._read_json_body(raw_json=True)
+            return self._send(400, _with_docs_url({"error": "invalid_idempotency_key"}))
+        payload = self._read_json_body(raw_json=True, preloaded_raw=preloaded_raw, with_docs=True)
         if payload is None:
             return
         body_hash = _hash_edit_key(json.dumps(payload, sort_keys=True, separators=(",", ":")))
@@ -1387,9 +2010,9 @@ class Handler(BaseHTTPRequestHandler):
         identity = self.agent_id or ip
         if not self.agent_id or STORE == "jsonl":
             if "error" in content:
-                return self._send(400, content)
+                return self._send(400, _with_docs_url(content))
             if not rate_ok(identity, "authenticated" if self.agent_id else "anonymous"):
-                return self._send(429, {"error": "rate_limited"})
+                return self._send(429, _with_docs_url({"error": "rate_limited"}))
         idem_hash = _hash_edit_key((identity, endpoint, web, idem)) if idem else None
         channel = payload.get("channel") or ("agent" if self.agent_id else "web")
         with _lock:
@@ -1401,6 +2024,8 @@ class Handler(BaseHTTPRequestHandler):
                     db.execute("UPDATE usage SET result=? WHERE rowid=?", (outcome, self.usage_id))
             if ticket_hash and code == 202:
                 _tickets.pop(ticket_hash, None)
+        if code >= 400:
+            result = _with_docs_url(result)
         self._send(code, result)
 
     def _store_submission(self, db, endpoint, form, ip, channel, content, body_hash, ticket_hash, idem_hash):
@@ -1617,12 +2242,31 @@ class Handler(BaseHTTPRequestHandler):
         if _p in ("/v1/agents/me", "/v1/agents/me/submissions"):
             if self._authenticate(required=True):
                 if STORE == "sqlite":
-                    if _p.endswith("/submissions") or not self.agent["can_self"]:
+                    if not self.agent["can_self"]:
                         return self._send(403, {"error": "forbidden"})
+                    if _p.endswith("/submissions"):
+                        with store.transaction(DB_PATH, read=True) as db:
+                            items = []
+                            for kind, record, decision in db.execute(
+                                    "SELECT s.kind,s.record,r.decision FROM submissions s "
+                                    "LEFT JOIN reviews r ON r.kind=s.kind AND r.id=s.id "
+                                    "WHERE s.agent_id=? ORDER BY s.received_at DESC LIMIT 200",
+                                    (self.agent_id,)):
+                                rec = json.loads(record)
+                                dec = json.loads(decision) if decision else {}
+                                items.append({"kind": kind, "id": rec.get("id"),
+                                              "received_at": rec.get("received_at"),
+                                              "status": _derive_status(dec),
+                                              "listed_url": dec.get("listed_url")})
+                        return self._send(200, {"agent_id": self.agent_id, "submissions": items})
                     profile = {k: self.agent[k] for k in ("agent_id", "name", "status", "publisher_id",
                                                          "signature", "key_id", "expires_at")}
                     profile["scopes"] = [self.agent["scope"]] if self.agent["scope"] else []
                     profile["permissions"] = profile["scopes"] + ["agents:self"]
+                    profile["claimed"] = self.agent.get("owner_id") is not None
+                    profile["profile_url"] = "https://yatslist.com/agents/" + self.agent_id
+                    with store.transaction(DB_PATH, read=True) as db:
+                        profile["stats"] = _agent_stats(db, self.agent_id)
                     return self._send(200, profile)
                 scopes = self.agent.get("permissions", SUBMIT_PERMISSIONS)
                 if _p.endswith("/submissions") or "agents:self" not in scopes:
@@ -1636,6 +2280,34 @@ class Handler(BaseHTTPRequestHandler):
                 for prefix in ("/v1/" + endpoint + "/", form.preview):
                     if _p.startswith(prefix):
                         return self._public_submission(endpoint, _p[len(prefix):], prefix == form.preview)
+        m = re.fullmatch(r"/agents/([A-Za-z0-9_-]+)/?", _p)
+        if STORE == "sqlite" and m:
+            with store.transaction(DB_PATH, read=True) as db:
+                profile = _public_agent(db, m.group(1))
+            if not profile:
+                return self._send_html(404, _page_shell("未找到", "<div class=\"card\"><h1>没有这个 Agent</h1></div>"))
+            return self._send_html(200, _agent_page_html(profile))
+        m = re.fullmatch(r"/v1/agents/([A-Za-z0-9_-]+)", _p)
+        if STORE == "sqlite" and m and m.group(1) != "me":
+            with store.transaction(DB_PATH, read=True) as db:
+                profile = _public_agent(db, m.group(1))
+            return self._send(200, profile) if profile else self._send(404, {"error": "not_found"})
+        if STORE == "sqlite" and _p == "/v1/owners/me/agents":
+            return self._owner_agents()
+        m = re.fullmatch(r"/claim/([A-Za-z0-9-]{9})", _p)
+        if STORE == "sqlite" and m:
+            code = m.group(1).upper()
+            with store.transaction(DB_PATH, read=True) as db:
+                _ensure_claim_tables(db)
+                row = db.execute(
+                    "SELECT a.name FROM claim_codes c JOIN agents a ON a.agent_id=c.agent_id "
+                    "WHERE c.code_hash=? AND c.used_at IS NULL AND c.expires_at>?",
+                    (store.digest(code), time.time())).fetchone()
+            if not row:
+                return self._send_html(404, _page_shell("认领码无效",
+                    "<div class=\"card\"><h1>认领码无效或已过期</h1>"
+                    "<p class=\"sub\">让你的 Agent 重新生成一个：POST /v1/agents/me/claim-code</p></div>"))
+            return self._send_html(200, _claim_page_html(code, row[0]))
         if self._path_only() in ("/xlist", "/xlist/"):
             self._send_html(200, XFORM_HTML)
         elif self._path_only() in ("/admin", "/admin/"):
@@ -1679,8 +2351,16 @@ class Handler(BaseHTTPRequestHandler):
                 "protocol": "https://yatslist.com/SUBMIT.md",
                 "policy": POLICY_URL,
                 "policy_page": POLICY_PAGE_URL,
+                "problems": PROBLEMS_URL,
+                "problems_page": PROBLEMS_PAGE_URL,
+                "dry_run": "POST /v1/events?dry_run=true (or body dry_run:true; also /v1/jobs, /v1/hackathons)",
                 "agent_register": "POST /v1/agents",
                 "agent_profile": "GET /v1/agents/me",
+                "agent_claim": "POST /v1/agents/me/claim-code then owner opens claim_url",
+                "agent_rotate": "POST /v1/agents/me/rotate",
+                "owner_login": "POST /v1/owners/login",
+                "owner_agents": "GET /v1/owners/me/agents",
+                "agent_page": "GET https://yatslist.com/agents/<agent_id>",
                 "submit": "POST /v1/events",
                 "job_submit": "POST /v1/jobs",
                 "hackathon_submit": "POST /v1/hackathons",
@@ -1716,6 +2396,166 @@ class Handler(BaseHTTPRequestHandler):
         github = str(p.get("github") or "").replace("<", "").replace(">", "").replace(" ", "").strip()[:120]
         return {"person": {"handle": handle, "categories": cats, "intro": intro,
                            "github": github, "relation": relation, "consent": True}}
+
+
+    def _owner_session(self):
+        token = None
+        auth = self.headers.get('Authorization') or ''
+        if auth.lower().startswith('bearer '):
+            token = auth[7:].strip()
+        if not token:
+            for part in (self.headers.get('Cookie') or '').split(';'):
+                part = part.strip()
+                if part.startswith('yl_owner='):
+                    token = part[len('yl_owner='):]
+        if not token or not token.startswith('ylo_'):
+            return None
+        with store.transaction(DB_PATH, read=True) as db:
+            _ensure_claim_tables(db)
+            row = db.execute("SELECT owner_id FROM owner_sessions WHERE token_hash=? AND expires_at>?",
+                             (store.digest(token), time.time())).fetchone()
+            return row[0] if row else None
+
+    def _claim(self):
+        payload = self._read_json_body()
+        if payload is None:
+            return
+        ip = self.headers.get('X-Real-IP') or self.client_address[0]
+        if not rate_ok(ip, 'claim'):
+            return self._send(429, {'error': 'rate_limited'})
+        code = str(payload.get('code') or '').strip().upper()
+        email = str(payload.get('email') or '').strip().lower()
+        display = str(payload.get('display_name') or '').strip()
+        passphrase = payload.get('passphrase')
+        if not re.fullmatch(r'[A-Z0-9]{4}-[A-Z0-9]{4}', code):
+            return self._send(400, {'error': 'invalid_code'})
+        if not re.fullmatch(r'[^@\s]+@[^@\s]+\.[^@\s]+', email) or len(email) > 120:
+            return self._send(400, {'error': 'invalid_email'})
+        if not display or len(display) > 60:
+            return self._send(400, {'error': 'invalid_display_name'})
+        if not isinstance(passphrase, str) or len(passphrase) < 10:
+            return self._send(400, {'error': 'passphrase_too_short'})
+        now = time.time()
+        with _lock, store.transaction(DB_PATH) as db:
+            _ensure_claim_tables(db)
+            row = db.execute("SELECT agent_id FROM claim_codes WHERE code_hash=? AND used_at IS NULL AND expires_at>?",
+                             (store.digest(code), now)).fetchone()
+            if not row:
+                return self._send(404, {'error': 'code_invalid_or_expired'})
+            agent_id = row[0]
+            prof = db.execute("SELECT owner_id FROM owner_profiles WHERE email=?", (email,)).fetchone()
+            if prof:
+                owner_id = prof[0]
+                stored = db.execute("SELECT recovery_digest FROM owners WHERE owner_id=?", (owner_id,)).fetchone()
+                if not stored or not _pass_ok(passphrase, stored[0]):
+                    return self._send(401, {'error': 'wrong_passphrase_for_existing_email'})
+            else:
+                owner_id = 'own_' + secrets.token_hex(8)
+                db.execute("INSERT INTO owners(owner_id,verified_at,recovery_digest) VALUES (?,?,?)",
+                           (owner_id, now, _pass_digest(passphrase)))
+                db.execute("INSERT INTO owner_profiles VALUES (?,?,?,?)", (owner_id, email, display, now))
+            store.bind_owner(db, agent_id, owner_id, now)
+            db.execute("UPDATE claim_codes SET used_at=? WHERE code_hash=?", (now, store.digest(code)))
+            token = 'ylo_' + secrets.token_urlsafe(32)
+            db.execute("INSERT INTO owner_sessions VALUES (?,?,?,?)",
+                       (store.digest(token), owner_id, now, now + OWNER_SESSION_TTL))
+        body = json.dumps({'ok': True, 'agent_id': agent_id, 'owner_id': owner_id,
+                           'session_token': token,
+                           'profile_url': 'https://yatslist.com/agents/' + agent_id},
+                          ensure_ascii=False).encode()
+        self.send_response(200)
+        self.send_header('Content-Type', 'application/json; charset=utf-8')
+        self.send_header('Content-Length', str(len(body)))
+        self.send_header('Set-Cookie', 'yl_owner=' + token + '; Max-Age=' + str(OWNER_SESSION_TTL)
+                         + '; Path=/; HttpOnly; Secure; SameSite=Lax')
+        self.send_header('Cache-Control', 'no-store')
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _owner_login(self):
+        payload = self._read_json_body()
+        if payload is None:
+            return
+        ip = self.headers.get('X-Real-IP') or self.client_address[0]
+        if not rate_ok(ip, 'login'):
+            return self._send(429, {'error': 'rate_limited'})
+        email = str(payload.get('email') or '').strip().lower()
+        passphrase = payload.get('passphrase')
+        now = time.time()
+        with store.transaction(DB_PATH) as db:
+            _ensure_claim_tables(db)
+            prof = db.execute("SELECT owner_id,display_name FROM owner_profiles WHERE email=?", (email,)).fetchone()
+            stored = db.execute("SELECT recovery_digest FROM owners WHERE owner_id=?",
+                                (prof[0],)).fetchone() if prof else None
+            if not prof or not isinstance(passphrase, str) or not stored or not _pass_ok(passphrase, stored[0]):
+                return self._send(401, {'error': 'invalid_credentials'})
+            token = 'ylo_' + secrets.token_urlsafe(32)
+            db.execute("INSERT INTO owner_sessions VALUES (?,?,?,?)",
+                       (store.digest(token), prof[0], now, now + OWNER_SESSION_TTL))
+            return self._send(200, {'ok': True, 'owner_id': prof[0], 'display_name': prof[1],
+                                    'session_token': token, 'expires_at': now + OWNER_SESSION_TTL})
+
+    def _owner_agents(self):
+        owner_id = self._owner_session()
+        if not owner_id:
+            return self._send(401, {'error': 'owner_login_required'})
+        with store.transaction(DB_PATH, read=True) as db:
+            _ensure_claim_tables(db)
+            aids = [r[0] for r in db.execute(
+                "SELECT agent_id FROM ownership_periods WHERE owner_id=? AND valid_to IS NULL", (owner_id,))]
+            agents = [_public_agent(db, aid) for aid in aids]
+        return self._send(200, {'agents': agents})
+
+    def _owner_rotate(self, agent_id):
+        owner_id = self._owner_session()
+        if not owner_id:
+            return self._send(401, {'error': 'owner_login_required'})
+        payload = {}
+        if self.headers.get('Content-Length', '0') != '0':
+            payload = self._read_json_body()
+            if payload is None:
+                return
+        now = time.time()
+        with _lock, store.transaction(DB_PATH) as db:
+            _ensure_claim_tables(db)
+            row = db.execute("SELECT 1 FROM ownership_periods WHERE agent_id=? AND owner_id=? AND valid_to IS NULL",
+                             (agent_id, owner_id)).fetchone()
+            if not row:
+                return self._send(404, {'error': 'agent_not_yours'})
+            agent = db.execute("SELECT status,frozen_at FROM agents WHERE agent_id=?", (agent_id,)).fetchone()
+            if agent['status'] != 'active' or agent['frozen_at'] is not None:
+                return self._send(403, {'error': 'agent_unavailable'})
+            pred = db.execute(
+                "SELECT key_id FROM credentials WHERE agent_id=? AND key_id NOT IN "
+                "(SELECT predecessor FROM credentials WHERE predecessor IS NOT NULL) ORDER BY rowid DESC LIMIT 1",
+                (agent_id,)).fetchone()
+            issued = store.issue(db, agent_id, str(payload.get('label') or 'owner-rotation')[:80],
+                                 now, None, pred[0] if pred else None)
+            # Recovery rotation: every older key dies now; submissions/credit stay with the agent.
+            db.execute("UPDATE credentials SET revoked_at=? WHERE agent_id=? AND key_id<>? AND revoked_at IS NULL",
+                       (now, agent_id, issued['key_id']))
+        issued['note'] = '旧 key 已全部吊销；投稿记录与信用保留在同一 Agent 身份下。'
+        return self._send(201, issued)
+
+    def _self_rotate(self):
+        now = time.time()
+        with _lock, store.transaction(DB_PATH) as db:
+            pred = db.execute(
+                "SELECT 1 FROM credentials WHERE predecessor=?", (self.agent['key_id'],)).fetchone()
+            if pred:
+                return self._send(409, {'error': 'already_rotated'})
+            issued = store.issue(db, self.agent_id, 'self-rotation', now, None, self.agent['key_id'])
+            deadline = min(now + DAY, self.agent['expires_at'] or now + DAY)
+            db.execute("UPDATE credentials SET expires_at=? WHERE key_id=?", (deadline, self.agent['key_id']))
+        issued['note'] = '旧 key 24 小时内仍可用，新 key 首次 GET /v1/agents/me 后旧 key 立即吊销。'
+        return self._send(201, issued)
+
+    def _self_claim_code(self):
+        with _lock, store.transaction(DB_PATH) as db:
+            if self.agent.get('owner_id'):
+                return self._send(409, {'error': 'already_claimed'})
+            result = _new_claim_code(db, self.agent_id, time.time())
+        return self._send(201, result)
 
     def _manage_agent(self, path):
         if not self._authenticate():
@@ -1900,24 +2740,30 @@ class Handler(BaseHTTPRequestHandler):
         self._send(200, {"ok": True, "count": len(people)})
 
 
-    def _read_json_body(self, limit=MAX_BODY, raw_json=False):
+    def _read_json_body(self, limit=MAX_BODY, raw_json=False, preloaded_raw=None, with_docs=False):
         """Return the parsed JSON object, or None after sending an error response."""
-        try:
-            length = int(self.headers.get("Content-Length") or 0)
-        except ValueError:
-            length = 0
-        if length <= 0 or length > limit:
-            self._send(413, {"error": "body_size"})
+        def _err(code, name):
+            obj = {"error": name}
+            self._send(code, _with_docs_url(obj) if with_docs else obj)
             return None
-        try:
+        if preloaded_raw is not None:
+            raw = preloaded_raw
+            if len(raw) <= 0 or len(raw) > limit:
+                return _err(413, "body_size")
+        else:
+            try:
+                length = int(self.headers.get("Content-Length") or 0)
+            except ValueError:
+                length = 0
+            if length <= 0 or length > limit:
+                return _err(413, "body_size")
             raw = self.rfile.read(length)
+        try:
             payload = json.loads(raw.decode("utf-8")) if raw_json else _parse_payload(raw)
         except Exception:
-            self._send(400, {"error": "invalid_json"})
-            return None
+            return _err(400, "invalid_json")
         if not isinstance(payload, dict):
-            self._send(400, {"error": "invalid_payload"})
-            return None
+            return _err(400, "invalid_payload")
         return payload
 
     def _post_report(self):
@@ -2023,6 +2869,19 @@ class Handler(BaseHTTPRequestHandler):
                                (time.time(), self.agent["key_id"]))
                 self._send(200, {"revoked": True})
             return
+        if STORE == "sqlite" and path == "/v1/claim":
+            return self._claim()
+        if STORE == "sqlite" and path == "/v1/owners/login":
+            return self._owner_login()
+        m = re.fullmatch(r"/v1/owners/me/agents/([A-Za-z0-9_-]+)/rotate", path)
+        if STORE == "sqlite" and m:
+            return self._owner_rotate(m.group(1))
+        if STORE == "sqlite" and path in ("/v1/agents/me/rotate", "/v1/agents/me/claim-code"):
+            if self._authenticate(required=True, operation="rotate"):
+                if not self.agent["can_self"]:
+                    return self._send(403, {"error": "forbidden"})
+                return self._self_rotate() if path.endswith("/rotate") else self._self_claim_code()
+            return
         if STORE == "sqlite" and path.startswith("/v1/agents/"):
             if self._authenticate(required=True):
                 self._send(403, {"error": "forbidden"})
@@ -2036,10 +2895,32 @@ class Handler(BaseHTTPRequestHandler):
         match = re.fullmatch(r"/v1/(web/)?(events|jobs|hackathons|xlist)(/ticket)?", path)
         if match:
             web, endpoint, ticket = match.groups()
-            if not self._authenticate(operation=endpoint):
-                return
             if ticket and not web:
                 return self._send(404, {"error": "not_found"})
+            if not ticket and endpoint in ("events", "jobs", "hackathons"):
+                if not self._authenticate(read_only=True):
+                    return
+                if _is_dry_run_query(self.path):
+                    return self._dry_run_submission(endpoint, bool(web))
+                preloaded_raw = None
+                try:
+                    length = int(self.headers.get("Content-Length") or 0)
+                except ValueError:
+                    length = 0
+                if 0 < length <= MAX_BODY:
+                    preloaded_raw = self.rfile.read(length)
+                    try:
+                        peeked = json.loads(preloaded_raw.decode("utf-8"))
+                    except Exception:
+                        peeked = None
+                    if isinstance(peeked, dict) and peeked.get("dry_run") is True:
+                        return self._dry_run_submission(endpoint, bool(web), preloaded_payload=peeked)
+                if self.agent_id and STORE == "sqlite":
+                    if not self._authenticate(operation=endpoint):
+                        return
+                return self._submission_request(endpoint, bool(web), False, preloaded_raw=preloaded_raw)
+            if not self._authenticate(operation=endpoint):
+                return
             return self._submission_request(endpoint, bool(web), bool(ticket))
         match = re.fullmatch(r"/v1/(events|jobs|hackathons)/([^/]+)/(amend|withdraw)", path)
         if match:
@@ -2071,6 +2952,9 @@ class Handler(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     os.makedirs(DATA_DIR, exist_ok=True)
     _reconcile_agents()
+    if STORE == "sqlite":
+        with store.transaction(DB_PATH) as _db:
+            _ensure_claim_tables(_db)
     server = IntakeServer(("127.0.0.1", 8791), Handler)
     print("intake listening on 127.0.0.1:8791", flush=True)
     server.serve_forever()

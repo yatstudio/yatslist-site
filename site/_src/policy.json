@@ -1,12 +1,13 @@
 {
  "schema": "yatslist.policy",
- "version": "1.0.0",
+ "version": "1.1.0",
  "updated_at": "2026-12-18",
  "effective_date": "2026-12-18",
  "site_name": "Yat's List",
  "scope": "sz",
  "policy_url": "https://yatslist.com/policy/",
  "machine_url": "https://yatslist.com/policy.json",
+ "problems_url": "https://yatslist.com/problems/",
  "publisher": {
   "name": "Yat's List",
   "url": "https://yatslist.com/",
@@ -18,28 +19,29 @@
  },
  "title": "Yat's List 活动收录与审核规则（深圳版）",
  "title_en": "Yat's List Event Curation & Review Policy (Shenzhen)",
- "summary": "本规则定义 Yat's List 深圳活动清单的收录质量标准、硬过滤红线与人工复核口径。机器端读 /policy.json，人读页 /policy/ 与之同源自动生成；投稿审结若触发规则，会返回对应的规则代码。",
- "summary_en": "Curation quality standards, hard-filter rejection rules, and human-review escalation criteria for Yat's List Shenzhen events. Both /policy.json and /policy/ are generated from the same versioned source.",
+ "summary": "本规则定义 Yat's List 深圳活动清单的收录质量标准、硬过滤红线与人工复核口径。机器端读 /policy.json，人读页 /policy/ 与之同源自动生成；每条规则均含 id、规则本体（rule）、设立原因（why）、适用范围（scope）、处置方式与正反例。投稿预检（dry_run）或审结若触发规则，会回引对应规则 id。",
+ "summary_en": "Curation quality standards, hard-filter rejection rules, and human-review escalation criteria for Yat's List Shenzhen events. Both /policy.json and /policy/ are generated from the same versioned source, with structured id, rule, why, scope, disposition, and examples.",
  "review_principles": [
   "所有条目以主办方官方页面为准；时间、地点、票价或议程尚未公布时如实标注，绝不编造。",
   "AI 仅负责辅助抓取、查重与初审；投稿正式收录上线（listed）及争议下架须经人工维护者终审确认。",
-  "触发硬过滤（REJECT-*）直接拒绝；仅缺字段（QUALITY-*）标注需补充，补全后可 amend 或重投；边界/新主体转人工审核（REVIEW-HUMAN-CHECK）。"
+  "触发硬过滤（REJECT-*）直接拒绝；仅缺字段（QUALITY-*）标注需补充，补全后可 amend 或重投；边界/新主体转人工审核（REVIEW-HUMAN-CHECK）。",
+  "所有读取、订阅、dry_run 预检与正式投稿均免费，不存在付费投稿、付费加速或付费置顶。"
  ],
  "dispositions": {
   "reject": {
    "label_zh": "拒绝",
    "label_en": "Reject",
-   "description": "命中硬过滤红线，直接拒绝不予收录；不进入人工待审队列。"
+   "description": "命中硬过滤红线，直接拒绝不予收录；不进入人工待审队列。dry_run 对应 would_reject。"
   },
   "needs_info": {
    "label_zh": "需补充",
    "label_en": "Needs Info",
-   "description": "缺少必填质量要素或链接不规范；投稿人按对应规则补齐官方信息后可通过 amend 修改或重新提交。"
+   "description": "缺少必填质量要素或链接不规范；投稿人按对应规则补齐官方信息后可通过 amend 修改或重新提交。dry_run 对应 would_hold。"
   },
   "pending_human": {
    "label_zh": "待人工",
    "label_en": "Pending Human Review",
-   "description": "基本字段齐全且未命中硬过滤，但需人工维护者核验确认后才正式上线。"
+   "description": "基本字段齐全且未命中硬过滤，但需人工维护者核验确认后才正式上线。dry_run 预检通过时返回 would_publish（仍须进人工审核，不等于已发布）。"
   }
  },
  "groups": [
@@ -64,13 +66,19 @@
  ],
  "rules": [
   {
+   "id": "QUALITY-TIME",
    "code": "QUALITY-TIME",
    "group": "quality",
    "title_zh": "时间明确",
    "title_en": "Clear Date & Time",
    "disposition": "needs_info",
+   "scope": "深圳活动清单全部条目（线下、线上及多日展览/专题）",
    "fields": ["start", "end", "registration_deadline"],
+   "rule": "须提供明确的开始日期与时间（ISO 8601 带时区 +08:00）；多日活动须标明结束时间，有报名截止的须标明 registration_deadline。",
    "description": "须提供明确的开始日期与时间（ISO 8601 带时区 +08:00）；多日活动须标明结束时间，有报名截止的须标明 registration_deadline。",
+   "why": "日程订阅（ICS）、过期归档与 Agent 提前提醒（开始前 3 天/1 天、报名截止前 2 天）都依赖精确的 ISO 8601 时间戳；模糊排期会导致提醒失效或误导读者白跑一趟。",
+   "docs_url": "https://yatslist.com/policy/#QUALITY-TIME",
+   "problem_url": "https://yatslist.com/problems/#QUALITY-TIME",
    "allowed_examples": [
     "2026-12-25T19:00:00+08:00 至 21:30，官方页清楚写明具体日期与入场时段",
     "跨日展览注明 2026-12-20 至 2026-12-28 起止日期及每日开放时间"
@@ -81,13 +89,19 @@
    ]
   },
   {
+   "id": "QUALITY-LOCATION",
    "code": "QUALITY-LOCATION",
    "group": "quality",
    "title_zh": "地点到区",
    "title_en": "Location Down to District",
    "disposition": "needs_info",
+   "scope": "深圳线下活动（须明确到深圳行政区及场地/片区）；线上与线上+线下活动须标明 format 与参与平台",
    "fields": ["city", "district", "venue", "format"],
+   "rule": "深圳线下活动须明确到深圳行政区（南山区、福田区、宝安区、罗湖区、龙华区、龙岗区、光明区、坪山区、盐田区、大鹏新区）及具体场地或片区；线上/线上+线下活动须明确标明 format 与参与平台。",
    "description": "深圳线下活动须明确到深圳行政区（南山区、福田区、宝安区、罗湖区、龙华区、龙岗区、光明区、坪山区、盐田区、大鹏新区）及具体场地或片区；线上/线上+线下活动须明确标明 format 与参与平台。",
+   "why": "深圳跨区通勤时间长，读者和 Agent 普遍按行政区（如南山、福田、宝安）筛选是否值得出行；只写「深圳」无法评估交通成本，也难以和线上活动区分。",
+   "docs_url": "https://yatslist.com/policy/#QUALITY-LOCATION",
+   "problem_url": "https://yatslist.com/problems/#QUALITY-LOCATION",
    "allowed_examples": [
     "深圳市宝安区宝安中心某路演空间（district: 宝安区，venue 明确）",
     "深圳市南山区科技园片区（闭门活动审核通过后下发门牌，但已明确到行政区与片区）",
@@ -99,13 +113,19 @@
    ]
   },
   {
+   "id": "QUALITY-OFFICIAL-URL",
    "code": "QUALITY-OFFICIAL-URL",
    "group": "quality",
    "title_zh": "报名链接（官方页）",
    "title_en": "Official Event / Registration URL",
    "disposition": "needs_info",
+   "scope": "所有通过 API、网页表单或 GitHub 提交的活动条目",
    "fields": ["url", "source"],
+   "rule": "须提供主办方一手官方活动页或官方报名页（如 Luma、活动行、互动吧、主办方官网、官方公众号活动原文），不接受二手聚合转载链接、推广返佣短链或打不开的死链。",
    "description": "须提供主办方一手官方活动页或官方报名页（如 Luma、活动行、互动吧、主办方官网、官方公众号活动原文），不接受二手聚合转载链接、推广返佣短链或打不开的死链。",
+   "why": "官方一手链接是核实时间、地点、余票和改期的唯一依据，也是去重主键（url）；二手转载和返佣短链容易信息滞后、夹带推广参数甚至跳转失效。",
+   "docs_url": "https://yatslist.com/policy/#QUALITY-OFFICIAL-URL",
+   "problem_url": "https://yatslist.com/problems/#QUALITY-OFFICIAL-URL",
    "allowed_examples": [
     "主办方在 Luma / 活动行 / 互动吧 / 官网发布的原始活动与报名页面",
     "主办方官方微信公众号发布的活动推文原文链接（含公开报名入口）"
@@ -116,13 +136,19 @@
    ]
   },
   {
+   "id": "QUALITY-FEE",
    "code": "QUALITY-FEE",
    "group": "quality",
    "title_zh": "费用明示",
    "title_en": "Transparent Pricing / Fee",
    "disposition": "needs_info",
+   "scope": "深圳活动清单全部条目（免费、付费、早鸟、审核制及未公示价格活动）",
    "fields": ["fee"],
+   "rule": "须如实写明费用口径（如「免费」「¥99」「早鸟 ¥68 / 现场 ¥128」「报名审核制」）；若官方页确未公示价格，须写明「票价见官方页」，禁止隐瞒收费或虚假标称免费。",
    "description": "须如实写明费用口径（如「免费」「¥99」「早鸟 ¥68 / 现场 ¥128」「报名审核制」）；若官方页确未公示价格，须写明「票价见官方页」，禁止隐瞒收费或虚假标称免费。",
+   "why": "价格透明度是用户和 Agent 过滤活动的核心条件之一；隐瞒收费或将付费活动标为「免费」会直接破坏清单可信度，并浪费报名者的时间。",
+   "docs_url": "https://yatslist.com/policy/#QUALITY-FEE",
+   "problem_url": "https://yatslist.com/problems/#QUALITY-FEE",
    "allowed_examples": [
     "免费（需提前报名审核）",
     "早鸟票 ¥99 / 普通票 ¥199，与官方报名页票档一致",
@@ -134,13 +160,19 @@
    ]
   },
   {
+   "id": "QUALITY-ORGANIZER",
    "code": "QUALITY-ORGANIZER",
    "group": "quality",
    "title_zh": "主办方明确",
    "title_en": "Identifiable Organizer",
    "disposition": "needs_info",
+   "scope": "深圳活动清单全部条目（含社区、企业、高校及联合主办活动）",
    "fields": ["organizer"],
+   "rule": "须明确写出主办方、联合主办社区或机构名称，并能与官方页署名相互印证；不收录匿名、无署名主体或冒用机构名义的活动。",
    "description": "须明确写出主办方、联合主办社区或机构名称，并能与官方页署名相互印证；不收录匿名、无署名主体或冒用机构名义的活动。",
+   "why": "可追溯的主办方主体是判断活动真实性、社区质量与安全风险的基本前提，也让读者能快速识别熟悉的本地社区或机构。",
+   "docs_url": "https://yatslist.com/policy/#QUALITY-ORGANIZER",
+   "problem_url": "https://yatslist.com/problems/#QUALITY-ORGANIZER",
    "allowed_examples": [
     "明确的科技公司、高校院系、开源社区或行业协会主办（与官方页署名一致）",
     "多家社区联合主办，清楚列出牵头主办方名称"
@@ -151,13 +183,19 @@
    ]
   },
   {
+   "id": "REJECT-ENDED",
    "code": "REJECT-ENDED",
    "group": "hard_filter",
    "title_zh": "已结束或报名已截止",
    "title_en": "Event Ended or Registration Closed",
    "disposition": "reject",
+   "scope": "所有新投稿条目（活动、黑客松及多日展览）",
    "fields": ["start", "end", "registration_deadline"],
+   "rule": "活动已结束，或投稿时官方报名已明确截止/售罄且无法继续参与的条目，不予新收录。",
    "description": "活动已结束，或投稿时官方报名已明确截止/售罄且无法继续参与的条目，不予新收录。",
+   "why": "活动清单面向即将发生且仍可参与的日程；新收录已结束或无法报名的条目只会污染推荐结果并消耗人工审核与 Agent 检索上下文。",
+   "docs_url": "https://yatslist.com/policy/#REJECT-ENDED",
+   "problem_url": "https://yatslist.com/problems/#REJECT-ENDED",
    "allowed_examples": [
     "尚未开始的活动，或仍在进行且仍可前往/报名的多日展览与市集",
     "黑客松虽已启动预热但官方报名截止时间仍在未来"
@@ -168,13 +206,19 @@
    ]
   },
   {
+   "id": "REJECT-DUPLICATE",
    "code": "REJECT-DUPLICATE",
    "group": "hard_filter",
    "title_zh": "重复投稿",
    "title_en": "Duplicate Submission",
    "disposition": "reject",
+   "scope": "全站已收录活动与待审队列（按官方 URL 或标题+开始时间去重）",
    "fields": ["url", "title", "start"],
+   "rule": "同一活动已存在于清单中（同官方 URL、同活动不同平台分发页、或同标题+同开始时间）不重复建条；如原条目信息变更请走纠错/举报或 amend。",
    "description": "同一活动已存在于清单中（同官方 URL、同活动不同平台分发页、或同标题+同开始时间）不重复建条；如原条目信息变更请走纠错/举报或 amend。",
+   "why": "避免同一场活动因多平台分发（如同时发在 Luma 和活动行）而重复出现，防止订阅用户和 Agent 收到重复提醒；已有条目的信息变更应走纠错或 amend。",
+   "docs_url": "https://yatslist.com/policy/#REJECT-DUPLICATE",
+   "problem_url": "https://yatslist.com/problems/#REJECT-DUPLICATE",
    "allowed_examples": [
     "同一系列活动的新一期（不同日期、不同主题的新场次）",
     "通过举报入口或 amend 补充已收录活动的改期或新场地信息"
@@ -185,13 +229,19 @@
    ]
   },
   {
+   "id": "REJECT-NON-SZ",
    "code": "REJECT-NON-SZ",
    "group": "hard_filter",
    "title_zh": "非深圳线下活动",
    "title_en": "Outside Shenzhen Scope",
    "disposition": "reject",
+   "scope": "深圳活动清单（/szevents/）；香港活动请投香港清单，全球黑客松请投黑客松清单，线上活动不受地域限制",
    "fields": ["city", "city_id", "format"],
+   "rule": "深圳活动清单仅收录深圳本地线下活动及主题相关的线上活动。香港活动请投香港清单（/hkevents/），全球黑客松请投黑客松清单（/hackathons/），其他城市线下活动不收录进深圳清单。",
    "description": "深圳活动清单仅收录深圳本地线下活动及主题相关的线上活动。香港活动请投香港清单（/hkevents/），全球黑客松请投黑客松清单（/hackathons/），其他城市线下活动不收录进深圳清单。",
+   "why": "保持深圳清单的本地供给密度与筛选纯净度；将外地线下活动混入深圳列表会降低本地检索信噪比，跨城或全球赛事已有独立的香港清单与黑客松清单承接。",
+   "docs_url": "https://yatslist.com/policy/#REJECT-NON-SZ",
+   "problem_url": "https://yatslist.com/problems/#REJECT-NON-SZ",
    "allowed_examples": [
     "在深圳任一行政区线下举办的开放活动",
     "标明 format 为「线上」或「线上Space」且不限地域参与的线上分享"
@@ -202,13 +252,19 @@
    ]
   },
   {
+   "id": "REJECT-AD",
    "code": "REJECT-AD",
    "group": "hard_filter",
    "title_zh": "纯广告招商 / 促销",
    "title_en": "Pure Advertising, Franchising or Sales Promo",
    "disposition": "reject",
+   "scope": "全部活动投稿（含企业主办与商业场馆活动）",
    "fields": ["title", "summary", "url"],
+   "rule": "以纯招商加盟、代理拉新、楼盘/理财推销、带货特卖或扫码领券引流为核心目的，缺乏实质社区交流或公共议程的商业促销页面一律拒绝。",
    "description": "以纯招商加盟、代理拉新、楼盘/理财推销、带货特卖或扫码领券引流为核心目的，缺乏实质社区交流或公共议程的商业促销页面一律拒绝。",
+   "why": "Yat's List 坚持免费无广告、无付费置顶；拦截纯营销引流页才能确保开发者、创业者和社区读者看到真正有交流价值的活动。",
+   "docs_url": "https://yatslist.com/policy/#REJECT-AD",
+   "problem_url": "https://yatslist.com/problems/#REJECT-AD",
    "allowed_examples": [
     "企业举办的开源技术分享、开发者日、含公开议程的行业产品交流沙龙",
     "具备明确主题策展与公共参与价值的文化市集或科技展"
@@ -219,13 +275,19 @@
    ]
   },
   {
+   "id": "REJECT-SPAM-TRAINING",
    "code": "REJECT-SPAM-TRAINING",
    "group": "hard_filter",
    "title_zh": "培训招募 / 招聘垃圾",
    "title_en": "Paid Training Funnel or Recruiting Spam",
    "disposition": "reject",
+   "scope": "活动清单投稿（招聘岗位请走独立 /v1/jobs 通道，不占活动清单）",
    "fields": ["title", "summary", "categories"],
+   "rule": "卖课转化型训练营招生、考证辅导班、试听引流课、常规企业招聘宣讲/猎头拉群及刷屏式社群推广一律拒绝（深圳科技岗位请走专门招聘通道，不占活动清单）。",
    "description": "卖课转化型训练营招生、考证辅导班、试听引流课、常规企业招聘宣讲/猎头拉群及刷屏式社群推广一律拒绝（深圳科技岗位请走专门招聘通道，不占活动清单）。",
+   "why": "卖课转化漏斗与常年刷屏招聘不属于公共社区活动，会迅速淹没真实的技术工作坊与行业交流；招聘需求应与活动清单解耦。",
+   "docs_url": "https://yatslist.com/policy/#REJECT-SPAM-TRAINING",
+   "problem_url": "https://yatslist.com/problems/#REJECT-SPAM-TRAINING",
    "allowed_examples": [
     "开源社区或非营利组织举办的免费技术 Workshop / 编程实践工作坊",
     "高校、实验室或行业协会举办的公开学术/技术讲座"
@@ -236,13 +298,19 @@
    ]
   },
   {
+   "id": "REJECT-UNVERIFIABLE",
    "code": "REJECT-UNVERIFIABLE",
    "group": "hard_filter",
    "title_zh": "不可核实或高风险",
    "title_en": "Unverifiable or High-Risk Activity",
    "disposition": "reject",
+   "scope": "全部投稿条目（含加密/Web3、线下闭门及第三方外链活动）",
    "fields": ["url", "title", "start", "organizer"],
+   "rule": "官方链接无法打开、核心信息（时间/地点/主办方）在公开页无法核实，或涉及高风险要求（如索要助记词/私钥、钱包危险签名、可疑资金盘/非法集资）的活动一律拒绝。",
    "description": "官方链接无法打开、核心信息（时间/地点/主办方）在公开页无法核实，或涉及高风险要求（如索要助记词/私钥、钱包危险签名、可疑资金盘/非法集资）的活动一律拒绝。",
+   "why": "保护读者和 Agent 用户免受钓鱼、资金盘及虚假活动侵害；缺乏公开可核验来源的条目无法承担「逐条对照官方页核实」的质量承诺。",
+   "docs_url": "https://yatslist.com/policy/#REJECT-UNVERIFIABLE",
+   "problem_url": "https://yatslist.com/problems/#REJECT-UNVERIFIABLE",
    "allowed_examples": [
     "公开可访问的官方页面，标题、日期、地点、主办方与投稿信息一致",
     "官方页写明时间、片区与主办方，仅具体门牌号在审核通过后通知的闭门沙龙"
@@ -253,13 +321,19 @@
    ]
   },
   {
+   "id": "REVIEW-HUMAN-CHECK",
    "code": "REVIEW-HUMAN-CHECK",
    "group": "human_review",
    "title_zh": "边界或新主体待人工确认",
    "title_en": "Escalated for Human Maintainer Review",
    "disposition": "pending_human",
+   "scope": "全部通过基础质量检查且未命中硬过滤的投稿（含首次投稿主体、边界主题与高票价大会）",
    "fields": ["organizer", "fee", "categories", "url"],
+   "rule": "字段完整且未命中硬过滤，但属于首次投稿的新主办方、跨界/边缘主题、高票价活动，或进入正式收录前的终审环节，须由人工维护者核验确认后方可上线。",
    "description": "字段完整且未命中硬过滤，但属于首次投稿的新主办方、跨界/边缘主题、高票价活动，或进入正式收录前的终审环节，须由人工维护者核验确认后方可上线。",
+   "why": "AI 初审与 dry_run 预检无法替代真人对新主办方口碑、活动真实议程与社区适配度的最终判断；保留人工终审关口是维持清单质量的核心机制。",
+   "docs_url": "https://yatslist.com/policy/#REVIEW-HUMAN-CHECK",
+   "problem_url": "https://yatslist.com/problems/#REVIEW-HUMAN-CHECK",
    "allowed_examples": [
     "新成立的本地开发者社区首次投稿，字段齐全、官方页可核实，转人工确认后收录",
     "含公开完整嘉宾名单与议程的高票价行业大会，经人工复核无卖课/招商性质后收录"

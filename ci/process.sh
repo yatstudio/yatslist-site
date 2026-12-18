@@ -14,7 +14,7 @@ SITE_ROOT=$(cd "$(dirname "$0")/.." && pwd)
 DATA=$(cd "$1" && pwd)
 PUSH=${2:-}
 
-FILES="stats.json events.json events-archive.json hkevents.json hkevents/e hackathons.json hackathons-archive.json hackathons/h hackathons/feed.xml hackathons/events.ics talks.json e events sitemap.xml hk sz all categories categories.json szevents/index.html hkevents/index.html topics/index.html policy.json policy/index.html notes"
+FILES="stats.json events.json events-archive.json hkevents.json hkevents/e hackathons.json hackathons-archive.json hackathons/h hackathons/feed.xml hackathons/events.ics talks.json e events sitemap.xml hk sz all categories categories.json szevents/index.html hkevents/index.html topics/index.html policy.json policy/index.html problems.json problems/index.html agentic-access.json agentic-access/index.html status.json status/index.html notes"
 
 LIST=$(mktemp)
 trap 'rm -f "$LIST"' EXIT
@@ -43,6 +43,8 @@ pipeline() {
   ( cd "$DATA"
     node tools/build_site.mjs
     python3 tools/build_policy.py
+    python3 tools/build_problems.py
+    python3 tools/build_agentic_access.py
     # Yat's Notes: Markdown full text, RSS, notes/llms.txt (was notes.yml in the data repo)
     python3 tools/build_notes.py
     node tools/normalize_city.mjs
@@ -59,6 +61,7 @@ pipeline() {
     node tools/build_slices.mjs
     node tools/build_views.mjs
     node tools/build_stats.mjs
+    python3 tools/build_status.py
     node tools/validate_events.mjs --quiet
     node tools/check-shell.mjs --data
   )

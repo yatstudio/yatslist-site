@@ -37,6 +37,10 @@ const PAGES = [
   "szu/index.html",
   "yangmao/index.html",
   "policy/index.html",
+  "problems/index.html",
+  "agentic-access/index.html",
+  "skills/index.html",
+  "status/index.html",
 ];
 
 const errors = [];
