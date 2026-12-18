@@ -147,7 +147,7 @@
 
 <!-- Agent Subscription Card -->
 <div class="subcard" id="agent-sub">
-<h3 id="asub-title">🤖 让你的 Agent 提醒你，不用自己刷</h3>
+<h2 id="asub-title">🤖 让你的 Agent 提醒你，不用自己刷</h2>
 <p class="sum" id="asub-sum">豆包工作、WorkBuddy、Codex、Claude Code 等主流 Agent 都可以订阅。按你用的 Agent 选一份话术，设置一次，之后每天自动提醒你。<br><b>通用版</b>（任何能联网的 Agent 都适用）：</p>
 <p class="prompt" id="prompt-generic-card">请订阅「Yat's List 香港活动清单」并给我活动提醒。每天先打开全站清单目录 https://yatslist.com/index.json，在 collections 中找到 id 为 hk 的清单，再读取其 data_url 指向的活动数据。按我的兴趣和想去的区域筛选；有新活动符合我的兴趣时当天告诉我；我标记想参加的活动，开始前 3 天和前 1 天各提醒我一次。不要编造这份清单里没有的活动，提醒时附官方报名链接。</p>
 <div class="actions"><button class="btn primary" id="asub-all" onclick="openModal('sub')">查看全部 Agent 版本</button></div>
@@ -167,7 +167,7 @@
 <section class="agent-section" id="agent-section">
 <div class="wrap">
 <div class="intro">
-<h3 style="font-size:1.18rem;margin:0 0 10px" id="intro-title">Yat's List 是什么？</h3>
+<h2 style="font-size:1.18rem;margin:0 0 10px" id="intro-title">Yat's List 是什么？</h2>
 <p style="color:var(--ink-sec);line-height:1.8;margin:0 0 10px" id="intro-p1">每份清单都结构化发布。在上方浏览，或把订阅话术发给你的 Agent，让它每天替你筛选。</p>
 <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="tag">✓ 全量聚合去重</span><span class="tag">🤖 Agent 可直接订阅</span><span class="tag">🔕 没命中就不打扰</span></div>
 </div>
@@ -189,7 +189,7 @@
 </div>
 
 <div class="talk-block">
-<h3 id="tb-title">🤖 订阅话术（给 Agent）</h3>
+<h2 id="tb-title">🤖 订阅话术（给 Agent）</h2>
 <p class="sum" id="tb-sum">豆包工作、WorkBuddy、Codex、Claude Code 等主流 Agent 都可以订阅。下方是<b>通用版</b>话术（任何能联网的 Agent 都适用）：</p>
 <div class="code-block" id="subprompt"><span id="subprompt-text">请订阅「Yat's List 香港活动清单」并给我活动提醒。每天先打开全站清单目录 https://yatslist.com/index.json，在 collections 中找到 id 为 hk 的清单，再读取其 data_url 指向的活动数据。按我的兴趣和想去的区域筛选；有新活动符合我的兴趣时当天告诉我；我标记想参加的活动，开始前 3 天和前 1 天各提醒我一次。不要编造这份清单里没有的活动，提醒时附官方报名链接。</span>
 <button class="btn-copy" id="subprompt-copy" onclick="navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('subprompt-text').innerText.trim()).then(()=>{this.textContent=tr('copied');setTimeout(()=>this.textContent=tr('copy'),1500)})">复制</button>
@@ -200,7 +200,7 @@
 </div>
 
 <div class="talk-block">
-<h3>📡 接口清单（给 Agent）</h3>
+<h2>📡 接口清单（给 Agent）</h2>
 <div class="endpoint-list">
 <div class="endpoint-item">
 <span class="endpoint-name">index.json</span>
