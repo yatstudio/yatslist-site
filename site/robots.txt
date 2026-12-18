@@ -9,6 +9,9 @@ Crawl-delay: 60
 User-agent: AhrefsBot
 Crawl-delay: 60
 
+User-agent: ShapBot
+Crawl-delay: 60
+
 User-agent: *
 Allow: /
 
