@@ -20,6 +20,16 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Yat's List">
+<link rel="alternate" type="text/markdown" href="https://yatslist.com/llms.txt" title="Yat's List for AI agents (Markdown)">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"Organization","@id":"https://yatslist.com/#org","name":"Yat's List","url":"https://yatslist.com/","logo":"https://yatslist.com/logo-icon.svg","email":"yat@yatslist.com","contactPoint":{"@type":"ContactPoint","email":"yat@yatslist.com","contactType":"customer support"}},
+{"@type":"WebSite","@id":"https://yatslist.com/#website","name":"Yat's List","url":"https://yatslist.com/","publisher":{"@id":"https://yatslist.com/#org"},"potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://yatslist.com/hkevents/?q={search_term_string}"},"query-input":"required name=search_term_string"}},
+{"@type":"CollectionPage","@id":"https://yatslist.com/hkevents/","name":"Yat's List 香港活动清单","url":"https://yatslist.com/hkevents/","isPartOf":{"@id":"https://yatslist.com/#website"},"about":{"@type":"Event","name":"香港线下活动"},"mainEntity":{"@type":"ItemList","name":"香港活动列表","itemListOrder":"https://schema.org/ItemListOrderAscending"}},
+{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Yat's List","item":"https://yatslist.com/"},{"@type":"ListItem","position":2,"name":"香港活动清单","item":"https://yatslist.com/hkevents/"}]},
+{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"怎么让我的 Agent 订阅香港活动？","acceptedAnswer":{"@type":"Answer","text":"让 Agent 订阅 https://yatslist.com/index.json，每天抓取一次，按兴趣、区域和空闲时间筛选提醒。"}},{"@type":"Question","name":"怎么提交活动到 Yat's List？","acceptedAnswer":{"@type":"Answer","text":"把活动官方链接提交到 https://yatslist.com/szevents/ 的提交入口，或邮件 yat@yatslist.com，审核后收录。"}}]}
+]}
+</script>
 </head>
 <body>
 <a id="top"></a>
@@ -33,7 +43,7 @@
 <div class="wrap">
 <div class="section-header">
 <p class="section-tagline">DAILY · VERIFIED · FOR AGENTS</p>
-<h2 class="section-title" id="hero-title">香港活动清单</h2>
+<h1 class="section-title" id="hero-title">香港活动清单</h1>
 <p class="section-subtitle" id="hero-sub">香港活动，喂给你的 Agent 吃。</p>
 <nav class="cityswitch" id="cityswitch" data-page-city="hk" aria-label="城市"><a href="/szevents/" data-city="sz">深圳</a><a href="/hkevents/" data-city="hk" class="on" aria-current="page">香港</a></nav>
 <div class="ylstat" data-list="hkevents"></div>
@@ -62,7 +72,7 @@
 <button type="button" class="chip" data-scope="other">其他</button>
 </div>
 <div class="srow">
-<input type="search" id="q" placeholder="搜索活动名 / 主办方 / 地点…">
+<input type="search" id="q" aria-label="搜索活动" placeholder="搜索活动名 / 主办方 / 地点…">
 <button id="ftoggle" aria-expanded="false" aria-controls="fgroups"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/><circle cx="7" cy="5" r="2" fill="var(--panel)"/><circle cx="13" cy="10" r="2" fill="var(--panel)"/><circle cx="8" cy="15" r="2" fill="var(--panel)"/></svg><span id="ftoggle-label">筛选</span><span id="fcount"></span></button>
 <button id="yl-open" type="button" data-city="hk" aria-expanded="false">🤖 问 AI</button>
 </div>
@@ -1056,6 +1066,7 @@ $("#ftoggle").setAttribute("aria-expanded",g.classList.contains("open"));
 measureBar();
 });
 $("#q").addEventListener("input",()=>{render();measureBar()});
+try{const _uq=new URLSearchParams(location.search).get("q");if(_uq)$("#q").value=_uq}catch(e){}
 applyLang();
 fetch("/events/city/hk.json").then(r=>r.ok?r.json():fetch("/hkevents.json").then(x=>x.json())).then(j=>{
 DATA=(j.events||[]).filter(e=>e&&e.kind!=="hackathon");
