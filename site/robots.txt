@@ -14,5 +14,6 @@ Crawl-delay: 60
 
 User-agent: *
 Allow: /
+Content-Signal: search=yes, ai-input=yes, ai-train=no
 
 Sitemap: https://yatslist.com/sitemap.xml
