@@ -133,11 +133,12 @@ function render() {
 document.getElementById("tab-live").addEventListener("click", function () { tab = "live"; render(); });
 document.getElementById("tab-past").addEventListener("click", function () { tab = "past"; render(); });
 if (window.YL) YL.onLang(function (l) { lang = I18N[l] ? l : "zh"; render(); });
-/* 「提交专题」 modal from /submit-ui.js: Agent prompt tab + email tab (subject 【专题投稿】) */
+/* 「提交专题」 modal: Agent / quick web submit / email tabs */
 window.YL_SUBMIT = { kind: "topic", prompt: function (l) { return (I18N[l] || I18N.zh).prompt; } };
 render();
 </script>
 <script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script>
+<script src="/quick-submit.js?v=3" defer></script>
 <script src="/submit-ui.js?v=11" defer></script>
 </body>
 </html>
