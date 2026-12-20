@@ -116,6 +116,9 @@ node tools/promote_root_events.mjs
 # (vps/, quant/, notes/, spaces/, ...) and future pages. Redirects are skipped.
 python3 "$SITE_ROOT/tools/inject_clarity.py" .
 
+# 7b2. Umami on every published page (same footer injection pattern).
+python3 "$SITE_ROOT/tools/inject_umami.py" .
+
 # 7c. Brand attribution on every published page: section-appropriate source
 # sentence (Shenzhen/Hong Kong/hackathons/topics), publisher JSON-LD, and
 # llms.txt + index.json discovery links in <head> (Agent subscription entry).
