@@ -277,7 +277,7 @@ def detail_body(section, content, templates, tail=''):
             f'<footer class="ydp-submit">{button}</footer>{sitefoot(section)}{templates}'
             f'<script src="{PANEL_JS}"></script><script src="/hkevents/detail.js?v=4"></script>'
             f'<script src="/report-ui.js?v=3" defer></script><script src="/submit-{section}.js?v=2" defer></script>'
-            f'<script src="/submit-ui.js?v=10" defer></script>{UMAMI}{tail}</body>')
+            f'<script src="/submit-ui.js?v=11" defer></script>{UMAMI}{tail}</body>')
 
 
 def directory_page(lang_attr, title, back_href, back_label, canonical, entries, section='sz'):

@@ -43,7 +43,7 @@
   };
   /* 「网页提交」 form strings. One object per language; a missing key falls back to en. To add a language, add a key here and in L. */
   var F = {
-    zh: { tab: "网页提交", lead: "直接在这里填写提交，不用注册。带 * 的为必填。",
+    zh: { tab: "网页提交", quickBack: "简版填写（只丢链接或粘贴文字）", lead: "直接在这里填写提交，不用注册。带 * 的为必填。",
       title_event: "活动名称", title_hackathon: "黑客松名称", title_topic: "专题名称",
       start: "开始时间", end: "结束时间（选填）", startDate: "开始日期", endDate: "结束日期（选填）", tz: "按{city}当地时间（{tz}）填写",
       city: "城市", venue: "地点", venuePh: "场馆名称或详细地址", url: "官方链接", urlPh: "https://…（主办方的原始页面）",
@@ -56,7 +56,7 @@
       err: { rate: "提交太频繁了（每小时最多 10 次）。请过一会儿再试，或改用邮件提交。", net: "网络出错，没有提交成功。请稍后再试，或改用邮件提交。", server: "提交失败（{code}）。请稍后再试，或改用邮件提交。", toMail: "改用邮件提交" },
       ok: { title: "✅ 已收到，等待审核", note: "维护者会打开官方页面核实后收录，一般次日能查到结果。", id: "投稿编号", status: "查看处理进度 ↗", key: "edit_token（修改 / 撤回凭证）",
         warn: "凭证只显示一次，限本稿修改或撤回。24 小时后或审核结案时失效，以较早者为准。浏览器不会保存。", again: "再提交一条" } },
-    tw: { tab: "網頁提交", lead: "直接在這裡填寫提交，不用註冊。帶 * 的為必填。",
+    tw: { tab: "網頁提交", quickBack: "簡版填寫（只貼連結或文字）", lead: "直接在這裡填寫提交，不用註冊。帶 * 的為必填。",
       title_event: "活動名稱", title_hackathon: "黑客松名稱", title_topic: "專題名稱",
       start: "開始時間", end: "結束時間（選填）", startDate: "開始日期", endDate: "結束日期（選填）", tz: "按{city}當地時間（{tz}）填寫",
       city: "城市", venue: "地點", venuePh: "場館名稱或詳細地址", url: "官方連結", urlPh: "https://…（主辦方的原始頁面）",
@@ -69,7 +69,7 @@
       err: { rate: "提交太頻繁了（每小時最多 10 次）。請過一會兒再試，或改用電郵提交。", net: "網路出錯，沒有提交成功。請稍後再試，或改用電郵提交。", server: "提交失敗（{code}）。請稍後再試，或改用電郵提交。", toMail: "改用電郵提交" },
       ok: { title: "✅ 已收到，等待審核", note: "維護者會打開官方頁面核實後收錄，一般隔天能查到結果。", id: "投稿編號", status: "查看處理進度 ↗", key: "edit_token（修改 / 撤回憑證）",
         warn: "憑證只顯示一次，限本稿修改或撤回。24 小時後或審核結案時失效，以較早者為準。瀏覽器不會儲存。", again: "再提交一條" } },
-    en: { tab: "Web form", lead: "Fill this in and submit. No account needed. Fields marked * are required.",
+    en: { tab: "Web form", quickBack: "Quick form (link or pasted text only)", lead: "Fill this in and submit. No account needed. Fields marked * are required.",
       title_event: "Event name", title_hackathon: "Hackathon name", title_topic: "Topic name",
       start: "Starts", end: "Ends (optional)", startDate: "Start date", endDate: "End date (optional)", tz: "Local time in {city} ({tz})",
       city: "City", venue: "Venue", venuePh: "Venue name or full address", url: "Official link", urlPh: "https://… (the organizer's own page)",
@@ -352,9 +352,12 @@
       FIELDS[kind].map(fieldHtml).join("") +
       '<div class="ysf-hp" aria-hidden="true"><label for="ysf-website">Website</label><input type="text" id="ysf-website" name="website" tabindex="-1" autocomplete="off"></div>' +
       '<p class="ysf-msg" id="ysf-msg" role="alert" hidden></p>' +
-      '<button type="submit" class="ysub-send ysf-send" id="ysf-send" data-l="send"></button></form>' +
+      '<button type="submit" class="ysub-send ysf-send" id="ysf-send" data-l="send"></button>' +
+      (quick ? '<button type="button" class="yq-toggle" id="ysf-quick" data-l="quickBack"></button>' : '') + '</form>' +
       '<div class="ysf-ok" id="ysf-ok" hidden tabindex="-1"></div>';
     var form = p.querySelector("#ysf");
+    var qb = p.querySelector("#ysf-quick");
+    if (qb) qb.addEventListener("click", function () { webMode = "quick"; paint(); });
     form.addEventListener("submit", function (e) { e.preventDefault(); submitForm(); });
     form.addEventListener("input", function (e) { var w = e.target.closest(".ysf-f"); if (w) setErr(w.getAttribute("data-f"), ""); });
     form.addEventListener("change", function (e) { if (e.target.name === "city" || e.target.name === "format") syncReq(); if (e.target.name === "city") paintTz(); });
@@ -507,6 +510,7 @@
 
   /* ---------- submit modal ---------- */
   var quick = window.YLQuickSubmit;
+  var webMode = quick ? "quick" : "detailed";
   var TAB_ORDER = ["agent", "web", "mail"];
   var ov = null, tab = TAB_ORDER[0];
   function tabs() {
@@ -560,8 +564,8 @@
       var b = q("#ysub-tab-" + n), p = q("#ysub-p-" + n), sel = tab === n;
       b.setAttribute("aria-selected", sel ? "true" : "false"); b.tabIndex = sel ? 0 : -1; p.hidden = !sel;
     });
-    if (tab === "web" && quick) {
-      quick.paint(q("#ysub-p-web"), l, f);
+    if (tab === "web" && quick && webMode === "quick") {
+      quick.paint(q("#ysub-p-web"), l, f, function () { webMode = "detailed"; paint(); });
     } else if (tab === "web") {
       if (formKind !== c.kind) buildForm(c.kind);
       paintForm();

@@ -702,8 +702,8 @@ button,input{font:inherit;color:inherit}
 .top-in{max-width:1080px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .brand{font-weight:700;font-size:1.05rem;margin-right:auto;white-space:nowrap}
 .brand span{color:var(--sec);font-weight:400;margin-left:6px}
-.nav{display:flex;gap:4px;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:4px}
-.nav button{background:none;border:0;border-radius:9px;padding:7px 14px;cursor:pointer;color:var(--sec);display:flex;align-items:center;gap:7px;white-space:nowrap}
+.nav{display:flex;gap:4px;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:4px;flex-wrap:wrap}
+.nav button{background:none;border:0;border-radius:9px;padding:7px 10px;cursor:pointer;color:var(--sec);display:flex;align-items:center;gap:5px;white-space:nowrap;font-size:.93rem}
 .nav button.on{background:var(--panel2);color:var(--ink)}
 .badge{min-width:20px;height:20px;border-radius:10px;padding:0 6px;font-size:.75rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;background:var(--border);color:var(--sec)}
 .badge.hot{background:var(--amber);color:#1a1205}
@@ -720,6 +720,7 @@ button,input{font:inherit;color:inherit}
 .search:focus,.gate input:focus{outline:none;border-color:var(--green)}
 .card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:16px 18px;margin-bottom:10px;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:start;transition:opacity .2s}
 .card.noav{grid-template-columns:minmax(0,1fr) auto}
+.card.ro{grid-template-columns:minmax(0,1fr)}
 .card.todo{border-left:3px solid var(--amber)}
 .card.busy{opacity:.45;pointer-events:none}
 .av{width:44px;height:44px;border-radius:50%;background:var(--border);object-fit:cover}
@@ -734,6 +735,12 @@ button,input{font:inherit;color:inherit}
 .tag{border:1px solid var(--border);border-radius:999px;padding:1px 9px;font-size:.78rem;color:var(--sec)}
 .reason{margin-top:10px;font-size:.86rem;padding:8px 11px;border-radius:8px;background:var(--panel2);color:var(--sec)}
 .reason b{color:var(--ink);font-weight:600}
+.hint-badge{margin-left:8px;vertical-align:middle}
+.ticket{font-family:ui-monospace,Menlo,monospace;font-size:.88rem;font-weight:700;cursor:pointer;color:var(--ink)}
+.ticket:hover{color:var(--green)}
+.a2a-lbl{margin-top:10px;font-size:.78rem;font-weight:600;color:var(--dim)}
+.a2a-msg{margin:4px 0 0;white-space:pre-wrap;word-break:break-word}
+.a2a-reply-body{margin-top:4px;white-space:pre-wrap;word-break:break-word}
 .foot{margin-top:10px;font-size:.78rem;color:var(--dim);display:flex;gap:14px;flex-wrap:wrap}
 .foot code{font-family:ui-monospace,Menlo,monospace;cursor:pointer}
 .foot code:hover{color:var(--sec)}
@@ -759,11 +766,11 @@ button,input{font:inherit;color:inherit}
 @media (max-width:680px){
   .top-in{padding:10px 14px}
   .wrap{padding:16px 14px 70px}
-  .nav{order:3;width:100%}
-  .nav button{flex:1;justify-content:center;padding:7px 4px}
+  .nav{order:3;width:100%;flex-wrap:wrap}
+  .nav button{flex:1 1 auto;justify-content:center;padding:7px 8px}
   .search{width:100%;margin-left:0}
   .card{grid-template-columns:44px minmax(0,1fr);padding:14px}
-  .card.noav{grid-template-columns:minmax(0,1fr)}
+  .card.noav,.card.ro{grid-template-columns:minmax(0,1fr)}
   .acts{grid-column:1/-1;flex-direction:row}
   .acts .btn{flex:1}
 }
@@ -808,11 +815,14 @@ const SECTIONS={
   hack:{name:"黑客松投稿",hint:"通过 API 投稿的黑客松。每日 07:30 由 AI 逐条打开官方页核实、去重；AI 拿不准的标为「待你审核」，在这里决定。「待 AI 初审」的也可以直接通过 / 拒绝，不用等 AI。",
      filters:[["todo","待你审核"],["queue","待 AI 初审"],["done","已收录"],["no","已拒绝"],["withdrawn","已撤回"],["all","全部"]]},
   rep:{name:"举报",hint:"用户在卡片「···」菜单或详情页提交的举报（同一 IP + 条目 + 原因 24 小时内只记一次）。打开页面和官方链接核实：属实就改条目后点「已修正」或「已下架」，核不到问题点「驳回」。",
-     filters:[["todo","待处理"],["fixed","已修正"],["removed","已下架"],["rejected","已驳回"],["all","全部"]]}
+     filters:[["todo","待处理"],["fixed","已修正"],["removed","已下架"],["rejected","已驳回"],["all","全部"]]},
+  a2a:{name:"A2A 收件箱",hint:"外部 Agent 通过 POST /a2a 发来的消息（只读）。「查活动」已自动回复；「商务 / 投稿」会进入待真人处理列表。",
+     filters:[["all","全部"],["todo","待真人处理"],["business","商务"],["submission","投稿"],["event_query","查活动"]]}
 };
-const S={sec:(location.hash.slice(1) in SECTIONS)?location.hash.slice(1):"ev",filter:{x:"todo",ev:"todo",job:"todo",hack:"todo",rep:"todo"},q:"",data:{x:[],ev:[],job:[],hack:[],rep:[]},rev:{ev:{},job:{},hack:{}}};
+const S={sec:(location.hash.slice(1) in SECTIONS)?location.hash.slice(1):"ev",filter:{x:"todo",ev:"todo",job:"todo",hack:"todo",rep:"todo",a2a:"all"},q:"",data:{x:[],ev:[],job:[],hack:[],rep:[],a2a:[]},rev:{ev:{},job:{},hack:{}},err:{}};
 const REP_REASON={wrong_info:"信息有误",cancelled:"已取消/改期",broken_link:"链接失效",duplicate:"重复收录",fraud:"虚假/诈骗",other:"其他"};
 const REP_KIND={event:"活动",hackathon:"黑客松",talk:"谈话",topic:"专题"};
+const A2A_CAT={event_query:{label:"查活动",c:"sec"},business:{label:"商务",c:"amber"},submission:{label:"投稿",c:"blue"}};
 
 function $(id){return document.getElementById(id)}
 function tok(){return localStorage.getItem("xadmin_tok")||""}
@@ -848,15 +858,17 @@ async function load(manual){
   let x;
   try{x=await api("/v1/admin/xlist")}catch(e){if(e.message!=="401")toast("加载失败："+e.message,true);return}
   const byNew=a=>(a||[]).slice().sort((p,q)=>String(q.received_at||"").localeCompare(String(p.received_at||"")));
-  S.data.x=byNew(x.items);
-  const [ev,job,hack]=await Promise.allSettled([api("/v1/admin/events"),api("/v1/admin/jobs"),api("/v1/admin/hackathons")]);
-  if(ev.status==="fulfilled"){S.data.ev=byNew(ev.value.items);S.rev.ev=ev.value.reviews||{}}else toast("活动队列加载失败",true);
-  if(job.status==="fulfilled"){S.data.job=byNew(job.value.items);S.rev.job=job.value.reviews||{}}else toast("岗位队列加载失败",true);
-  if(hack.status==="fulfilled"){S.data.hack=byNew(hack.value.items);S.rev.hack=hack.value.reviews||{}}else toast("黑客松队列加载失败",true);
-  try{const rp=await api("/v1/admin/reports");S.data.rep=[];(rp.groups||[]).forEach(g=>(g.reports||[]).forEach(r=>S.data.rep.push(Object.assign({},r,{_g:{count:g.count,pending:g.pending,reasons:g.reasons}}))));S.data.rep=byNew(S.data.rep)}catch(e){if(e.message!=="401")toast("举报加载失败",true)}
+  S.data.x=byNew(x.items);S.err.x=false;
+  const [ev,job,hack,rp,a2a]=await Promise.allSettled([api("/v1/admin/events"),api("/v1/admin/jobs"),api("/v1/admin/hackathons"),api("/v1/admin/reports"),api("/v1/admin/a2a")]);
+  if([ev,job,hack,rp,a2a].some(r=>r.status==="rejected"&&r.reason&&r.reason.message==="401"))return;
+  if(ev.status==="fulfilled"){S.data.ev=byNew(ev.value.items);S.rev.ev=ev.value.reviews||{};S.err.ev=false}else{S.err.ev=true;toast("活动队列加载失败",true)}
+  if(job.status==="fulfilled"){S.data.job=byNew(job.value.items);S.rev.job=job.value.reviews||{};S.err.job=false}else{S.err.job=true;toast("岗位队列加载失败",true)}
+  if(hack.status==="fulfilled"){S.data.hack=byNew(hack.value.items);S.rev.hack=hack.value.reviews||{};S.err.hack=false}else{S.err.hack=true;toast("黑客松队列加载失败",true)}
+  if(rp.status==="fulfilled"){S.data.rep=[];(rp.value.groups||[]).forEach(g=>(g.reports||[]).forEach(r=>S.data.rep.push(Object.assign({},r,{_g:{count:g.count,pending:g.pending,reasons:g.reasons}}))));S.data.rep=byNew(S.data.rep);S.err.rep=false}else{S.err.rep=true;toast("举报加载失败",true)}
+  if(a2a.status==="fulfilled"){S.data.a2a=byNew(a2a.value.items);S.err.a2a=false}else{S.err.a2a=true;toast("A2A 收件箱加载失败",true)}
   $("gate").style.display="none";$("app").style.display="block";
   render();
-  if(manual)toast("已刷新");
+  if(manual&&![ev,job,hack,rp,a2a].some(r=>r.status==="rejected"))toast("已刷新");
 }
 
 /* 状态归类：key 用于筛选，label/c 用于显示 */
@@ -881,10 +893,21 @@ function repState(it){
   if(it.status==="rejected")return {key:"rejected",label:"已驳回",c:"red"};
   return {key:"todo",label:"待处理",c:"amber",act:true,can:true};
 }
+function a2aState(it){
+  if(it.status==="answered")return {key:"answered",label:"已自动回复",c:"green"};
+  if(it.status==="pending_human")return {key:"todo",label:"待真人处理",c:"amber",act:true};
+  return {key:"other",label:it.status||"未知状态",c:"sec"};
+}
 function stateOf(sec,it){
   if(sec==="x")return xState(it);
   if(sec==="rep")return repState(it);
+  if(sec==="a2a")return a2aState(it);
   return qState(S.rev[sec][it.id]||{},sec==="job"?"上线":"收录");
+}
+function matchFilter(sec,o,k){
+  if(k==="all")return true;
+  if(sec==="a2a")return k==="todo"?o.st.key==="todo":o.it.category===k;
+  return o.st.key===k;
 }
 
 function renderNav(){
@@ -899,20 +922,53 @@ function setFilter(f){S.filter[S.sec]=f;render()}
 function render(){
   renderNav();
   const sec=S.sec,cfg=SECTIONS[sec],f=S.filter[sec];
-  $("hint").textContent=cfg.hint;
   const all=S.data[sec].map(it=>({it,st:stateOf(sec,it)}));
   const counts={all:all.length};
-  all.forEach(o=>counts[o.st.key]=(counts[o.st.key]||0)+1);
+  cfg.filters.forEach(([k])=>{if(k!=="all")counts[k]=all.filter(o=>matchFilter(sec,o,k)).length});
+  if(sec==="a2a"){
+    const todoN=counts.todo||0;
+    const badge='<span class="badge'+(todoN?" hot":"")+' hint-badge">待真人处理 '+todoN+"</span>";
+    $("hint").innerHTML=esc(cfg.hint)+badge;
+  }else{
+    $("hint").textContent=cfg.hint;
+  }
   $("chips").innerHTML=cfg.filters.map(([k,l])=>'<button class="cf'+(k===f?" on":"")+'" onclick="setFilter(\''+k+'\')">'+l+"<i>"+(counts[k]||0)+"</i></button>").join("");
-  let rows=all.filter(o=>f==="all"||o.st.key===f);
-  if(S.q)rows=rows.filter(o=>JSON.stringify(o.it).toLowerCase().includes(S.q));
+  let rows=all.filter(o=>matchFilter(sec,o,f));
+  if(S.q)rows=rows.filter(o=>{
+    let hay=JSON.stringify(o.it);
+    if(sec==="a2a")hay+=" "+o.st.label+" "+(A2A_CAT[o.it.category]?A2A_CAT[o.it.category].label:"");
+    return hay.toLowerCase().includes(S.q);
+  });
   const el=$("list");
   if(!rows.length){
+    if(!counts.all&&S.err[sec]){
+      el.innerHTML='<div class="empty">加载失败，请重试。<br><button class="tool" onclick="load(true)">重新加载</button></div>';
+      return;
+    }
     const msg=S.q?"没有匹配「"+esc(S.q)+"」的记录。":f==="todo"?"没有需要你处理的，都清空了。":"这里没有记录。";
     el.innerHTML='<div class="empty">'+msg+(f!=="all"&&counts.all?'<br><button class="tool" onclick="setFilter(\'all\')">看全部 '+counts.all+" 条</button>":"")+"</div>";
     return;
   }
-  el.innerHTML=rows.map(o=>sec==="x"?xCard(o.it,o.st):sec==="rep"?repCard(o.it,o.st):qCard(sec,o.it,o.st)).join("");
+  el.innerHTML=rows.map(o=>sec==="x"?xCard(o.it,o.st):sec==="rep"?repCard(o.it,o.st):sec==="a2a"?a2aCard(o.it,o.st):qCard(sec,o.it,o.st)).join("");
+}
+
+function a2aCard(it,st){
+  const cat=A2A_CAT[it.category]||{label:it.category||"未知",c:"sec"};
+  const tid=esc(it.ticket_id||"");
+  const meta=[
+    it.received_at?"收到 "+when(it.received_at):"",
+    it.method?"方法 "+esc(it.method):"",
+    it.sender_hash?"来源 "+esc(it.sender_hash):"",
+    it.context_id?"会话 "+esc(it.context_id):""
+  ];
+  return '<div class="card noav ro'+(st.act?" todo":"")+'" data-id="'+tid+'"><div>'
+    +'<div class="title"><code class="ticket" title="点击复制工单号" onclick="copyId(this)">'+tid+"</code> "
+    +'<span class="pill c-'+cat.c+'">'+esc(cat.label)+"</span> "+pill(st)+"</div>"
+    +metaLine(meta)
+    +'<div class="a2a-lbl">消息全文</div>'
+    +(it.text?'<p class="a2a-msg">'+esc(it.text)+"</p>":'<p class="a2a-msg text none">（空消息）</p>')
+    +'<div class="reason a2a-reply"><b>已回复内容</b><div class="a2a-reply-body">'+(it.reply?esc(it.reply):"（无回复内容）")+"</div></div>"
+    +"</div></div>";
 }
 
 function repCard(it,st){
@@ -967,7 +1023,7 @@ function qCard(sec,it,st){
   const e=(it.payload&&it.payload[isEv?"event":sec==="hack"?"hackathon":"job"])||{};
   const r=S.rev[sec][it.id]||{};
   const u=safeUrl(e.url),lu=safeUrl(r.listed_url);
-  const meta=isEv?[e.kind==="topic"?'<b class="c-amber">专题投稿</b>':"",e.start?when(e.start).replace(/（.*?）/,""):"",esc(e.venue),esc(e.district),e.city&&e.city!=="深圳"?esc(e.city):"",esc(e.format),esc(e.fee),esc(e.organizer)]
+  const meta=isEv?[e.raw?'<b class="c-amber">简版投稿</b>':"",e.kind==="topic"?'<b class="c-amber">专题投稿</b>':"",e.start?when(e.start).replace(/（.*?）/,""):"",esc(e.venue),esc(e.district),e.city&&e.city!=="深圳"?esc(e.city):"",esc(e.format),esc(e.fee),esc(e.organizer)]
                  :sec==="hack"?[e.deadline?("截止 "+esc(e.deadline)):"",esc(e.region),esc(e.city),esc(e.format),esc(e.prize)]:[esc(e.company),esc(e.district),esc(e.type),esc(e.salary)];
   const tagsSrc=isEv?e.categories:sec==="hack"?e.topics:e.tags;
   const tags=(Array.isArray(tagsSrc)?tagsSrc:(tagsSrc?[tagsSrc]:[])).map(c=>'<span class="tag">'+esc(c)+"</span>").join("");
@@ -2589,6 +2645,23 @@ class Handler(BaseHTTPRequestHandler):
         item = payload.get(form.kind)
         if not isinstance(item, dict):
             return {"error": "missing_" + form.kind}
+        if item.get("raw") and form.kind in ("event", "hackathon"):
+            # Quick web form: a link and/or pasted text is enough; the reviewer
+            # opens the link / reads the text and fills the structured fields.
+            url = item.get("url") if isinstance(item.get("url"), str) else ""
+            text = ""
+            for key in ("details_text", "summary", "note"):
+                if isinstance(item.get(key), str) and item[key].strip():
+                    text = item[key].strip()
+                    break
+            if not url.strip() and not text:
+                return {"error": "missing_fields", "fields": ["url", "details_text"]}
+            if url.strip() and not url.strip().startswith(("http://", "https://")):
+                return {"error": "invalid_url"}
+            if not (isinstance(item.get("title"), str) and item["title"].strip()):
+                first = next((ln.strip() for ln in text.splitlines() if ln.strip()), "")
+                item["title"] = (first[:80] or url.strip()[:80] or "简版投稿（待整理）")
+            return {"payload": payload}
         required = ("title", "company", "url") if form.kind == "job" else ("title", "url")
         missing = [field for field in required if not isinstance(item.get(field), str) or not item[field].strip()]
         if missing:
