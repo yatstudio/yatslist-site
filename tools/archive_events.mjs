@@ -1,5 +1,5 @@
-// 把已结束超过 30 天的活动从 events.json（总表）移到 events-archive.json（归档）。
-// 判定：end（没有 end 用 start）早于「今天 0 点（Asia/Shanghai）− 30 天」；start、end 都没有（待定 / 延期）的留在总表，
+// 把已结束的活动从 events.json（总表）移到 events-archive.json（归档）。
+// 判定：end（没有 end 用 start）早于「今天 0 点（Asia/Shanghai）」；start、end 都没有（待定 / 延期）的留在总表，
 // 没有 id 的也留在总表（归档按 id 去重，没 id 无法去重）。
 // 幂等，且不丢条目：同一 id 同时出现在两个文件时以总表为准（归档里那份删掉；若它仍旧过期，下一步再用总表那份覆盖归档）。
 // 外部日更写手若把已归档条目重新写回 events.json，也按这条规则处理。数据没变时不写文件。
@@ -9,7 +9,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { ROOT, attributedFeed } from "./cities.mjs";
 
-const DAYS = 30;
+const DAYS = 0; // 2026-12-19 user: Shenzhen expires offline immediately, archive separately
 const DAY = 864e5;
 const SH_OFFSET = 8 * 3600e3; // Asia/Shanghai has no DST
 const SITE = "https://yatslist.com";

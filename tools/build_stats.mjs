@@ -13,8 +13,16 @@ const day = (iso) => new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "num
 // file: data file; arr: list field; keys: identity fields (any match = same item); keep: which current items count as listed
 // merge: extra data files whose items count too (events-archive.json holds events ended 30+ days ago; same id: main file wins)
 const isHk = (x) => x && (x.city_id === "hk" || /香港|hong kong/i.test(x.city || "")); // city_id may be missing (external writer)
+// Shenzhen hero count must be unended Shenzhen only: archive merge is for first-seen history, not the total.
+const shMidnight = Math.floor((Date.now() + 8 * 3600e3) / 864e5) * 864e5 - 8 * 3600e3;
+const isSzUnended = (x) => {
+  if (!x || x.visibility === "agent") return false;
+  if (!(x.city_id === "sz" || (!x.city_id && /深圳|shenzhen/i.test(x.city || "")))) return false;
+  const t = Date.parse(x.end || x.start || "");
+  return Number.isNaN(t) || t >= shMidnight;
+};
 const LISTS = {
-  events: { file: "events.json", merge: ["events-archive.json"], arr: (d) => d.events, keys: ["id", "url"], keep: (x) => x.visibility !== "agent" },
+  events: { file: "events.json", merge: ["events-archive.json"], arr: (d) => d.events, keys: ["id", "url"], keep: isSzUnended },
   hk: { file: "events.json", merge: ["events-archive.json"], arr: (d) => (d.events || []).filter(isHk), keys: ["id", "url"], keep: (x) => x.visibility !== "agent" },
   hkevents: { file: "hkevents.json", arr: (d) => d.events, keys: ["id", "url"] }, // full HK list (/hkevents/); `hk` above = curated HK items in events.json
   hackathons: { file: "hackathons.json", arr: (d) => d.hackathons, keys: ["url"] },
