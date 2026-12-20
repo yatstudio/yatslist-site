@@ -25,10 +25,11 @@ LABELS = {
 # ja / ko / hi / ru pages fall back to the English fields, then the original (simplified Chinese) ones
 FALLBACK = {'ja': ('en',), 'ko': ('en',), 'hi': ('en',), 'ru': ('en',)}
 HREFLANG = {'tw': 'zh-HK', 'zh': 'zh-CN', 'en': 'en', 'ja': 'ja', 'ko': 'ko', 'hi': 'hi', 'ru': 'ru'}
-# common Chinese fee strings shown on ja / ko / hi / ru pages (zh / tw / en keep the raw value)
-FEE = {'免费': {'ja': '無料', 'ko': '무료', 'hi': 'मुफ़्त', 'ru': 'Бесплатно'},
-       '免费（已售罄）': {'ja': '無料（完売）', 'ko': '무료(매진)', 'hi': 'मुफ़्त (बिक गए)', 'ru': 'Бесплатно (мест нет)'},
-       '票价见官方页': {'ja': '料金は公式ページをご確認ください', 'ko': '요금은 공식 페이지 참고', 'hi': 'शुल्क आधिकारिक पेज पर देखें', 'ru': 'Цена на официальной странице'}}
+# common Chinese fee strings localized per language (data fee is simplified Chinese;
+# without tw/en here the 繁體/English pages showed the simplified raw value)
+FEE = {'免费': {'tw': '免費', 'en': 'Free', 'ja': '無料', 'ko': '무료', 'hi': 'मुफ़्त', 'ru': 'Бесплатно'},
+       '免费（已售罄）': {'tw': '免費（已售罄）', 'en': 'Free (sold out)', 'ja': '無料（完売）', 'ko': '무료(매진)', 'hi': 'मुफ़्त (बिक गए)', 'ru': 'Бесплатно (мест нет)'},
+       '票价见官方页': {'tw': '票價見官方頁', 'en': 'See official page for pricing', 'ja': '料金は公式ページをご確認ください', 'ko': '요금은 공식 페이지 참고', 'hi': 'शुल्क आधिकारिक पेज पर देखें', 'ru': 'Цена на официальной странице'}}
 
 def stamp(value):
     return datetime.fromisoformat(value.replace('Z', '+00:00')).astimezone(TZ).strftime('%Y-%m-%d %H:%M') if value else ''

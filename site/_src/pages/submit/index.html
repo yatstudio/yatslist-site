@@ -55,13 +55,17 @@
 })();
 </script>
 <script src="/quick-submit.js?v=3" defer></script>
-<script src="/submit-ui.js?v=12" defer></script>
+<script src="/submit-ui.js?v=13" defer></script>
 <script>
-window.addEventListener("load", function () {
-  var open = function () { if (window.YLSubmit) window.YLSubmit.open("web"); };
+(function () {
+  var open = function () { if (window.YLSubmit) { window.YLSubmit.open("web"); return true; } return false; };
   document.getElementById("yl-submit-open").addEventListener("click", open);
-  if (window.__ylSubmitAutoOpen) open();
-});
+  /* Auto-open without waiting for window "load" (third-party scripts can delay
+     it); submit-ui.js also opens on init, this poll covers a cached old copy. */
+  if (window.__ylSubmitAutoOpen && !open()) {
+    var n = 0, t = setInterval(function () { if (open() || ++n > 50) clearInterval(t); }, 100);
+  }
+})();
 </script>
 </body>
 </html>

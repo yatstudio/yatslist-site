@@ -10,6 +10,9 @@ published copy only:
   - yl-topbar data-active per section
   - old sitefoot footer -> current detail_common.sitefoot markup
   - missing quick-submit.js (web submit) before submit-ui.js
+  - simplified-Chinese fee phrases in the 繁體/English fee row of HK detail
+    pages (generator fix in build_hk_details only reaches current feed items;
+    expired pages keep the old markup until this pass rewrites them)
 Redirect pages (no yl-topbar) are skipped.
 """
 import re
@@ -58,8 +61,19 @@ VERSIONS = [
     (r"/events\.css\?v=\d+", "/events.css?v=10"),
     (r"/detail\.css\?v=\d+", "/detail.css?v=4"),
     (r"/shell\.js\?v=\d+", "/shell.js?v=14"),
-    (r"/submit-ui\.js\?v=\d+", "/submit-ui.js?v=12"),
+    (r"/submit-ui\.js\?v=\d+", "/submit-ui.js?v=13"),
     (r"/quick-submit\.js\?v=\d+", "/quick-submit.js?v=3"),
+]
+
+
+# fee row only (<dt>費用/Admission</dt><dd>…</dd>): the zh template keeps simplified
+HK_FEE = [
+    ("<dt>費用</dt><dd>票价见官方页</dd>", "<dt>費用</dt><dd>票價見官方頁</dd>"),
+    ("<dt>費用</dt><dd>免费（已售罄）</dd>", "<dt>費用</dt><dd>免費（已售罄）</dd>"),
+    ("<dt>費用</dt><dd>免费</dd>", "<dt>費用</dt><dd>免費</dd>"),
+    ("<dt>Admission</dt><dd>票价见官方页</dd>", "<dt>Admission</dt><dd>See official page for pricing</dd>"),
+    ("<dt>Admission</dt><dd>免费（已售罄）</dd>", "<dt>Admission</dt><dd>Free (sold out)</dd>"),
+    ("<dt>Admission</dt><dd>免费</dd>", "<dt>Admission</dt><dd>Free</dd>"),
 ]
 
 
@@ -74,10 +88,13 @@ def normalize(html, section, active):
     # old footer: class="sitefoot" without yl-footer -> current markup
     out = re.sub(r'<footer class="sitefoot" id="site-footer">.*?</footer>',
                  lambda m: sitefoot(section), out, count=1, flags=re.S)
+    if section == "hk":
+        for pat, rep in HK_FEE:
+            out = out.replace(pat, rep)
     if "/quick-submit.js" not in out and "/submit-ui.js" in out:
-        out = out.replace('<script src="/submit-ui.js?v=12"',
+        out = out.replace('<script src="/submit-ui.js?v=13"',
                           '<script src="/quick-submit.js?v=3" defer></script>'
-                          '<script src="/submit-ui.js?v=12"', 1)
+                          '<script src="/submit-ui.js?v=13"', 1)
     return out, out != html
 
 

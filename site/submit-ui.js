@@ -614,4 +614,8 @@
   try {
     if (new URLSearchParams(location.search).get("submit") === "1" || location.hash === "#submit") open();
   } catch (e) {}
+  /* /submit/ landing: open the web quick-submit right away. Do not wait for
+     window "load" — third-party scripts (Umami/Clarity) can hold it back and
+     the page then looks like it needs another click. */
+  if (window.__ylSubmitAutoOpen) open("web");
 })();
