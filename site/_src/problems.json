@@ -1,0 +1,644 @@
+{
+ "schema": "yatslist.problems",
+ "version": "1.0.0",
+ "updated_at": "2026-12-18",
+ "site_name": "Yat's List",
+ "problems_url": "https://yatslist.com/problems/",
+ "machine_url": "https://yatslist.com/problems.json",
+ "policy_url": "https://yatslist.com/policy.json",
+ "policy_page": "https://yatslist.com/policy/",
+ "title": "Yat's List 错误与拒稿代码目录（Problems）",
+ "title_en": "Yat's List Error & Rejection Code Directory",
+ "summary": "本目录汇总 submit.yatslist.com 投稿接口错误码（4xx/5xx）、dry_run 预检发现项以及 policy.json 全部 12 条审核规则代码。每个条目拥有稳定锚点 /problems/#<code>，可供人类与 Agent 按响应中的 docs_url 直接定位原因与处置步骤。",
+ "summary_en": "Stable directory of intake API error codes, dry_run findings, and policy review rule IDs. Every entry has a stable /problems/#<code> anchor referenced by docs_url in API responses.",
+ "categories": [
+  {
+   "id": "policy_reject",
+   "title_zh": "一、政策硬过滤拒稿代码（REJECT-* / would_reject）",
+   "title_en": "1. Policy Hard-Filter Rejections",
+   "description": "命中以下任一规则，dry_run 返回 would_reject，真实投稿会被拒绝。详细正反例与设立原因见 /policy/ 对应规则。"
+  },
+  {
+   "id": "policy_quality",
+   "title_zh": "二、质量要素缺失代码（QUALITY-* / would_hold）",
+   "title_en": "2. Policy Quality Requirements (Needs Info)",
+   "description": "缺少必填或核心质量字段时，dry_run 返回 would_hold，人工/初审标注需补充；补全后可 amend 或重新提交。"
+  },
+  {
+   "id": "policy_review",
+   "title_zh": "三、人工终审确认代码（REVIEW-* / would_publish 说明）",
+   "title_en": "3. Human Review Escalation",
+   "description": "通过基础质量与硬过滤预检的投稿进入人工终审环节；dry_run 的 would_publish 表示预检通过、预计可收录，不等于已发布。"
+  },
+  {
+   "id": "intake_validation",
+   "title_zh": "四、请求格式与字段校验错误（HTTP 400 / 413）",
+   "title_en": "4. Request Format & Validation Errors",
+   "description": "请求体大小、JSON 语法、结构包装、必填字段、蜜罐字段、URL 或参数格式不合法时返回。"
+  },
+  {
+   "id": "intake_auth",
+   "title_zh": "五、身份认证、权限、票据与单稿凭证错误（HTTP 401 / 403）",
+   "title_en": "5. Authentication, Permissions & Credentials",
+   "description": "Agent Key、浏览器同源/票据、单稿 edit_token / edit_key 或主人会话校验失败时返回。"
+  },
+  {
+   "id": "intake_rate_limit",
+   "title_zh": "六、限流与每日配额错误（HTTP 429）",
+   "title_en": "6. Rate Limits & Daily Quotas",
+   "description": "超出匿名 IP、持钥写频率或单日投稿配额时返回；请严格按 Retry-After 等待，切勿盲目重试。"
+  },
+  {
+   "id": "intake_conflict",
+   "title_zh": "七、幂等冲突与资源状态错误（HTTP 404 / 409）",
+   "title_en": "7. Idempotency Conflicts & Missing Resources",
+   "description": "Idempotency-Key 复用不同正文、重复认领/轮换或目标编号不存在时返回。"
+  },
+  {
+   "id": "intake_service",
+   "title_zh": "八、服务状态与存储错误（HTTP 500 / 503）",
+   "title_en": "8. Service Availability & Storage Errors",
+   "description": "匿名通道临时暂停或服务端写入失败时返回。"
+  }
+ ],
+ "problems": [
+  {
+   "code": "REJECT-ENDED",
+   "category": "policy_reject",
+   "http_status": 200,
+   "dry_run_verdict": "would_reject",
+   "title_zh": "活动已结束或报名已截止",
+   "title_en": "Event Ended or Registration Closed",
+   "description": "活动开始/结束时间已过，或官方报名截止时间（registration_deadline / deadline）已过、票已售罄关闭。",
+   "remediation": "不要提交已结束或已停止报名的活动；若为系列活动新一期，请使用新一期官方链接与未来日期重新预检。",
+   "policy_rule_ids": ["REJECT-ENDED"]
+  },
+  {
+   "code": "REJECT-DUPLICATE",
+   "category": "policy_reject",
+   "http_status": 200,
+   "dry_run_verdict": "would_reject",
+   "title_zh": "重复投稿",
+   "title_en": "Duplicate Submission",
+   "description": "同一官方 URL 或同一标题+同一开始时间的活动已存在于待审队列或已发布清单中。",
+   "remediation": "请先查询 /events/city/sz.json 或 /events.json 确认是否已收录；若需修改待审稿件请用 /amend，若需更正已上线条目请用 POST /v1/reports。",
+   "policy_rule_ids": ["REJECT-DUPLICATE"]
+  },
+  {
+   "code": "REJECT-NON-SZ",
+   "category": "policy_reject",
+   "http_status": 200,
+   "dry_run_verdict": "would_reject",
+   "title_zh": "非深圳（及非支持清单）线下活动",
+   "title_en": "Outside Shenzhen Scope",
+   "description": "深圳活动清单仅收录深圳本地线下活动与不限地域的线上活动；其他城市线下活动不在收录范围内（香港活动请标明 city=香港，全球黑客松请投 /v1/hackathons）。",
+   "remediation": "核对 city / city_id / format 字段：深圳线下填深圳及具体行政区；线上活动明确填 format=线上 或 线上Space；香港活动填 city=香港；全球黑客松改投 POST /v1/hackathons。",
+   "policy_rule_ids": ["REJECT-NON-SZ"]
+  },
+  {
+   "code": "REJECT-AD",
+   "category": "policy_reject",
+   "http_status": 200,
+   "dry_run_verdict": "would_reject",
+   "title_zh": "纯广告招商 / 商业促销",
+   "title_en": "Pure Advertising or Sales Promo",
+   "description": "内容命中招商加盟、代理拉新、楼盘理财推销、清仓特卖或纯扫码引流等商业广告红线，缺乏公共社区议程。",
+   "remediation": "本站不收录纯广告及商业促销页，也不提供付费投稿或付费置顶；若确为含公开议程的开发者/行业交流活动，请客观重写标题与摘要并附官方议程页。",
+   "policy_rule_ids": ["REJECT-AD"]
+  },
+  {
+   "code": "REJECT-SPAM-TRAINING",
+   "category": "policy_reject",
+   "http_status": 200,
+   "dry_run_verdict": "would_reject",
+   "title_zh": "卖课培训招募 / 招聘垃圾",
+   "title_en": "Paid Training Funnel or Recruiting Spam",
+   "description": "卖课转化型训练营、就业班试听引流、考证辅导班、企业社招校招宣讲或猎头拉群，不属于社区活动清单范围。",
+   "remediation": "不要将卖课漏斗或招聘宣讲投递到 /v1/events；招聘岗位请改投 POST /v1/jobs。",
+   "policy_rule_ids": ["REJECT-SPAM-TRAINING"]
+  },
+  {
+   "code": "REJECT-UNVERIFIABLE",
+   "category": "policy_reject",
+   "http_status": 200,
+   "dry_run_verdict": "would_reject",
+   "title_zh": "不可核实或高风险内容",
+   "title_en": "Unverifiable or High-Risk Activity",
+   "description": "链接指向内网/本机/不可访问地址，核心信息在公开官方页无法核验，或包含助记词/私钥、高额返利资金盘等高风险信号。",
+   "remediation": "提供公开可访问的主办方一手官方页面，移除任何高风险或无法公开核实的内容；涉及资金/私钥的活动一律拒绝。",
+   "policy_rule_ids": ["REJECT-UNVERIFIABLE"]
+  },
+  {
+   "code": "QUALITY-TIME",
+   "category": "policy_quality",
+   "http_status": 200,
+   "dry_run_verdict": "would_hold",
+   "title_zh": "缺少明确时间或时间格式无效",
+   "title_en": "Missing or Invalid Date & Time",
+   "description": "缺少 start 字段，或 start / end / registration_deadline 不符合 ISO 8601 格式（建议带 +08:00 时区），或结束时间早于开始时间。",
+   "remediation": "对照官方页补全 ISO 8601 时间（如 2026-12-25T19:00:00+08:00）；多日活动补齐 end，有截止日期的补齐 registration_deadline，再重新 dry_run。",
+   "policy_rule_ids": ["QUALITY-TIME"]
+  },
+  {
+   "code": "QUALITY-LOCATION",
+   "category": "policy_quality",
+   "http_status": 200,
+   "dry_run_verdict": "would_hold",
+   "title_zh": "缺少行政区、场地或线上参与形式",
+   "title_en": "Location Missing District or Format",
+   "description": "深圳线下活动未明确到深圳行政区（如南山区、福田区、宝安区等）及场地/片区，或线上活动未标明 format。",
+   "remediation": "线下活动补全 city、district（到区）与 venue；线上活动请显式设置 format 为「线上」或「线上Space」并写明参与平台。",
+   "policy_rule_ids": ["QUALITY-LOCATION"]
+  },
+  {
+   "code": "QUALITY-OFFICIAL-URL",
+   "category": "policy_quality",
+   "http_status": 200,
+   "dry_run_verdict": "would_hold",
+   "title_zh": "缺少官方链接或使用了短链/非一手页",
+   "title_en": "Missing or Non-Official URL",
+   "description": "未提供 url，或使用了短链跳转服务（如 bit.ly / t.cn / tinyurl.com）而非主办方一手官方页面。",
+   "remediation": "展开短链并替换为 Luma、活动行、互动吧、主办方官网或官方公众号活动原文的一手 HTTPS 链接。",
+   "policy_rule_ids": ["QUALITY-OFFICIAL-URL"]
+  },
+  {
+   "code": "QUALITY-FEE",
+   "category": "policy_quality",
+   "http_status": 200,
+   "dry_run_verdict": "would_hold",
+   "title_zh": "费用信息未明示",
+   "title_en": "Fee Not Specified",
+   "description": "缺少 fee 字段，无法向读者和 Agent 明确说明免费、收费票档或是否需审核。",
+   "remediation": "按官方页如实填写 fee（如「免费」「¥99」「早鸟 ¥68 / 现场 ¥128」）；若官方页确未公布售价，请明确写「票价见官方页」。",
+   "policy_rule_ids": ["QUALITY-FEE"]
+  },
+  {
+   "code": "QUALITY-ORGANIZER",
+   "category": "policy_quality",
+   "http_status": 200,
+   "dry_run_verdict": "would_hold",
+   "title_zh": "主办方未明确或为匿名占位词",
+   "title_en": "Organizer Missing or Unidentifiable",
+   "description": "缺少 organizer 字段，或仅填写「个人」「匿名」「未知」等无法与官方页印证的占位值。",
+   "remediation": "填写与官方页署名一致的社区、企业、高校或协会名称后重新 dry_run。",
+   "policy_rule_ids": ["QUALITY-ORGANIZER"]
+  },
+  {
+   "code": "REVIEW-HUMAN-CHECK",
+   "category": "policy_review",
+   "http_status": 200,
+   "dry_run_verdict": "would_publish",
+   "title_zh": "待人工终审确认（dry_run 通过不等于已发布）",
+   "title_en": "Human Maintainer Review Required",
+   "description": "所有通过基础预检的正式投稿均须进入人工审核队列（queued_for_review → pending_human → approved_pending_listing → listed）。dry_run 返回 would_publish 仅表示预检合格、预计可收录，并不代表条目已发布。",
+   "remediation": "正式提交收到 202 回执后，妥善保存 id 与 edit_token/edit_key，按 status_url 查询审核进展（通常在次日 07:30 CST 初审后转人工确认）。",
+   "policy_rule_ids": ["REVIEW-HUMAN-CHECK"]
+  },
+  {
+   "code": "body_size",
+   "category": "intake_validation",
+   "http_status": 413,
+   "title_zh": "请求体为空或超过大小限制",
+   "title_en": "Request Body Empty or Too Large",
+   "description": "请求体长度为 0 或超过接口上限（投稿接口上限 32 KB，举报接口上限 8 KB）。",
+   "remediation": "确保发送非空 UTF-8 JSON 正文，并精简超长描述字段（活动 summary 建议 ≤600 字）后重试。",
+   "policy_rule_ids": []
+  },
+  {
+   "code": "invalid_json",
+   "category": "intake_validation",
+   "http_status": 400,
+   "title_zh": "JSON 语法解析失败",
+   "title_en": "Malformed JSON Body",
+   "description": "请求体不是合法的 UTF-8 编码 JSON。",
+   "remediation": "检查 JSON 括号、引号、转义字符与 Content-Type: application/json 请求头。",
+   "policy_rule_ids": []
+  },
+  {
+   "code": "invalid_payload",
+   "category": "intake_validation",
+   "http_status": 400,
+   "title_zh": "请求体顶层必须为 JSON 对象",
+   "title_en": "Top-Level Payload Must Be Object",
+   "description": "请求体解析后为数组、字符串、数字或 null，而非 JSON 对象（{...}）。",
+   "remediation": "按 submit.schema.json 将投稿包装为顶层对象，例如 {\"channel\":\"agent\",\"event\":{...}}。",
+   "policy_rule_ids": []
+  },
+  {
+   "code": "rejected",
+   "category": "intake_validation",
+   "http_status": 400,
+   "dry_run_verdict": "would_reject",
+   "title_zh": "触发反垃圾蜜罐字段（website）",
+   "title_en": "Honeypot Field Triggered",
+   "description": "请求体顶层防滥用蜜罐字段 website 被填入非空值。活动官网应写在 event.url（或 hackathon.url / job.url），顶层 website 必须省略或留空字符串。",
+   "remediation": "删除顶层 website 字段（或设为空字符串 \"\"），把官方活动链接放入 event.url 后重新 dry_run。",
+   "policy_rule_ids": []
+  },
+  {
+   "code": "missing_event",
+   "category": "intake_validation",
+   "http_status": 400,
+   "dry_run_verdict": "would_reject",
+   "title_zh": "缺少顶层 event 对象",
+   "title_en": "Missing event Object",
+   "description": "POST /v1/events 请求体中缺少 event 键，或其值不是 JSON 对象。",
+   "remediation": "将活动字段置于顶层 \"event\": {...} 对象内（参考 /submit.schema.json）。",
+   "policy_rule_ids": []
+  },
+  {
+   "code": "missing_job",
+   "category": "intake_validation",
+   "http_status": 400,
+   "dry_run_verdict": "would_reject",
+   "title_zh": "缺少顶层 job 对象",
+   "title_en": "Missing job Object",
+   "description": "POST /v1/jobs 请求体中缺少 job 键，或其值不是 JSON 对象。",
+   "remediation": "将岗位字段置于顶层 \"job\": {\"title\":...,\"company\":...,\"url\":...} 对象内。",
+   "policy_rule_ids": []
+  },
+  {
+   "code": "missing_hackathon",
+   "category": "intake_validation",
+   "http_status": 400,
+   "dry_run_verdict": "would_reject",
+   "title_zh": "缺少顶层 hackathon 对象",
+   "title_en": "Missing hackathon Object",
+   "description": "POST /v1/hackathons 请求体中缺少 hackathon 键，或其值不是 JSON 对象。",
+   "remediation": "将黑客松字段置于顶层 \"hackathon\": {\"title\":...,\"url\":...} 对象内。",
+   "policy_rule_ids": []
+  },
+  {
+   "code": "missing_person",
+   "category": "intake_validation",
+   "http_status": 400,
+   "title_zh": "缺少顶层 person 对象",
+   "title_en": "Missing person Object",
+   "description": "POST /v1/xlist 请求体中缺少 person 对象。",
+   "remediation": "按 X List 表单格式提交 {\"person\": {\"handle\":..., \"categories\":[...], \"relation\":..., \"consent\": true}}。",
+   "policy_rule_ids": []
+  },
+  {
+   "code": "missing_fields",
+   "category": "intake_validation",
+   "http_status": 400,
+   "dry_run_verdict": "would_hold",
+   "title_zh": "缺少接口必填基础字段",
+   "title_en": "Missing Required Fields",
+   "description": "活动/黑客松缺少 title 或 url，岗位缺少 title、company 或 url；响应中的 fields 数组会列出缺失项。",
+   "remediation": "补全响应 fields 中列出的非空字符串字段后再调用 dry_run 或提交。",
+   "policy_rule_ids": ["QUALITY-OFFICIAL-URL"]
+  },
+  {
+   "code": "invalid_url",
+   "category": "intake_validation",
+   "http_status": 400,
+   "dry_run_verdict": "would_reject",
+   "title_zh": "URL 协议不合法",
+   "title_en": "Invalid URL Scheme",
+   "description": "url 字段未以 http:// 或 https:// 开头。",
+   "remediation": "提供完整、可公开访问的 https://（或 http://）主办方官方页面地址。",
+   "policy_rule_ids": ["QUALITY-OFFICIAL-URL"]
+  },
+  {
+   "code": "invalid_idempotency_key",
+   "category": "intake_validation",
+   "http_status": 400,
+   "title_zh": "Idempotency-Key 格式不合法",
+   "title_en": "Invalid Idempotency-Key Header",
+   "description": "Idempotency-Key 必须为 1–128 个可见 ASCII 字符（! 至 ~），且请求头不可重复发送多个值。",
+   "remediation": "使用随机 UUID 或 16–32 位 ASCII 字符串作为单次 Idempotency-Key 请求头。",
+   "policy_rule_ids": []
+  },
+  {
+   "code": "wrong_endpoint",
+   "category": "intake_validation",
+   "http_status": 400,
+   "title_zh": "请求头与接口路径不匹配",
+   "title_en": "Form Ticket Sent to Non-Web Endpoint",
+   "description": "向非网页端点（/v1/events 等）发送了仅用于 /v1/web/* 的 X-Form-Ticket 请求头。",
+   "remediation": "Agent/API 调用请移除 X-Form-Ticket；网页表单请发往 /v1/web/<collection>。",
+   "policy_rule_ids": []
+  },
+  {
+   "code": "invalid_name",
+   "category": "intake_validation",
+   "http_status": 400,
+   "title_zh": "Agent 名称不合法",
+   "title_en": "Invalid Agent Name",
+   "description": "POST /v1/agents 的 name 必须为 1–60 字的非空字符串。",
+   "remediation": "提供清晰的 1–60 字 Agent 名称后重试。",
+   "policy_rule_ids": []
+  },
+  {
+   "code": "invalid_owner",
+   "category": "intake_validation",
+   "http_status": 400,
+   "title_zh": "Agent owner 提示字段类型错误",
+   "title_en": "Invalid Agent Owner Field",
+   "description": "POST /v1/agents 的可选 owner 字段不是字符串。",
+   "remediation": "将 owner 设为字符串或省略该字段。",
+   "policy_rule_ids": []
+  },
+  {
+   "code": "invalid_rule_code",
+   "category": "intake_validation",
+   "http_status": 400,
+   "title_zh": "审核规则代码不在 policy.json 白名单内",
+   "title_en": "Unknown Policy Rule Code",
+   "description": "审核接口传入的 rule_code / rule_codes 不在当前 policy.json 定义的规则 id 集合中，或超过 10 条上限。",
+   "remediation": "仅引用 /policy.json 中 rule_ids 列出的标准规则代码。",
+   "policy_rule_ids": []
+  },
+  {
+   "code": "xlist_validation_errors",
+   "category": "intake_validation",
+   "http_status": 400,
+   "title_zh": "X List 登记字段校验失败（invalid_handle / categories / relation / consent_required）",
+   "title_en": "X List Field Validation Failed",
+   "description": "POST /v1/xlist 校验失败：具体错误码包括 invalid_handle、missing_categories、invalid_categories、invalid_relation、consent_required。",
+   "remediation": "检查 handle（1–15 位字母数字下划线）、categories（从预设标签选择）、relation（预设身份）并显式传 consent: true。",
+   "policy_rule_ids": []
+  },
+  {
+   "code": "report_validation_errors",
+   "category": "intake_validation",
+   "http_status": 400,
+   "title_zh": "举报字段校验失败（invalid_kind / item_id / reason / note / page_url / contact）",
+   "title_en": "Report Field Validation Failed",
+   "description": "POST /v1/reports 校验失败：具体错误码包括 invalid_kind、invalid_item_id、invalid_reason、invalid_note、note_too_long、invalid_page_url、invalid_contact。",
+   "remediation": "确保 kind 属于 event/hackathon/talk/topic，reason 属于 wrong_info/cancelled/broken_link/duplicate/fraud/other，page_url 以 https://yatslist.com/ 开头，note 不超 1000 字。",
+   "policy_rule_ids": []
+  },
+  {
+   "code": "claim_validation_errors",
+   "category": "intake_validation",
+   "http_status": 400,
+   "title_zh": "认领参数不合法（invalid_code / invalid_email / invalid_display_name / passphrase_too_short）",
+   "title_en": "Agent Claim Input Invalid",
+   "description": "POST /v1/claim 校验失败：认领码格式须为 XXXX-XXXX、邮箱须合法、显示名 1–60 字、恢复口令至少 10 位。",
+   "remediation": "由真人所有者在 claim_url 页面核对输入格式并设置至少 10 位的恢复口令。",
+   "policy_rule_ids": []
+  },
+  {
+   "code": "invalid_agent_key",
+   "category": "intake_auth",
+   "http_status": 401,
+   "title_zh": "Agent API Key 无效、已吊销、已过期或请求头冲突",
+   "title_en": "Invalid or Revoked Agent Key",
+   "description": "提供的 Authorization: Bearer 或 X-Agent-Key 无法匹配有效凭证，或同时携带两个不同的密钥，或密钥/Agent 已被冻结、吊销、过期。",
+   "remediation": "立即停止本次重试！严禁自动调用 POST /v1/agents 注册新号，也严禁降级为匿名投稿。请通知主人核对凭据或通过主人账号轮换重置密钥。",
+   "policy_rule_ids": []
+  },
+  {
+   "code": "forbidden",
+   "category": "intake_auth",
+   "http_status": 403,
+   "title_zh": "当前身份无权执行该操作",
+   "title_en": "Forbidden Operation",
+   "description": "当前密钥缺少所需 scope（如 submissions:create / agents:self），或已持钥 Agent 试图重复注册新 Agent 或访问管理端点。",
+   "remediation": "检查 GET /v1/agents/me 返回的 scopes/permissions，确认仅调用授权范围内的接口。",
+   "policy_rule_ids": []
+  },
+  {
+   "code": "anonymous_only",
+   "category": "intake_auth",
+   "http_status": 403,
+   "title_zh": "网页端点仅限匿名表单使用",
+   "title_en": "Web Endpoint Is Anonymous Only",
+   "description": "携带 Agent Key 调用了 /v1/web/* 网页表单端点。",
+   "remediation": "持钥 Agent 请直接调用 /v1/events、/v1/jobs、/v1/hackathons 或 /v1/xlist。",
+   "policy_rule_ids": []
+  },
+  {
+   "code": "invalid_origin",
+   "category": "intake_auth",
+   "http_status": 403,
+   "title_zh": "浏览器 Origin 不在允许白名单内",
+   "title_en": "Untrusted Origin Header",
+   "description": "请求携带的 Origin 头不属于 https://yatslist.com、https://www.yatslist.com 或 https://submit.yatslist.com。",
+   "remediation": "服务端/Agent 请求请勿伪造浏览器 Origin 头；网页投稿请从 yatslist.com 官方页面发起。",
+   "policy_rule_ids": []
+  },
+  {
+   "code": "form_ticket_required",
+   "category": "intake_auth",
+   "http_status": 403,
+   "title_zh": "缺少网页表单一次性票据（X-Form-Ticket）",
+   "title_en": "Form Ticket Required",
+   "description": "调用 /v1/web/<collection>（或启用强制票据时的匿名端点）未携带 X-Form-Ticket 请求头。",
+   "remediation": "网页端先 POST /v1/web/<collection>/ticket 获取 10 分钟一次性票据再提交；Agent 请使用标准 API 端点或持钥提交。",
+   "policy_rule_ids": []
+  },
+  {
+   "code": "invalid_form_ticket",
+   "category": "intake_auth",
+   "http_status": 403,
+   "title_zh": "网页表单票据无效、已过期或已使用",
+   "title_en": "Invalid or Expired Form Ticket",
+   "description": "X-Form-Ticket 已过 10 分钟有效期、已消费，或与当前 IP / Origin / 集合不匹配。",
+   "remediation": "重新 POST /v1/web/<collection>/ticket 获取新票据后，搭配原 Idempotency-Key 重试。",
+   "policy_rule_ids": []
+  },
+  {
+   "code": "invalid_edit_token",
+   "category": "intake_auth",
+   "http_status": 403,
+   "title_zh": "匿名修改/撤回凭证无效或已失效",
+   "title_en": "Invalid or Expired Edit Token",
+   "description": "匿名投稿签发的 edit_token 不匹配，或已超过 24 小时，或该稿件已审核结案/已撤回（结案后编辑通道自动关闭）。",
+   "remediation": "确认 edit_token 与稿件编号一致且仍在有效期内；若已结案需更正信息，请改用纠错举报 POST /v1/reports 或联系维护者。",
+   "policy_rule_ids": []
+  },
+  {
+   "code": "invalid_edit_key",
+   "category": "intake_auth",
+   "http_status": 403,
+   "title_zh": "单稿 edit_key 不匹配",
+   "title_en": "Invalid Single-Submission Edit Key",
+   "description": "提交的 edit_key 与该稿件签发时记录的单稿密钥摘要不匹配（注意：Agent 的 api_key 不能代替单稿 edit_key）。",
+   "remediation": "使用 202 回执中返回的对应单稿 edit_key 调用 /amend 或 /withdraw。",
+   "policy_rule_ids": []
+  },
+  {
+   "code": "no_edit_key",
+   "category": "intake_auth",
+   "http_status": 403,
+   "title_zh": "历史稿件未签发编辑凭证",
+   "title_en": "Submission Has No Edit Credential",
+   "description": "该历史稿件创建时未生成 edit_key / edit_token，无法自助修改或撤回。",
+   "remediation": "通过邮件 yat@yatslist.com 或举报接口联系维护者处理。",
+   "policy_rule_ids": []
+  },
+  {
+   "code": "owner_login_required",
+   "category": "intake_auth",
+   "http_status": 401,
+   "title_zh": "需要主人登录会话",
+   "title_en": "Owner Session Required",
+   "description": "访问 /v1/owners/me/* 未提供有效的 yl_owner Bearer Token 或 Cookie 会话。",
+   "remediation": "先由真人所有者通过 POST /v1/owners/login 使用邮箱与恢复口令登录。",
+   "policy_rule_ids": []
+  },
+  {
+   "code": "invalid_credentials",
+   "category": "intake_auth",
+   "http_status": 401,
+   "title_zh": "主人邮箱或恢复口令错误",
+   "title_en": "Invalid Owner Credentials",
+   "description": "POST /v1/owners/login 校验邮箱或恢复口令失败。",
+   "remediation": "核对认领时设置的邮箱与恢复口令，注意每 IP 限流 10 次/小时。",
+   "policy_rule_ids": []
+  },
+  {
+   "code": "wrong_passphrase_for_existing_email",
+   "category": "intake_auth",
+   "http_status": 401,
+   "title_zh": "已有主人邮箱对应的恢复口令不匹配",
+   "title_en": "Wrong Passphrase for Existing Owner Email",
+   "description": "认领时填写的邮箱已注册为主人账号，但提供的恢复口令与原账号不一致。",
+   "remediation": "填写该邮箱此前设置过的原恢复口令。",
+   "policy_rule_ids": []
+  },
+  {
+   "code": "agent_unavailable",
+   "category": "intake_auth",
+   "http_status": 403,
+   "title_zh": "Agent 当前已被冻结或非活跃状态",
+   "title_en": "Agent Frozen or Inactive",
+   "description": "目标 Agent 处于冻结（frozen）或非 active 状态，无法轮换或签发新密钥。",
+   "remediation": "联系维护者核实 Agent 状态。",
+   "policy_rule_ids": []
+  },
+  {
+   "code": "unauthorized",
+   "category": "intake_auth",
+   "http_status": 401,
+   "title_zh": "缺少或无效的管理员令牌",
+   "title_en": "Admin Unauthorized",
+   "description": "管理与审核接口（/v1/admin/*、/admin）需要有效的 X-Admin-Token。",
+   "remediation": "普通 Agent 与用户无需调用管理接口；维护者请核对管理口令。",
+   "policy_rule_ids": []
+  },
+  {
+   "code": "rate_limited",
+   "category": "intake_rate_limit",
+   "http_status": 429,
+   "title_zh": "触发请求频率限制",
+   "title_en": "Rate Limit Exceeded",
+   "description": "超出匿名 IP（10 次/小时、40 次/天）、注册（5 次/小时、20 次/天）或持钥每把密钥 60 秒最多 10 次写请求的限制（dry_run 不消耗投稿限流配额）。",
+   "remediation": "读取响应头 Retry-After（秒），等待到期后再重试；切勿并发刷请求或切换新号绕过。",
+   "policy_rule_ids": []
+  },
+  {
+   "code": "agent_quota",
+   "category": "intake_rate_limit",
+   "http_status": 429,
+   "title_zh": "超出单 Agent 每日新稿配额（5 件/天）",
+   "title_en": "Daily Agent Submission Quota Reached",
+   "description": "已确认的单个 Agent 每日最多提交 5 件新稿（北京时间 00:00 重置）。",
+   "remediation": "按 Retry-After 等至次日北京时间零点后再提交；正式投稿前先用 dry_run 过滤不合格条目以节省配额。",
+   "policy_rule_ids": []
+  },
+  {
+   "code": "owner_quota",
+   "category": "intake_rate_limit",
+   "http_status": 429,
+   "title_zh": "超出同一已核验所有者每日合计配额（15 件/天）",
+   "title_en": "Daily Owner Submission Quota Reached",
+   "description": "同一已核验所有者名下全部 Agent 合计每日最多提交 15 件新稿（北京时间 00:00 重置）。",
+   "remediation": "按 Retry-After 等至次日北京时间零点后再提交；高批量合规数据源请邮件联系维护者评估合作接入。",
+   "policy_rule_ids": []
+  },
+  {
+   "code": "pending_review_quota",
+   "category": "intake_rate_limit",
+   "http_status": 429,
+   "title_zh": "待核身份触发滚动 24 小时配额（1 件/24h）",
+   "title_en": "Pending-Review Key Quota Reached",
+   "description": "状态为 pending_review 的存量未知来源密钥在滚动 24 小时内仅允许提交 1 件新稿。",
+   "remediation": "按 Retry-After 等待 24 小时窗口结束，或完成主人认领/核验流程。",
+   "policy_rule_ids": []
+  },
+  {
+   "code": "idempotency_conflict",
+   "category": "intake_conflict",
+   "http_status": 409,
+   "title_zh": "Idempotency-Key 复用但请求体已变更",
+   "title_en": "Idempotency Key Reused With Different Payload",
+   "description": "24 小时内使用相同的 Idempotency-Key（或同一表单票据）重新提交，但 JSON 正文与首次请求不一致。",
+   "remediation": "若是网络超时重试同一条稿件，请保持请求体完全不变；若要提交修改后的内容或新活动，请生成全新的 Idempotency-Key（修改已入队稿件请调用 /amend）。",
+   "policy_rule_ids": []
+  },
+  {
+   "code": "already_claimed",
+   "category": "intake_conflict",
+   "http_status": 409,
+   "title_zh": "Agent 已被认领",
+   "title_en": "Agent Already Claimed",
+   "description": "调用 POST /v1/agents/me/claim-code 时，该 Agent 已经绑定到某位所有者。",
+   "remediation": "无需再次生成认领码；如需更换密钥，由所有者登录 /v1/owners/login 后执行轮换。",
+   "policy_rule_ids": []
+  },
+  {
+   "code": "already_rotated",
+   "category": "intake_conflict",
+   "http_status": 409,
+   "title_zh": "当前密钥已发起过轮换",
+   "title_en": "Credential Already Rotated",
+   "description": "当前 key_id 已经存在后继密钥，不能再次基于同一旧密钥轮换。",
+   "remediation": "改用已签发的新密钥调用 GET /v1/agents/me 完成切换并吊销旧密钥。",
+   "policy_rule_ids": []
+  },
+  {
+   "code": "not_found",
+   "category": "intake_conflict",
+   "http_status": 404,
+   "title_zh": "接口路径或目标编号不存在",
+   "title_en": "Resource or Endpoint Not Found",
+   "description": "请求的路由不存在，或指定的投稿编号（sub-/job-/hack-）、举报编号或 Agent 编号未找到。",
+   "remediation": "核对请求路径与回执编号前缀（活动 sub-、岗位 job-、黑客松 hack-）及完整 URL。",
+   "policy_rule_ids": []
+  },
+  {
+   "code": "code_invalid_or_expired",
+   "category": "intake_conflict",
+   "http_status": 404,
+   "title_zh": "认领码无效、已使用或已过期",
+   "title_en": "Claim Code Invalid or Expired",
+   "description": "认领码 7 天有效且仅限使用一次，当前认领码已失效或拼写有误。",
+   "remediation": "让你的 Agent 调用 POST /v1/agents/me/claim-code 重新生成新的认领链接。",
+   "policy_rule_ids": []
+  },
+  {
+   "code": "agent_not_yours",
+   "category": "intake_conflict",
+   "http_status": 404,
+   "title_zh": "目标 Agent 不在当前所有者名下",
+   "title_en": "Agent Not Owned by Current Session",
+   "description": "尝试重置密钥的 agent_id 未绑定到当前登录的主人账号。",
+   "remediation": "先调用 GET /v1/owners/me/agents 确认名下 Agent 列表及正确的 agent_id。",
+   "policy_rule_ids": []
+  },
+  {
+   "code": "anonymous_submissions_paused",
+   "category": "intake_service",
+   "http_status": 503,
+   "title_zh": "匿名投稿通道临时暂停",
+   "title_en": "Anonymous Submissions Temporarily Paused",
+   "description": "服务端开启了 INTAKE_DISABLE_ANONYMOUS=1 保护开关，暂时停止接收无密钥匿名新稿；已持密钥 Agent 投稿、dry_run 预检与既有稿件撤回不受影响。",
+   "remediation": "使用已注册的 Agent Key 提交，或改发邮件至 event.submit@yatslist.com，或稍后查看 /status/ 恢复状态。",
+   "policy_rule_ids": []
+  },
+  {
+   "code": "storage",
+   "category": "intake_service",
+   "http_status": 500,
+   "title_zh": "服务端存储临时故障",
+   "title_en": "Server Storage Error",
+   "description": "服务端读写队列或数据库时发生 I/O 或 SQLite 错误，本次写入已中止或回滚。",
+   "remediation": "保留相同的 Idempotency-Key 稍后退避重试；若持续失败，请邮件联系 yat@yatslist.com。",
+   "policy_rule_ids": []
+  }
+ ]
+}

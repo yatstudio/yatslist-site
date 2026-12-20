@@ -79,6 +79,13 @@
     var stale = S.today !== today;
     document.querySelectorAll(".ylstat[data-list]").forEach(function (el) {
       var s = S.lists[el.getAttribute("data-list")]; if (!s) return;
+      if (el.hasAttribute("data-compact")) {
+        var total = L === "zh" ? "共 " + s.total + " 场" : L === "tw" ? "共 " + s.total + " 場" :
+          L === "en" ? s.total + (s.total === 1 ? " event" : " events") : s.total + " " + lab(T[el.getAttribute("data-list")], s.total);
+        var week = el.getAttribute("data-week");
+        el.textContent = total + (week === null ? "" : " · " + T.upcoming(+week));
+        return;
+      }
       if (stale) s = Object.assign({}, s, { new_today: 0 });
       var h = '<span><span class="n">' + s.total + "</span>" + lab(T[el.getAttribute("data-list")], s.total) + "</span>";
       if (s.new_today) h += '<span class="up">' + T.today + " <b>+" + s.new_today + "</b></span>";

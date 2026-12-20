@@ -12,8 +12,8 @@ from html import escape
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-CSS_HREF = '/detail.css?v=2'
-PANEL_JS = '/detail-panel.js?v=1'
+CSS_HREF = '/detail.css?v=3'
+PANEL_JS = '/detail-panel.js?v=4'
 LANGS = ('zh', 'tw', 'en', 'ja', 'ko', 'hi', 'ru')
 HTML_LANG = {'zh': 'zh-CN', 'tw': 'zh-TW', 'en': 'en', 'ja': 'ja', 'ko': 'ko', 'hi': 'hi', 'ru': 'ru'}
 TZ8 = timezone(timedelta(hours=8))
@@ -23,6 +23,41 @@ THEME_BOOT = ('<script>(function(){try{var t=localStorage.getItem("szTheme")||"a
               'var d=t==="dark"||(t==="auto"&&window.matchMedia("(prefers-color-scheme: dark)").matches);'
               'document.documentElement.setAttribute("data-theme",d?"dark":"light");document.documentElement.setAttribute("data-theme-mode",t)}'
               'catch(e){document.documentElement.setAttribute("data-theme","dark")}})();</script>')
+
+UMAMI = ('<script defer src="https://stats.carromking.shop/script.js" '
+         'data-website-id="3491fc29-b40f-4815-b12e-49ffe1746c81"></script>')
+
+_FOOTER_FEEDS = {
+    'sz': ('/sz/feed.xml', '/sz/events.ics', '/subscribe/', '关于我们', '投稿规则 Policy', '联系方式', '社群', '订阅说明', '日历 .ics', '状态', '活动信息以主办方官方页为准'),
+    'hk': ('/hk/feed.xml', '/hk/events.ics', '/subscribe/#hk', '關於我們', '投稿規則 Policy', '聯絡方式', '社群', '訂閱說明', '日曆 .ics', '狀態', '活動資訊以主辦方官方頁為準'),
+    'hackathon': ('/hackathons/feed.xml', '/hackathons/events.ics', '/subscribe/#hackathons', '关于我们', '投稿规则 Policy', '联系方式', '社群', '订阅说明', '日历 .ics', '状态', '活动信息以主办方官方页为准'),
+}
+
+
+def sitefoot(section):
+    rss, ics, sub_href, about_lbl, policy_lbl, contact_lbl, comm_lbl, sub_lbl, ics_lbl, status_lbl, disc_lbl = _FOOTER_FEEDS.get(section, _FOOTER_FEEDS['sz'])
+    sep = '<span class="yl-sep" aria-hidden="true">·</span>'
+    row_site = sep.join((
+        f'<a href="/about/">{about_lbl}</a>',
+        f'<a href="/policy/">{policy_lbl}</a>',
+        f'<a href="/about/#contact">{contact_lbl}</a>',
+        f'<a href="/about/#community">{comm_lbl}</a>',
+        f'<a href="{sub_href}">{sub_lbl}</a>',
+    ))
+    row_machine = sep.join((
+        '<a href="/index.json">index.json</a>',
+        '<a href="/llms.txt">llms.txt</a>',
+        '<a href="/AGENTS.md">AGENTS.md</a>',
+        f'<a href="{rss}">RSS</a>',
+        f'<a href="{ics}">{ics_lbl}</a>',
+        f'<a href="/status/">{status_lbl}</a>',
+    ))
+    row_attr = f'<span>{disc_lbl}</span>'
+    return (f'<footer class="sitefoot yl-footer" id="site-footer"><div class="wrap">'
+            f'<div class="yl-ft-row yl-ft-site">{row_site}</div>'
+            f'<div class="yl-ft-row yl-ft-machine">{row_machine}</div>'
+            f'<div class="yl-ft-row yl-ft-attr">{row_attr}</div>'
+            '</div></footer>')
 
 
 _DETAILS_STRINGS = {
@@ -63,7 +98,7 @@ def load_catdisp(page='_src/pages/hkevents/index.html'):
 def head(theme_color='#0d1218'):
     """<head> additions: theme bootstrap before any stylesheet, then the site and detail CSS."""
     return (f'<meta name="color-scheme" content="light dark"><meta name="theme-color" content="{theme_color}">{THEME_BOOT}'
-            f'<link rel="stylesheet" href="/events.css?v=2"><link rel="stylesheet" href="{CSS_HREF}">')
+            f'<link rel="stylesheet" href="/events.css?v=6"><link rel="stylesheet" href="{CSS_HREF}">')
 
 
 # ---------- dates (wall clock in UTC+8; date-only values are calendar dates) ----------
@@ -233,20 +268,20 @@ def report_button(kind, item_id, title, url, page, lang, base):
 
 
 def detail_body(section, content, templates, tail=''):
-    active = 'hackathons' if section == 'hackathon' else 'szevents'
+    active = 'hackathons' if section == 'hackathon' else ('hkevents' if section == 'hk' else 'szevents')
     default_lang = ' data-lang-default="tw"' if section == 'hk' else ''
     label = {'sz': '提交活动', 'hk': '提交活動', 'hackathon': '提交黑客松'}[section]
     button = f'<button type="button" class="nav-submit" data-yl-submit aria-haspopup="dialog" hidden>{label}</button>'
     return (f'<body class="ydp-page"><div id="yl-topbar" data-active="{active}"{default_lang}>{button}</div>'
-            f'<script src="/shell.js?v=7"></script>\n<main>{content}</main>'
-            f'<footer class="ydp-submit">{button}</footer>{templates}'
+            f'<script src="/shell.js?v=13"></script>\n<main>{content}</main>'
+            f'<footer class="ydp-submit">{button}</footer>{sitefoot(section)}{templates}'
             f'<script src="{PANEL_JS}"></script><script src="/hkevents/detail.js?v=4"></script>'
             f'<script src="/report-ui.js?v=3" defer></script><script src="/submit-{section}.js?v=2" defer></script>'
-            f'<script src="/submit-ui.js?v=8" defer></script><script defer src="https://stats.carromking.shop/script.js" data-website-id="3491fc29-b40f-4815-b12e-49ffe1746c81"></script>{tail}</body>')
+            f'<script src="/submit-ui.js?v=10" defer></script>{UMAMI}{tail}</body>')
 
 
-def directory_page(lang_attr, title, back_href, back_label, canonical, entries):
+def directory_page(lang_attr, title, back_href, back_label, canonical, entries, section='sz'):
     return (f'<!doctype html><html lang="{lang_attr}"><head><meta charset="utf-8"><title>{escape(title)} · Yat\'s List</title>'
             f'<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="canonical" href="{canonical}">{head()}</head>'
             f'<body class="ydp-page"><main><p class="ydp-back"><a href="{back_href}">← {escape(back_label)}</a></p>'
-            f'<div class="ydp-card ydp-dir"><h1>{escape(title)}</h1><ul>{"".join(entries)}</ul></div></main><script defer src="https://stats.carromking.shop/script.js" data-website-id="3491fc29-b40f-4815-b12e-49ffe1746c81"></script></body></html>\n')
+            f'<div class="ydp-card ydp-dir"><h1>{escape(title)}</h1><ul>{"".join(entries)}</ul></div></main>{sitefoot(section)}{UMAMI}</body></html>\n')

@@ -38,7 +38,7 @@ For event alerts, find the `events` collection in `index.json` and fetch its `da
 3. 建议提醒节奏：新出现且高度相关的活动当天提醒一次；报名 registration_deadline 前 2 天提醒一次；用户表达过想参加的活动，开始前 3 天、前 1 天各提醒一次。
 4. 回答或提醒时附每条的 url（官方报名页）。events.json 里没有的活动不要编造；信息可能变化，提醒用户以官方页为准。
 5. 也可以订阅 feed.xml（RSS）或 events.ics（日历）实现同样效果。
-6. 消费级 Agent（豆包工作、WorkBuddy、Codex 等带定时任务的产品）的人类订阅指南与现成话术在首页「让你的 Agent 提醒你」区块（#agent-sub）。
+6. 订阅说明 https://yatslist.com/subscribe/ 提供豆包工作、WorkBuddy、Codex 和通用 Agent 的定时任务步骤及话术。深圳 #sz、香港 #hk、黑客松 #hackathons、命令行 #cli、接口清单 #feeds。
 
 ## 香港活动清单
 每条活动的 `link` 指向可引用的本站详情页，`url` 指向原始活动或报名页。无需 JavaScript 的完整目录：https://yatslist.com/hkevents/e/ 。
