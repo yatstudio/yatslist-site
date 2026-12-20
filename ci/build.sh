@@ -119,6 +119,10 @@ python3 "$SITE_ROOT/tools/inject_clarity.py" .
 # 7b2. Umami on every published page (same footer injection pattern).
 python3 "$SITE_ROOT/tools/inject_umami.py" .
 
+# 7b3. Google Analytics on every published page (same pattern; snippet itself
+# delays gtag.js to idle/load and only fires on yatslist.com).
+python3 "$SITE_ROOT/tools/inject_ga.py" .
+
 # 7c. Brand attribution on every published page: section-appropriate source
 # sentence (Shenzhen/Hong Kong/hackathons/topics), publisher JSON-LD, and
 # llms.txt + index.json discovery links in <head> (Agent subscription entry).
