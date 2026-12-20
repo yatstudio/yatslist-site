@@ -7,7 +7,7 @@
 <script>(function(){try{var t=localStorage.getItem("szTheme")||"auto";if(t!=="light"&&t!=="dark")t="auto";var d=t==="dark"||(t==="auto"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.setAttribute("data-theme",d?"dark":"light");document.documentElement.setAttribute("data-theme-mode",t)}catch(e){document.documentElement.setAttribute("data-theme","dark")}})();</script>
 <title>订阅说明 · Yat's List</title>
 <meta name="description" content="让豆包工作、WorkBuddy、Codex、Claude Code 等 AI Agent 订阅 Yat's List 活动清单的现成话术、CLI 与数据接口说明。">
-<link rel="stylesheet" href="/events.css?v=2">
+<link rel="stylesheet" href="/events.css?v=8">
 <meta name="theme-color" content="#0d1218">
 <link rel="canonical" href="https://yatslist.com/subscribe/">
 <!-- Umami -->
@@ -20,7 +20,61 @@
 <main class="yl-about yl-sub-page">
   <h1 data-s="title">订阅说明</h1>
   <p class="yl-about-lead" data-s="lead">把下面任意一段话术发给你的 Agent，设置一次定时任务，以后命中你的城市与兴趣才会提醒你。</p>
-  <p class="yl-sub-toc" data-s-html="toc"><a href="#sz">深圳与全站</a> · <a href="#hk">香港</a> · <a href="#hackathons">全球黑客松</a> · <a href="#cli">命令行 CLI</a> · <a href="#feeds">接口清单</a></p>
+  <p class="yl-sub-toc" data-s-html="toc"><a href="#generator">话术生成器</a> · <a href="#sz">深圳与全站</a> · <a href="#hk">香港</a> · <a href="#hackathons">全球黑客松</a> · <a href="#cli">命令行 CLI</a> · <a href="#feeds">接口清单</a></p>
+
+  <section id="generator" aria-labelledby="generator-title">
+    <h2 id="generator-title" data-s="builder">话术生成器</h2>
+    <p data-s="benefit">不用天天刷清单。Agent 替你查活动，按城市和兴趣筛选，有符合的才提醒你。</p>
+    <div class="gen-presets" role="group" aria-labelledby="preset-label">
+      <span id="preset-label" data-s="tryPreset">试试这些示例</span>
+      <button type="button" data-preset="ai" data-s="ai">AI 从业者</button>
+      <button type="button" data-preset="expat">Foreigner in Shenzhen</button>
+      <button type="button" data-preset="family" data-s="family">周末亲子</button>
+    </div>
+    <div class="gen-layout">
+      <div class="gen-fields">
+        <fieldset>
+          <legend data-s="lists">城市与清单</legend>
+          <div class="gen-chips" id="gen-cities"></div>
+        </fieldset>
+        <fieldset>
+          <legend data-s="interests">兴趣类别（不选则不限）</legend>
+          <div class="gen-chips" id="gen-interests"></div>
+        </fieldset>
+        <div class="gen-filters">
+          <label><input type="checkbox" id="gen-weekend"> <span data-s="weekend">仅周末</span></label>
+          <label><input type="checkbox" id="gen-free"> <span data-s="free">只看免费</span></label>
+        </div>
+        <div class="gen-schedule">
+          <label><span data-s="frequency">提醒频率</span>
+            <select id="gen-frequency">
+              <option value="daily" data-s="daily">每天</option>
+              <option value="weekdays" data-s="workdays">工作日</option>
+              <option value="weekly" data-s="weekly">每周一次</option>
+              <option value="new" data-s="newOnly">有新符合才提醒</option>
+            </select>
+          </label>
+          <label hidden><span data-s="weekday">星期</span><select id="gen-day"></select></label>
+          <label><span data-s="time">时间</span><select id="gen-time" aria-describedby="gen-zone"></select></label>
+          <label><span data-s="promptLang">话术语言</span>
+            <select id="gen-lang">
+              <option value="zh" lang="zh-CN">简体中文</option>
+              <option value="tw" lang="zh-TW">繁體中文</option>
+              <option value="en" lang="en">English</option>
+            </select>
+          </label>
+        </div>
+        <small id="gen-zone">Asia/Shanghai</small>
+      </div>
+      <div class="gen-result">
+        <div class="gen-heading">
+          <h3 id="prompt-label" data-s="result">发给 Agent 的话术</h3>
+          <button type="button" class="yl-sub-copy" data-copy-target="gen-output" data-s="copyPrompt" aria-live="polite">一键复制</button>
+        </div>
+        <pre id="gen-output" aria-labelledby="prompt-label" tabindex="0"></pre>
+      </div>
+    </div>
+  </section>
 
   <section id="sz">
     <h2 data-s="szTitle">深圳活动与全站通用订阅</h2>
@@ -87,6 +141,7 @@
   </div>
 </footer>
 
+<script src="/subscribe-generator.js?v=1"></script>
 <script src="/prompts-sz.js?v=1"></script>
 <script src="/prompts-hk.js?v=1"></script>
 <script src="/prompts-hackathons.js?v=1"></script>
@@ -94,11 +149,18 @@
 (function () {
   var COPY = {
     zh: {
+      builder: "话术生成器", benefit: "不用天天刷清单。Agent 替你查活动，按城市和兴趣筛选，有符合的才提醒你。",
+      tryPreset: "试试这些示例", ai: "AI 从业者", family: "周末亲子",
+      lists: "城市与清单", cities: {sz: "深圳", hk: "香港", hackathons: "全球黑客松"},
+      interests: "兴趣类别（不选则不限）", categories: {},
+      weekend: "仅周末", free: "只看免费", frequency: "提醒频率", daily: "每天", workdays: "工作日",
+      weekly: "每周一次", newOnly: "有新符合才提醒", weekday: "星期", time: "时间",
+      promptLang: "话术语言", result: "发给 Agent 的话术", copyPrompt: "一键复制",
       docTitle: "订阅说明 · Yat's List",
       htmlLang: "zh-CN",
       title: "订阅说明",
       lead: "把下面任意一段话术发给你的 Agent，设置一次定时任务，以后命中你的城市与兴趣才会提醒你。",
-      toc: '<a href="#sz">深圳与全站</a> · <a href="#hk">香港</a> · <a href="#hackathons">全球黑客松</a> · <a href="#cli">命令行 CLI</a> · <a href="#feeds">接口清单</a>',
+      toc: '<a href="#generator">话术生成器</a> · <a href="#sz">深圳与全站</a> · <a href="#hk">香港</a> · <a href="#hackathons">全球黑客松</a> · <a href="#cli">命令行 CLI</a> · <a href="#feeds">接口清单</a>',
       szTitle: "深圳活动与全站通用订阅",
       szDesc: "任何能联网的 Agent 都可以直接读取全站目录 index.json，跨城市可读取 events.json，按城市（city_id: sz / hk / online）、类型与兴趣分类筛选。",
       genericLbl: "通用版",
@@ -126,11 +188,19 @@
       copied: "已复制"
     },
     tw: {
+      builder: "話術生成器", benefit: "不用天天刷清單。Agent 替你查活動，按城市和興趣篩選，有符合的才提醒你。",
+      tryPreset: "試試這些範例", ai: "AI 從業者", family: "週末親子",
+      lists: "城市與清單", cities: {sz: "深圳", hk: "香港", hackathons: "全球黑客松"},
+      interests: "興趣類別（不選則不限）",
+      categories: {创业: "創業", 技术: "技術", 在线Space: "在線Space", 艺文: "藝文", 展览: "展覽", 音乐: "音樂", 亲子: "親子", 运动: "運動"},
+      weekend: "僅週末", free: "只看免費", frequency: "提醒頻率", daily: "每天", workdays: "工作日",
+      weekly: "每週一次", newOnly: "有新符合才提醒", weekday: "星期", time: "時間",
+      promptLang: "話術語言", result: "發給 Agent 的話術", copyPrompt: "一鍵複製",
       docTitle: "訂閱說明 · Yat's List",
       htmlLang: "zh-TW",
       title: "訂閱說明",
       lead: "把下面任意一段話術發給你的 Agent，設定一次定時任務，以後命中你的城市與興趣才會提醒你。",
-      toc: '<a href="#sz">深圳與全站</a> · <a href="#hk">香港</a> · <a href="#hackathons">全球黑客松</a> · <a href="#cli">命令列 CLI</a> · <a href="#feeds">介面清單</a>',
+      toc: '<a href="#generator">話術生成器</a> · <a href="#sz">深圳與全站</a> · <a href="#hk">香港</a> · <a href="#hackathons">全球黑客松</a> · <a href="#cli">命令列 CLI</a> · <a href="#feeds">介面清單</a>',
       szTitle: "深圳活動與全站通用訂閱",
       szDesc: "任何能連網的 Agent 都可以直接讀取全站目錄 index.json，跨城市可讀取 events.json，依城市（city_id: sz / hk / online）、類型與興趣分類篩選。",
       genericLbl: "通用版",
@@ -158,11 +228,23 @@
       copied: "已複製"
     },
     en: {
+      builder: "Prompt builder", benefit: "Skip the daily search. Your Agent checks listings for you, filters by city and interest, and alerts you only to matches.",
+      tryPreset: "Try a preset", ai: "AI professional", family: "Family weekends",
+      lists: "Cities and lists", cities: {sz: "Shenzhen", hk: "Hong Kong", hackathons: "Global hackathons"},
+      interests: "Interests (leave blank for all)",
+      categories: {
+        创业: "Startups", 科技: "Tech", 跨境: "Global", 加密: "Crypto", 黑客松: "Hackathons", 技术: "Engineering",
+        硬件: "Hardware", 在线Space: "Online Spaces", 生活: "Lifestyle", 社交: "Social", 金融: "Finance", 教育: "Education",
+        艺文: "Arts & Culture", 美食: "Food & Drink", 展览: "Exhibitions", 音乐: "Music", 亲子: "Family & Kids", 运动: "Sports"
+      },
+      weekend: "Weekends only", free: "Free only", frequency: "Frequency", daily: "Daily", workdays: "Weekdays",
+      weekly: "Weekly", newOnly: "New matches only", weekday: "Day", time: "Time",
+      promptLang: "Prompt language", result: "Prompt for your Agent", copyPrompt: "Copy prompt",
       docTitle: "Subscription Guide · Yat's List",
       htmlLang: "en",
       title: "Subscription Guide",
       lead: "Send any prompt below to your Agent and schedule it once. You only get notified when an event matches your city and interests.",
-      toc: '<a href="#sz">Shenzhen &amp; All</a> · <a href="#hk">Hong Kong</a> · <a href="#hackathons">Hackathons</a> · <a href="#cli">CLI</a> · <a href="#feeds">Feeds</a>',
+      toc: '<a href="#generator">Prompt builder</a> · <a href="#sz">Shenzhen &amp; All</a> · <a href="#hk">Hong Kong</a> · <a href="#hackathons">Hackathons</a> · <a href="#cli">CLI</a> · <a href="#feeds">Feeds</a>',
       szTitle: "Shenzhen & all-events subscription",
       szDesc: "Any web-enabled Agent can read index.json and filter by city_id (sz / hk / online), kind and categories.",
       genericLbl: "Universal prompt",
@@ -203,10 +285,12 @@
       </details>`);
     }
   });
+  const generator = YLSubscribePrompt.mount(document.getElementById("generator"));
   function pick(lang) { return COPY[lang] || COPY.en; }
   function render(lang) {
     var t = pick(lang);
     document.documentElement.lang = t.htmlLang;
+    generator.render(COPY[lang] ? lang : "en", t);
     document.title = t.docTitle;
     document.querySelectorAll("[data-s]").forEach(function (el) {
       var k = el.getAttribute("data-s");
@@ -234,7 +318,10 @@
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(txt).then(function () {
         b.textContent = t.copied;
-        setTimeout(function () { b.textContent = t.copy; }, 1400);
+        setTimeout(function () {
+          var current = pick(window.YL ? window.YL.lang : "zh");
+          b.textContent = current[b.dataset.s];
+        }, 1400);
       }).catch(selectText);
     } else selectText();
     function selectText() {

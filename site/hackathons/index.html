@@ -431,24 +431,30 @@ input[type=search]{font-size:16px}
 .section-subtitle b{font-weight:600;color:var(--ink-sec)}
 .hero-meta{margin:4px 0 0;font-size:.82rem;color:var(--ink-ter);font-variant-numeric:tabular-nums}
 .hero-meta:empty{display:none}
-/* Agent box */
-.agentbox{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:12px}
-.ab-head{display:flex;align-items:center;gap:20px}
-.ab-text{flex:1;min-width:0}
-.ab-title{font-size:1.02rem;font-weight:700;color:var(--ink)}
-.ab-sub{font-size:.85rem;color:var(--ink-sec);margin-top:2px}
-.ab-go{flex:0 0 auto;background:var(--green);color:var(--on-green);border:0;border-radius:10px;padding:10px 16px;font:inherit;font-size:.92rem;font-weight:700;cursor:pointer;white-space:nowrap}
-.ab-go:hover{background:var(--green-hover)}
-.agentbox .cmdline{max-width:none;margin:0;background:var(--cmd-bg);flex-wrap:nowrap;font-size:.85rem;padding:10px 12px}
-.agentbox .cmdline .u{color:var(--ink);font-size:.85rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;word-break:normal}
-.agentbox .cmdline button{flex:0 0 auto;white-space:nowrap}
-.ab-apis{font-size:.8rem;color:var(--ink-ter)}
-.ab-apis a{color:var(--ink-sec);text-decoration:none}
-.ab-apis a:hover{color:var(--green)}
+/* Subscription banner shared with the inline styles on /hackathons/. */
+.agentbox.ab-banner{display:flex;flex-flow:row wrap;align-items:center;gap:12px 20px;margin:14px 0 0;padding:16px 18px;background:var(--tint);border:1px solid var(--green);border-radius:var(--r-md);line-height:1.45;overflow-wrap:anywhere}
+.ab-banner .ab-copy{flex:1 1 340px;min-width:0}
+.ab-banner strong{display:block;font-size:clamp(1.2rem,2.6vw,1.45rem);line-height:1.3;font-weight:750;letter-spacing:-.015em;text-wrap:balance}
+.ab-banner p{margin:5px 0 0;font-size:.94rem;color:var(--ink)}
+.ab-actions{display:flex;align-items:center;flex-wrap:wrap;gap:4px 14px}
+.ab-banner .ab-go{order:0;min-height:48px;padding:10px 18px;background:var(--green);color:var(--on-green);border:0;border-radius:var(--r-sm);font:inherit;font-size:1.05rem;font-weight:700;cursor:pointer;white-space:normal}
+.ab-banner .ab-go:hover{background:var(--green-hover)}
+:root[data-theme="light"] .ab-banner .ab-go:hover{background:var(--green);text-decoration:underline}
+.ab-banner .yl-inline-guide{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-size:.9rem;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.modal .ab-generator{display:block;margin-top:14px;padding:10px 12px;border:1px solid var(--green);border-radius:var(--r-sm);background:var(--tint);color:var(--ink);text-align:center;font-weight:650;text-decoration:none}
+.modal .ab-generator:hover{text-decoration:underline}
+@media (max-width:640px){
+  .agentbox.ab-banner{padding:12px;gap:9px;margin-top:8px}
+  .ab-banner .ab-copy{flex-basis:100%}
+  .ab-banner strong{font-size:1.16rem}
+  .ab-banner p{font-size:.88rem;margin-top:4px}
+  .ab-actions{width:100%;column-gap:12px}
+  .ab-banner .ab-go{flex:1 1 auto;min-height:44px;font-size:1rem;padding:9px 10px}
+}
 /* search + quick chips; full filter panel behind the filter button on every screen size */
 .bar{background:none;backdrop-filter:none;border-bottom:0;box-shadow:none;margin:0;padding:18px 0 4px}
 .srow{display:flex;gap:10px}
-.srow input[type=search]{flex:1;box-shadow:none;padding:10px 14px}
+.srow input[type=search]{flex:1;min-width:0;box-shadow:none;padding:10px 14px}
 #ftoggle{display:inline-flex;width:auto;margin:0;gap:6px;min-height:44px;padding:0 12px;color:var(--ink-sec);justify-content:center;align-items:center}
 #ftoggle #fcount{margin:0;color:var(--green)}
 #ftoggle #fcount:empty{display:none}
@@ -500,13 +506,6 @@ input[type=search]{font-size:16px}
   .section-tagline{display:block;font-size:.66rem;letter-spacing:.04em}
   .human-section{padding-top:16px}
   .human-section>.wrap{padding:0 16px}
-  .agentbox{padding:14px;gap:10px;border-radius:12px}
-  .ab-head{display:contents}
-  .ab-text{order:1}
-  .agentbox .cmdline{order:2;font-size:.78rem;padding:8px 10px;gap:8px}
-  .agentbox .cmdline .u{font-size:.78rem}
-  .ab-go{order:3;text-align:center;padding:11px}
-  .ab-sub,.ab-apis,.ab-cmd{display:none}
   .bar{margin:0;padding:14px 0 0}
   #ftoggle-label{display:none}
   #ftoggle{min-width:46px;padding:0 10px}
@@ -549,25 +548,11 @@ input[type=search]{font-size:16px}
 <section class="human-section" id="human-section">
 <div class="wrap">
   <div class="section-header">
-    <p class="section-tagline">GLOBAL HACKATHONS · OPEN FOR REGISTRATION · UPDATED DAILY</p>
     <h2 class="section-title" id="page-title">Global Hackathons</h2>
-    <p class="section-subtitle" id="page-sub">Hackathons &amp; innovation competitions <b>open for registration</b> · <b>worldwide</b> in person + <b>online</b> · Updated daily, each verified on its official page</p>
+    <p class="section-subtitle" id="page-sub">Hackathons &amp; innovation competitions <b>open for registration</b> · <b>worldwide</b> in person + <b>online</b></p>
     <p class="hero-meta" id="hero-meta"></p>
-    <div class="ylstat" data-list="hackathons"></div>
   </div>
 
-  <div class="agentbox" id="agentbox">
-    <div class="ab-head">
-      <div class="ab-text"><div class="ab-title" id="ab-title">让你的 Agent 盯着黑客松，不用自己刷</div><div class="ab-sub" id="ab-sub">豆包工作 · WorkBuddy · Codex · Claude Code 都能订阅。设置一次，命中兴趣、截止前才提醒你。</div></div>
-      <button type="button" class="ab-go" id="agent-btn" onclick="openModal('sub')">用我的 Agent 订阅 →</button>
-    </div>
-    <div class="cmdline"><span>$<span class="ab-cmd"> subscribe</span></span><span class="u">https://yatslist.com/index.json</span><button type="button" id="cmd-copy">复制</button></div>
-  </div>
-
-  <div class="yl-list-links">
-    <a class="yl-inline-guide" href="/subscribe/#hackathons">订阅说明</a>
-    <button type="button" class="yl-inline-submit" aria-haspopup="dialog">有活动？点此投稿 →</button>
-  </div>
   <div class="bar">
     <div class="srow">
     <input type="search" id="q" placeholder="搜比赛名、城市、主题（如：AI Agent / 机器人 / 深圳）">
@@ -592,12 +577,28 @@ input[type=search]{font-size:16px}
     </div>
   </div>
 
+  <div class="agentbox ab-banner" id="agentbox">
+    <div class="ab-copy">
+      <strong id="ab-title">不用天天刷，让 Agent 盯紧报名截止日</strong>
+      <p id="ab-sub">Agent 每天按城市和兴趣筛选全球黑客松，只在有匹配的比赛时提醒你。</p>
+    </div>
+    <div class="ab-actions">
+      <button type="button" class="ab-go" id="agent-btn" aria-haspopup="dialog" onclick="openModal('sub')">用 Agent 订阅 →</button>
+      <a class="yl-inline-guide" href="/subscribe/#hackathons">订阅说明</a>
+    </div>
+  </div>
+
   <div id="list"><div class="empty" id="loading">加载中…</div></div>
+  <div class="yl-list-links">
+    <a class="yl-inline-guide" href="/subscribe/#hackathons">订阅说明</a>
+    <button type="button" class="yl-inline-submit" aria-haspopup="dialog">有活动？点此投稿 →</button>
+  </div>
+  <div class="cmdline"><span>$<span class="ab-cmd"> subscribe</span></span><span class="u">https://yatslist.com/index.json</span><button type="button" id="cmd-copy">复制</button></div>
+  <div class="ylstat" data-list="hackathons"></div>
 </div>
 </section>
 
 <script src="/prompts-hackathons.js?v=1"></script>
-<script src="/list-pages.js?v=1"></script>
 <footer class="sitefoot yl-footer" id="site-footer">
   <div class="wrap">
     <div class="yl-ft-row yl-ft-site"><a href="/about/">关于我们</a><span class="yl-sep" aria-hidden="true">·</span><a href="/policy/">投稿规则 Policy</a><span class="yl-sep" aria-hidden="true">·</span><a href="/about/#contact">联系方式</a><span class="yl-sep" aria-hidden="true">·</span><a href="/about/#community">社群</a><span class="yl-sep" aria-hidden="true">·</span><a href="/subscribe/#hackathons">订阅说明</a></div>
@@ -609,6 +610,7 @@ input[type=search]{font-size:16px}
 <div class="ovl" id="ovl" onclick="if(event.target===this)closeModal()">
 <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle">
 <div class="mhead"><h3 id="mtitle">🤖 订阅话术</h3><button type="button" class="yx-close" id="mclose1" onclick="closeModal()" aria-label="关闭">✕</button></div>
+<a class="ab-generator" href="/subscribe/?city=hackathons#generator">按我的兴趣生成话术 →</a>
 <div class="mchips" id="mchips">
 <button class="mchip on" data-k="generic">通用版</button>
 <button class="mchip" data-k="doubao">🫘 豆包工作</button>
@@ -621,6 +623,7 @@ input[type=search]{font-size:16px}
 </div>
 </div>
 
+<script src="/list-pages.js?v=2"></script>
 <script>
 /* ===== i18n: zh (default) / tw / en — preference stored in localStorage "szLang" (shared with index) ===== */
 let LANG="";try{LANG=localStorage.getItem("szLang")||""}catch(e){}
@@ -634,11 +637,11 @@ docTitle:"Yat's List · 全球黑客松清单 | Global Hackathons",
 metaDesc:"全球正在报名的黑客松与创新大赛：北美、欧洲、亚洲、中国线下与全球线上，每日更新，逐条核实自官方页面。",
 navHome:"活动",navAgent:"Agent",mnavBtn:"☰ 菜单",navHack:"黑客松",navJobs:"招聘",navExpat:"外国人",navSpaces:"Talks",
 themeAuto:"自动",themeLight:"白天",themeDark:"晚上",themeLabel:"主题",
-pageTitle:"全球黑客松清单",heroMeta:function(a,b,u){return a+" 场报名中 · "+b+" 场 72 小时内截止"+(u?" · 数据 "+u:"")},abTitle:"让你的 Agent 盯着全球黑客松，不用自己刷",abSub:"豆包工作 · WorkBuddy · Codex · Claude Code 都能订阅。设置一次，快截止时提醒你。",abApis:'订阅目录 <a href="/index.json">index.json</a> · 数据 <a href="/hackathons.json">hackathons.json</a> · <a href="/hackathons/feed.xml">RSS</a> · <a href="/hackathons/events.ics">日历 .ics</a> · <a href="/llms.txt">llms.txt</a> · <a href="https://yatslist.com/AGENTS.md">AGENTS.md</a>（Agent 投稿规范） · <a href="/subscribe/#hackathons">各 Agent 设置步骤 ↓</a>',dayCount:function(n){return n+" 场"},regBtn:"报名 →",moreBtn:"更多操作",dlShort:"截止",startShort:"开始",
-pageSub:"<b>正在报名</b>的黑客松与创新大赛 · <b>全球</b>线下 + <b>线上</b> · 每天更新，每条打开官方页核实",
+pageTitle:"全球黑客松清单",heroMeta:function(a,b,u){return a+" 场报名中 · "+b+" 场 72 小时内截止"+(u?" · 数据 "+u:"")},abTitle:"不用天天刷，让 Agent 盯紧报名截止日",abSub:"Agent 每天按城市和兴趣筛选全球黑客松，只在有匹配的比赛时提醒你。",abApis:'订阅目录 <a href="/index.json">index.json</a> · 数据 <a href="/hackathons.json">hackathons.json</a> · <a href="/hackathons/feed.xml">RSS</a> · <a href="/hackathons/events.ics">日历 .ics</a> · <a href="/llms.txt">llms.txt</a> · <a href="https://yatslist.com/AGENTS.md">AGENTS.md</a>（Agent 投稿规范） · <a href="/subscribe/#hackathons">各 Agent 设置步骤 ↓</a>',dayCount:function(n){return n+" 场"},regBtn:"报名 →",moreBtn:"更多操作",dlShort:"截止",startShort:"开始",
+pageSub:"<b>正在报名</b>的黑客松与创新大赛 · <b>全球</b>线下 + <b>线上</b>",
 cmdLabel:"黑客松清单",pipLabel:"命令行 CLI",copy:"复制",copied:"已复制 ✓",
 statTotal:"报名中",statSoon:"72 小时内截止",statCn:"全球线下",statUpd:"数据更新",swEv:"深圳活动清单",swHack:"黑客松清单",swExpat:"外国人活动",swSpaces:"Space 纪要",subAnchor:"订阅 ↓",
-backBtn:"← 返回 Yat's List · 深圳活动",agentBtn:"用我的 Agent 订阅 →",
+backBtn:"← 返回 Yat's List · 深圳活动",agentBtn:"用 Agent 订阅 →",
 searchPh:"搜比赛名、城市、主题（如：AI Agent / 旧金山 / 伦敦）",
 filterBtn:"筛选",fRegion:"地区",fFormat:"形式",fTopic:"主题",fAll:"全部",clear:"清除筛选",
 fres:function(n){return "共 "+n+" 场"},
@@ -668,11 +671,11 @@ docTitle:"Yat's List · 全球黑客松清單 | Global Hackathons",
 metaDesc:"全球正在報名的黑客松與創新大賽：北美、歐洲、亞洲、中國線下與全球線上，每日更新，逐條核實自官方頁面。",
 navHome:"活動",navAgent:"Agent",mnavBtn:"☰ 選單",navHack:"黑客松",navJobs:"招聘",navExpat:"外國人",navSpaces:"Talks",
 themeAuto:"自動",themeLight:"白天",themeDark:"晚上",themeLabel:"主題",
-pageTitle:"全球黑客松清單",heroMeta:function(a,b,u){return a+" 場報名中 · "+b+" 場 72 小時內截止"+(u?" · 數據 "+u:"")},abTitle:"讓你的 Agent 盯著全球黑客松，不用自己刷",abSub:"豆包工作 · WorkBuddy · Codex · Claude Code 都能訂閱。設置一次，快截止時提醒你。",abApis:'訂閱目錄 <a href="/index.json">index.json</a> · 資料 <a href="/hackathons.json">hackathons.json</a> · <a href="/hackathons/feed.xml">RSS</a> · <a href="/hackathons/events.ics">日曆 .ics</a> · <a href="/llms.txt">llms.txt</a> · <a href="https://yatslist.com/AGENTS.md">AGENTS.md</a>（Agent 投稿規範） · <a href="/subscribe/#hackathons">各 Agent 設置步驟 ↓</a>',dayCount:function(n){return n+" 場"},regBtn:"報名 →",moreBtn:"更多操作",dlShort:"截止",startShort:"開始",
-pageSub:"<b>正在報名</b>的黑客松與創新大賽 · <b>全球</b>線下 + <b>線上</b> · 每天更新，每條打開官方頁核實",
+pageTitle:"全球黑客松清單",heroMeta:function(a,b,u){return a+" 場報名中 · "+b+" 場 72 小時內截止"+(u?" · 數據 "+u:"")},abTitle:"不用天天刷，讓 Agent 盯緊報名截止日",abSub:"Agent 每天按城市和興趣篩選全球黑客松，只在有符合條件的比賽時提醒你。",abApis:'訂閱目錄 <a href="/index.json">index.json</a> · 資料 <a href="/hackathons.json">hackathons.json</a> · <a href="/hackathons/feed.xml">RSS</a> · <a href="/hackathons/events.ics">日曆 .ics</a> · <a href="/llms.txt">llms.txt</a> · <a href="https://yatslist.com/AGENTS.md">AGENTS.md</a>（Agent 投稿規範） · <a href="/subscribe/#hackathons">各 Agent 設置步驟 ↓</a>',dayCount:function(n){return n+" 場"},regBtn:"報名 →",moreBtn:"更多操作",dlShort:"截止",startShort:"開始",
+pageSub:"<b>正在報名</b>的黑客松與創新大賽 · <b>全球</b>線下 + <b>線上</b>",
 cmdLabel:"黑客松清單",pipLabel:"命令列 CLI",copy:"複製",copied:"已複製 ✓",
 statTotal:"報名中",statSoon:"72 小時內截止",statCn:"全球線下",statUpd:"數據更新",swEv:"深圳活動清單",swHack:"黑客松清單",swExpat:"外國人活動",swSpaces:"Space 紀要",subAnchor:"訂閱 ↓",
-backBtn:"← 返回 Yat's List · 深圳活動",agentBtn:"用我的 Agent 訂閱 →",
+backBtn:"← 返回 Yat's List · 深圳活動",agentBtn:"用 Agent 訂閱 →",
 searchPh:"搜比賽名、城市、主題（如：AI Agent / 舊金山 / 倫敦）",
 filterBtn:"篩選",fRegion:"地區",fFormat:"形式",fTopic:"主題",fAll:"全部",clear:"清除篩選",
 fres:function(n){return "共 "+n+" 場"},
@@ -702,8 +705,8 @@ docTitle:"Yat's List · Global Hackathons | Worldwide, Open for Registration",
 metaDesc:"Hackathons and innovation competitions open for registration worldwide — in-person across North America, Europe, Asia and China, plus online everywhere. Updated daily; every listing verified against its official page.",
 navHome:"Events",navAgent:"Agent",mnavBtn:"☰ Menu",navHack:"Hackathons",navJobs:"Jobs",navExpat:"Expat",navSpaces:"Talks",
 themeAuto:"Auto",themeLight:"Light",themeDark:"Dark",themeLabel:"Theme",
-pageTitle:"Global Hackathons",heroMeta:function(a,b,u){return a+" open · "+b+" closing within 72h"+(u?" · updated "+u:"")},abTitle:"Let your Agent watch global hackathons for you",abSub:"Doubao Workspace · WorkBuddy · Codex · Claude Code can all subscribe. Set it up once; get pinged for new matches and closing deadlines.",abApis:'Subscription directory <a href="/index.json">index.json</a> · Data <a href="/hackathons.json">hackathons.json</a> · <a href="/hackathons/feed.xml">RSS</a> · <a href="/hackathons/events.ics">Calendar .ics</a> · <a href="/llms.txt">llms.txt</a> · <a href="https://yatslist.com/AGENTS.md">AGENTS.md</a> (Agent submission guide) · <a href="/subscribe/#hackathons">Setup steps per Agent ↓</a>',dayCount:function(n){return n+(n===1?" event":" events")},regBtn:"Register →",moreBtn:"More actions",dlShort:"Deadline",startShort:"Starts",
-pageSub:"Hackathons &amp; innovation competitions <b>open for registration</b> · <b>worldwide</b> in person + <b>online</b> · Updated daily, each verified on its official page",
+pageTitle:"Global Hackathons",heroMeta:function(a,b,u){return a+" open · "+b+" closing within 72h"+(u?" · updated "+u:"")},abTitle:"Let your Agent track hackathon deadlines",abSub:"Skip the daily search. Your Agent checks global hackathons by city and interest and alerts you only to matches.",abApis:'Subscription directory <a href="/index.json">index.json</a> · Data <a href="/hackathons.json">hackathons.json</a> · <a href="/hackathons/feed.xml">RSS</a> · <a href="/hackathons/events.ics">Calendar .ics</a> · <a href="/llms.txt">llms.txt</a> · <a href="https://yatslist.com/AGENTS.md">AGENTS.md</a> (Agent submission guide) · <a href="/subscribe/#hackathons">Setup steps per Agent ↓</a>',dayCount:function(n){return n+(n===1?" event":" events")},regBtn:"Register →",moreBtn:"More actions",dlShort:"Deadline",startShort:"Starts",
+pageSub:"Hackathons &amp; innovation competitions <b>open for registration</b> · <b>worldwide</b> in person + <b>online</b>",
 cmdLabel:"Hackathons",pipLabel:"CLI",copy:"Copy",copied:"Copied ✓",
 statTotal:"Open now",statSoon:"Closing in 72h",statCn:"In-person worldwide",statUpd:"Updated",swEv:"Shenzhen Events",swHack:"Hackathons",swExpat:"Expat Events",swSpaces:"Space Notes",subAnchor:"Subscribe ↓",
 backBtn:"← Back to Yat's List · Shenzhen Events",agentBtn:"Subscribe via my Agent →",
@@ -755,7 +758,7 @@ regBtn:"申し込む →",
 moreBtn:"その他の操作",
 dlShort:"締切",
 startShort:"開始",
-pageSub:"<b>参加受付中</b>のハッカソン &amp; イノベーションコンテスト · <b>世界各地</b>の現地開催 + <b>オンライン</b> · 毎日更新、各情報を公式ページで確認済み",
+pageSub:"<b>参加受付中</b>のハッカソン &amp; イノベーションコンテスト · <b>世界各地</b>の現地開催 + <b>オンライン</b>",
 cmdLabel:"ハッカソン",
 pipLabel:"CLI",
 copy:"コピー",
@@ -851,7 +854,7 @@ regBtn:"신청하기 →",
 moreBtn:"더보기",
 dlShort:"마감",
 startShort:"시작",
-pageSub:"<b>참가 신청 중</b>인 해커톤과 혁신 대회 · <b>전 세계</b> 오프라인 + <b>온라인</b> · 매일 업데이트하며 모든 항목을 공식 페이지에서 확인합니다",
+pageSub:"<b>참가 신청 중</b>인 해커톤과 혁신 대회 · <b>전 세계</b> 오프라인 + <b>온라인</b>",
 cmdLabel:"해커톤",
 pipLabel:"CLI",
 copy:"복사",
@@ -928,7 +931,7 @@ metaDesc:"दुनिया भर में रजिस्ट्रेशन 
 navHome:"इवेंट",navAgent:"Agent",mnavBtn:"☰ मेन्यू",navHack:"हैकाथॉन",navJobs:"नौकरियाँ",navExpat:"प्रवासी",navSpaces:"टॉक्स",
 themeAuto:"ऑटो",themeLight:"लाइट",themeDark:"डार्क",themeLabel:"थीम",
 pageTitle:"ग्लोबल हैकाथॉन",heroMeta:function(a,b,u){return a+" खुले · "+b+" 72 घंटे में बंद"+(u?" · अपडेट "+u:"")},abTitle:"अपने Agent से ग्लोबल हैकाथॉन पर नज़र रखवाएँ",abSub:"Doubao Workspace · WorkBuddy · Codex · Claude Code सभी सब्सक्राइब कर सकते हैं। एक बार सेट करें, फिर नए मिलते-जुलते हैकाथॉन और नज़दीक आती डेडलाइन की सूचना पाएँ।",abApis:'सब्सक्रिप्शन डायरेक्टरी <a href="/index.json">index.json</a> · डेटा <a href="/hackathons.json">hackathons.json</a> · <a href="/hackathons/feed.xml">RSS</a> · <a href="/hackathons/events.ics">कैलेंडर .ics</a> · <a href="/llms.txt">llms.txt</a> · <a href="https://yatslist.com/AGENTS.md">AGENTS.md</a> (Agent से सबमिट करने की गाइड) · <a href="/subscribe/#hackathons">हर Agent के लिए सेटअप स्टेप ↓</a>',dayCount:function(n){return n+" इवेंट"},regBtn:"रजिस्टर करें →",moreBtn:"और विकल्प",dlShort:"डेडलाइन",startShort:"शुरू",
-pageSub:"<b>रजिस्ट्रेशन के लिए खुले</b> हैकाथॉन &amp; इनोवेशन प्रतियोगिताएँ · <b>दुनिया भर में</b> ऑफ़लाइन + <b>ऑनलाइन</b> · रोज़ अपडेट, हर एक आधिकारिक पेज से जाँचा गया",
+pageSub:"<b>रजिस्ट्रेशन के लिए खुले</b> हैकाथॉन &amp; इनोवेशन प्रतियोगिताएँ · <b>दुनिया भर में</b> ऑफ़लाइन + <b>ऑनलाइन</b>",
 cmdLabel:"हैकाथॉन",pipLabel:"CLI",copy:"कॉपी करें",copied:"कॉपी हो गया ✓",
 statTotal:"अभी खुले",statSoon:"72 घंटे में बंद",statCn:"दुनिया भर में ऑफ़लाइन",statUpd:"अपडेट",swEv:"शेन्ज़ेन इवेंट",swHack:"हैकाथॉन",swExpat:"प्रवासी इवेंट",swSpaces:"Space नोट्स",subAnchor:"सब्सक्राइब करें ↓",
 backBtn:"← Yat's List पर वापस · शेन्ज़ेन इवेंट",agentBtn:"मेरे Agent से सब्सक्राइब करें →",
@@ -961,7 +964,7 @@ metaDesc:"Хакатоны и инновационные конкурсы с о�
 navHome:"События",navAgent:"Agent",mnavBtn:"☰ Меню",navHack:"Хакатоны",navJobs:"Вакансии",navExpat:"Экспаты",navSpaces:"Доклады",
 themeAuto:"Авто",themeLight:"Светлая",themeDark:"Тёмная",themeLabel:"Тема",
 pageTitle:"Хакатоны по всему миру",heroMeta:function(a,b,u){return "Открыто: "+a+" · закрываются в течение 72 ч: "+b+(u?" · обновлено "+u:"")},abTitle:"Пусть ваш Agent следит за хакатонами по всему миру",abSub:"Подписаться могут Doubao Workspace · WorkBuddy · Codex · Claude Code. Настройте один раз и получайте уведомления о новых подходящих хакатонах и близких дедлайнах.",abApis:'Каталог подписок <a href="/index.json">index.json</a> · Данные <a href="/hackathons.json">hackathons.json</a> · <a href="/hackathons/feed.xml">RSS</a> · <a href="/hackathons/events.ics">Календарь .ics</a> · <a href="/llms.txt">llms.txt</a> · <a href="https://yatslist.com/AGENTS.md">AGENTS.md</a> (руководство по добавлению для Agent) · <a href="/subscribe/#hackathons">Настройка для каждого Agent ↓</a>',dayCount:function(n){var a=n%100,b=n%10;return n+" "+(a>10&&a<20?"событий":b===1?"событие":b>=2&&b<=4?"события":"событий")},regBtn:"Регистрация →",moreBtn:"Ещё действия",dlShort:"Дедлайн",startShort:"Старт",
-pageSub:"Хакатоны и инновационные конкурсы с <b>открытой регистрацией</b> · офлайн <b>по всему миру</b> + <b>онлайн</b> · Обновляется ежедневно, каждое событие сверено с официальной страницей",
+pageSub:"Хакатоны и инновационные конкурсы с <b>открытой регистрацией</b> · офлайн <b>по всему миру</b> + <b>онлайн</b>",
 cmdLabel:"Хакатоны",pipLabel:"CLI",copy:"Копировать",copied:"Скопировано ✓",
 statTotal:"Открыто сейчас",statSoon:"Закрываются за 72 ч",statCn:"Офлайн по миру",statUpd:"Обновлено",swEv:"События Шэньчжэня",swHack:"Хакатоны",swExpat:"Для экспатов",swSpaces:"Заметки Space",subAnchor:"Подписаться ↓",
 backBtn:"← Назад в Yat's List · События Шэньчжэня",agentBtn:"Подписаться через мой Agent →",
@@ -1046,7 +1049,7 @@ if(window.YL)YL.onLang(setLang);
 const $=s=>document.querySelector(s);
 const DAY=864e5;
 let DATA=[], LOADED=false, TOP_TOPICS=[];
-let VIEW="open", OPEN_DATA=null, ARCH_DATA=null, ARCH_UPD="";
+let VIEW="open", OPEN_DATA=null, ARCH_DATA=null;
 let F={region:"all",fmt:"all",topic:"all"};
 const RB={"大陆":"cn","香港":"hk","台湾":"tw","澳门":"mo","线上":"on"};
 const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -1087,7 +1090,6 @@ ${menu?`<button type="button" class="more" aria-haspopup="menu" aria-expanded="f
 </div></div></div>`;
 }
 function sectHead(t,s,n){return `<div class="dayhead"><span class="dnum">${t}</span>${s?`<span class="dmeta">${s}</span>`:""}<span class="dcnt">${tr("dayCount",n)}</span></div>`}
-let UPD="";
 function syncFilterUI(){
   const active=(F.region!=="all"?1:0)+(F.fmt!=="all"?1:0)+(F.topic!=="all"?1:0)+($("#q").value.trim()?1:0);
   const fc=(F.region!=="all"?1:0)+(F.fmt!=="all"?1:0)+(F.topic!=="all"?1:0);
@@ -1103,7 +1105,7 @@ function render(){
   evs=evs.filter(h=>(F.region==="all"||h.region===F.region)&&(F.fmt==="all"||h.format===F.fmt)&&(F.topic==="all"||(h.topics||[]).includes(F.topic))&&(!q||searchText(h).includes(q)));
   if(VIEW==="arch")evs.sort((a,b)=>(a.deadline||"")>(b.deadline||"")?-1:1);else evs.sort((a,b)=>(a.deadline||"9999")<(b.deadline||"9999")?-1:1);
   const nSoon=DATA.filter(h=>{const d=daysLeft(h);return d!==null&&d>=0&&d<=3}).length;
-  $("#hero-meta").textContent=VIEW==="arch"?tr("heroMetaArch",DATA.length,ARCH_UPD):tr("heroMeta",DATA.length,nSoon,UPD);
+  $("#hero-meta").textContent=VIEW==="arch"?tr("heroMetaArch",DATA.length):tr("heroMeta",DATA.length,nSoon);
   $("#fres").textContent=tr("fres",evs.length);
   const pager = YLList({lang: LANG, filters: F, query: q, view: VIEW, card: cardOf});
   if (VIEW === "arch") {
@@ -1156,7 +1158,7 @@ function setView(v){
   if(v==="arch"){
     if(ARCH_DATA){DATA=ARCH_DATA;LOADED=true;render();return}
     $("#list").innerHTML=`<div class="empty">${tr("loading")}</div>`;
-    fetch("/hackathons-archive.json").then(r=>r.json()).then(d=>{ARCH_DATA=d.hackathons||[];ARCH_UPD=(d.updated_at||"").slice(0,10);if(VIEW==="arch"){DATA=ARCH_DATA;LOADED=true;render()}}).catch(()=>{if(VIEW!=="arch")return;$("#list").innerHTML=`<div class="empty">${tr("loadFail")}</div>`});
+    fetch("/hackathons-archive.json").then(r=>r.json()).then(d=>{ARCH_DATA=d.hackathons||[];if(VIEW==="arch"){DATA=ARCH_DATA;LOADED=true;render()}}).catch(()=>{if(VIEW!=="arch")return;$("#list").innerHTML=`<div class="empty">${tr("loadFail")}</div>`});
     return;
   }
   DATA=OPEN_DATA||[];LOADED=true;render();
@@ -1164,7 +1166,6 @@ function setView(v){
 $("#viewseg").addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(b)setView(b.dataset.v)});
 fetch("/hackathons.json").then(r=>r.json()).then(d=>{
   OPEN_DATA=d.hackathons||[];if(VIEW==="open")DATA=OPEN_DATA;LOADED=true;
-  UPD=(d.updated_at||"").slice(5,10);
   const cnt={};(OPEN_DATA||[]).forEach(h=>(h.topics||[]).forEach(t=>cnt[t]=(cnt[t]||0)+1));
   TOP_TOPICS=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).slice(0,12);
   applyLang();

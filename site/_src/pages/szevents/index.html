@@ -7,7 +7,7 @@
 <script>(function(){try{var t=localStorage.getItem("szTheme")||"auto";if(t!=="light"&&t!=="dark")t="auto";var d=t==="dark"||(t==="auto"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.setAttribute("data-theme",d?"dark":"light");document.documentElement.setAttribute("data-theme-mode",t)}catch(e){document.documentElement.setAttribute("data-theme","dark")}})();</script>
 <title>Yat's List · 深圳活动清单 · AI / 创业 / 跨境 / Web3 / 黑客松</title>
 <meta name="description" content="Yat's List 深圳活动清单：深圳 AI·创业·科技·跨境·Web3·加密活动 + 黑客松/硬件专场，每天逐条核实更新；可搜索、筛选、收藏，也可让你的 Agent 订阅 index.json。">
-<link rel="stylesheet" href="/events.css?v=7">
+<link rel="stylesheet" href="/events.css?v=8">
 <!-- Microsoft Clarity -->
 <script type="text/javascript">
     (function(c,l,a,r,i,t,y){
@@ -126,9 +126,15 @@
       </div>
     </div>
 
-    <div class="agentbox" id="agentbox">
-      <strong id="ab-title">让 Agent 每天帮你找活动</strong>
-      <button type="button" class="ab-go" id="ta-agent" onclick="openModal('sub')">用 Agent 订阅 →</button>
+    <div class="agentbox ab-banner" id="agentbox">
+      <div class="ab-copy">
+        <strong id="ab-title">不用天天刷，让 Agent 帮你找活动</strong>
+        <p id="ab-benefit">Agent 每天查清单，按城市和兴趣筛选，只在有合适的活动时提醒你。</p>
+      </div>
+      <div class="ab-actions">
+        <button type="button" class="ab-go" id="ta-agent" aria-haspopup="dialog" onclick="openModal('sub')">用 Agent 订阅 →</button>
+        <a class="yl-inline-guide" href="/subscribe/#sz">订阅说明</a>
+      </div>
     </div>
 
     <!-- Event List -->
@@ -147,7 +153,6 @@
   </div>
 </section>
 <script src="/prompts-sz.js?v=1"></script>
-<script src="/list-pages.js?v=1"></script>
 <script src="/events-ui.js?v=4"></script>
 <footer class="sitefoot yl-footer" id="site-footer">
   <div class="wrap">
@@ -161,6 +166,7 @@
 <div class="ovl" id="ovl" onclick="if(event.target===this)closeModal()">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle">
     <div class="mhead"><h3 id="mtitle">🤖 订阅话术</h3><button type="button" class="yx-close" id="mclose1" onclick="closeModal()" aria-label="关闭">✕</button></div>
+    <a class="ab-generator" href="/subscribe/?city=sz#generator">按我的兴趣生成话术 →</a>
     <div class="mchips" id="mchips">
       <button class="mchip on" data-k="generic">通用版</button>
       <button class="mchip" data-k="doubao">🫘 豆包工作</button>
@@ -183,6 +189,7 @@
 <!-- Tour Card -->
 <div class="tourcard" id="tourcard"><div id="tourtext"></div><div class="mrow"><button class="btn" id="tourprev" onclick="tourStep(-1)">上一步</button><button class="btn primary" id="tournext" onclick="tourStep(1)">下一步</button><button class="btn" id="tourend" onclick="endTour()">结束导览</button><span id="tourprog" style="color:var(--ink-ter);font-size:12.5px"></span></div></div>
 
+<script src="/list-pages.js?v=2"></script>
 <script>
 /* ===== i18n: zh (default) / tw / en — preference stored in localStorage "szLang" ===== */
 let LANG="";try{LANG=localStorage.getItem("szLang")||""}catch(e){}
@@ -245,7 +252,7 @@ hk:"🇭🇰 香港",liveNow:"进行中",organizer:"主办方：",tbd:"待定",
 btnOfficial:"官方页 / 报名 →",btnCal:"＋ 加日历",favOn:"★ 已收藏",favOff:"☆ 收藏",source:"来源：",mapBtn:"地图",shareBtn:"↗ 分享",shareT:"分享这场活动",shareHint:"长按或右键图片即可保存，拿去发朋友圈 / 小红书 / X",copyLink:"复制短链接",copied2:"已复制",shareClose:"关闭",
 feeNa:"票价见官方页",feeFree:"免费",feePaid:"付费",relToday:"今天",relTomorrow:"明天",relDayAfter:"后天",
 regBtn:"报名 →",moreBtn:"更多操作",mCal:"加入日历",mFavOn:"取消收藏",mFavOff:"收藏",mShare:"分享链接",mMap:"在地图中查看",mReport:"举报",online:"线上",dayCount:function(n){return n+" 场"},
-abTitle:"让 Agent 每天帮你找活动",abSub:"豆包工作 · WorkBuddy · Codex · Claude Code 都能订阅。设置一次，命中兴趣才提醒你。",
+abTitle:"不用天天刷，让 Agent 帮你找活动",abSub:"豆包工作 · WorkBuddy · Codex · Claude Code 都能订阅。设置一次，命中兴趣才提醒你。",
 abApis:'深圳子清单订阅：<a href="/events/city/sz.json">JSON</a> · <a href="/sz/feed.xml">RSS</a> · <a href="/sz/events.ics">日历 .ics</a> ｜ 全站：<a href="/llms.txt">llms.txt</a> · <a href="/agent.json">agent.json</a> · <a href="/policy/">审核规则</a> · <a href="https://yatslist.com/AGENTS.md">AGENTS.md</a>（Agent 投稿规范）',
 abCats:'全品类都在数据里：生活、艺文、教育、美食等活动也已收录，你的 Agent 可直接查 <a href="/events.json">events.json</a> 全量数据。',
 qChips:{all:"全部","time:week":"本周","fee:free":"免费","fmt:online":"线上","city:sz":"深圳","city:hk":"香港"},scopeAll:"全部活动",scopeTech:"科技活动",scopeOther:"其他",welcClose:"关闭"
@@ -256,7 +263,7 @@ metaDesc:"Yat's List — a verified Shenzhen-only events list: AI, startup, tech
 brandTop:"Back to top",navAgent:"Agent",navEvents:"Events",navHack:"Hackathons",navJobs:"Jobs",navExpat:"Expat",navSpaces:"Talks",navMu:"muShenzhen",themeAuto:"Auto",themeLight:"Light",themeDark:"Dark",themeLabel:"Theme",
 heroTitle:"Shenzhen Events",scopeNote:"This events list covers Shenzhen only (plus a few Hong Kong picks) — no other cities. The Hackathons list is the one exception: it is global.",cmdLabel:"Shenzhen Events",pipLabel:"CLI",
 statWeek:"Next 7 days",statDl:"Closing within 72h",heroMetaTotal:"events listed",heroMetaDaily:"Data updated",heroMetaData:"Data",swEv:"Shenzhen Events",swHack:"Hackathons",swExpat:"Expat Events",swSpaces:"Space Notes",lcDescEv:"Shenzhen only · AI, startup, tech & cross-border events, verified daily",lcDescHack:"Global hackathons & contests open for registration",lcDescExpat:"Meetups, shows & exhibitions for expats",lcDescSpaces:"Chinese X Space recaps & replay highlights",lcUnit:"events",
-taAgent:"Subscribe →",taEmail:"✉️ Email subscription",taTour:"🧭 Guided tour",taPost:"📋 Copy a submission prompt for my Agent",
+taAgent:"Subscribe via my Agent →",taEmail:"✉️ Email subscription",taTour:"🧭 Guided tour",taPost:"📋 Copy a submission prompt for my Agent",
 agentNote:'🤖 <b>Agent subscription</b>: your Agent can subscribe to this list directly (<a href="/index.json">index.json</a> · <a href="/feed.xml">RSS</a> · <a href="/events.ics">Calendar.ics</a>) and only ping you when something matches your interests — <a href="/subscribe/#sz">prompts & endpoints ↓</a>　｜　🔎 <b>Search & filter</b>: search by keyword, filter by category / city / fee below, and tap ☆ to save events you like.',
 bbTitle:"Hackathons",bbSubPre:"Mainland China + HK/Macau/Taiwan + Online · ",bbSubPost:"open for registration",bbGo:"Explore →",
 searchPh:"Search by event, organizer, venue…",ftoggleLabel:"Filters",
@@ -304,7 +311,7 @@ hk:"🇭🇰 Hong Kong",liveNow:"Happening now",organizer:"Organizer: ",tbd:"TBD
 btnOfficial:"Official page / Register →",btnCal:"+ Add to calendar",favOn:"★ Saved",favOff:"☆ Save",source:"Source: ",mapBtn:"Map",shareBtn:"↗ Share",shareT:"Share this event",shareHint:"Long-press or right-click the image to save and share it",copyLink:"Copy short link",copied2:"Copied",shareClose:"Close",
 feeNa:"See official page for pricing",feeFree:"Free",feePaid:"Paid",relToday:"Today",relTomorrow:"Tomorrow",relDayAfter:"In 2 days",
 regBtn:"Register →",moreBtn:"More actions",mCal:"Add to calendar",mFavOn:"Remove from saved",mFavOff:"Save",mShare:"Share link",mMap:"Open in map",mReport:"Report",online:"Online",dayCount:function(n){return n+(n===1?" event":" events")},
-abTitle:"Daily picks from your Agent",abSub:"Doubao, WorkBuddy, Codex, Claude Code and others can subscribe. Set it up once; it only pings you when something matches.",
+abTitle:"Let your Agent find events for you",abSub:"Doubao, WorkBuddy, Codex, Claude Code and others can subscribe. Set it up once; it only pings you when something matches.",
 abApis:'Shenzhen feeds: <a href="/events/city/sz.json">JSON</a> · <a href="/sz/feed.xml">RSS</a> · <a href="/sz/events.ics">Calendar .ics</a> ｜ Site: <a href="/llms.txt">llms.txt</a> · <a href="/agent.json">agent.json</a> · <a href="/policy/">Policy</a> · <a href="https://yatslist.com/AGENTS.md">AGENTS.md</a> (Agent submission guide)',
 abCats:'All categories are in the data — lifestyle, arts, education, food and more. Your Agent can query the full dataset via <a href="/events.json">events.json</a>.',
 qChips:{all:"All","time:week":"This week","fee:free":"Free","fmt:online":"Online","city:sz":"Shenzhen","city:hk":"Hong Kong"},scopeAll:"All events",scopeTech:"Tech Events",scopeOther:"Others",welcClose:"Close"
@@ -363,7 +370,7 @@ hk:"🇭🇰 香港",liveNow:"進行中",organizer:"主辦方：",tbd:"待定",
 btnOfficial:"官方頁 / 報名 →",btnCal:"＋ 加日曆",favOn:"★ 已收藏",favOff:"☆ 收藏",source:"來源：",mapBtn:"地圖",shareBtn:"↗ 分享",shareT:"分享這場活動",shareHint:"長按或右鍵圖片即可保存，拿去發朋友圈 / 小紅書 / X",copyLink:"複製短鏈接",copied2:"已複製",shareClose:"關閉",
 feeNa:"票價見官方頁",feeFree:"免費",feePaid:"付費",relToday:"今天",relTomorrow:"明天",relDayAfter:"後天",
 regBtn:"報名 →",moreBtn:"更多操作",mCal:"加入日曆",mFavOn:"取消收藏",mFavOff:"收藏",mShare:"分享連結",mMap:"在地圖中查看",mReport:"檢舉",online:"線上",dayCount:function(n){return n+" 場"},
-abTitle:"讓 Agent 每天幫你找活動",abSub:"豆包工作 · WorkBuddy · Codex · Claude Code 都能訂閱。設置一次，命中興趣才提醒你。",
+abTitle:"不用天天刷，讓 Agent 幫你找活動",abSub:"豆包工作 · WorkBuddy · Codex · Claude Code 都能訂閱。設置一次，命中興趣才提醒你。",
 abApis:'深圳子清單訂閱：<a href="/events/city/sz.json">JSON</a> · <a href="/sz/feed.xml">RSS</a> · <a href="/sz/events.ics">日曆 .ics</a> ｜ 全站：<a href="/llms.txt">llms.txt</a> · <a href="/agent.json">agent.json</a> · <a href="/policy/">審核規則</a> · <a href="https://yatslist.com/AGENTS.md">AGENTS.md</a>（Agent 投稿規範）',
 abCats:'全品類都在資料裡：生活、藝文、教育、美食等活動也已收錄，你的 Agent 可直接查 <a href="/events.json">events.json</a> 全量資料。',
 qChips:{all:"全部","time:week":"本週","fee:free":"免費","fmt:online":"線上","city:sz":"深圳","city:hk":"香港"},scopeAll:"全部活動",scopeTech:"科技活動",scopeOther:"其他",welcClose:"關閉"

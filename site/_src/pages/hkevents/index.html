@@ -7,7 +7,7 @@
 <script>(function(){try{var t=localStorage.getItem("szTheme")||"auto";if(t!=="light"&&t!=="dark")t="auto";var d=t==="dark"||(t==="auto"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.setAttribute("data-theme",d?"dark":"light");document.documentElement.setAttribute("data-theme-mode",t)}catch(e){document.documentElement.setAttribute("data-theme","dark")}})();</script>
 <title>Yat's List · 香港活动清单</title>
 <meta name="description" content="Yat's List 香港活动清单：香港全量活动聚合，科技、创业、艺文、生活一站检索；可搜索、按分类与行政区筛选，也可让你的 Agent 订阅 index.json。">
-<link rel="stylesheet" href="/events.css?v=7">
+<link rel="stylesheet" href="/events.css?v=8">
 <link rel="icon" type="image/svg+xml" href="/logo-icon.svg">
 <meta name="theme-color" content="#0d1218">
 <link rel="canonical" href="https://yatslist.com/hkevents/">
@@ -120,10 +120,16 @@
 </div>
 </div>
 
-<div class="agentbox" id="agentbox">
-      <strong id="ab-title">让 Agent 每天帮你找活动</strong>
-      <button type="button" class="ab-go" id="ta-agent" onclick="openModal('sub')">用 Agent 订阅 →</button>
-    </div>
+<div class="agentbox ab-banner" id="agentbox">
+  <div class="ab-copy">
+    <strong id="ab-title">不用天天刷，让 Agent 帮你找活动</strong>
+    <p id="ab-benefit">Agent 每天查清单，按城市和兴趣筛选，只在有合适的活动时提醒你。</p>
+  </div>
+  <div class="ab-actions">
+    <button type="button" class="ab-go" id="ta-agent" aria-haspopup="dialog" onclick="openModal('sub')">用 Agent 订阅 →</button>
+    <a class="yl-inline-guide" href="/subscribe/#hk">订阅说明</a>
+  </div>
+</div>
 
     <!-- Event List -->
 <div id="list"><div class="empty" id="list-loading">加载中…</div></div>
@@ -148,7 +154,6 @@
 
 <!-- Site Footer -->
 <script src="/prompts-hk.js?v=1"></script>
-<script src="/list-pages.js?v=1"></script>
 <script src="/events-ui.js?v=4"></script>
 <footer class="sitefoot yl-footer" id="site-footer">
 <div class="wrap">
@@ -162,6 +167,7 @@
 <div class="ovl" id="ovl" onclick="if(event.target===this)closeModal()">
 <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle">
 <div class="mhead"><h3 id="mtitle">🤖 订阅话术</h3><button type="button" class="yx-close" id="mclose1" onclick="closeModal()" aria-label="关闭">✕</button></div>
+<a class="ab-generator" href="/subscribe/?city=hk#generator">按我的兴趣生成话术 →</a>
 <div class="mchips" id="mchips">
 <button class="mchip on" data-k="generic">通用版</button>
 <button class="mchip" data-k="doubao">🫘 豆包工作</button>
@@ -180,6 +186,7 @@
 </div>
 </div>
 
+<script src="/list-pages.js?v=2"></script>
 <script>
 /* ===== i18n: zh (default) / tw / en — preference stored in localStorage "szLang" (shared with the Shenzhen list) ===== */
 let LANG="";try{LANG=localStorage.getItem("szLang")||""}catch(e){}
@@ -209,7 +216,7 @@ segFee:{all:"全部",free:"免费",paid:"付费"},
 segFmt:{all:"全部",offline:"线下",online:"线上"},
 distAll:"全部",fclear:"清除筛选 ✕",
 qChips:{all:"全部","time:week":"本周","fee:free":"免费","fmt:online":"线上","region:hki":"港岛","region:kln":"九龙","region:nt":"新界"},segRegion:{all:"全部",hki:"港岛",kln:"九龙",nt:"新界"},scopeAll:"全部活动",scopeTech:"科技活动",scopeOther:"其他",abCats:'全品类都在数据里：科技、创业之外，生活、艺文、教育、美食等香港活动也已收录，你的 Agent 可直接查 <a href="/hkevents.json">hkevents.json</a> 全量数据。',
-abTitle:"让 Agent 每天帮你找活动",abSub:"豆包工作 · WorkBuddy · Codex · Claude Code 都能订阅。设置一次，命中兴趣才提醒你。",
+abTitle:"不用天天刷，让 Agent 帮你找活动",abSub:"豆包工作 · WorkBuddy · Codex · Claude Code 都能订阅。设置一次，命中兴趣才提醒你。",
 asubTitle:"🤖 让你的 Agent 提醒你，不用自己刷",
 asubSum:'豆包工作、WorkBuddy、Codex、Claude Code 等主流 Agent 都可以订阅。按你用的 Agent 选一份话术，设置一次，之后每天自动提醒你。<br><b>通用版</b>（任何能联网的 Agent 都适用）：',
 asubAll:"查看全部 Agent 版本",
@@ -251,7 +258,7 @@ segFee:{all:"全部",free:"免費",paid:"付費"},
 segFmt:{all:"全部",offline:"線下",online:"線上"},
 distAll:"全部",fclear:"清除篩選 ✕",
 qChips:{all:"全部","time:week":"本週","fee:free":"免費","fmt:online":"線上","region:hki":"港島","region:kln":"九龍","region:nt":"新界"},segRegion:{all:"全部",hki:"港島",kln:"九龍",nt:"新界"},scopeAll:"全部活動",scopeTech:"科技活動",scopeOther:"其他",abCats:'全品類都在資料裡：科技、創業之外，生活、藝文、教育、美食等香港活動也已收錄，你的 Agent 可直接查 <a href="/hkevents.json">hkevents.json</a> 全量資料。',
-abTitle:"讓 Agent 每天幫你找活動",abSub:"豆包工作 · WorkBuddy · Codex · Claude Code 都能訂閱。設置一次，命中興趣才提醒你。",
+abTitle:"不用天天刷，讓 Agent 幫你找活動",abSub:"豆包工作 · WorkBuddy · Codex · Claude Code 都能訂閱。設置一次，命中興趣才提醒你。",
 asubTitle:"🤖 讓你的 Agent 提醒你，不用自己刷",
 asubSum:'豆包工作、WorkBuddy、Codex、Claude Code 等主流 Agent 都可以訂閱。按你用的 Agent 選一份話術，設置一次，之後每天自動提醒你。<br><b>通用版</b>（任何能聯網的 Agent 都適用）：',
 asubAll:"查看全部 Agent 版本",
@@ -283,7 +290,7 @@ en:{
 docTitle:"Yat's List · Hong Kong Events",metaDesc:"Yat's List — Hong Kong events, aggregated in full: tech, startups, arts and everyday life in one searchable list. Filter by category and district, or let your Agent subscribe to index.json.",
 heroTitle:"Hong Kong Events",scopeNote:"The full picture: Hong Kong events, deduplicated and sorted by date. Cards link straight to the official registration page.",
 heroMetaTotal:"events listed",heroMetaDaily:"Data updated",heroMetaData:"Data",
-taAgent:"Subscribe →",abApis:'Subscription directory <a href="/index.json">index.json</a> · Data <a href="/hkevents.json">hkevents.json</a> · <a href="/hk/feed.xml">RSS</a> · <a href="/hk/events.ics">Calendar .ics</a> · <a href="/llms.txt">llms.txt</a> · <a href="/agent.json">agent.json</a> · <a href="https://yatslist.com/AGENTS.md">AGENTS.md</a> (Agent submission guide)',
+taAgent:"Subscribe via my Agent →",abApis:'Subscription directory <a href="/index.json">index.json</a> · Data <a href="/hkevents.json">hkevents.json</a> · <a href="/hk/feed.xml">RSS</a> · <a href="/hk/events.ics">Calendar .ics</a> · <a href="/llms.txt">llms.txt</a> · <a href="/agent.json">agent.json</a> · <a href="https://yatslist.com/AGENTS.md">AGENTS.md</a> (Agent submission guide)',
 
 searchPh:"Search by event, organizer, venue…",ftoggleLabel:"Filters",
 favLabel:"Saved",favNote:"Saved on this device — no account needed",favOnlyBtn:"⭐ Saved only",
@@ -293,7 +300,7 @@ segFee:{all:"All",free:"Free",paid:"Paid"},
 segFmt:{all:"All",offline:"In person",online:"Online"},
 distAll:"All",fclear:"Clear filters ✕",
 qChips:{all:"All","time:week":"This week","fee:free":"Free","fmt:online":"Online","region:hki":"HK Island","region:kln":"Kowloon","region:nt":"New Territories"},segRegion:{all:"All",hki:"HK Island",kln:"Kowloon",nt:"New Territories"},scopeAll:"All events",scopeTech:"Tech Events",scopeOther:"Others",abCats:'All categories are in the data: besides tech and startups, Hong Kong lifestyle, arts, education and food events are listed too. Your Agent can query the full dataset via <a href="/hkevents.json">hkevents.json</a>.',
-abTitle:"Daily picks from your Agent",abSub:"Doubao, WorkBuddy, Codex, Claude Code and others can subscribe. Set it up once; it only pings you when something matches.",
+abTitle:"Let your Agent find events for you",abSub:"Doubao, WorkBuddy, Codex, Claude Code and others can subscribe. Set it up once; it only pings you when something matches.",
 asubTitle:"🤖 Let your Agent watch for you — no more scrolling",
 asubSum:'Doubao Workspace, WorkBuddy, Codex, Claude Code and other mainstream Agents can all subscribe. Pick the prompt for your Agent, set it up once, and get reminded automatically every day.<br><b>Generic version</b> (works with any Agent that can access the web):',
 asubAll:"See all Agent versions",

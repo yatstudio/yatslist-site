@@ -5,21 +5,30 @@
   const DISMISS_KEY = "ylAgentReminderUntil";
   const list = document.getElementById("list");
   const submit = document.querySelector(".yl-inline-submit");
-  const guide = document.querySelector(".yl-inline-guide");
+  const guide = document.querySelector(".yl-list-links .yl-inline-guide");
+  const bannerGuide = document.querySelector(".ab-banner .yl-inline-guide");
+  const benefit = document.getElementById("ab-benefit");
+  const generator = document.querySelector(".ab-generator");
   const labels = {
     zh: {
       more: n => "加载更多活动（剩余 " + n + " 场）", done: n => "已展示全部 " + n + " 场",
-      prompt: "让 Agent 每天帮你筛选，只在有符合你兴趣和城市的活动时提醒你。",
+      benefit: "Agent 每天查清单，按城市和兴趣筛选，只在有合适的活动时提醒你。",
+      generator: "按我的兴趣生成话术 →", shortGuide: "订阅说明",
+      prompt: "怕错过报名？让 Agent 提前提醒你。",
       setup: "去设置 Agent →", guide: "订阅说明", hide: "30 天内不再提醒", submit: "有活动？点此投稿 →"
     },
     tw: {
       more: n => "載入更多活動（剩餘 " + n + " 場）", done: n => "已顯示全部 " + n + " 場",
-      prompt: "讓 Agent 每天幫你篩選，只在有符合你興趣和城市的活動時提醒你。",
+      benefit: "Agent 每天查清單，按城市和興趣篩選，只在有合適的活動時提醒你。",
+      generator: "按我的興趣生成話術 →", shortGuide: "訂閱說明",
+      prompt: "怕錯過報名？讓 Agent 提前提醒你。",
       setup: "去設定 Agent →", guide: "訂閱說明", hide: "30 天內不再提醒", submit: "有活動？點此投稿 →"
     },
     en: {
       more: n => "Load more (" + n + " left)", done: n => "Showing all " + n,
-      prompt: "Let your Agent check daily and alert you when events match your city and interests.",
+      benefit: "Skip the daily search. Your Agent checks listings by city and interest and alerts you only to matches.",
+      generator: "Build a prompt for my interests →", shortGuide: "Guide",
+      prompt: "Get a reminder before registration closes.",
       setup: "Set up your Agent →", guide: "Subscription guide", hide: "Dismiss for 30 days", submit: "Submit an event →"
     }
   };
@@ -30,6 +39,9 @@
     const t = labels[lang] || labels.en;
     submit.textContent = t.submit;
     guide.textContent = t.guide;
+    bannerGuide.textContent = t.shortGuide;
+    generator.textContent = t.generator;
+    if (benefit) benefit.textContent = t.benefit;
     return t;
   }
   translate(window.YL?.lang || "zh");
