@@ -12,6 +12,12 @@ Crawl-delay: 60
 User-agent: ShapBot
 Crawl-delay: 60
 
+User-agent: ElevenlabsCrawler
+Disallow: /
+
+User-agent: KeenableBot
+Crawl-delay: 30
+
 User-agent: *
 Allow: /
 Content-Signal: search=yes, ai-input=yes, ai-train=no
