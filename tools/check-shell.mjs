@@ -36,6 +36,13 @@ const PAGES = [
   "nomadlist/index.html",
   "szu/index.html",
   "yangmao/index.html",
+  "policy/index.html",
+  "problems/index.html",
+  "agentic-access/index.html",
+  "skills/index.html",
+  "status/index.html",
+  "about/index.html",
+  "subscribe/index.html",
 ];
 
 const errors = [];

@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<script>(function(){try{var t=localStorage.getItem("szTheme")||"auto";if(t!=="light"&&t!=="dark")t="auto";var d=t==="dark"||(t==="auto"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.setAttribute("data-theme",d?"dark":"light");document.documentElement.setAttribute("data-theme-mode",t)}catch(e){document.documentElement.setAttribute("data-theme","dark")}})();</script>
+<title>订阅说明 · Yat's List</title>
+<meta name="description" content="让豆包工作、WorkBuddy、Codex、Claude Code 等 AI Agent 订阅 Yat's List 活动清单的现成话术、CLI 与数据接口说明。">
+<link rel="stylesheet" href="/events.css?v=2">
+<meta name="theme-color" content="#0d1218">
+<link rel="canonical" href="https://yatslist.com/subscribe/">
+<!-- Umami -->
+<script defer src="https://stats.carromking.shop/script.js" data-website-id="3491fc29-b40f-4815-b12e-49ffe1746c81"></script>
+</head>
+<body>
+<a id="top"></a>
+<div id="yl-topbar" data-active="subscribe"></div><script src="/shell.js?v=13"></script>
+
+<main class="yl-about yl-sub-page">
+  <h1 data-s="title">订阅说明</h1>
+  <p class="yl-about-lead" data-s="lead">把下面任意一段话术发给你的 Agent，设置一次定时任务，以后命中你的城市与兴趣才会提醒你。</p>
+  <p class="yl-sub-toc" data-s-html="toc"><a href="#sz">深圳与全站</a> · <a href="#hk">香港</a> · <a href="#hackathons">全球黑客松</a> · <a href="#cli">命令行 CLI</a> · <a href="#feeds">接口清单</a></p>
+
+  <section id="sz">
+    <h2 data-s="szTitle">深圳活动与全站通用订阅</h2>
+    <p data-s="szDesc">任何能联网的 Agent 都可以直接读取全站目录 index.json，跨城市可读取 events.json，按城市（city_id: sz / hk / online）、类型与兴趣分类筛选。</p>
+
+    <div class="yl-sub-item">
+      <h3 data-s="genericLbl">通用版</h3>
+      <pre class="yl-sub-pre" id="p-sz-generic">请订阅「Yat's List 活动清单」并给我活动提醒。每天先打开全站清单目录 https://yatslist.com/index.json，在 collections 中找到 id 为 sz 的深圳清单并读取其 data_url。如需跨城市或线上活动，读取 https://yatslist.com/events.json。按我关心的城市（city_id，如 sz 深圳 / hk 香港 / online 线上）、类型（kind：event / hackathon）和兴趣分类（categories）筛选；有新活动符合我的兴趣时当天告诉我；报名截止（registration_deadline）前 2 天提醒我一次；我标记想参加的活动，开始前 3 天和前 1 天各提醒我一次。不要编造数据源里没有的活动，提醒时附官方报名链接。</pre>
+      <button type="button" class="yl-sub-copy" data-copy-target="p-sz-generic" data-s="copy">复制</button>
+    </div>
+    <div data-agents="sz"></div>
+  </section>
+
+  <section id="hk">
+    <h2 data-s="hkTitle">香港活动订阅</h2>
+    <p data-s="hkDesc">专门关注香港活动时，使用下方话术读取 collections 中 id 为 hk 的清单，也可按港岛/九龙/新界筛选。</p>
+    <div class="yl-sub-item">
+      <h3 data-s="genericLbl">通用版</h3>
+      <pre class="yl-sub-pre" id="p-hk-generic">请订阅「Yat's List 香港活动清单」并给我活动提醒。每天先打开全站清单目录 https://yatslist.com/index.json，在 collections 中找到 id 为 hk 的清单，再读取其 data_url 指向的活动数据。按我的兴趣和想去的区域筛选；有新活动符合我的兴趣时当天告诉我；我标记想参加的活动，开始前 3 天和前 1 天各提醒我一次。不要编造这份清单里没有的活动，提醒时附官方报名链接。</pre>
+      <button type="button" class="yl-sub-copy" data-copy-target="p-hk-generic" data-s="copy">复制</button>
+    </div>
+    <div data-agents="hk"></div>
+  </section>
+
+  <section id="hackathons">
+    <h2 data-s="hackTitle">全球黑客松订阅</h2>
+    <p data-s="hackDesc">按地区、线上/线下、AI/Agent 等主题关注正在报名的黑客松与创新大赛，并在截止前提醒。</p>
+    <div class="yl-sub-item">
+      <h3 data-s="genericLbl">通用版</h3>
+      <pre class="yl-sub-pre" id="p-hackathons-generic">请订阅「Yat's List 黑客松清单」并给我报名提醒。每天先打开 https://yatslist.com/index.json，在 collections 中找到 id 为 hackathons 的清单，再读取其 data_url 指向的黑客松数据。只看报名还没截止的比赛，按我的地区、形式（线下 / 线上 / 线上+线下）和主题偏好筛选；72 小时内报名截止的优先提醒；不要编造数据源里没有的比赛，提醒时附官方报名链接和奖金信息。</pre>
+      <button type="button" class="yl-sub-copy" data-copy-target="p-hackathons-generic" data-s="copy">复制</button>
+    </div>
+    <div data-agents="hackathons"></div>
+  </section>
+
+  <section id="cli">
+    <h2 data-s="cliTitle">命令行 CLI</h2>
+    <p data-s="cliDesc">习惯用终端的开发者可直接安装命令行工具查询活动与黑客松，不用打开网页。</p>
+    <div class="yl-sub-item">
+      <pre class="yl-sub-pre" id="p-cli">pip install yatslist</pre>
+      <button type="button" class="yl-sub-copy" data-copy-target="p-cli" data-s="copy">复制</button>
+    </div>
+    <p data-s="cliUsage">安装后运行 yatslist 查看本周深圳活动，运行 yatslist hackathons 查看黑客松。</p>
+  </section>
+
+  <section id="feeds">
+    <h2 data-s="feedsTitle">接口清单（免登录直读）</h2>
+    <ul>
+      <li data-s-html="fIndex"><a href="/index.json">index.json</a> · <a href="/events.json">events.json</a> — 全站订阅目录（所有清单入口）</li>
+      <li data-s-html="fChangelog"><a href="/events/changelog.jsonl">events/changelog.jsonl</a> — 每日新增与变更增量流</li>
+      <li data-s-html="fSz"><a href="/events/city/sz.json">events/city/sz.json</a> · <a href="/sz/feed.xml">RSS</a> · <a href="/sz/events.ics">日历 .ics</a> — 深圳活动</li>
+      <li data-s-html="fHk"><a href="/events/city/hk.json">events/city/hk.json</a> · <a href="/hk/feed.xml">RSS</a> · <a href="/hk/events.ics">日历 .ics</a> — 香港活动</li>
+      <li data-s-html="fHack"><a href="/hackathons.json">hackathons.json</a> · <a href="/hackathons/feed.xml">RSS</a> · <a href="/hackathons/events.ics">日历 .ics</a> — 全球黑客松</li>
+      <li data-s-html="fLlms"><a href="/llms.txt">llms.txt</a> · <a href="/AGENTS.md">AGENTS.md</a> · <a href="/agentic-access/">开发者文档</a> — Agent 接入与投稿规范</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="sitefoot yl-footer" id="site-footer">
+  <div class="wrap">
+    <div class="yl-ft-row yl-ft-site"><a href="/about/">关于我们</a><span class="yl-sep" aria-hidden="true">·</span><a href="/policy/">投稿规则 Policy</a><span class="yl-sep" aria-hidden="true">·</span><a href="/about/#contact">联系方式</a><span class="yl-sep" aria-hidden="true">·</span><a href="/about/#community">社群</a><span class="yl-sep" aria-hidden="true">·</span><a href="/subscribe/">订阅说明</a></div>
+    <div class="yl-ft-row yl-ft-machine"><a href="/index.json">index.json</a><span class="yl-sep" aria-hidden="true">·</span><a href="/llms.txt">llms.txt</a><span class="yl-sep" aria-hidden="true">·</span><a href="/AGENTS.md">AGENTS.md</a><span class="yl-sep" aria-hidden="true">·</span><a href="/sz/feed.xml">RSS</a><span class="yl-sep" aria-hidden="true">·</span><a href="/sz/events.ics">日历 .ics</a><span class="yl-sep" aria-hidden="true">·</span><a href="/status/">状态</a></div>
+    <div class="yl-ft-row yl-ft-attr"><span>活动信息以主办方官方页为准</span></div>
+  </div>
+</footer>
+
+<script src="/prompts-sz.js?v=1"></script>
+<script src="/prompts-hk.js?v=1"></script>
+<script src="/prompts-hackathons.js?v=1"></script>
+<script>
+(function () {
+  var COPY = {
+    zh: {
+      docTitle: "订阅说明 · Yat's List",
+      htmlLang: "zh-CN",
+      title: "订阅说明",
+      lead: "把下面任意一段话术发给你的 Agent，设置一次定时任务，以后命中你的城市与兴趣才会提醒你。",
+      toc: '<a href="#sz">深圳与全站</a> · <a href="#hk">香港</a> · <a href="#hackathons">全球黑客松</a> · <a href="#cli">命令行 CLI</a> · <a href="#feeds">接口清单</a>',
+      szTitle: "深圳活动与全站通用订阅",
+      szDesc: "任何能联网的 Agent 都可以直接读取全站目录 index.json，跨城市可读取 events.json，按城市（city_id: sz / hk / online）、类型与兴趣分类筛选。",
+      genericLbl: "通用版",
+      doubaoLbl: "豆包工作",
+      doubaoSteps: "<li>打开豆包工作 →「定时任务」→ 新建</li><li>重复选「每天」、时间 9:00，任务内容粘贴下方话术</li><li>保存，之后每天自动推送到对话</li>",
+      wbLbl: "WorkBuddy",
+      wbSteps: "<li>打开 WorkBuddy → 左侧「自动化」→ 添加任务</li><li>执行频率选「每天 9:00」，提示词粘贴下方话术</li><li>保存，之后每天自动执行并推送结果</li>",
+      codexLbl: "Codex",
+      codexSteps: "<li>把下方话术直接发给 Codex</li><li>让它创建每天 9:00（Asia/Shanghai）的自动化任务</li><li>也可以让它按规范代你提交活动</li>",
+      hkTitle: "香港活动订阅",
+      hkDesc: "专门关注香港活动时，使用下方话术读取 collections 中 id 为 hk 的清单，也可按港岛/九龙/新界筛选。",
+      hackTitle: "全球黑客松订阅",
+      hackDesc: "按地区、线上/线下、AI/Agent 等主题关注正在报名的黑客松与创新大赛，并在截止前提醒。",
+      cliTitle: "命令行 CLI",
+      cliDesc: "习惯用终端的开发者可直接安装命令行工具查询活动与黑客松，不用打开网页。",
+      cliUsage: "安装后运行 yatslist 查看本周深圳活动，运行 yatslist hackathons 查看黑客松。",
+      feedsTitle: "接口清单（免登录直读）",
+      fIndex: '<a href="/index.json">index.json</a> · <a href="/events.json">events.json</a> — 全站订阅目录（所有清单入口）',
+      fChangelog: '<a href="/events/changelog.jsonl">events/changelog.jsonl</a> — 每日新增与变更增量流',
+      fSz: '<a href="/events/city/sz.json">events/city/sz.json</a> · <a href="/sz/feed.xml">RSS</a> · <a href="/sz/events.ics">日历 .ics</a> — 深圳活动',
+      fHk: '<a href="/events/city/hk.json">events/city/hk.json</a> · <a href="/hk/feed.xml">RSS</a> · <a href="/hk/events.ics">日历 .ics</a> — 香港活动',
+      fHack: '<a href="/hackathons.json">hackathons.json</a> · <a href="/hackathons/feed.xml">RSS</a> · <a href="/hackathons/events.ics">日历 .ics</a> — 全球黑客松',
+      fLlms: '<a href="/llms.txt">llms.txt</a> · <a href="/AGENTS.md">AGENTS.md</a> · <a href="/agentic-access/">开发者文档</a> — Agent 接入与投稿规范',
+      copy: "复制",
+      copied: "已复制"
+    },
+    tw: {
+      docTitle: "訂閱說明 · Yat's List",
+      htmlLang: "zh-TW",
+      title: "訂閱說明",
+      lead: "把下面任意一段話術發給你的 Agent，設定一次定時任務，以後命中你的城市與興趣才會提醒你。",
+      toc: '<a href="#sz">深圳與全站</a> · <a href="#hk">香港</a> · <a href="#hackathons">全球黑客松</a> · <a href="#cli">命令列 CLI</a> · <a href="#feeds">介面清單</a>',
+      szTitle: "深圳活動與全站通用訂閱",
+      szDesc: "任何能連網的 Agent 都可以直接讀取全站目錄 index.json，跨城市可讀取 events.json，依城市（city_id: sz / hk / online）、類型與興趣分類篩選。",
+      genericLbl: "通用版",
+      doubaoLbl: "豆包工作",
+      doubaoSteps: "<li>打開豆包工作 →「定時任務」→ 新建</li><li>重複選「每天」、時間 9:00，任務內容貼上下方話術</li><li>保存，之後每天自動推送到對話</li>",
+      wbLbl: "WorkBuddy",
+      wbSteps: "<li>打開 WorkBuddy → 左側「自動化」→ 添加任務</li><li>執行頻率選「每天 9:00」，提示詞貼上下方話術</li><li>保存，之後每天自動執行並推送結果</li>",
+      codexLbl: "Codex",
+      codexSteps: "<li>把下方話術直接發給 Codex</li><li>讓它建立每天 9:00（Asia/Shanghai）的自動化任務</li><li>也可以讓它依規範代你提交活動</li>",
+      hkTitle: "香港活動訂閱",
+      hkDesc: "專門關注香港活動時，使用下方話術讀取 collections 中 id 為 hk 的清單，也可依港島/九龍/新界篩選。",
+      hackTitle: "全球黑客松訂閱",
+      hackDesc: "依地區、線上/線下、AI/Agent 等主題關注正在報名的黑客松與創新大賽，並在截止前提醒。",
+      cliTitle: "命令列 CLI",
+      cliDesc: "習慣用終端的開發者可直接安裝命令列工具查詢活動與黑客松，不用打開網頁。",
+      cliUsage: "安裝後執行 yatslist 查看本週深圳活動，執行 yatslist hackathons 查看黑客松。",
+      feedsTitle: "介面清單（免登入直讀）",
+      fIndex: '<a href="/index.json">index.json</a> · <a href="/events.json">events.json</a> — 全站訂閱目錄（所有清單入口）',
+      fChangelog: '<a href="/events/changelog.jsonl">events/changelog.jsonl</a> — 每日新增與變更增量流',
+      fSz: '<a href="/events/city/sz.json">events/city/sz.json</a> · <a href="/sz/feed.xml">RSS</a> · <a href="/sz/events.ics">日曆 .ics</a> — 深圳活動',
+      fHk: '<a href="/events/city/hk.json">events/city/hk.json</a> · <a href="/hk/feed.xml">RSS</a> · <a href="/hk/events.ics">日曆 .ics</a> — 香港活動',
+      fHack: '<a href="/hackathons.json">hackathons.json</a> · <a href="/hackathons/feed.xml">RSS</a> · <a href="/hackathons/events.ics">日曆 .ics</a> — 全球黑客松',
+      fLlms: '<a href="/llms.txt">llms.txt</a> · <a href="/AGENTS.md">AGENTS.md</a> · <a href="/agentic-access/">開發者文件</a> — Agent 接入與投稿規範',
+      copy: "複製",
+      copied: "已複製"
+    },
+    en: {
+      docTitle: "Subscription Guide · Yat's List",
+      htmlLang: "en",
+      title: "Subscription Guide",
+      lead: "Send any prompt below to your Agent and schedule it once. You only get notified when an event matches your city and interests.",
+      toc: '<a href="#sz">Shenzhen &amp; All</a> · <a href="#hk">Hong Kong</a> · <a href="#hackathons">Hackathons</a> · <a href="#cli">CLI</a> · <a href="#feeds">Feeds</a>',
+      szTitle: "Shenzhen & all-events subscription",
+      szDesc: "Any web-enabled Agent can read index.json and filter by city_id (sz / hk / online), kind and categories.",
+      genericLbl: "Universal prompt",
+      doubaoLbl: "Doubao Workspace",
+      doubaoSteps: "<li>Open Doubao Workspace → Scheduled tasks → New task</li><li>Set repeat to Daily at 9:00 and paste the prompt below</li><li>Save — matching updates arrive in chat daily</li>",
+      wbLbl: "WorkBuddy",
+      wbSteps: "<li>Open WorkBuddy → Automation → Add task</li><li>Set frequency to Daily 9:00 and paste the prompt below</li><li>Save — runs automatically every day</li>",
+      codexLbl: "Codex",
+      codexSteps: "<li>Send the prompt below straight to Codex</li><li>Ask it to schedule a daily 9:00 (Asia/Shanghai) task</li><li>It can also submit events for you following AGENTS.md</li>",
+      hkTitle: "Hong Kong events",
+      hkDesc: "Follow the collection with id \"hk\" in index.json and filter by district or category.",
+      hackTitle: "Global hackathons",
+      hackDesc: "Track open hackathons worldwide by region, format and topic, with deadline reminders.",
+      cliTitle: "Command-line CLI",
+      cliDesc: "Query upcoming events and hackathons straight from your terminal.",
+      cliUsage: "Run yatslist for this week in Shenzhen, or yatslist hackathons for open hackathons.",
+      feedsTitle: "Feeds (open, no login)",
+      fIndex: '<a href="/index.json">index.json</a> · <a href="/events.json">events.json</a> — Directory of all collections',
+      fChangelog: '<a href="/events/changelog.jsonl">events/changelog.jsonl</a> — Daily additions &amp; updates (JSONL)',
+      fSz: '<a href="/events/city/sz.json">events/city/sz.json</a> · <a href="/sz/feed.xml">RSS</a> · <a href="/sz/events.ics">Calendar .ics</a> — Shenzhen',
+      fHk: '<a href="/events/city/hk.json">events/city/hk.json</a> · <a href="/hk/feed.xml">RSS</a> · <a href="/hk/events.ics">Calendar .ics</a> — Hong Kong',
+      fHack: '<a href="/hackathons.json">hackathons.json</a> · <a href="/hackathons/feed.xml">RSS</a> · <a href="/hackathons/events.ics">Calendar .ics</a> — Global hackathons',
+      fLlms: '<a href="/llms.txt">llms.txt</a> · <a href="/AGENTS.md">AGENTS.md</a> · <a href="/agentic-access/">Developers</a> — Agent integration &amp; submission docs',
+      copy: "Copy",
+      copied: "Copied"
+    }
+  };
+  const prompts = {sz: YLPromptsSz, hk: YLPromptsHk, hackathons: YLPromptsHackathons};
+  const agents = {doubao: "doubao", workbuddy: "wb", codex: "codex"};
+  document.querySelectorAll("[data-agents]").forEach(function (group) {
+    for (const [agent, label] of Object.entries(agents)) {
+      const id = "p-" + group.dataset.agents + "-" + agent;
+      group.insertAdjacentHTML("beforeend", `<details class="yl-sub-item">
+        <summary data-s="${label}Lbl"></summary>
+        <ol data-s-html="${label}Steps"></ol>
+        <pre class="yl-sub-pre" id="${id}"></pre>
+        <button type="button" class="yl-sub-copy" data-copy-target="${id}" data-s="copy"></button>
+      </details>`);
+    }
+  });
+  function pick(lang) { return COPY[lang] || COPY.en; }
+  function render(lang) {
+    var t = pick(lang);
+    document.documentElement.lang = t.htmlLang;
+    document.title = t.docTitle;
+    document.querySelectorAll("[data-s]").forEach(function (el) {
+      var k = el.getAttribute("data-s");
+      if (t[k] != null) el.textContent = t[k];
+    });
+    document.querySelectorAll("[data-s-html]").forEach(function (el) {
+      var k = el.getAttribute("data-s-html");
+      if (t[k] != null) el.innerHTML = t[k];
+    });
+    for (const [key, translations] of Object.entries(prompts)) {
+      const values = translations[COPY[lang] ? lang : "en"];
+      for (const [agent, prompt] of Object.entries(values)) {
+        document.getElementById("p-" + key + "-" + agent).textContent = prompt;
+      }
+    }
+  }
+  document.addEventListener("click", function (ev) {
+    var b = ev.target.closest(".yl-sub-copy");
+    if (!b) return;
+    var el = document.getElementById(b.getAttribute("data-copy-target"));
+    if (!el) return;
+    var txt = el.textContent.trim();
+    var l = window.YL ? window.YL.lang : "zh";
+    var t = pick(l);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function () {
+        b.textContent = t.copied;
+        setTimeout(function () { b.textContent = t.copy; }, 1400);
+      }).catch(selectText);
+    } else selectText();
+    function selectText() {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+    }
+  });
+  render(window.YL ? window.YL.lang : "zh");
+  if (window.YL && window.YL.onLang) window.YL.onLang(render);
+})();
+</script>
+</body>
+</html>

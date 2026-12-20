@@ -34,7 +34,7 @@
 (function () {
   "use strict";
   var d = document, root = d.documentElement;
-  var CSS_HREF = "/detail.css?v=1";
+  var CSS_HREF = "/detail.css?v=3";
   var S = /*S*/{
 "zh":{"event":"活动详情","hackathon":"黑客松详情","close":"关闭","time":"时间","place":"地点","org":"主办","fee":"费用","dl":"报名截止","fmtCity":"形式 / 城市","prize":"奖金","topics":"主题","about":"简介","agenda":"议程","kb":"官方页内容","reg":"去官方页报名 →","open":"打开详情页","copy":"复制链接","copied":"已复制","cal":"加入日历","report":"举报","map":"地图","source":"来源","note":"信息以官方页为准","live":"进行中","ended":"已结束","today":"今天开始","tomorrow":"明天开始","inDays":"{n} 天后","dlToday":"今天截止报名","dlLeft":"报名还剩 {n} 天","dlClosed":"报名已截止","tzSZ":"北京时间","tzHK":"香港时间","online":"线上","tba":"待定","hack":"黑客松","sep":"：","date":"{m}月{d}日 {wd}","dateY":"{y}年{m}月{d}日 {wd}","wd":["周日","周一","周二","周三","周四","周五","周六"],"mon":[],"city":{"深圳":"深圳","香港":"香港","江门":"江门","线上":"线上"}},
 "tw":{"event":"活動詳情","hackathon":"黑客松詳情","close":"關閉","time":"時間","place":"地點","org":"主辦","fee":"費用","dl":"報名截止","fmtCity":"形式 / 城市","prize":"獎金","topics":"主題","about":"簡介","agenda":"議程","kb":"官方頁內容","reg":"去官方頁報名 →","open":"打開詳情頁","copy":"複製連結","copied":"已複製","cal":"加入日曆","report":"檢舉","map":"地圖","source":"來源","note":"資訊以官方頁為準","live":"進行中","ended":"已結束","today":"今天開始","tomorrow":"明天開始","inDays":"{n} 天後","dlToday":"今天截止報名","dlLeft":"報名還剩 {n} 天","dlClosed":"報名已截止","tzSZ":"北京時間","tzHK":"香港時間","online":"線上","tba":"待定","hack":"黑客松","sep":"：","date":"{m}月{d}日 {wd}","dateY":"{y}年{m}月{d}日 {wd}","wd":["週日","週一","週二","週三","週四","週五","週六"],"mon":[],"city":{"深圳":"深圳","香港":"香港","江门":"江門","线上":"線上"}},

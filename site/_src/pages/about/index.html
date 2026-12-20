@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<script>(function(){try{var t=localStorage.getItem("szTheme")||"auto";if(t!=="light"&&t!=="dark")t="auto";var d=t==="dark"||(t==="auto"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.setAttribute("data-theme",d?"dark":"light");document.documentElement.setAttribute("data-theme-mode",t)}catch(e){document.documentElement.setAttribute("data-theme","dark")}})();</script>
+<title>关于我们 · Yat's List</title>
+<meta name="description" content="Yat's List 是面向人与 AI Agent 的活动清单，汇总深圳、香港活动与全球黑客松，提供纯文本网页与结构化订阅源。">
+<link rel="stylesheet" href="/events.css?v=2">
+<meta name="theme-color" content="#0d1218">
+<link rel="canonical" href="https://yatslist.com/about/">
+<!-- Umami -->
+<script defer src="https://stats.carromking.shop/script.js" data-website-id="3491fc29-b40f-4815-b12e-49ffe1746c81"></script>
+</head>
+<body>
+<a id="top"></a>
+<div id="yl-topbar" data-active="about"></div><script src="/shell.js?v=13"></script>
+
+<main class="yl-about">
+  <h1 data-a="title">关于 Yat's List</h1>
+  <p class="yl-about-lead" data-a="lead">一份给人和 AI Agent 共用的活动清单，持续汇总深圳、香港活动与全球黑客松，免费开放，无广告。</p>
+
+  <section id="how">
+    <h2 data-a="howTitle">怎么用</h2>
+    <ul>
+      <li data-a-html="howHuman"><strong>人直接看清单</strong>：打开 <a href="/szevents/">深圳活动</a>、<a href="/hkevents/">香港活动</a>、<a href="/hackathons/">黑客松</a> 或 <a href="/topics/">专题</a>，按时间、分类或关键字浏览与筛选。</li>
+      <li data-a-html="howAgent"><strong>Agent 订阅 index.json</strong>：让你的 Agent 定期读取 <a href="/index.json">index.json</a>，按需拉取子清单数据；接入方式见 <a href="/subscribe/">订阅说明</a> 与 <a href="/agentic-access/">开发者文档</a>。</li>
+      <li data-a-html="howSubmit"><strong>主办方与读者投稿</strong>：通过页面上的 <a href="/szevents/?submit=1">投稿入口</a> 提交，或按 <a href="/AGENTS.md">AGENTS.md</a> 规范由 Agent 提交，也可发邮件至 <a href="mailto:event.submit@yatslist.com">event.submit@yatslist.com</a>。</li>
+    </ul>
+  </section>
+
+  <section id="contact">
+    <h2 data-a="contactTitle">联系方式</h2>
+    <p data-a-html="contactMail">合作与建议：<a href="mailto:yat@yatslist.com">yat@yatslist.com</a> · 活动投稿与纠错：<a href="mailto:event.submit@yatslist.com">event.submit@yatslist.com</a></p>
+    <p data-a="contactWxLabel">微信：</p>
+    <div class="yl-about-slot" data-a="contactWxSlot">[微信二维码占位 — 素材待补充]</div>
+  </section>
+
+  <section id="community">
+    <h2 data-a="commTitle">社群</h2>
+    <p data-a="commText">社群筹备中，扫码加微信拉你。</p>
+    <div class="yl-about-slot" data-a="commWxSlot">[社群微信二维码占位 — 素材待补充]</div>
+  </section>
+
+  <section id="editorial">
+    <h2 data-a="editTitle">数据与审核口径</h2>
+    <p data-a-html="editText">本站聚合公开活动信息并按 <a href="/policy/">投稿规则 Policy</a> 收录与更新，具体时间、地点、费用及报名条件以主办方官方页面为准。</p>
+  </section>
+</main>
+
+<footer class="sitefoot yl-footer" id="site-footer">
+  <div class="wrap">
+    <div class="yl-ft-row yl-ft-site"><a href="/about/">关于我们</a><span class="yl-sep" aria-hidden="true">·</span><a href="/policy/">投稿规则 Policy</a><span class="yl-sep" aria-hidden="true">·</span><a href="/about/#contact">联系方式</a><span class="yl-sep" aria-hidden="true">·</span><a href="/about/#community">社群</a><span class="yl-sep" aria-hidden="true">·</span><a href="/subscribe/">订阅说明</a></div>
+    <div class="yl-ft-row yl-ft-machine"><a href="/index.json">index.json</a><span class="yl-sep" aria-hidden="true">·</span><a href="/llms.txt">llms.txt</a><span class="yl-sep" aria-hidden="true">·</span><a href="/AGENTS.md">AGENTS.md</a><span class="yl-sep" aria-hidden="true">·</span><a href="/sz/feed.xml">RSS</a><span class="yl-sep" aria-hidden="true">·</span><a href="/sz/events.ics">日历 .ics</a><span class="yl-sep" aria-hidden="true">·</span><a href="/status/">状态</a></div>
+    <div class="yl-ft-row yl-ft-attr"><span>活动信息以主办方官方页为准</span></div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var COPY = {
+    zh: {
+      docTitle: "关于我们 · Yat's List",
+      htmlLang: "zh-CN",
+      title: "关于 Yat's List",
+      lead: "一份给人和 AI Agent 共用的活动清单，持续汇总深圳、香港活动与全球黑客松，免费开放，无广告。",
+      howTitle: "怎么用",
+      howHuman: "<strong>人直接看清单</strong>：打开 <a href=\"/szevents/\">深圳活动</a>、<a href=\"/hkevents/\">香港活动</a>、<a href=\"/hackathons/\">黑客松</a> 或 <a href=\"/topics/\">专题</a>，按时间、分类或关键字浏览与筛选。",
+      howAgent: "<strong>Agent 订阅 index.json</strong>：让你的 Agent 定期读取 <a href=\"/index.json\">index.json</a>，按需拉取子清单数据；接入方式见 <a href=\"/subscribe/\">订阅说明</a> 与 <a href=\"/agentic-access/\">开发者文档</a>。",
+      howSubmit: "<strong>主办方与读者投稿</strong>：通过页面上的 <a href=\"/szevents/?submit=1\">投稿入口</a> 提交，或按 <a href=\"/AGENTS.md\">AGENTS.md</a> 规范由 Agent 提交，也可发邮件至 <a href=\"mailto:event.submit@yatslist.com\">event.submit@yatslist.com</a>。",
+      contactTitle: "联系方式",
+      contactMail: "合作与建议：<a href=\"mailto:yat@yatslist.com\">yat@yatslist.com</a> · 活动投稿与纠错：<a href=\"mailto:event.submit@yatslist.com\">event.submit@yatslist.com</a>",
+      contactWxLabel: "微信：",
+      contactWxSlot: "[微信二维码占位 — 素材待补充]",
+      commTitle: "社群",
+      commText: "社群筹备中，扫码加微信拉你。",
+      commWxSlot: "[社群微信二维码占位 — 素材待补充]",
+      editTitle: "数据与审核口径",
+      editText: "本站聚合公开活动信息并按 <a href=\"/policy/\">投稿规则 Policy</a> 收录与更新，具体时间、地点、费用及报名条件以主办方官方页面为准。"
+    },
+    tw: {
+      docTitle: "關於我們 · Yat's List",
+      htmlLang: "zh-TW",
+      title: "關於 Yat's List",
+      lead: "一份給人和 AI Agent 共用的活動清單，持續匯總深圳、香港活動與全球黑客松，免費開放，無廣告。",
+      howTitle: "怎麼用",
+      howHuman: "<strong>人直接看清單</strong>：打開 <a href=\"/szevents/\">深圳活動</a>、<a href=\"/hkevents/\">香港活動</a>、<a href=\"/hackathons/\">黑客松</a> 或 <a href=\"/topics/\">專題</a>，依時間、分類或關鍵字瀏覽與篩選。",
+      howAgent: "<strong>Agent 訂閱 index.json</strong>：讓你的 Agent 定期讀取 <a href=\"/index.json\">index.json</a>，按需拉取子清單資料；接入方式見 <a href=\"/subscribe/\">訂閱說明</a> 與 <a href=\"/agentic-access/\">開發者文件</a>。",
+      howSubmit: "<strong>主辦方與讀者投稿</strong>：透過頁面上的 <a href=\"/szevents/?submit=1\">投稿入口</a> 提交，或依 <a href=\"/AGENTS.md\">AGENTS.md</a> 規範由 Agent 提交，也可寄信至 <a href=\"mailto:event.submit@yatslist.com\">event.submit@yatslist.com</a>。",
+      contactTitle: "聯絡方式",
+      contactMail: "合作與建議：<a href=\"mailto:yat@yatslist.com\">yat@yatslist.com</a> · 活動投稿與勘誤：<a href=\"mailto:event.submit@yatslist.com\">event.submit@yatslist.com</a>",
+      contactWxLabel: "微信：",
+      contactWxSlot: "[微信二維碼占位 — 素材待補充]",
+      commTitle: "社群",
+      commText: "社群籌備中，掃碼加微信拉你。",
+      commWxSlot: "[社群微信二維碼占位 — 素材待補充]",
+      editTitle: "資料與審核口徑",
+      editText: "本站聚合公開活動資訊並依 <a href=\"/policy/\">投稿規則 Policy</a> 收錄與更新，具體時間、地點、費用及報名條件以主辦方官方頁面為準。"
+    },
+    en: {
+      docTitle: "About · Yat's List",
+      htmlLang: "en",
+      title: "About Yat's List",
+      lead: "An open, ad-free event directory built for both people and AI Agents, covering Shenzhen, Hong Kong and global hackathons.",
+      howTitle: "How to use",
+      howHuman: "<strong>Browse as a human</strong>: open <a href=\"/szevents/\">Shenzhen</a>, <a href=\"/hkevents/\">Hong Kong</a>, <a href=\"/hackathons/\">Hackathons</a> or <a href=\"/topics/\">Topics</a> to filter by date, category or keyword.",
+      howAgent: "<strong>Subscribe via index.json</strong>: point your Agent to <a href=\"/index.json\">index.json</a> to pull the feeds it needs. See <a href=\"/subscribe/\">Subscribe guide</a> and <a href=\"/agentic-access/\">Developers</a>.",
+      howSubmit: "<strong>Submit an event</strong>: use the <a href=\"/szevents/?submit=1\">Submit form</a>, follow <a href=\"/AGENTS.md\">AGENTS.md</a> for Agent submissions, or email <a href=\"mailto:event.submit@yatslist.com\">event.submit@yatslist.com</a>.",
+      contactTitle: "Contact",
+      contactMail: "Partnerships & feedback: <a href=\"mailto:yat@yatslist.com\">yat@yatslist.com</a> · Submissions & corrections: <a href=\"mailto:event.submit@yatslist.com\">event.submit@yatslist.com</a>",
+      contactWxLabel: "WeChat:",
+      contactWxSlot: "[WeChat QR placeholder — asset pending]",
+      commTitle: "Community",
+      commText: "Community group is being prepared. Scan to add on WeChat to join.",
+      commWxSlot: "[Community WeChat QR placeholder — asset pending]",
+      editTitle: "Data & review policy",
+      editText: "Public event information is aggregated and updated under our <a href=\"/policy/\">Submission Policy</a>. Always confirm final dates, venue, fees and registration rules on the official organizer page."
+    }
+  };
+  function pick(lang) { return COPY[lang] || COPY.en; }
+  function render(lang) {
+    var t = pick(lang);
+    document.documentElement.lang = t.htmlLang;
+    document.title = t.docTitle;
+    document.querySelectorAll("[data-a]").forEach(function (el) {
+      var k = el.getAttribute("data-a");
+      if (t[k] != null) el.textContent = t[k];
+    });
+    document.querySelectorAll("[data-a-html]").forEach(function (el) {
+      var k = el.getAttribute("data-a-html");
+      if (t[k] != null) el.innerHTML = t[k];
+    });
+  }
+  render(window.YL ? window.YL.lang : "zh");
+  if (window.YL && window.YL.onLang) window.YL.onLang(render);
+})();
+</script>
+</body>
+</html>

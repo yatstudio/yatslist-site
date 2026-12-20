@@ -3,7 +3,7 @@
    Page setup (inline or /submit-{sz,hk,hackathon}.js with localized labels for [data-yl-submit]):
      window.YL_SUBMIT = { kind: "event" | "hackathon" | "talk" | "topic", city: "sz" | "hk", prompt: function (lang) { return "…"; } };
    API: YLSubmit.open() / YLSubmit.close() — the 「提交活动 / 提交黑客松 / 提交谈话 / 提交专题」 modal (Agent tab + email tab).
-        Kinds event / hackathon / topic also get a second 「网页填写」 tab: a form that POSTs to https://submit.yatslist.com
+        Kinds event / hackathon / topic also get a second 「网页提交」 tab: a form that POSTs to https://submit.yatslist.com
         (/v1/web/events, /v1/web/hackathons; topics go to /v1/web/events with event.kind = "topic"), channel "web". The success view shows
         id + edit_token once, in memory only.
         Talks stay Agent / email only (no talk endpoint on the server).
@@ -41,9 +41,9 @@
     hi:{close:"बंद करें",copy:"कॉपी करें",copied:"कॉपी हो गया",tabAgent:"Agent से भेजें",tabMail:"ईमेल से भेजें",openMail:"ईमेल खोलें",lead:"इसे कॉपी करके अपने Agent को भेजें। वह जानकारी जाँचकर आपकी ओर से सबमिट कर देगा।",mailNote:"सिर्फ़ आधिकारिक लिंक काफ़ी है। हम जाँच करके सूची में जोड़ते हैं।",copyMail:"ईमेल पता कॉपी करें",ex:"✏️ अपने हिसाब से बदलने के उदाहरण",event:{title:"इवेंट सबमिट करें",note:"[ ] वाले हिस्से में इवेंट का नाम और आधिकारिक लिंक डालें",subject:"इवेंट सबमिशन",body:"इवेंट का नाम:\nआधिकारिक लिंक:\nतारीख और समय:\nस्थान:\n"},hackathon:{title:"हैकाथॉन सबमिट करें",note:"[ ] वाले हिस्से में हैकाथॉन का नाम और आधिकारिक लिंक डालें",subject:"हैकाथॉन सबमिशन",body:"हैकाथॉन का नाम:\nआधिकारिक लिंक:\nतारीख और समय:\nस्थान:\n"},talk:{title:"टॉक या नोट्स सबमिट करें",note:"[ ] वाले हिस्से में टॉक का शीर्षक और मूल लिंक डालें",subject:"टॉक सबमिशन",body:"टॉक का शीर्षक:\nमूल लिंक:\nतारीख:\nहोस्ट / मेहमान:\n"},topic:{title:"विषय सबमिट करें",note:"[ ] वाले हिस्सों में विषय की जानकारी डालें",subject:"【专题投稿】विषय सबमिशन",body:"विषय का नाम:\nतारीखें:\nशहर:\nआधिकारिक लिंक:\nपूरे कार्यक्रम का लिंक:\nआयोजक से संपर्क:\n"},hk:" (हांगकांग)"},
     ru:{close:"Закрыть",copy:"Копировать",copied:"Скопировано",tabAgent:"Через Agent",tabMail:"По email",openMail:"Открыть почту",lead:"Скопируйте текст ниже и отправьте своему Agent. Он проверит данные и отправит заявку за вас.",mailNote:"Достаточно официальной ссылки. Мы проверим её перед публикацией.",copyMail:"Копировать адрес",ex:"✏️ Примеры настройки",event:{title:"Добавить событие",note:"Замените часть в [ ] на название события и официальную ссылку",subject:"Заявка на событие",body:"Название события:\nОфициальная ссылка:\nДата и время:\nМесто:\n"},hackathon:{title:"Добавить хакатон",note:"Замените часть в [ ] на название хакатона и официальную ссылку",subject:"Заявка на хакатон",body:"Название хакатона:\nОфициальная ссылка:\nДата и время:\nМесто:\n"},talk:{title:"Добавить выступление или заметки",note:"Замените часть в [ ] на название выступления и исходную ссылку",subject:"Заявка на выступление",body:"Название выступления:\nИсходная ссылка:\nДата:\nВедущий / гости:\n"},topic:{title:"Предложить тему",note:"Замените части в [ ] на данные темы",subject:"【专题投稿】Заявка на тему",body:"Название темы:\nДаты:\nГород:\nОфициальная ссылка:\nСсылка на полную программу:\nКонтакты организатора:\n"},hk:" (Гонконг)"}
   };
-  /* 「网页填写」 form strings. One object per language; a missing key falls back to en. To add a language, add a key here and in L. */
+  /* 「网页提交」 form strings. One object per language; a missing key falls back to en. To add a language, add a key here and in L. */
   var F = {
-    zh: { tab: "网页填写", lead: "直接在这里填写提交，不用注册。带 * 的为必填。",
+    zh: { tab: "网页提交", lead: "直接在这里填写提交，不用注册。带 * 的为必填。",
       title_event: "活动名称", title_hackathon: "黑客松名称", title_topic: "专题名称",
       start: "开始时间", end: "结束时间（选填）", startDate: "开始日期", endDate: "结束日期（选填）", tz: "按{city}当地时间（{tz}）填写",
       city: "城市", venue: "地点", venuePh: "场馆名称或详细地址", url: "官方链接", urlPh: "https://…（主办方的原始页面）",
@@ -56,7 +56,7 @@
       err: { rate: "提交太频繁了（每小时最多 10 次）。请过一会儿再试，或改用邮件提交。", net: "网络出错，没有提交成功。请稍后再试，或改用邮件提交。", server: "提交失败（{code}）。请稍后再试，或改用邮件提交。", toMail: "改用邮件提交" },
       ok: { title: "✅ 已收到，等待审核", note: "维护者会打开官方页面核实后收录，一般次日能查到结果。", id: "投稿编号", status: "查看处理进度 ↗", key: "edit_token（修改 / 撤回凭证）",
         warn: "凭证只显示一次，限本稿修改或撤回。24 小时后或审核结案时失效，以较早者为准。浏览器不会保存。", again: "再提交一条" } },
-    tw: { tab: "網頁填寫", lead: "直接在這裡填寫提交，不用註冊。帶 * 的為必填。",
+    tw: { tab: "網頁提交", lead: "直接在這裡填寫提交，不用註冊。帶 * 的為必填。",
       title_event: "活動名稱", title_hackathon: "黑客松名稱", title_topic: "專題名稱",
       start: "開始時間", end: "結束時間（選填）", startDate: "開始日期", endDate: "結束日期（選填）", tz: "按{city}當地時間（{tz}）填寫",
       city: "城市", venue: "地點", venuePh: "場館名稱或詳細地址", url: "官方連結", urlPh: "https://…（主辦方的原始頁面）",
@@ -265,7 +265,7 @@
     sync();
   }
 
-  /* ---------- 「网页填写」 web form → POST submit.yatslist.com ---------- */
+  /* ---------- 「网页提交」 web form → POST submit.yatslist.com ---------- */
   var API = "https://submit.yatslist.com";
   var CITIES = [{ id: "sz", name: "深圳", name_tw: "深圳", name_en: "Shenzhen", tz: "Asia/Shanghai" },
     { id: "hk", name: "香港", name_tw: "香港", name_en: "Hong Kong", tz: "Asia/Hong_Kong" },
@@ -506,6 +506,7 @@
   }
 
   /* ---------- submit modal ---------- */
+  var quick = window.YLQuickSubmit;
   var TAB_ORDER = ["agent", "web", "mail"];
   var ov = null, tab = TAB_ORDER[0];
   function tabs() {
@@ -551,13 +552,17 @@
     q("#ysub-close").setAttribute("aria-label", x.close); q("#ysub-close").title = x.close;
     var ts = tabs(); if (ts.indexOf(tab) < 0) tab = ts[0];
     q("#ysub-lead").textContent = x.lead; q("#ysub-lead").hidden = tab !== "agent";
-    q("#ysub-tab-agent").textContent = x.tabAgent; q("#ysub-tab-web").textContent = f("tab"); q("#ysub-tab-mail").textContent = x.tabMail;
+    q("#ysub-tab-agent").textContent = x.tabAgent;
+    q("#ysub-tab-web").textContent = f("tab");
+    q("#ysub-tab-mail").textContent = x.tabMail;
     q("#ysub-tab-web").hidden = ts.indexOf("web") < 0;
     TAB_ORDER.forEach(function (n) {
       var b = q("#ysub-tab-" + n), p = q("#ysub-p-" + n), sel = tab === n;
       b.setAttribute("aria-selected", sel ? "true" : "false"); b.tabIndex = sel ? 0 : -1; p.hidden = !sel;
     });
-    if (tab === "web") {
+    if (tab === "web" && quick) {
+      quick.paint(q("#ysub-p-web"), l, f);
+    } else if (tab === "web") {
       if (formKind !== c.kind) buildForm(c.kind);
       paintForm();
     }
@@ -598,4 +603,7 @@
       button.hidden = false;
     });
   }
+  try {
+    if (new URLSearchParams(location.search).get("submit") === "1" || location.hash === "#submit") open();
+  } catch (e) {}
 })();

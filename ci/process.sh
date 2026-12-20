@@ -42,6 +42,9 @@ unoverlay() {
 pipeline() {
   ( cd "$DATA"
     node tools/build_site.mjs
+    python3 tools/build_policy.py
+    python3 tools/build_problems.py
+    python3 tools/build_agentic_access.py
     # Yat's Notes: Markdown full text, RSS, notes/llms.txt (was notes.yml in the data repo)
     python3 tools/build_notes.py
     node tools/normalize_city.mjs
@@ -58,6 +61,7 @@ pipeline() {
     node tools/build_slices.mjs
     node tools/build_views.mjs
     node tools/build_stats.mjs
+    python3 tools/build_status.py
     node tools/validate_events.mjs --quiet
     node tools/check-shell.mjs --data
   )
