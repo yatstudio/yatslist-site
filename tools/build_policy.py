@@ -223,7 +223,7 @@ def render_html(data: dict) -> str:
 </style>
 </head>
 <body>
-<div id="yl-topbar" data-active="policy" data-i18n="none"></div><script src="/shell.js?v=13"></script>
+<div id="yl-topbar" data-active="policy" data-i18n="none"></div><script src="/shell.js?v=14"></script>
 <main class="note">
   <a class="back" href="/szevents/">← 返回深圳活动清单</a>
   <p class="note-tag">CURATION POLICY · DUAL-READ</p>

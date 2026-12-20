@@ -43,6 +43,7 @@ const PAGES = [
   "status/index.html",
   "about/index.html",
   "subscribe/index.html",
+  "submit/index.html",
 ];
 
 const errors = [];

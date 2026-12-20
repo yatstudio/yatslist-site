@@ -48,12 +48,14 @@
 .ydp-agenda .ydp-aw{display:block;margin-top:2px;font-size:.83rem;font-weight:400;color:var(--ink-sec)}
 
 /* action row */
-.ydp-actions{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 20px}
-.ydp-btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 16px;border:1px solid var(--border-hover);border-radius:999px;background:none;color:var(--ink-sec);font:inherit;font-size:.86rem;font-weight:600;line-height:1.2;text-decoration:none;white-space:nowrap;cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease}
+.ydp-actions{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 20px}
+.ydp-btn{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:0 11px;border:1px solid var(--border-hover);border-radius:999px;background:none;color:var(--ink-sec);font:inherit;font-size:.82rem;font-weight:600;line-height:1.2;text-decoration:none;white-space:nowrap;cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease}
 .ydp-art a.ydp-btn{color:var(--ink-sec);text-decoration:none}
 .ydp-btn:hover,.ydp-art a.ydp-btn:hover{border-color:var(--green);color:var(--green);text-decoration:none}
 .ydp-btn[hidden]{display:none}
-.ydp-btn.ydp-primary,.ydp-art a.ydp-btn.ydp-primary{border-color:var(--green);color:var(--green);background:var(--tint,rgba(46,230,168,.10));font-size:.92rem;padding:0 20px}
+.ydp-btn.ydp-primary,.ydp-art a.ydp-btn.ydp-primary{border-color:var(--green);color:var(--green);background:var(--tint,rgba(46,230,168,.10));font-size:.86rem;padding:0 14px}
+.ydp-btn[data-ydp-act="report"]{border-color:transparent;padding:0 6px;color:var(--ink-ter);font-size:.78rem;font-weight:500}
+.ydp-btn[data-ydp-act="report"]:hover{border-color:transparent;text-decoration:underline}
 .ydp-btn.ydp-primary:hover,.ydp-art a.ydp-btn.ydp-primary:hover{background:var(--green);color:var(--on-green,var(--bg))}
 .ydp-btn.ydp-ok{border-color:var(--green);color:var(--green)}
 .ydp-btn:focus-visible,.ydp-link:focus-visible,.ydp-x:focus-visible,.ydp-art a:focus-visible{outline:2px solid var(--green);outline-offset:2px}
@@ -83,7 +85,9 @@ html.ydp-lock,html.ydp-lock body{overflow:hidden}
 @media (max-width:640px){
   .ydp-facts{gap:10px 14px;padding:14px}
   .ydp-agenda li{grid-template-columns:1fr}
-  .ydp-actions .ydp-primary{flex:1 1 100%}
+  .ydp-actions{gap:5px}
+  .ydp-btn{padding:0 9px;font-size:.8rem}
+  .ydp-btn.ydp-primary{flex:1 1 auto;padding:0 12px}
 }
 
 /* ---------- standalone page ---------- */

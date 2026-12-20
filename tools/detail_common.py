@@ -12,7 +12,7 @@ from html import escape
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-CSS_HREF = '/detail.css?v=3'
+CSS_HREF = '/detail.css?v=4'
 PANEL_JS = '/detail-panel.js?v=4'
 LANGS = ('zh', 'tw', 'en', 'ja', 'ko', 'hi', 'ru')
 HTML_LANG = {'zh': 'zh-CN', 'tw': 'zh-TW', 'en': 'en', 'ja': 'ja', 'ko': 'ko', 'hi': 'hi', 'ru': 'ru'}
@@ -98,7 +98,7 @@ def load_catdisp(page='_src/pages/hkevents/index.html'):
 def head(theme_color='#0d1218'):
     """<head> additions: theme bootstrap before any stylesheet, then the site and detail CSS."""
     return (f'<meta name="color-scheme" content="light dark"><meta name="theme-color" content="{theme_color}">{THEME_BOOT}'
-            f'<link rel="stylesheet" href="/events.css?v=6"><link rel="stylesheet" href="{CSS_HREF}">')
+            f'<link rel="stylesheet" href="/events.css?v=10"><link rel="stylesheet" href="{CSS_HREF}">')
 
 
 # ---------- dates (wall clock in UTC+8; date-only values are calendar dates) ----------
@@ -273,11 +273,11 @@ def detail_body(section, content, templates, tail=''):
     label = {'sz': '提交活动', 'hk': '提交活動', 'hackathon': '提交黑客松'}[section]
     button = f'<button type="button" class="nav-submit" data-yl-submit aria-haspopup="dialog" hidden>{label}</button>'
     return (f'<body class="ydp-page"><div id="yl-topbar" data-active="{active}"{default_lang}>{button}</div>'
-            f'<script src="/shell.js?v=13"></script>\n<main>{content}</main>'
+            f'<script src="/shell.js?v=14"></script>\n<main>{content}</main>'
             f'<footer class="ydp-submit">{button}</footer>{sitefoot(section)}{templates}'
             f'<script src="{PANEL_JS}"></script><script src="/hkevents/detail.js?v=4"></script>'
             f'<script src="/report-ui.js?v=3" defer></script><script src="/submit-{section}.js?v=2" defer></script>'
-            f'<script src="/quick-submit.js?v=3" defer></script><script src="/submit-ui.js?v=11" defer></script>{UMAMI}{tail}</body>')
+            f'<script src="/quick-submit.js?v=3" defer></script><script src="/submit-ui.js?v=12" defer></script>{UMAMI}{tail}</body>')
 
 
 def directory_page(lang_attr, title, back_href, back_label, canonical, entries, section='sz'):

@@ -111,6 +111,9 @@ node tools/validate_events.mjs --quiet
 # 7. promote /events/all.json -> /events.json (single unified Agent feed in the published site only)
 node tools/promote_root_events.mjs
 
+# 7a2. Normalize stale detail pages (expired HK/hackathon pages keep old shell/footer pins).
+python3 "$SITE_ROOT/tools/normalize_detail_shell.py" .
+
 # 7b. Microsoft Clarity on every published page (footer position, exactly once).
 # Site-repo and detail pages already carry it; this covers data-repo pages
 # (vps/, quant/, notes/, spaces/, ...) and future pages. Redirects are skipped.

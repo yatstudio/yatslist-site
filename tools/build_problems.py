@@ -218,7 +218,7 @@ def render_html(data: dict) -> str:
 </style>
 </head>
 <body>
-<div id="yl-topbar" data-active="problems" data-i18n="none"></div><script src="/shell.js?v=13"></script>
+<div id="yl-topbar" data-active="problems" data-i18n="none"></div><script src="/shell.js?v=14"></script>
 <main class="note">
   <a class="back" href="/policy/">← 查看审核规则 Policy</a>
   <p class="note-tag">PROBLEMS DIRECTORY · DUAL-READ</p>

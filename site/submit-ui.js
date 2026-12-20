@@ -578,7 +578,7 @@
     var s = q("#ysub-send"); s.href = href; s.textContent = "✉️ " + x.openMail;
     q("#ysub-mail-note").textContent = x.mailNote;
   }
-  function open() { if (!ov) build(); tab = tabs()[0]; paint(); var pre = ov.querySelector("#ysub-prompt"); pre.scrollTop = 0; ov.classList.add("open"); }
+  function open(want) { if (!ov) build(); tab = tabs().indexOf(want) >= 0 ? want : tabs()[0]; paint(); var pre = ov.querySelector("#ysub-prompt"); pre.scrollTop = 0; ov.classList.add("open"); }
   function close() { if (ov) ov.classList.remove("open"); }
 
   /* ---------- subscribe modal (#ovl, markup owned by the page) ---------- */
@@ -603,7 +603,11 @@
     labelButtons(lang());
     if (window.YL && YL.onLang) YL.onLang(labelButtons);
     buttons.forEach(function (button) {
-      button.addEventListener("click", function () { window.YLSubmit.open(); });
+      button.addEventListener("click", function () {
+        if (location.pathname === "/submit/") { window.YLSubmit.open("web"); return; }
+        var c = cfg();
+        location.href = "/submit/?kind=" + encodeURIComponent(c.kind) + "&city=" + encodeURIComponent(c.city);
+      });
       button.hidden = false;
     });
   }

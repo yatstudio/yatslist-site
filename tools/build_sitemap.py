@@ -30,6 +30,7 @@ TOP_PAGES = [
     ("/mushenzhen/", "daily", "0.8"),
     ("/topics/", "weekly", "0.7"),
     ("/subscribe/", "weekly", "0.7"),
+    ("/submit/", "monthly", "0.6"),
     ("/talks/", "daily", "0.8"),
     ("/talks/tw/", "daily", "0.6"),
     ("/talks/en/", "daily", "0.6"),

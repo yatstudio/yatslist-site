@@ -7,7 +7,7 @@
 <script>(function(){try{var t=localStorage.getItem("szTheme")||"auto";if(t!=="light"&&t!=="dark")t="auto";var d=t==="dark"||(t==="auto"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.setAttribute("data-theme",d?"dark":"light");document.documentElement.setAttribute("data-theme-mode",t)}catch(e){document.documentElement.setAttribute("data-theme","dark")}})();</script>
 <title>专题 · Yat's List</title>
 <meta name="description" content="Yat's List 专题合集：muShenzhen、Binance Blockchain Week、高交会等大型活动的完整日程、边会与名单，按进行中与已结束分开。">
-<link rel="stylesheet" href="/events.css?v=9">
+<link rel="stylesheet" href="/events.css?v=10">
 <link rel="icon" type="image/svg+xml" href="/logo-icon.svg">
 <meta name="theme-color" content="#0d1218">
 <link rel="canonical" href="https://yatslist.com/topics/">
@@ -30,7 +30,7 @@
 </head>
 <body>
 <a id="top"></a>
-<div id="yl-topbar" data-active="topics"><button type="button" class="nav-submit" id="tp-submit" onclick="if(window.YLSubmit)YLSubmit.open()">提交专题</button></div><script src="/shell.js?v=13"></script>
+<div id="yl-topbar" data-active="topics"><button type="button" class="nav-submit" id="tp-submit" onclick="location.href='/submit/?kind=topic'">提交专题</button></div><script src="/shell.js?v=14"></script>
 
 <section class="human-section" id="human-section">
   <div class="wrap">
@@ -139,6 +139,6 @@ render();
 </script>
 <script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script>
 <script src="/quick-submit.js?v=3" defer></script>
-<script src="/submit-ui.js?v=11" defer></script>
+<script src="/submit-ui.js?v=12" defer></script>
 </body>
 </html>

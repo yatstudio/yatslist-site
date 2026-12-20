@@ -69,7 +69,7 @@
   var MAIN = [
     ["hackathons", "/hackathons/", "hack"],
     ["topics", "/topics/", "topics"],
-    ["submit", "/szevents/?submit=1", "submit"],
+    ["submit", "/submit/", "submit"],
     ["developers", "/agentic-access/", "dev"]
   ];
   /* Footer Row 1 (sister sites): config slot reserved; stays unrendered while empty.
@@ -390,22 +390,11 @@
     if (b) YL.setLang(b.getAttribute("data-yl-lang"));
   });
   var subNav = $('a[data-yl="submit"]');
-  if (subNav) subNav.addEventListener("click", function (e) {
-    var slotted = phSlot && phSlot.querySelector("button");
-    if (slotted && (slotted.hasAttribute("onclick") || slotted.hasAttribute("data-yl-submit"))) {
-      e.preventDefault();
-      if (slotted.hasAttribute("data-yl-submit") && window.YLSubmit && typeof window.YLSubmit.open === "function") {
-        window.YLSubmit.open();
-      } else {
-        slotted.click();
-      }
-      return;
-    }
-    if (window.YLSubmit && typeof window.YLSubmit.open === "function") {
-      e.preventDefault();
-      window.YLSubmit.open();
-    }
-  });
+  if (subNav) {
+    var subKind = ACTIVE === "hackathons" ? "hackathon" : ACTIVE === "topics" ? "topic" : "event";
+    var subCity = ACTIVE === "hkevents" ? "hk" : "sz";
+    subNav.href = "/submit/?kind=" + subKind + "&city=" + subCity;
+  }
   cyc.addEventListener("click", function () { var o = ["auto", "light", "dark"]; YL.setTheme(o[(o.indexOf(THEME) + 1) % 3]); });
   if (mq.addEventListener) mq.addEventListener("change", function () {
     if (THEME === "auto" && !DARK_ONLY) { var r = applyTheme(); fire(themeCbs, [THEME, r], "yl:theme", { theme: THEME, resolved: r }); }
