@@ -131,13 +131,18 @@ def alternates(url):
 
 
 def build(h):
+    if h.get('format') == '线上+线下' and not h.get('url'):
+        h = dict(h, url='')
     url = BASE + DIRECTORY + h['id'] + '/'
     name = h.get('title') or ''
     summary = h.get('summary') or ' · '.join(filter(None, (name, h.get('start'), h.get('city'))))
     head_ld = ''
     if h.get('start'):  # schema.org Event needs a startDate
         schema = {'@context': 'https://schema.org', '@type': 'Event', '@id': url + '#event', 'url': url, 'name': name,
-                  'description': summary, 'startDate': h['start'], 'sameAs': h['url']}
+                  'description': summary, 'startDate': h['start']}
+        official_url = h['url'].strip()
+        if official_url:
+            schema['sameAs'] = h['url']
         if h.get('end'):
             schema['endDate'] = h['end']
         if h.get('format') == '线上':
@@ -146,9 +151,17 @@ def build(h):
         else:
             schema['eventAttendanceMode'] = ('https://schema.org/MixedEventAttendanceMode' if h.get('format') == '线上+线下'
                                              else 'https://schema.org/OfflineEventAttendanceMode')
-            if h.get('city') and h['city'] != '线上':
+            city = (h.get('city') or '').strip()
+            if city and city != '线上':
                 schema['location'] = {'@type': 'Place', 'name': h['city'],
                                       'address': {'@type': 'PostalAddress', 'addressLocality': h['city'], 'addressRegion': h.get('region') or ''}}
+            else:
+                region = (h.get('region') or '').strip()
+                schema['location'] = {'@type': 'Place', 'name': region or '见官方页'}
+                if region:
+                    schema['location']['address'] = {'@type': 'PostalAddress', 'addressRegion': region}
+            if h.get('format') == '线上+线下' and official_url:
+                schema['location'] = [schema['location'], {'@type': 'VirtualLocation', 'url': official_url}]
         markup = json.dumps(schema, ensure_ascii=False).replace('<', '\\u003c')
         head_ld = f'\n<script type="application/ld+json">{markup}</script>'
     head_ld = alternates(url) + head_ld

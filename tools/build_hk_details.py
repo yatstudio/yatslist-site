@@ -71,11 +71,16 @@ def alternates(url):
 
 
 def build(e):
+    if e.get('format') == '线上+线下' and not e.get('url'):
+        e = dict(e, url='')
     url = BASE + DIRECTORY + e['id'] + '/'
     name = e.get('title_tw') or e['title']
-    place = e.get('venue_tw') or e['venue']
+    place = e.get('venue_tw') or e.get('venue')
     summary = e.get('summary_tw') or e.get('summary') or ' · '.join(filter(None, (name, stamp(e['start']), place)))
-    schema = {'@context': 'https://schema.org', '@type': 'Event', '@id': url+'#event', 'url': url, 'name': name, 'description': summary, 'startDate': e['start'], 'sameAs': e['url']}
+    schema = {'@context': 'https://schema.org', '@type': 'Event', '@id': url+'#event', 'url': url, 'name': name, 'description': summary, 'startDate': e['start']}
+    official_url = e['url'].strip()
+    if official_url:
+        schema['sameAs'] = e['url']
     if e.get('end'):
         schema['endDate'] = e['end']
     fmt = e.get('format') or ''
@@ -89,6 +94,8 @@ def build(e):
         # error, so fall back to the district / Hong Kong when no venue is recorded.
         schema['location'] = {'@type': 'Place', 'name': place or e.get('district_tw') or e.get('district') or '香港',
                               'address': {'@type': 'PostalAddress', 'addressLocality': e.get('district_tw') or '香港', 'addressRegion': '香港', 'addressCountry': 'HK'}}
+        if fmt == '线上+线下' and official_url:
+            schema['location'] = [schema['location'], {'@type': 'VirtualLocation', 'url': official_url}]
     if e.get('organizer'):
         schema['organizer'] = {'@type': 'Organization', 'name': e.get('organizer_tw') or e['organizer']}
     fee = e.get('fee') or ''

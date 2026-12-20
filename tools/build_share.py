@@ -314,6 +314,9 @@ def event_jsonld(e):
         if region:
             address['addressRegion'] = region
         obj['location'] = {'@type': 'Place', 'name': venue, 'address': address}
+        official_url = (e.get('url') or '').strip()
+        if online and official_url:
+            obj['location'] = [obj['location'], {'@type': 'VirtualLocation', 'url': official_url}]
     else:
         obj['location'] = {'@type': 'VirtualLocation', 'url': e.get('url')}
     offer = _parse_offer(e.get('fee'), is_hk, e.get('url'))

@@ -206,8 +206,11 @@ def jsonld(r, url, summary):
         return ''
     fmt = r.get('format') or '线下'
     online, offline = '线上' in fmt, '线下' in fmt or '线上' not in fmt
-    s = {'@context': 'https://schema.org', '@type': 'Event', '@id': url + '#event', 'url': url, 'sameAs': r['url'],
+    official_url = (r.get('url') or '').strip()
+    s = {'@context': 'https://schema.org', '@type': 'Event', '@id': url + '#event', 'url': url, 'sameAs': r.get('url'),
          'name': r['title'], 'description': summary, 'startDate': r['start']}
+    if not official_url:
+        del s['sameAs']
     if r.get('end'):
         s['endDate'] = r['end']
     s['eventStatus'] = 'https://schema.org/EventScheduled'
@@ -224,9 +227,11 @@ def jsonld(r, url, summary):
         if r.get('district'):
             addr['addressRegion'] = r['district']
         s['location'] = {'@type': 'Place', 'name': r.get('venue') or addr['addressLocality'], 'address': addr}
+        if online and official_url:
+            s['location'] = [s['location'], {'@type': 'VirtualLocation', 'url': official_url}]
     else:
         s['location'] = {'@type': 'VirtualLocation', 'url': r['url']}
-    o = offer(r)
+    o = offer(r) if official_url else None
     if o:
         s['offers'] = o
         fee = (r.get('fee') or '').strip().casefold()
@@ -243,6 +248,8 @@ def jsonld(r, url, summary):
 
 
 def build(r):
+    if r.get('format') == '线上+线下' and not r.get('url'):
+        r = dict(r, url='')
     eid = r['id']
     url = f'{BASE}/e/{eid}/'
     title = r['title']
@@ -303,7 +310,10 @@ def parse_page(eid, html):
         r['end'] = ld['endDate']
     mode = ld.get('eventAttendanceMode', '')
     r['format'] = '线上' if mode.endswith('/OnlineEventAttendanceMode') else '线上+线下' if mode.endswith('/MixedEventAttendanceMode') else '线下'
-    loc = (ld.get('location') or {}).get('address') or {}
+    location = ld.get('location') or {}
+    if isinstance(location, list):
+        location = next((item for item in location if item.get('@type') == 'Place'), {})
+    loc = location.get('address') or {}
     city = {'Hong Kong': '香港', 'Shenzhen': '深圳', 'Jiangmen': '江门'}.get(loc.get('addressLocality'), '')
     # 地点 = build_share.py venue_line(): venue [· city] [· district] [（详细地址见官方页）]
     place = re.sub(r'（详细地址见官方页）$', '', rows.get('地点', '')).strip()
