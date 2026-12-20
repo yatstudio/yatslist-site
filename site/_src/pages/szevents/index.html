@@ -7,7 +7,7 @@
 <script>(function(){try{var t=localStorage.getItem("szTheme")||"auto";if(t!=="light"&&t!=="dark")t="auto";var d=t==="dark"||(t==="auto"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.setAttribute("data-theme",d?"dark":"light");document.documentElement.setAttribute("data-theme-mode",t)}catch(e){document.documentElement.setAttribute("data-theme","dark")}})();</script>
 <title>Yat's List · 深圳活动清单 · AI / 创业 / 跨境 / Web3 / 黑客松</title>
 <meta name="description" content="Yat's List 深圳活动清单：深圳 AI·创业·科技·跨境·Web3·加密活动 + 黑客松/硬件专场，每天逐条核实更新；可搜索、筛选、收藏，也可让你的 Agent 订阅 index.json。">
-<link rel="stylesheet" href="/events.css?v=8">
+<link rel="stylesheet" href="/events.css?v=9">
 <!-- Microsoft Clarity -->
 <script type="text/javascript">
     (function(c,l,a,r,i,t,y){
@@ -126,13 +126,13 @@
       </div>
     </div>
 
-    <div class="agentbox ab-banner" id="agentbox">
+    <div class="agentbox ab-banner ab-loading" id="agentbox" aria-busy="true">
       <div class="ab-copy">
         <strong id="ab-title">不用天天刷，让 Agent 帮你找活动</strong>
         <p id="ab-benefit">Agent 每天查清单，按城市和兴趣筛选，只在有合适的活动时提醒你。</p>
       </div>
       <div class="ab-actions">
-        <button type="button" class="ab-go" id="ta-agent" aria-haspopup="dialog" onclick="openModal('sub')">用 Agent 订阅 →</button>
+        <a class="ab-go" id="ta-agent" href="/subscribe/?city=sz#generator">用 Agent 订阅 →</a>
         <a class="yl-inline-guide" href="/subscribe/#sz">订阅说明</a>
       </div>
     </div>
@@ -189,7 +189,7 @@
 <!-- Tour Card -->
 <div class="tourcard" id="tourcard"><div id="tourtext"></div><div class="mrow"><button class="btn" id="tourprev" onclick="tourStep(-1)">上一步</button><button class="btn primary" id="tournext" onclick="tourStep(1)">下一步</button><button class="btn" id="tourend" onclick="endTour()">结束导览</button><span id="tourprog" style="color:var(--ink-ter);font-size:12.5px"></span></div></div>
 
-<script src="/list-pages.js?v=2"></script>
+<script src="/list-pages.js?v=3"></script>
 <script>
 /* ===== i18n: zh (default) / tw / en — preference stored in localStorage "szLang" ===== */
 let LANG="";try{LANG=localStorage.getItem("szLang")||""}catch(e){}
@@ -1230,10 +1230,15 @@ docs.forEach(j=>{
 });
 DATA=merged;
 window._updRaw=upd;fmtUpd();
-render();measureBar();setTimeout(measureBar,400);
+render();
+window.YLBannerLoaded();
+measureBar();setTimeout(measureBar,400);
 if(window.YLDetail)YLDetail.dataReady();
 loadArchive();loadFull();
-}).catch(()=>$("#list").innerHTML='<div class="empty">'+tr("loadFail")+'</div>');
+}).catch(()=>{
+  $("#list").innerHTML='<div class="empty">'+tr("loadFail")+'</div>';
+  window.YLBannerLoaded();
+});
 /* events ended 30+ days ago live in /events-archive.json: fetch after first render and merge (same id: events.json wins),
    so 过往活动, search, favourites and counts still see them */
 /* full city slices (incl. recently-ended) merge in background after first render */

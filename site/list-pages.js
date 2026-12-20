@@ -1,5 +1,24 @@
 /* The list templates group the complete result set. Only mount cards as requested. */
 (function () {
+  const banner = document.getElementById("agentbox");
+  const compactAfter = performance.now() + 1100;
+  let bannerTimeout = setTimeout(bannerLoaded, 10000);
+
+  function compactBanner() {
+    banner.classList.replace("ab-loading", "ab-compact");
+    banner.removeAttribute("aria-busy");
+  }
+
+  function bannerLoaded() {
+    if (bannerTimeout === null) return;
+    clearTimeout(bannerTimeout);
+    bannerTimeout = null;
+    const remaining = Math.ceil(compactAfter - performance.now());
+    if (remaining > 0) setTimeout(compactBanner, remaining);
+    else compactBanner();
+  }
+  window.YLBannerLoaded = bannerLoaded;
+
   const PAGE_SIZE = 15;
   const NUDGE_AFTER_LOADS = 2;
   const DISMISS_KEY = "ylAgentReminderUntil";
@@ -159,6 +178,7 @@
       if (!total) return;
       loads = Math.min(loads, Math.ceil(total / PAGE_SIZE) - 1);
       append((loads + 1) * PAGE_SIZE);
+      bannerLoaded();
     }
     return { add, show };
   };

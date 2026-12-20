@@ -433,13 +433,13 @@ input[type=search]{font-size:16px}
 .hero-meta:empty{display:none}
 /* Subscription banner shared with the inline styles on /hackathons/. */
 .agentbox.ab-banner{display:flex;flex-flow:row wrap;align-items:center;gap:12px 20px;margin:14px 0 0;padding:16px 18px;background:var(--tint);border:1px solid var(--green);border-radius:var(--r-md);line-height:1.45;overflow-wrap:anywhere}
-.ab-banner .ab-copy{flex:1 1 340px;min-width:0}
+.ab-banner .ab-copy{flex:1 1 0;min-width:0}
 .ab-banner strong{display:block;font-size:clamp(1.2rem,2.6vw,1.45rem);line-height:1.3;font-weight:750;letter-spacing:-.015em;text-wrap:balance}
-.ab-banner p{margin:5px 0 0;font-size:.94rem;color:var(--ink)}
+.ab-banner p{margin:5px 0 0;font-size:.94rem;color:var(--ink);max-height:10em;overflow:hidden}
 .ab-actions{display:flex;align-items:center;flex-wrap:wrap;gap:4px 14px}
-.ab-banner .ab-go{order:0;min-height:48px;padding:10px 18px;background:var(--green);color:var(--on-green);border:0;border-radius:var(--r-sm);font:inherit;font-size:1.05rem;font-weight:700;cursor:pointer;white-space:normal}
-.ab-banner .ab-go:hover{background:var(--green-hover)}
-:root[data-theme="light"] .ab-banner .ab-go:hover{background:var(--green);text-decoration:underline}
+.ab-banner .ab-go{display:inline-flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;order:0;min-height:48px;padding:10px 18px;background:var(--green);color:var(--on-green);border:0;border-radius:var(--r-sm);font:inherit;font-size:1.05rem;font-weight:700;cursor:pointer;white-space:normal}
+.ab-loading .ab-go:hover{background:var(--green-hover)}
+:root[data-theme="light"] .ab-loading .ab-go:hover{background:var(--green)}
 .ab-banner .yl-inline-guide{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-size:.9rem;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .modal .ab-generator{display:block;margin-top:14px;padding:10px 12px;border:1px solid var(--green);border-radius:var(--r-sm);background:var(--tint);color:var(--ink);text-align:center;font-weight:650;text-decoration:none}
 .modal .ab-generator:hover{text-decoration:underline}
@@ -450,6 +450,22 @@ input[type=search]{font-size:16px}
   .ab-banner p{font-size:.88rem;margin-top:4px}
   .ab-actions{width:100%;column-gap:12px}
   .ab-banner .ab-go{flex:1 1 auto;min-height:44px;font-size:1rem;padding:9px 10px}
+}
+.agentbox.ab-banner.ab-compact{
+  margin-top:6px;padding:6px 2px;row-gap:0;background:transparent;border-color:transparent;border-radius:0;
+  transition:margin-top .35s,padding .35s,row-gap .35s,background-color .35s,border-color .35s,border-radius .35s;
+}
+.ab-compact strong{font-size:.88rem;font-weight:550;color:var(--ink-sec);transition:font-size .35s,font-weight .35s,color .35s}
+.ab-compact p{margin-top:0;max-height:0;opacity:0;visibility:hidden;transition:margin-top .35s,max-height .35s ease-out,opacity .35s,visibility .35s}
+.ab-compact .ab-go,.ab-compact .yl-inline-guide{
+  min-height:38px;font-size:.85rem;font-weight:550;color:var(--ink-sec);
+  transition:min-height .35s,font-size .35s,font-weight .35s,color .35s,background-color .35s,padding .35s,flex-grow .35s;
+}
+.ab-compact .ab-go{flex-grow:0;padding:0;background:transparent;color:var(--green);text-decoration:underline;text-underline-offset:3px}
+.ab-compact .ab-copy{flex:1 1 auto}
+.ab-compact .ab-actions{width:auto}
+@media (prefers-reduced-motion:reduce){
+  .agentbox.ab-banner.ab-compact,.ab-compact strong,.ab-compact p,.ab-compact .ab-go,.ab-compact .yl-inline-guide{transition:none}
 }
 /* search + quick chips; full filter panel behind the filter button on every screen size */
 .bar{background:none;backdrop-filter:none;border-bottom:0;box-shadow:none;margin:0;padding:18px 0 4px}
@@ -577,13 +593,13 @@ input[type=search]{font-size:16px}
     </div>
   </div>
 
-  <div class="agentbox ab-banner" id="agentbox">
+  <div class="agentbox ab-banner ab-loading" id="agentbox" aria-busy="true">
     <div class="ab-copy">
       <strong id="ab-title">不用天天刷，让 Agent 盯紧报名截止日</strong>
       <p id="ab-sub">Agent 每天按城市和兴趣筛选全球黑客松，只在有匹配的比赛时提醒你。</p>
     </div>
     <div class="ab-actions">
-      <button type="button" class="ab-go" id="agent-btn" aria-haspopup="dialog" onclick="openModal('sub')">用 Agent 订阅 →</button>
+      <a class="ab-go" id="agent-btn" href="/subscribe/?city=hackathons#generator">用 Agent 订阅 →</a>
       <a class="yl-inline-guide" href="/subscribe/#hackathons">订阅说明</a>
     </div>
   </div>
@@ -623,7 +639,7 @@ input[type=search]{font-size:16px}
 </div>
 </div>
 
-<script src="/list-pages.js?v=2"></script>
+<script src="/list-pages.js?v=3"></script>
 <script>
 /* ===== i18n: zh (default) / tw / en — preference stored in localStorage "szLang" (shared with index) ===== */
 let LANG="";try{LANG=localStorage.getItem("szLang")||""}catch(e){}
@@ -1158,7 +1174,16 @@ function setView(v){
   if(v==="arch"){
     if(ARCH_DATA){DATA=ARCH_DATA;LOADED=true;render();return}
     $("#list").innerHTML=`<div class="empty">${tr("loading")}</div>`;
-    fetch("/hackathons-archive.json").then(r=>r.json()).then(d=>{ARCH_DATA=d.hackathons||[];if(VIEW==="arch"){DATA=ARCH_DATA;LOADED=true;render()}}).catch(()=>{if(VIEW!=="arch")return;$("#list").innerHTML=`<div class="empty">${tr("loadFail")}</div>`});
+    fetch("/hackathons-archive.json").then(r=>r.json()).then(d=>{
+      ARCH_DATA=d.hackathons||[];
+      if(VIEW!=="arch")return;
+      DATA=ARCH_DATA;LOADED=true;render();
+      window.YLBannerLoaded();
+    }).catch(()=>{
+      if(VIEW!=="arch")return;
+      $("#list").innerHTML=`<div class="empty">${tr("loadFail")}</div>`;
+      window.YLBannerLoaded();
+    });
     return;
   }
   DATA=OPEN_DATA||[];LOADED=true;render();
@@ -1169,8 +1194,12 @@ fetch("/hackathons.json").then(r=>r.json()).then(d=>{
   const cnt={};(OPEN_DATA||[]).forEach(h=>(h.topics||[]).forEach(t=>cnt[t]=(cnt[t]||0)+1));
   TOP_TOPICS=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).slice(0,12);
   applyLang();
+  window.YLBannerLoaded();
   if(window.YLDetail)YLDetail.dataReady();
-}).catch(()=>{$("#list").innerHTML=`<div class="empty">${tr("loadFail")}</div>`});
+}).catch(()=>{
+  $("#list").innerHTML=`<div class="empty">${tr("loadFail")}</div>`;
+  window.YLBannerLoaded();
+});
 /* in-page detail panel (/detail-panel.js): title links to /hackathons/h/<id>/ open it; view() = the item in the current language */
 window.YL_DETAIL={dataset:"hack",kind:"hackathon",scope:"#list",
 match:h=>{const m=/^\/hackathons\/h\/([0-9a-z]+)\/$/.exec(h||"");return m?m[1]:null},

@@ -7,7 +7,7 @@
 <script>(function(){try{var t=localStorage.getItem("szTheme")||"auto";if(t!=="light"&&t!=="dark")t="auto";var d=t==="dark"||(t==="auto"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.setAttribute("data-theme",d?"dark":"light");document.documentElement.setAttribute("data-theme-mode",t)}catch(e){document.documentElement.setAttribute("data-theme","dark")}})();</script>
 <title>Yat's List · 香港活动清单</title>
 <meta name="description" content="Yat's List 香港活动清单：香港全量活动聚合，科技、创业、艺文、生活一站检索；可搜索、按分类与行政区筛选，也可让你的 Agent 订阅 index.json。">
-<link rel="stylesheet" href="/events.css?v=8">
+<link rel="stylesheet" href="/events.css?v=9">
 <link rel="icon" type="image/svg+xml" href="/logo-icon.svg">
 <meta name="theme-color" content="#0d1218">
 <link rel="canonical" href="https://yatslist.com/hkevents/">
@@ -120,13 +120,13 @@
 </div>
 </div>
 
-<div class="agentbox ab-banner" id="agentbox">
+<div class="agentbox ab-banner ab-loading" id="agentbox" aria-busy="true">
   <div class="ab-copy">
     <strong id="ab-title">不用天天刷，让 Agent 帮你找活动</strong>
     <p id="ab-benefit">Agent 每天查清单，按城市和兴趣筛选，只在有合适的活动时提醒你。</p>
   </div>
   <div class="ab-actions">
-    <button type="button" class="ab-go" id="ta-agent" aria-haspopup="dialog" onclick="openModal('sub')">用 Agent 订阅 →</button>
+    <a class="ab-go" id="ta-agent" href="/subscribe/?city=hk#generator">用 Agent 订阅 →</a>
     <a class="yl-inline-guide" href="/subscribe/#hk">订阅说明</a>
   </div>
 </div>
@@ -186,7 +186,7 @@
 </div>
 </div>
 
-<script src="/list-pages.js?v=2"></script>
+<script src="/list-pages.js?v=3"></script>
 <script>
 /* ===== i18n: zh (default) / tw / en — preference stored in localStorage "szLang" (shared with the Shenzhen list) ===== */
 let LANG="";try{LANG=localStorage.getItem("szLang")||""}catch(e){}
@@ -960,9 +960,15 @@ applyLang();
 fetch("/events/city/hk.json").then(r=>r.ok?r.json():fetch("/hkevents.json").then(x=>x.json())).then(j=>{
 DATA=(j.events||[]).filter(e=>e&&e.kind!=="hackathon");
 window._updRaw=j.updated_at||null;fmtUpd();
-renderDist();render();measureBar();setTimeout(measureBar,400);
+renderDist();render();
+window.YLBannerLoaded();
+measureBar();setTimeout(measureBar,400);
 if(window.YLDetail)YLDetail.dataReady();
-}).catch(()=>{const el=document.getElementById("list");if(el)el.innerHTML='<div class="empty">'+tr("loadFail")+'</div>'});
+}).catch(()=>{
+  const el=document.getElementById("list");
+  if(el)el.innerHTML='<div class="empty">'+tr("loadFail")+'</div>';
+  window.YLBannerLoaded();
+});
 /* in-page detail panel (/detail-panel.js): title links to /hkevents/e/<id>/ open it; view() = the item in the current language */
 const _noEmoji=s=>String(s||"").replace(/^[^\p{L}\p{N}¥￥$]+\s*/u,"").trim();
 function _feeL(e){const own=e["fee_"+LANG];if(own)return own;const f=(e.fee||"").trim();if((LANG==="zh"||LANG==="tw")&&f&&!/见官方页/.test(f))return LANG==="tw"&&f.startsWith("免费")?f.replace("免费","免費"):f;return _noEmoji(feeText(e))}
