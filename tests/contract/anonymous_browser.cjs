@@ -57,6 +57,12 @@ async function exercise(browser, server, kind) {
     if (url.origin === intake && (url.pathname === "/xlist" || url.pathname.startsWith("/v1/web/"))) {
       return route.fulfill(await server.handle(request));
     }
+    if (url.origin === site && url.pathname === "/submit/") {
+      return route.fulfill({ path: join(root, "site/_src/pages/submit/index.html") });
+    }
+    if (url.origin === site && ["/shell.js", "/submit-page.js", "/quick-submit.js", "/submit-ui.js"].includes(url.pathname)) {
+      return route.fulfill({ path: join(root, "site", url.pathname) });
+    }
     if (url.href === site + "/") {
       return route.fulfill({ contentType: "text/html", body: "<!doctype html><html><body></body></html>" });
     }
@@ -70,6 +76,32 @@ async function exercise(browser, server, kind) {
     await page.check("#consent");
     await page.click("#btn");
     await page.waitForSelector("#okOverlay.show");
+  } else if (kind === "submit-page") {
+    await page.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin: site });
+    await page.goto(site + "/submit/?kind=event&city=hk&lang=zh");
+    const types = await page.locator("#submit-kind option").evaluateAll(options => options.map(option => option.value));
+    assert.deepEqual(types, ["sz", "hk", "hackathon", "topic"]);
+    assert.deepEqual(await page.locator(".ysub-tab:visible").allTextContents(), ["用 Agent 提交", "网页提交", "用邮件提交"]);
+    assert.equal(await page.getAttribute("#ysub-tab-agent", "aria-selected"), "true");
+    const standard = await page.inputValue("#ysub-prompt");
+    assert.match(standard, /香港活动/);
+    const custom = standard + "\nhttps://example.org/custom";
+    await page.click("#prompt-custom");
+    await page.fill("#ysub-prompt", custom);
+    await page.click("#ysub-copy");
+    await page.waitForSelector("#ysub-copy.ok");
+    assert.equal(await page.evaluate(() => navigator.clipboard.readText()), custom);
+    await page.click("#prompt-standard");
+    assert.equal(await page.inputValue("#ysub-prompt"), standard);
+    assert.equal(await page.innerText("#ysub-copy"), "复制提示词");
+    await page.click("#prompt-custom");
+    assert.equal(await page.inputValue("#ysub-prompt"), custom);
+    await page.click("#ysub-tab-web");
+    assert.equal(await page.locator("#ysub-p-web form").count(), 1);
+    assert.equal(await page.getByText("详细填写", { exact: false }).count(), 0);
+    await page.fill("#yq-url", "https://example.org/hk");
+    await page.click(".yq-form .ysf-send");
+    await page.waitForSelector(".yq-result .ysf-dl code");
   } else {
     await page.goto(site);
     await page.evaluate(kind => { window.YL_SUBMIT = { kind }; }, kind);
@@ -152,7 +184,15 @@ async function main() {
     const rows = readdirSync(folder).flatMap(path => readFileSync(join(folder, path), "utf8").trim().split("\n"));
     assert.equal(rows.length, 4);
     assert.ok(rows.every(row => JSON.parse(row).agent_id === null && !/yl[ekt]_/.test(row)));
-    console.log("4 queued, 0 identities, 0 stored credentials");
+    if (browser) {
+      await exercise(browser, server, "submit-page");
+      const events = readFileSync(join(folder, "submissions.jsonl"), "utf8").trim().split("\n");
+      const record = JSON.parse(events.at(-1));
+      assert.equal(record.agent_id, null);
+      assert.equal(record.payload.event.raw, true);
+      assert.equal(record.payload.event.city_id, "hk");
+    }
+    console.log("Anonymous submissions passed");
   } finally {
     if (browser) await browser.close();
     server.close();

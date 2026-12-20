@@ -1,36 +1,32 @@
-/* Yat's List · quick web submission (简版): link and/or pasted text, posted for real to
+/* Yat's List · web submission: link and/or pasted text, posted for real to
    https://submit.yatslist.com/v1/web/events (or /v1/web/hackathons) with event.raw = true.
-   The structured form in submit-ui.js stays available via the 「详细填写」 toggle.
    Images are intentionally not accepted here (intake has no upload endpoint); the hint
    points poster submissions to the email tab instead of pretending to accept them. */
 (function () {
   const API = "https://submit.yatslist.com";
   const messages = {
     zh: {
-      hint: "丢一个活动链接，或粘贴活动介绍，任选一项即可提交，不用注册。海报图片请改用「用邮件提交」发给我们。",
-      url: "活动链接", details: "活动详情",
+      hint: "贴上官方链接或文字介绍即可投稿。要附海报，请选「用邮件提交」。",
+      url: "官方链接", details: "文字介绍",
       paste: "粘贴活动介绍、群消息或时间地点…",
       note: "备注（选填）", send: "提交", sending: "提交中…",
-      missing: "请填写活动链接，或粘贴活动详情。",
-      detailed: "详细填写（名称 / 时间 / 地点…）",
+      missing: "请填写官方链接，或粘贴文字介绍。",
       again: "再提交一条"
     },
     tw: {
-      hint: "貼一個活動連結，或貼上活動介紹，任選一項即可提交，不用註冊。海報圖片請改用「用電郵提交」寄給我們。",
-      url: "活動連結", details: "活動詳情",
+      hint: "貼上官方連結或文字介紹即可投稿。要附海報，請選「用電郵提交」。",
+      url: "官方連結", details: "文字介紹",
       paste: "貼上活動介紹、群組訊息或時間地點…",
       note: "備註（選填）", send: "提交", sending: "提交中…",
-      missing: "請填寫活動連結，或貼上活動詳情。",
-      detailed: "詳細填寫（名稱 / 時間 / 地點…）",
+      missing: "請填寫官方連結，或貼上文字介紹。",
       again: "再提交一條"
     },
     en: {
-      hint: "Drop an event link or paste the event details — either one is enough, no sign-up needed. For poster images, please use the email tab instead.",
-      url: "Event link", details: "Event details",
+      hint: "Paste an official link or a description. To attach a poster, choose “By email”.",
+      url: "Official link", details: "Description",
       paste: "Paste a description, chat message or time and place…",
       note: "Note (optional)", send: "Submit", sending: "Submitting…",
-      missing: "Add an event link or paste the event details.",
-      detailed: "Detailed form (title / time / venue…)",
+      missing: "Add a link or a description.",
       again: "Submit another"
     }
   };
@@ -40,11 +36,10 @@
     .yq-result{overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.6}
     .yq-form .ysf-err:empty{display:none}
     .yq-form .ysf-f input,.yq-form .ysf-f textarea{font-size:16px}
-    .yq-toggle{display:block;margin:14px auto 0;background:none;border:0;color:var(--green);cursor:pointer;font:600 .88rem/1.5 var(--font-sans);text-decoration:underline}
   `;
   document.head.append(style);
 
-  let text, form, result, error, showDetailed = null, retryId = null, lastBody = null;
+  let text, form, result, error;
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
   }
@@ -96,24 +91,33 @@
     }
     const button = form.querySelector(".ysf-send");
     if (button.disabled) return;
+    const selector = document.getElementById("submit-kind");
+    if (selector) selector.disabled = true;
     button.disabled = true;
     button.textContent = text.sending;
     const body = JSON.stringify(buildPayload());
-    if (lastBody !== body) { lastBody = body; retryId = crypto.randomUUID(); }
-    const reset = () => { button.disabled = false; button.textContent = text.send; };
+    if (form.lastBody !== body) {
+      form.lastBody = body;
+      form.retryId = crypto.randomUUID();
+    }
+    const reset = () => {
+      if (selector) selector.disabled = false;
+      button.disabled = false;
+      button.textContent = text.send;
+    };
     const target = endpoint();
     fetch(target + "/ticket", { method: "POST", credentials: "omit", redirect: "error" })
       .then(r => {
         if (!r.ok) return r;
         return r.json().then(data => fetch(target, {
           method: "POST", credentials: "omit", redirect: "error", body,
-          headers: { "Content-Type": "application/json", "X-Form-Ticket": data.ticket, "Idempotency-Key": retryId }
+          headers: { "Content-Type": "application/json", "X-Form-Ticket": data.ticket, "Idempotency-Key": form.retryId }
         }));
       })
       .then(r => r.json().catch(() => ({})).then(j => ({ s: r.status, j: j || {} })))
       .then(({ s, j }) => {
         reset();
-        if ((s === 202 || s === 200) && j.id) { lastBody = null; showResult(j); return; }
+        if ((s === 202 || s === 200) && j.id) { form.lastBody = null; showResult(j); return; }
         if (s === 429) return fail(text.rateError);
         if (s === 400 && j.error === "invalid_url") { fail(text.urlError); form.elements.url.focus(); return; }
         fail(text.serverError.replace("{code}", String(s) + (j.error ? " " + String(j.error).slice(0, 40) : "")));
@@ -153,17 +157,17 @@
       <div class="ysf-hp" aria-hidden="true"><label for="yq-website">Website</label><input type="text" id="yq-website" name="website" tabindex="-1" autocomplete="off"></div>
       <p class="ysf-err" role="alert"></p>
       <button type="submit" class="ysub-send ysf-send" data-quick="send"></button>
-      <button type="button" class="yq-toggle" data-quick="detailed"></button>
     </form><div class="ysf-ok yq-result" tabindex="-1" hidden></div>`;
+  }
+  function bind(pane) {
     form = pane.querySelector("form");
     result = pane.querySelector(".yq-result");
     error = form.querySelector(".ysf-err");
-    form.querySelector(".yq-toggle").onclick = () => { if (showDetailed) showDetailed(); };
     form.oninput = () => { error.textContent = ""; };
     form.onsubmit = submit;
   }
   window.YLQuickSubmit = {
-    paint(pane, lang, f, onDetailed) {
+    paint(pane, lang, f) {
       text = {
         ...(messages[lang] || messages.en),
         email: f("email"), privacy: f("emailNote"),
@@ -172,15 +176,12 @@
         okTitle: f("ok.title"), okNote: f("ok.note"), okId: f("ok.id"),
         okStatus: f("ok.status"), okKey: f("ok.key"), okWarn: f("ok.warn")
       };
-      showDetailed = onDetailed || null;
-      if (!form || !pane.contains(form)) {
-        const draft = form ? ["url", "details_text", "note", "contact_email"].map(n => form.elements[n].value) : null;
-        mount(pane);
-        if (draft) ["url", "details_text", "note", "contact_email"].forEach((n, i) => { form.elements[n].value = draft[i]; });
-      }
+      if (!pane.querySelector("form")) mount(pane);
+      if (!form || !pane.contains(form)) bind(pane);
       for (const element of form.querySelectorAll("[data-quick]")) element.textContent = text[element.dataset.quick];
+      const submitButton = form.querySelector(".ysf-send");
+      if (submitButton.disabled) submitButton.textContent = text.sending;
       form.elements.details_text.placeholder = text.paste;
-      form.querySelector(".yq-toggle").hidden = !showDetailed;
     }
   };
 })();

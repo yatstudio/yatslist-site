@@ -559,7 +559,7 @@ input[type=search]{font-size:16px}
 <a id="top"></a>
 
 <!-- Sticky Topbar -->
-<div id="yl-topbar" data-active="hackathons"><button type="button" class="nav-submit" id="hpost-btn" data-yl-submit aria-haspopup="dialog" hidden>提交黑客松</button></div><script src="/shell.js?v=13"></script>
+<div id="yl-topbar" data-active="hackathons"></div><script src="/shell.js?v=15"></script>
 
 <section class="human-section" id="human-section">
 <div class="wrap">
@@ -607,7 +607,7 @@ input[type=search]{font-size:16px}
   <div id="list"><div class="empty" id="loading">加载中…</div></div>
   <div class="yl-list-links">
     <a class="yl-inline-guide" href="/subscribe/#hackathons">订阅说明</a>
-    <button type="button" class="yl-inline-submit" aria-haspopup="dialog">有活动？点此投稿 →</button>
+    <a class="yl-inline-submit" href="/submit/?kind=hackathon">提交黑客松 →</a>
   </div>
   <div class="cmdline"><span>$<span class="ab-cmd"> subscribe</span></span><span class="u">https://yatslist.com/index.json</span><button type="button" id="cmd-copy">复制</button></div>
   <div class="ylstat" data-list="hackathons"></div>
@@ -639,7 +639,7 @@ input[type=search]{font-size:16px}
 </div>
 </div>
 
-<script src="/list-pages.js?v=3"></script>
+<script src="/list-pages.js?v=4"></script>
 <script>
 /* ===== i18n: zh (default) / tw / en — preference stored in localStorage "szLang" (shared with index) ===== */
 let LANG="";try{LANG=localStorage.getItem("szLang")||""}catch(e){}
@@ -1155,7 +1155,7 @@ $("#list").addEventListener("click",ev=>{const mb=ev.target.closest(".more");
   if(ev.target.closest(".cmenu [role=menuitem]"))closeMenus()});
 document.addEventListener("click",ev=>{if(!ev.target.closest(".cact"))closeMenus()});
 document.addEventListener("keydown",ev=>{if(ev.key==="Escape")closeMenus()});
-window.goPost=()=>{if(window.YLSubmit)YLSubmit.open()};
+window.goPost=()=>{location.href=YL.submitUrl()};
 $("#cmd-copy").addEventListener("click",function(){if(navigator.clipboard)navigator.clipboard.writeText(this.previousElementSibling.textContent.trim()).then(()=>{this.textContent=tr("copied");setTimeout(()=>this.textContent=tr("copy"),1200)})});
 let mMode="sub",mKey="generic";
 function mLoad(){const ta=$("#mprompt");if(!ta)return;
@@ -1213,9 +1213,7 @@ summary:pickF(h,"summary"),url:h.url,source:srcName(h.source),start:h.start,end:
 formatCity:[fmt,where].filter(Boolean).join(" · "),prize:pickF(h,"prize"),topics:(h.topics||[]).map(t=>disp("topic",t)),agenda:h.agenda||[]}}};
 </script>
 <script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script>
-<script src="/submit-hackathon.js?v=2" defer></script>
-<script src="/quick-submit.js?v=3" defer></script>
-<script src="/submit-ui.js?v=13" defer></script>
+<script src="/submit-ui.js?v=15" defer></script>
 <script src="/report-ui.js?v=3" defer></script>
 <script src="/detail-panel.js?v=4" defer></script>
 <script src="/stats.js?v=20261213a" defer></script>

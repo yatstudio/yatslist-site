@@ -1,15 +1,8 @@
-/* Yat's List · shared submit modal + modal shell for /szevents/, /hkevents/, /hackathons/, their detail pages, /talks/ (all languages), /topics/.
-   Self-contained: injects its own CSS (hackathons does not load /events.css). Bump ?v= in these pages and tools/detail_common.py when you change it.
-   Page setup (inline or /submit-{sz,hk,hackathon}.js with localized labels for [data-yl-submit]):
-     window.YL_SUBMIT = { kind: "event" | "hackathon" | "talk" | "topic", city: "sz" | "hk", prompt: function (lang) { return "…"; } };
-   API: YLSubmit.open() / YLSubmit.close() — the 「提交活动 / 提交黑客松 / 提交谈话 / 提交专题」 modal (Agent tab + email tab).
-        Kinds event / hackathon / topic also get a second 「网页提交」 tab: a form that POSTs to https://submit.yatslist.com
-        (/v1/web/events, /v1/web/hackathons; topics go to /v1/web/events with event.kind = "topic"), channel "web". The success view shows
-        id + edit_token once, in memory only.
-        Talks stay Agent / email only (no talk endpoint on the server).
-        YLSubmit.copy(text, button) — copy with 「复制 → 已复制」 feedback on the button.
-   It also upgrades the page's own subscribe modal (#ovl): mobile bottom sheet, body scroll lock, back button closes it,
-   localized ✕ / 复制 / 定制示例 labels. */
+/* Shared submission controls for /submit/ and the subscription overlay on list pages.
+   The site shell routes YLSubmit.open() to /submit/. Standalone embeds without
+   the shell can still supply their own window.YL_SUBMIT and open a dialog.
+   Web submissions use the events endpoint
+   for events and topics, and the hackathons endpoint for competitions. */
 (function () {
   "use strict";
   var d = document, EMAIL = "event.submit@yatslist.com";
@@ -19,31 +12,28 @@
       lead: "复制下面这段发给你的 Agent，它会帮你整理并提交。", mailNote: "只需官方链接，我们核实后收录。", copyMail: "复制邮箱", ex: "✏️ 定制示例",
       event: { title: "提交活动", note: "把【】里换成活动名和官方链接", subject: "活动投稿", body: "活动名：\n官方链接：\n时间：\n地点：\n" },
       hackathon: { title: "提交黑客松", note: "把【】里换成比赛名和官方链接", subject: "黑客松投稿", body: "比赛名：\n官方链接：\n时间：\n地点：\n" },
-      talk: { title: "提交谈话 / 投稿纪要", note: "把【】里换成谈话名称和原始链接", subject: "谈话投稿", body: "谈话名称：\n原始链接：\n日期：\n主持人 / 嘉宾：\n" },
       topic: { title: "提交专题", note: "把【】里换成专题信息", subject: "【专题投稿】", body: "专题名称：\n日期：\n城市：\n官方链接：\n完整日程链接：\n主办方联系方式：\n" },
       hk: "（香港）" },
     tw: { close: "關閉", copy: "複製", copied: "已複製", tabAgent: "用 Agent 提交", tabMail: "用電郵提交", openMail: "打開郵件",
       lead: "複製下面這段發給你的 Agent，它會幫你整理並提交。", mailNote: "只需官方連結，我們核實後收錄。", copyMail: "複製信箱", ex: "✏️ 定製示例",
       event: { title: "提交活動", note: "把【】裡換成活動名和官方連結", subject: "活動投稿", body: "活動名：\n官方連結：\n時間：\n地點：\n" },
       hackathon: { title: "提交黑客松", note: "把【】裡換成比賽名和官方連結", subject: "黑客松投稿", body: "比賽名：\n官方連結：\n時間：\n地點：\n" },
-      talk: { title: "提交談話 / 投稿紀要", note: "把【】裡換成談話名稱和原始連結", subject: "談話投稿", body: "談話名稱：\n原始連結：\n日期：\n主持人 / 嘉賓：\n" },
       topic: { title: "提交專題", note: "把【】裡換成專題資訊", subject: "【专题投稿】", body: "專題名稱：\n日期：\n城市：\n官方連結：\n完整日程連結：\n主辦方聯絡方式：\n" },
       hk: "（香港）" },
     en: { close: "Close", copy: "Copy", copied: "Copied", tabAgent: "Via your Agent", tabMail: "By email", openMail: "Open email",
       lead: "Copy this and send it to your Agent. It will check the details and submit for you.", mailNote: "The official link is enough. We verify it before listing.", copyMail: "Copy email address", ex: "✏️ Customization examples",
       event: { title: "Submit an event", note: "Replace the [ ] part with the event name and official link", subject: "Event submission", body: "Event name:\nOfficial link:\nDate & time:\nVenue:\n" },
       hackathon: { title: "Submit a hackathon", note: "Replace the [ ] part with the hackathon name and official link", subject: "Hackathon submission", body: "Hackathon name:\nOfficial link:\nDate & time:\nLocation:\n" },
-      talk: { title: "Submit a talk or notes", note: "Replace the [ ] part with the talk title and original link", subject: "Talk submission", body: "Talk title:\nOriginal link:\nDate:\nHost / guests:\n" },
       topic: { title: "Submit a topic", note: "Replace the [ ] parts with the topic details", subject: "【专题投稿】Topic submission", body: "Topic name:\nDates:\nCity:\nOfficial link:\nFull schedule link:\nOrganizer contact:\n" },
       hk: " (Hong Kong)" },
-    ja:{close:"閉じる",copy:"コピー",copied:"コピーしました",tabAgent:"Agent で送信",tabMail:"メールで送信",openMail:"メールを開く",lead:"これをコピーして、お使いの Agent に送ってください。内容を確認して、代わりに送信してくれます。",mailNote:"公式リンクだけで大丈夫です。確認したうえで掲載します。",copyMail:"メールアドレスをコピー",ex:"✏️ カスタマイズ例",event:{title:"イベントを投稿",note:"[ ] の部分をイベント名と公式リンクに置き換えてください",subject:"イベント投稿",body:"イベント名：\n公式リンク：\n日時：\n会場：\n"},hackathon:{title:"ハッカソンを投稿",note:"[ ] の部分をハッカソン名と公式リンクに置き換えてください",subject:"ハッカソン投稿",body:"ハッカソン名：\n公式リンク：\n日時：\n開催地：\n"},talk:{title:"トーク・ノートを投稿",note:"[ ] の部分をトークのタイトルと元のリンクに置き換えてください",subject:"トーク投稿",body:"トークのタイトル：\n元のリンク：\n日付：\n司会 / ゲスト：\n"},topic:{title:"特集を投稿",note:"[ ] の部分を特集の詳細に置き換えてください",subject:"【专题投稿】特集投稿",body:"特集名：\n日程：\n都市：\n公式リンク：\n全日程のリンク：\n主催者の連絡先：\n"},hk:"（香港）"},
-    ko:{close:"닫기",copy:"복사",copied:"복사됨",tabAgent:"Agent로 제출",tabMail:"이메일로 제출",openMail:"이메일 열기",lead:"아래 내용을 복사해 Agent에게 보내 주세요. Agent가 내용을 확인하고 대신 제출해 드려요.",mailNote:"공식 링크만 있으면 충분해요. 확인한 후 등록해 드려요.",copyMail:"이메일 주소 복사",ex:"✏️ 맞춤 예시",event:{title:"이벤트 제출",note:"[ ] 부분을 이벤트 이름과 공식 링크로 바꿔 주세요",subject:"이벤트 제보",body:"이벤트 이름:\n공식 링크:\n일시:\n장소:\n"},hackathon:{title:"해커톤 제출",note:"[ ] 부분을 해커톤 이름과 공식 링크로 바꿔 주세요",subject:"해커톤 제보",body:"해커톤 이름:\n공식 링크:\n일시:\n장소:\n"},talk:{title:"토크 / 노트 제출",note:"[ ] 부분을 토크 제목과 원본 링크로 바꿔 주세요",subject:"토크 제보",body:"토크 제목:\n원본 링크:\n날짜:\n진행자 / 게스트:\n"},topic:{title:"주제 제출",note:"[ ] 부분을 주제 정보로 바꿔 주세요",subject:"【专题投稿】주제 제보",body:"주제 이름:\n날짜:\n도시:\n공식 링크:\n전체 일정 링크:\n주최 측 연락처:\n"},hk:" (홍콩)"},
-    hi:{close:"बंद करें",copy:"कॉपी करें",copied:"कॉपी हो गया",tabAgent:"Agent से भेजें",tabMail:"ईमेल से भेजें",openMail:"ईमेल खोलें",lead:"इसे कॉपी करके अपने Agent को भेजें। वह जानकारी जाँचकर आपकी ओर से सबमिट कर देगा।",mailNote:"सिर्फ़ आधिकारिक लिंक काफ़ी है। हम जाँच करके सूची में जोड़ते हैं।",copyMail:"ईमेल पता कॉपी करें",ex:"✏️ अपने हिसाब से बदलने के उदाहरण",event:{title:"इवेंट सबमिट करें",note:"[ ] वाले हिस्से में इवेंट का नाम और आधिकारिक लिंक डालें",subject:"इवेंट सबमिशन",body:"इवेंट का नाम:\nआधिकारिक लिंक:\nतारीख और समय:\nस्थान:\n"},hackathon:{title:"हैकाथॉन सबमिट करें",note:"[ ] वाले हिस्से में हैकाथॉन का नाम और आधिकारिक लिंक डालें",subject:"हैकाथॉन सबमिशन",body:"हैकाथॉन का नाम:\nआधिकारिक लिंक:\nतारीख और समय:\nस्थान:\n"},talk:{title:"टॉक या नोट्स सबमिट करें",note:"[ ] वाले हिस्से में टॉक का शीर्षक और मूल लिंक डालें",subject:"टॉक सबमिशन",body:"टॉक का शीर्षक:\nमूल लिंक:\nतारीख:\nहोस्ट / मेहमान:\n"},topic:{title:"विषय सबमिट करें",note:"[ ] वाले हिस्सों में विषय की जानकारी डालें",subject:"【专题投稿】विषय सबमिशन",body:"विषय का नाम:\nतारीखें:\nशहर:\nआधिकारिक लिंक:\nपूरे कार्यक्रम का लिंक:\nआयोजक से संपर्क:\n"},hk:" (हांगकांग)"},
-    ru:{close:"Закрыть",copy:"Копировать",copied:"Скопировано",tabAgent:"Через Agent",tabMail:"По email",openMail:"Открыть почту",lead:"Скопируйте текст ниже и отправьте своему Agent. Он проверит данные и отправит заявку за вас.",mailNote:"Достаточно официальной ссылки. Мы проверим её перед публикацией.",copyMail:"Копировать адрес",ex:"✏️ Примеры настройки",event:{title:"Добавить событие",note:"Замените часть в [ ] на название события и официальную ссылку",subject:"Заявка на событие",body:"Название события:\nОфициальная ссылка:\nДата и время:\nМесто:\n"},hackathon:{title:"Добавить хакатон",note:"Замените часть в [ ] на название хакатона и официальную ссылку",subject:"Заявка на хакатон",body:"Название хакатона:\nОфициальная ссылка:\nДата и время:\nМесто:\n"},talk:{title:"Добавить выступление или заметки",note:"Замените часть в [ ] на название выступления и исходную ссылку",subject:"Заявка на выступление",body:"Название выступления:\nИсходная ссылка:\nДата:\nВедущий / гости:\n"},topic:{title:"Предложить тему",note:"Замените части в [ ] на данные темы",subject:"【专题投稿】Заявка на тему",body:"Название темы:\nДаты:\nГород:\nОфициальная ссылка:\nСсылка на полную программу:\nКонтакты организатора:\n"},hk:" (Гонконг)"}
+    ja:{close:"閉じる",copy:"コピー",copied:"コピーしました",tabAgent:"Agent で送信",tabMail:"メールで送信",openMail:"メールを開く",lead:"これをコピーして、お使いの Agent に送ってください。内容を確認して、代わりに送信してくれます。",mailNote:"公式リンクだけで大丈夫です。確認したうえで掲載します。",copyMail:"メールアドレスをコピー",ex:"✏️ カスタマイズ例",event:{title:"イベントを投稿",note:"[ ] の部分をイベント名と公式リンクに置き換えてください",subject:"イベント投稿",body:"イベント名：\n公式リンク：\n日時：\n会場：\n"},hackathon:{title:"ハッカソンを投稿",note:"[ ] の部分をハッカソン名と公式リンクに置き換えてください",subject:"ハッカソン投稿",body:"ハッカソン名：\n公式リンク：\n日時：\n開催地：\n"},topic:{title:"特集を投稿",note:"[ ] の部分を特集の詳細に置き換えてください",subject:"【专题投稿】特集投稿",body:"特集名：\n日程：\n都市：\n公式リンク：\n全日程のリンク：\n主催者の連絡先：\n"},hk:"（香港）"},
+    ko:{close:"닫기",copy:"복사",copied:"복사됨",tabAgent:"Agent로 제출",tabMail:"이메일로 제출",openMail:"이메일 열기",lead:"아래 내용을 복사해 Agent에게 보내 주세요. Agent가 내용을 확인하고 대신 제출해 드려요.",mailNote:"공식 링크만 있으면 충분해요. 확인한 후 등록해 드려요.",copyMail:"이메일 주소 복사",ex:"✏️ 맞춤 예시",event:{title:"이벤트 제출",note:"[ ] 부분을 이벤트 이름과 공식 링크로 바꿔 주세요",subject:"이벤트 제보",body:"이벤트 이름:\n공식 링크:\n일시:\n장소:\n"},hackathon:{title:"해커톤 제출",note:"[ ] 부분을 해커톤 이름과 공식 링크로 바꿔 주세요",subject:"해커톤 제보",body:"해커톤 이름:\n공식 링크:\n일시:\n장소:\n"},topic:{title:"주제 제출",note:"[ ] 부분을 주제 정보로 바꿔 주세요",subject:"【专题投稿】주제 제보",body:"주제 이름:\n날짜:\n도시:\n공식 링크:\n전체 일정 링크:\n주최 측 연락처:\n"},hk:" (홍콩)"},
+    hi:{close:"बंद करें",copy:"कॉपी करें",copied:"कॉपी हो गया",tabAgent:"Agent से भेजें",tabMail:"ईमेल से भेजें",openMail:"ईमेल खोलें",lead:"इसे कॉपी करके अपने Agent को भेजें। वह जानकारी जाँचकर आपकी ओर से सबमिट कर देगा।",mailNote:"सिर्फ़ आधिकारिक लिंक काफ़ी है। हम जाँच करके सूची में जोड़ते हैं।",copyMail:"ईमेल पता कॉपी करें",ex:"✏️ अपने हिसाब से बदलने के उदाहरण",event:{title:"इवेंट सबमिट करें",note:"[ ] वाले हिस्से में इवेंट का नाम और आधिकारिक लिंक डालें",subject:"इवेंट सबमिशन",body:"इवेंट का नाम:\nआधिकारिक लिंक:\nतारीख और समय:\nस्थान:\n"},hackathon:{title:"हैकाथॉन सबमिट करें",note:"[ ] वाले हिस्से में हैकाथॉन का नाम और आधिकारिक लिंक डालें",subject:"हैकाथॉन सबमिशन",body:"हैकाथॉन का नाम:\nआधिकारिक लिंक:\nतारीख और समय:\nस्थान:\n"},topic:{title:"विषय सबमिट करें",note:"[ ] वाले हिस्सों में विषय की जानकारी डालें",subject:"【专题投稿】विषय सबमिशन",body:"विषय का नाम:\nतारीखें:\nशहर:\nआधिकारिक लिंक:\nपूरे कार्यक्रम का लिंक:\nआयोजक से संपर्क:\n"},hk:" (हांगकांग)"},
+    ru:{close:"Закрыть",copy:"Копировать",copied:"Скопировано",tabAgent:"Через Agent",tabMail:"По email",openMail:"Открыть почту",lead:"Скопируйте текст ниже и отправьте своему Agent. Он проверит данные и отправит заявку за вас.",mailNote:"Достаточно официальной ссылки. Мы проверим её перед публикацией.",copyMail:"Копировать адрес",ex:"✏️ Примеры настройки",event:{title:"Добавить событие",note:"Замените часть в [ ] на название события и официальную ссылку",subject:"Заявка на событие",body:"Название события:\nОфициальная ссылка:\nДата и время:\nМесто:\n"},hackathon:{title:"Добавить хакатон",note:"Замените часть в [ ] на название хакатона и официальную ссылку",subject:"Заявка на хакатон",body:"Название хакатона:\nОфициальная ссылка:\nДата и время:\nМесто:\n"},topic:{title:"Предложить тему",note:"Замените части в [ ] на данные темы",subject:"【专题投稿】Заявка на тему",body:"Название темы:\nДаты:\nГород:\nОфициальная ссылка:\nСсылка на полную программу:\nКонтакты организатора:\n"},hk:" (Гонконг)"}
   };
   /* 「网页提交」 form strings. One object per language; a missing key falls back to en. To add a language, add a key here and in L. */
   var F = {
-    zh: { tab: "网页提交", quickBack: "简版填写（只丢链接或粘贴文字）", lead: "直接在这里填写提交，不用注册。带 * 的为必填。",
+    zh: { tab: "网页提交", lead: "直接在这里填写提交，不用注册。带 * 的为必填。",
       title_event: "活动名称", title_hackathon: "黑客松名称", title_topic: "专题名称",
       start: "开始时间", end: "结束时间（选填）", startDate: "开始日期", endDate: "结束日期（选填）", tz: "按{city}当地时间（{tz}）填写",
       city: "城市", venue: "地点", venuePh: "场馆名称或详细地址", url: "官方链接", urlPh: "https://…（主办方的原始页面）",
@@ -56,7 +46,7 @@
       err: { rate: "提交太频繁了（每小时最多 10 次）。请过一会儿再试，或改用邮件提交。", net: "网络出错，没有提交成功。请稍后再试，或改用邮件提交。", server: "提交失败（{code}）。请稍后再试，或改用邮件提交。", toMail: "改用邮件提交" },
       ok: { title: "✅ 已收到，等待审核", note: "维护者会打开官方页面核实后收录，一般次日能查到结果。", id: "投稿编号", status: "查看处理进度 ↗", key: "edit_token（修改 / 撤回凭证）",
         warn: "凭证只显示一次，限本稿修改或撤回。24 小时后或审核结案时失效，以较早者为准。浏览器不会保存。", again: "再提交一条" } },
-    tw: { tab: "網頁提交", quickBack: "簡版填寫（只貼連結或文字）", lead: "直接在這裡填寫提交，不用註冊。帶 * 的為必填。",
+    tw: { tab: "網頁提交", lead: "直接在這裡填寫提交，不用註冊。帶 * 的為必填。",
       title_event: "活動名稱", title_hackathon: "黑客松名稱", title_topic: "專題名稱",
       start: "開始時間", end: "結束時間（選填）", startDate: "開始日期", endDate: "結束日期（選填）", tz: "按{city}當地時間（{tz}）填寫",
       city: "城市", venue: "地點", venuePh: "場館名稱或詳細地址", url: "官方連結", urlPh: "https://…（主辦方的原始頁面）",
@@ -69,7 +59,7 @@
       err: { rate: "提交太頻繁了（每小時最多 10 次）。請過一會兒再試，或改用電郵提交。", net: "網路出錯，沒有提交成功。請稍後再試，或改用電郵提交。", server: "提交失敗（{code}）。請稍後再試，或改用電郵提交。", toMail: "改用電郵提交" },
       ok: { title: "✅ 已收到，等待審核", note: "維護者會打開官方頁面核實後收錄，一般隔天能查到結果。", id: "投稿編號", status: "查看處理進度 ↗", key: "edit_token（修改 / 撤回憑證）",
         warn: "憑證只顯示一次，限本稿修改或撤回。24 小時後或審核結案時失效，以較早者為準。瀏覽器不會儲存。", again: "再提交一條" } },
-    en: { tab: "Web form", quickBack: "Quick form (link or pasted text only)", lead: "Fill this in and submit. No account needed. Fields marked * are required.",
+    en: { tab: "Web form", lead: "Fill this in and submit. No account needed. Fields marked * are required.",
       title_event: "Event name", title_hackathon: "Hackathon name", title_topic: "Topic name",
       start: "Starts", end: "Ends (optional)", startDate: "Start date", endDate: "End date (optional)", tz: "Local time in {city} ({tz})",
       city: "City", venue: "Venue", venuePh: "Venue name or full address", url: "Official link", urlPh: "https://… (the organizer's own page)",
@@ -136,7 +126,7 @@
         warn: "Токен показывается один раз и позволяет изменить или отозвать только эту заявку. Действует 24 часа или до решения по заявке, если оно принято раньше. Браузер его не сохраняет.", again: "Отправить ещё" } }
   };
   function lang() { var l = (typeof window.LANG === "string" && window.LANG) || (window.YL && YL.lang); try { if (typeof LANG === "string") l = LANG; } catch (e) {} return L[l] ? l : "zh"; }
-  function cfg() { var c = window.YL_SUBMIT || {}; return { kind: c.kind === "hackathon" || c.kind === "talk" || c.kind === "topic" ? c.kind : "event", city: c.city || "sz", prompt: c.prompt }; }
+  function cfg() { var c = window.YL_SUBMIT || {}; return { kind: c.kind === "hackathon" || c.kind === "topic" ? c.kind : "event", city: c.city || "sz", prompt: c.prompt }; }
   function t() { return L[lang()]; }
   /* form string lookup: "e.required" style paths, current language → en → zh */
   function f(path) {
@@ -234,7 +224,13 @@
     d.body.appendChild(ta); ta.select(); var ok = false; try { ok = d.execCommand("copy"); } catch (e) {} d.body.removeChild(ta); return ok;
   }
   function copy(text, b) {
-    var done = function () { if (!b) return; setCopyLabel(b, true); clearTimeout(b._yxT); b._yxT = setTimeout(function () { setCopyLabel(b, false); }, 1500); };
+    var done = function () {
+      if (!b) return;
+      if (page && b.id === "ysub-copy" && d.getElementById("ysub-prompt").value !== text) return;
+      setCopyLabel(b, true);
+      clearTimeout(b._yxT);
+      b._yxT = setTimeout(function () { setCopyLabel(b, false); }, 1500);
+    };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () { if (fallbackCopy(text)) done(); });
     else if (fallbackCopy(text)) done();
   }
@@ -352,12 +348,9 @@
       FIELDS[kind].map(fieldHtml).join("") +
       '<div class="ysf-hp" aria-hidden="true"><label for="ysf-website">Website</label><input type="text" id="ysf-website" name="website" tabindex="-1" autocomplete="off"></div>' +
       '<p class="ysf-msg" id="ysf-msg" role="alert" hidden></p>' +
-      '<button type="submit" class="ysub-send ysf-send" id="ysf-send" data-l="send"></button>' +
-      (quick ? '<button type="button" class="yq-toggle" id="ysf-quick" data-l="quickBack"></button>' : '') + '</form>' +
+      '<button type="submit" class="ysub-send ysf-send" id="ysf-send" data-l="send"></button></form>' +
       '<div class="ysf-ok" id="ysf-ok" hidden tabindex="-1"></div>';
     var form = p.querySelector("#ysf");
-    var qb = p.querySelector("#ysf-quick");
-    if (qb) qb.addEventListener("click", function () { webMode = "quick"; paint(); });
     form.addEventListener("submit", function (e) { e.preventDefault(); submitForm(); });
     form.addEventListener("input", function (e) { var w = e.target.closest(".ysf-f"); if (w) setErr(w.getAttribute("data-f"), ""); });
     form.addEventListener("change", function (e) { if (e.target.name === "city" || e.target.name === "format") syncReq(); if (e.target.name === "city") paintTz(); });
@@ -508,35 +501,53 @@
     ok.querySelector("#ysf-again").addEventListener("click", function () { buildForm(formKind); paintForm(); });
   }
 
-  /* ---------- submit modal ---------- */
+  /* ---------- submission methods ---------- */
+  var page = window.YLSubmitPage;
   var quick = window.YLQuickSubmit;
-  var webMode = quick ? "quick" : "detailed";
   var TAB_ORDER = ["agent", "web", "mail"];
   var ov = null, tab = TAB_ORDER[0];
   function tabs() {
-    var showWeb = hasForm(cfg().kind);
+    var showWeb = hasForm(cfg().kind) && (!page || !!quick);
     return TAB_ORDER.filter(function (name) { return showWeb || name !== "web"; });
   }
   function mailHref() {
     var c = cfg(), x = t(), k = x[c.kind], subj = k.subject + (c.kind === "event" && c.city === "hk" ? x.hk : "");
     return "mailto:" + EMAIL + "?subject=" + encodeURIComponent(subj) + "&body=" + encodeURIComponent(k.body);
   }
+  // Keep drafts and receipts in separate, in-memory forms for each destination.
+  var webDrafts = new Map();
+  function paintWeb(language) {
+    var pane = ov.querySelector("#ysub-p-web");
+    var key = d.getElementById("submit-kind").value;
+    if (!webDrafts.has(key)) webDrafts.set(key, d.createElement("div"));
+    var draft = webDrafts.get(key);
+    if (pane.firstChild !== draft) pane.replaceChildren(draft);
+    quick.paint(draft, language, f);
+  }
   function build() {
-    ov = d.createElement("div"); ov.className = "ovl ysub-ovl"; ov.id = "ysub";
-    ov.innerHTML =
+    ov = page ? d.getElementById("ysub") : d.createElement("div");
+    var modalHeader =
       '<div class="modal ysub" role="dialog" aria-modal="true" aria-labelledby="ysub-title">' +
       '<div class="mhead"><h3 id="ysub-title"></h3><button type="button" class="yx-close" id="ysub-close">✕</button></div>' +
-      '<p class="ysub-lead" id="ysub-lead"></p>' +
+      '<p class="ysub-lead" id="ysub-lead"></p>';
+    ov.innerHTML = (page ? "" : modalHeader) +
       '<div class="ysub-tabs" role="tablist">' + TAB_ORDER.map(function (name) {
         return '<button type="button" class="ysub-tab" role="tab" id="ysub-tab-' + name + '" aria-controls="ysub-p-' + name + '" data-t="' + name + '"></button>';
       }).join("") + '</div>' +
       '<div class="ysub-pane" role="tabpanel" id="ysub-p-agent" aria-labelledby="ysub-tab-agent"><div class="yx-code"><button type="button" class="yx-copy" id="ysub-copy"></button><pre id="ysub-prompt" tabindex="0"></pre></div><p class="ysub-note" id="ysub-note"></p></div>' +
       '<div class="ysub-pane" role="tabpanel" id="ysub-p-web" aria-labelledby="ysub-tab-web" hidden></div>' +
       '<div class="ysub-pane" role="tabpanel" id="ysub-p-mail" aria-labelledby="ysub-tab-mail" hidden><div class="ysub-mail"><a class="ysub-addr" id="ysub-addr"></a><button type="button" class="yx-copy" id="ysub-copy-mail" data-icon-only></button></div><a class="ysub-send" id="ysub-send"></a><p class="ysub-note" id="ysub-mail-note"></p></div>' +
-      "</div>";
-    d.body.appendChild(ov);
-    ov.addEventListener("click", function (e) { if (e.target === ov) close(); });
-    ov.querySelector("#ysub-close").addEventListener("click", close);
+      (page ? "" : "</div>");
+    if (page) {
+      page.mount(paint, setCopyLabel);
+    } else {
+      ov.className = "ovl ysub-ovl";
+      ov.id = "ysub";
+      d.body.appendChild(ov);
+      ov.addEventListener("click", function (e) { if (e.target === ov) close(); });
+      ov.querySelector("#ysub-close").addEventListener("click", close);
+      shell(ov, close);
+    }
     ov.querySelector(".ysub-tabs").addEventListener("click", function (e) { var b = e.target.closest("[data-t]"); if (b) { tab = b.getAttribute("data-t"); paint(); } });
     ov.querySelector(".ysub-tabs").addEventListener("keydown", function (e) {
       if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
@@ -544,18 +555,26 @@
       var ts = tabs(), i = ts.indexOf(tab); i = (i + (e.key === "ArrowRight" ? 1 : -1) + ts.length) % ts.length;
       tab = ts[i]; paint(); var b = ov.querySelector('[data-t="' + tab + '"]'); if (b) b.focus();
     });
-    ov.querySelector("#ysub-copy").addEventListener("click", function () { copy(ov.querySelector("#ysub-prompt").textContent, this); });
+    ov.querySelector("#ysub-copy").addEventListener("click", function () {
+      var prompt = ov.querySelector("#ysub-prompt");
+      copy(page ? prompt.value : prompt.textContent, this);
+    });
     ov.querySelector("#ysub-copy-mail").addEventListener("click", function () { copy(EMAIL, this); });
-    shell(ov, close);
   }
   function paint() {
     if (!ov) return;
     var c = cfg(), x = t(), k = x[c.kind], l = lang();
     var q = function (s) { return ov.querySelector(s); };
-    q("#ysub-title").textContent = k.title;
-    q("#ysub-close").setAttribute("aria-label", x.close); q("#ysub-close").title = x.close;
+    if (!page) {
+      q("#ysub-title").textContent = k.title;
+      q("#ysub-close").setAttribute("aria-label", x.close);
+      q("#ysub-close").title = x.close;
+      q("#ysub-lead").textContent = x.lead;
+      q("#ysub-lead").hidden = tab !== "agent";
+      q("#ysub-prompt").textContent = typeof c.prompt === "function" ? (c.prompt(l) || "") : "";
+      q("#ysub-note").textContent = k.note;
+    }
     var ts = tabs(); if (ts.indexOf(tab) < 0) tab = ts[0];
-    q("#ysub-lead").textContent = x.lead; q("#ysub-lead").hidden = tab !== "agent";
     q("#ysub-tab-agent").textContent = x.tabAgent;
     q("#ysub-tab-web").textContent = f("tab");
     q("#ysub-tab-mail").textContent = x.tabMail;
@@ -564,22 +583,30 @@
       var b = q("#ysub-tab-" + n), p = q("#ysub-p-" + n), sel = tab === n;
       b.setAttribute("aria-selected", sel ? "true" : "false"); b.tabIndex = sel ? 0 : -1; p.hidden = !sel;
     });
-    if (tab === "web" && quick && webMode === "quick") {
-      quick.paint(q("#ysub-p-web"), l, f, function () { webMode = "detailed"; paint(); });
+    if (page) page.paint(l);
+    if (tab === "web" && page) {
+      paintWeb(l);
     } else if (tab === "web") {
       if (formKind !== c.kind) buildForm(c.kind);
       paintForm();
     }
-    q("#ysub-prompt").textContent = typeof c.prompt === "function" ? (c.prompt(l) || "") : "";
-    q("#ysub-note").textContent = k.note;
     var cp = q("#ysub-copy"); if (!cp.classList.contains("ok")) setCopyLabel(cp, false);
     var cm = q("#ysub-copy-mail"); cm.setAttribute("data-aria", x.copyMail); cm.title = x.copyMail; if (!cm.classList.contains("ok")) setCopyLabel(cm, false);
     var href = mailHref(), a = q("#ysub-addr"); a.textContent = EMAIL; a.href = href;
     var s = q("#ysub-send"); s.href = href; s.textContent = "✉️ " + x.openMail;
     q("#ysub-mail-note").textContent = x.mailNote;
   }
-  function open(want) { if (!ov) build(); tab = tabs().indexOf(want) >= 0 ? want : tabs()[0]; paint(); var pre = ov.querySelector("#ysub-prompt"); pre.scrollTop = 0; ov.classList.add("open"); }
-  function close() { if (ov) ov.classList.remove("open"); }
+  function open() {
+    if (!page && window.YL && YL.submitUrl) {
+      location.href = YL.submitUrl();
+      return;
+    }
+    if (!ov) build();
+    tab = "agent";
+    paint();
+    if (!page) ov.classList.add("open");
+  }
+  function close() { if (ov && !page) ov.classList.remove("open"); }
 
   /* ---------- subscribe modal (#ovl, markup owned by the page) ---------- */
   var sub = d.getElementById("ovl");
@@ -603,19 +630,10 @@
     labelButtons(lang());
     if (window.YL && YL.onLang) YL.onLang(labelButtons);
     buttons.forEach(function (button) {
-      button.addEventListener("click", function () {
-        if (location.pathname === "/submit/") { window.YLSubmit.open("web"); return; }
-        var c = cfg();
-        location.href = "/submit/?kind=" + encodeURIComponent(c.kind) + "&city=" + encodeURIComponent(c.city);
-      });
+      button.removeAttribute("aria-haspopup");
+      if (button.tagName === "BUTTON") button.addEventListener("click", open);
       button.hidden = false;
     });
   }
-  try {
-    if (new URLSearchParams(location.search).get("submit") === "1" || location.hash === "#submit") open();
-  } catch (e) {}
-  /* /submit/ landing: open the web quick-submit right away. Do not wait for
-     window "load" — third-party scripts (Umami/Clarity) can hold it back and
-     the page then looks like it needs another click. */
-  if (window.__ylSubmitAutoOpen) open("web");
+  if (page) open();
 })();

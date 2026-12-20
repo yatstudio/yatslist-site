@@ -247,6 +247,7 @@
     ".yl-sub-page section{scroll-margin-top:155px;overflow-wrap:anywhere}",
     ".dlist .yl-nudge{margin:10px}",
     ".yl-inline-submit{padding:6px 0;border:0;background:none;cursor:pointer;font:inherit;color:var(--green,#2ee6a8);font-weight:600;font-size:.84rem;text-decoration:none;margin-left:auto;white-space:nowrap}",
+    ".ydp-submit a.nav-submit{display:inline-flex;align-items:center;text-decoration:none;color:var(--green);border-color:var(--green)}",
     ".yl-inline-submit:hover{text-decoration:underline}"
   ].join("\n");
   if (!d.getElementById("yl-shell-css")) {
@@ -389,11 +390,33 @@
     var b = e.target.closest("[data-yl-lang]");
     if (b) YL.setLang(b.getAttribute("data-yl-lang"));
   });
+  // Every submission entry point uses the current section and language.
   var subNav = $('a[data-yl="submit"]');
-  if (subNav) {
-    var subKind = ACTIVE === "hackathons" ? "hackathon" : ACTIVE === "topics" ? "topic" : "event";
-    var subCity = ACTIVE === "hkevents" ? "hk" : "sz";
-    subNav.href = "/submit/?kind=" + subKind + "&city=" + subCity;
+  var kinds = { hackathons: "hackathon", topics: "topic" };
+  function submitUrl(kind, city) {
+    var params = new URLSearchParams();
+    kind = kind || kinds[ACTIVE] || "event";
+    params.set("kind", kind);
+    if (kind === "event") params.set("city", city || (ACTIVE === "hkevents" ? "hk" : "sz"));
+    params.set("lang", LANG);
+    return "/submit/?" + params;
+  }
+  YL.submitUrl = submitUrl;
+  function updateSubmitLinks() {
+    var url = submitUrl();
+    subNav.href = url;
+    d.querySelectorAll("a.yl-inline-submit, a[data-yl-submit], [data-a-html=howSubmit] a:first-of-type").forEach(function (link) {
+      link.href = url;
+    });
+  }
+  if (ACTIVE !== "submit") {
+    updateSubmitLinks();
+    d.addEventListener("DOMContentLoaded", updateSubmitLinks);
+    YL.onLang(function () { queueMicrotask(updateSubmitLinks); });
+    var legacyPage = /^\/(szevents|hkevents|hackathons|topics|talks|e)\//.test(location.pathname);
+    if (legacyPage && (new URLSearchParams(location.search).get("submit") === "1" || location.hash === "#submit")) {
+      location.replace(submitUrl());
+    }
   }
   cyc.addEventListener("click", function () { var o = ["auto", "light", "dark"]; YL.setTheme(o[(o.indexOf(THEME) + 1) % 3]); });
   if (mq.addEventListener) mq.addEventListener("change", function () {

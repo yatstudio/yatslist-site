@@ -9,15 +9,17 @@ published copy only:
   - asset version pins (events.css/detail.css/shell.js/submit-ui.js)
   - yl-topbar data-active per section
   - old sitefoot footer -> current detail_common.sitefoot markup
-  - missing quick-submit.js (web submit) before submit-ui.js
+  - remove obsolete quick forms from detail pages
   - simplified-Chinese fee phrases in the 繁體/English fee row of HK detail
     pages (generator fix in build_hk_details only reaches current feed items;
     expired pages keep the old markup until this pass rewrites them)
 Redirect pages (no yl-topbar) are skipped.
 """
+import json
 import re
 import sys
 from pathlib import Path
+from urllib.parse import urlsplit
 
 # footer markup mirrors detail_common.sitefoot (kept inline: detail_common
 # expects the build-root layout and cannot be imported from the site repo)
@@ -60,9 +62,9 @@ SECTIONS = {
 VERSIONS = [
     (r"/events\.css\?v=\d+", "/events.css?v=10"),
     (r"/detail\.css\?v=\d+", "/detail.css?v=4"),
-    (r"/shell\.js\?v=\d+", "/shell.js?v=14"),
-    (r"/submit-ui\.js\?v=\d+", "/submit-ui.js?v=13"),
-    (r"/quick-submit\.js\?v=\d+", "/quick-submit.js?v=3"),
+    (r"/shell\.js\?v=\d+", "/shell.js?v=15"),
+    (r"/submit-ui\.js\?v=\d+", "/submit-ui.js?v=15"),
+    (r"/quick-submit\.js\?v=\d+", "/quick-submit.js?v=5"),
 ]
 
 
@@ -91,15 +93,28 @@ def normalize(html, section, active):
     if section == "hk":
         for pat, rep in HK_FEE:
             out = out.replace(pat, rep)
-    if "/quick-submit.js" not in out and "/submit-ui.js" in out:
-        out = out.replace('<script src="/submit-ui.js?v=13"',
-                          '<script src="/quick-submit.js?v=3" defer></script>'
-                          '<script src="/submit-ui.js?v=13"', 1)
+    out = re.sub(r'<script src="/quick-submit\.js\?v=\d+" defer></script>', '', out)
     return out, out != html
+
+
+def topic_pages(root):
+    # Standalone topics from the data checkout can live outside /topics/.
+    catalog = root / "topics.json"
+    if not catalog.is_file():
+        return set()
+    pages = set()
+    for topic in json.loads(catalog.read_text(encoding="utf-8")):
+        url = urlsplit(topic["url"])
+        if url.netloc and url.hostname != "yatslist.com":
+            continue
+        path = root / url.path.lstrip("/")
+        pages.add(path if path.suffix == ".html" else path / "index.html")
+    return pages
 
 
 def main(root):
     root = Path(root)
+    topics = topic_pages(root)
     # version pins on every published page (data-repo pages lag the site repo)
     pin_changed = 0
     for page in root.rglob("*.html"):
@@ -107,6 +122,9 @@ def main(root):
         out = html
         for pat, rep in VERSIONS:
             out = re.sub(pat, rep, out)
+        if page in topics:
+            out = re.sub(r'(<div id="yl-topbar")(?![^>]*\bdata-active=)',
+                         r'\1 data-active="topics"', out, count=1)
         if out != html:
             page.write_text(out, encoding="utf-8")
             pin_changed += 1
