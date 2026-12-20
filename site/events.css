@@ -549,12 +549,26 @@ input[type=search]{font-size:16px}
 
 /* ===== topbar compact 2026-11-13 ===== */
 
-/* ===== 深圳 | 香港 city switch ===== */
-.cityswitch{display:inline-flex;gap:4px;margin:12px 0 0;padding:3px;border:1px solid var(--border);border-radius:999px;background:var(--panel)}
-.cityswitch a{padding:5px 16px;border-radius:999px;color:var(--ink-sec);font-size:.88rem;font-weight:650;text-decoration:none;transition:all .18s ease}
-.cityswitch a:hover{color:var(--ink)}
-.cityswitch a.on{background:var(--green);color:#06251a}
-[data-theme=light] .cityswitch a.on{color:#fff}
+/* Keep the city picker next to the list title. Links retain native navigation. */
+.city-heading{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap}
+.city-heading .section-title{margin:0}
+.cityswitch{display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:3px;border:1px solid var(--border-hover);border-radius:12px;background:var(--panel);max-width:100%}
+.cityswitch a{display:flex;align-items:center;justify-content:center;min-height:40px;min-width:84px;padding:0 18px;border-radius:9px;white-space:nowrap;text-decoration:none;font-size:.94rem;font-weight:650;color:var(--ink-sec);transition:background-color .15s,color .15s,transform .15s}
+.cityswitch a:hover{background:var(--tint);color:var(--green)}
+.cityswitch a.on{background:var(--green);color:var(--on-green)}
+.cityswitch a:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+@media (prefers-reduced-motion:no-preference){
+  .cityswitch a:active{transform:scale(.96)}
+  .cityswitch a.on{view-transition-name:city-choice}
+  ::view-transition-group(city-choice){animation-duration:.19s;animation-timing-function:ease-out}
+}
+@media (max-width:520px){
+  .city-heading{gap:8px}
+  .city-heading .section-title{font-size:clamp(1.25rem,5.6vw,1.5rem)}
+  .cityswitch a{min-height:42px;min-width:clamp(60px,17vw,78px);padding-inline:12px;font-size:.9rem}
+  .city-heading:lang(en) .cityswitch{width:100%}
+  .city-heading + .ylstat{margin-top:4px}
+}
 
 /* ===== sz/hk consistency + mobile pass 2026-11-28 ===== */
 /* promo cards (other city, 黑客松, 高交会): same size everywhere; stats.js fills them */
@@ -586,8 +600,6 @@ html.fs-lock body{position:fixed;left:0;right:0;width:100%}
   .section-header{margin-bottom:12px}
   .section-tagline{font-size:.7rem;margin-bottom:4px}
   .section-subtitle{font-size:.92rem;margin:0}
-  .cityswitch{margin-top:10px}
-  .cityswitch a{display:inline-flex;align-items:center;min-height:40px;padding:0 18px;font-size:.92rem}
   /* promo cards: one compact row that scrolls sideways (title + number on one line) */
   .promos{display:block;margin:0 0 12px}
   .promos .hackhero{width:100%;box-sizing:border-box;padding:14px 16px;gap:12px;border-radius:14px;min-height:64px}
@@ -650,6 +662,71 @@ html.fs-lock body{position:fixed;left:0;right:0;width:100%}
   .welc{margin-top:10px}
 }
 @media (max-width:380px){
+  .scoperow,.qchips{gap:6px}
+  .scoperow .chip,.qchips .chip{font-size:.84rem;padding-inline:9px}
+  :lang(en) .scoperow .chip{padding-inline:6px;font-size:.8125rem}
   #yl-open{padding:0 10px;min-width:44px;justify-content:center}
   #yl-open .yl-open-t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+}
+
+/* City list subscription and its details in the subscription dialog. */
+.city-events .agentbox{display:flex;flex-direction:row;border:0;align-items:center;justify-content:space-between;gap:10px;background:var(--tint);border-radius:10px;margin:14px 0 0;padding:8px 10px 8px 16px;font-size:.9375rem;line-height:1.45}
+.city-events .ab-go{flex:none;background:var(--green);color:var(--on-green);border:0;border-radius:8px;min-height:40px;padding:8px 14px;font:inherit;font-weight:650;cursor:pointer}
+.city-events .ab-go:hover{background:var(--green-hover)}
+.city-events .sub-info .ab-sub,.city-events .sub-info .ab-apis{display:block}
+.city-events .sub-info .ab-cmd{display:inline}
+.city-events .sub-info{font-size:.88rem;color:var(--ink-sec);margin-top:12px}
+.city-events .sub-info summary{cursor:pointer;color:var(--green);font-weight:600}
+.city-events .sub-info .cmdline{max-width:none;flex-wrap:wrap;margin:8px 0;padding:10px 12px;font-size:.85rem}
+.city-events .sub-info .cmdline .u{color:var(--ink);font-size:.85rem;min-width:0}
+.city-events .sub-info .cmdline button{flex:none}
+.city-events .ab-apis{font-size:.8rem;color:var(--ink-sec)}
+.city-events .ab-apis a{color:var(--green)}
+.city-events .city-heading .ylstat{display:block;font-size:.875rem;color:var(--ink-sec);margin-top:4px;line-height:1.55}
+.city-events .city-heading .ylstat:empty{display:none}
+.city-events .human-section{padding-top:24px}
+.city-events .human-section .section-header{margin-bottom:14px}
+.city-events .human-section .bar{margin:0;padding:0}
+.city-events .srow #yl-open,.city-events .srow #ftoggle{border-radius:10px;justify-content:center;font-size:.9rem;min-width:58px;padding-inline:12px;font-weight:550}
+.city-events .srow #yl-open>[aria-hidden]{display:none}
+.city-events .scoperow .chip[hidden],.city-events #fclear[hidden]{display:none}
+.city-events .qchips .chip{font-size:.875rem;white-space:nowrap;min-height:35px;padding-inline:15px}
+.city-events #list .dayhead{padding:16px 0 8px}
+.city-events #list .dlist .card h3{font-size:1.125rem}
+.city-events .yl-list-links{flex-wrap:wrap}
+.city-events .yl-list-links+.promos{margin-top:18px}
+.city-events .yl-list-links+.promos .hackhero{background:none;border-color:var(--border);padding:12px 16px}
+.city-events .yl-list-links+.promos .hackhero .hn{font-size:1.45rem}
+.city-events .yl-list-links+.promos .hackhero .ht b{font-size:1rem}
+.city-events .srow #ftoggle-label{display:inline}
+@media (max-width:820px){
+  .city-events .agentbox{font-size:.82rem;gap:6px;padding:5px 8px 5px 12px;margin-top:10px}
+  .city-events .ab-go{padding:8px 10px;min-height:40px;max-width:52%}
+  body.city-events #yl-topbar.topbar{position:relative;z-index:1}
+  .city-events .human-section .bar{position:sticky;top:0;z-index:65;margin-inline:-16px;padding:8px 16px;background:var(--bg)}
+  .city-events .human-section .section-header{margin-bottom:6px}
+  .city-events .bar + .agentbox{margin-top:2px}
+  .fs-lock .city-events .human-section .bar{z-index:155}
+  .city-events #fgroups .scoperow{margin:0;padding:12px 0;flex-wrap:wrap;flex:none}
+  .city-events #fgroups .scoperow .chip{padding-inline:10px}
+  .city-events .city-heading .ylstat{font-size:.82rem}
+  .city-events #list .dayhead{padding:14px 0 7px}
+  .city-events #list .dlist .card h3{font-size:1.0625rem}
+  .city-events .qchips .chip{padding-inline:13px;min-height:38px}
+  .city-events .yl-list-links .yl-inline-submit,.city-events .yl-list-links .yl-inline-guide,.city-events .yl-list-links .welc-tour{display:inline-flex;min-height:40px;align-items:center}
+  .city-events .human-section{padding-top:14px}
+  .city-events .srow #yl-open .yl-open-t{position:static;width:auto;height:auto;clip:auto}
+}
+@media (max-width:380px){
+  .city-events .srow #yl-open,.city-events .srow #ftoggle{min-width:50px;padding-inline:8px;gap:3px}
+  .city-events .qchips .chip{font-size:.84rem;padding-inline:9px}
+  .city-events .agentbox{font-size:.8rem;padding-inline:8px;gap:4px}
+  .city-events .agentbox strong{text-wrap:balance}
+  .city-events .ab-go{padding-inline:7px}
+}
+@media (max-width:360px){
+  .city-events .srow{gap:6px}
+  .city-events .srow #yl-open,.city-events .srow #ftoggle{font-size:.82rem;padding-inline:6px}
+  .city-events .srow input[type=search]{padding-inline:8px}
+  .city-events .yl-list-links{gap:6px}
 }

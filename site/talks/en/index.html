@@ -10,6 +10,14 @@
 <meta name="description" content="Yat's Talks: full-text notes of X Spaces, X live broadcasts and YouTube interviews, with source links and key takeaways — curated by hand, updated irregularly. Search and filter by source, series and topic, or let your Agent subscribe to the talks collection via index.json.">
 <link rel="canonical" href="https://yatslist.com/talks/en/">
 <link rel="stylesheet" href="/events.css?v=2">
+<!-- Microsoft Clarity -->
+<script type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "z6a9pxyr63");
+</script>
 <link rel="icon" type="image/svg+xml" href="/logo-icon.svg">
 <meta name="theme-color" content="#0d1218">
 <!-- Umami -->
@@ -48,7 +56,7 @@
 <a id="top"></a>
 
 <!-- Sticky Topbar -->
-<div id="yl-topbar" data-active="talks" data-lang="en" data-lang-base="/talks/"><button type="button" class="nav-submit" id="ta-submit" onclick="openModal('post')">Submit a talk</button></div><script src="/shell.js?v=7"></script>
+<div id="yl-topbar" data-active="talks" data-lang="en" data-lang-base="/talks/"><button type="button" class="nav-submit" id="ta-submit" onclick="openModal('post')">Submit a talk</button></div><script src="/shell.js?v=13"></script>
 
 <!-- Human Section (第一屏) -->
 <section class="human-section" id="human-section">
@@ -230,19 +238,11 @@
 <div class="cmdline"><span>$ pip install: yat's list · CLI</span><span>pip install yatslist</span></div>
 <p class="sum" style="margin-top:10px">程序员：终端里装好，直接 <b>yatslist</b> 查活动、黑客松与谈话纪要，不用开网页。</p>
 </div></div>
-<footer class="sitefoot" id="site-footer">
+<footer class="sitefoot yl-footer" id="site-footer">
   <div class="wrap">
-    <div class="sf-brand">&gt; yat's list<span class="sf-cur">_</span></div>
-    <p class="sf-tag" id="sf-tag">谈话纪要，喂给你的 Agent 读。</p>
-    <nav class="sf-nav">
-      <a href="#top" id="sf-home">首页</a>
-      <a href="https://yatslist.com/hackathons/" id="sf-hack">黑客松</a>
-      <a href="https://yatslist.com/policy/" id="sf-policy">投稿规则 Policy</a>
-      <a href="#agent-section" id="sf-sub">订阅说明</a>
-    </nav>
-    <p class="sf-small" id="sf-small">数据每日更新 · 逐条核实自官方页面 · 免费无广告</p>
-    <p class="sf-contact" id="sf-contact">合作联系：<a href="mailto:yat@yatslist.com">yat@yatslist.com</a></p>
-    <p class="sf-copy">© 2026 Yat's List · yatslist.com</p>
+    <div class="yl-ft-row yl-ft-site"><a href="/about/">About</a><span class="yl-sep" aria-hidden="true">·</span><a href="/policy/">Submission Policy</a><span class="yl-sep" aria-hidden="true">·</span><a href="/about/#contact">Contact</a><span class="yl-sep" aria-hidden="true">·</span><a href="/about/#community">Community</a><span class="yl-sep" aria-hidden="true">·</span><a href="/subscribe/">Subscribe</a></div>
+    <div class="yl-ft-row yl-ft-machine"><a href="/index.json">index.json</a><span class="yl-sep" aria-hidden="true">·</span><a href="/llms.txt">llms.txt</a><span class="yl-sep" aria-hidden="true">·</span><a href="/AGENTS.md">AGENTS.md</a><span class="yl-sep" aria-hidden="true">·</span><a href="/sz/feed.xml">RSS</a><span class="yl-sep" aria-hidden="true">·</span><a href="/sz/events.ics">Calendar .ics</a><span class="yl-sep" aria-hidden="true">·</span><a href="/status/">Status</a></div>
+    <div class="yl-ft-row yl-ft-attr"><span>Refer to official organizer pages for final details</span></div>
   </div>
 </footer>
 
@@ -315,7 +315,7 @@ epDescs:["全站订阅目录","谈话纪要数据","X Space 纪要数据","访�
 chipGeneric:"通用版",chipDoubao:"🫘 豆包工作",chipWorkbuddy:"💼 WorkBuddy",chipCodex:"🧑‍💻 Codex",
 welcBody:'<b>第一次来？</b>30 秒导览带你看懂怎么用',
 welcTour:"开始导览",welcBrowse:"直接逛逛",tourPrev:"上一步",tourNext:"下一步",tourDone:"完成",tourEnd:"结束导览",
-footTag:"谈话纪要，喂给你的 Agent 读。",footHome:"首页",footHack:"黑客松",footSubLink:"订阅说明",footPolicy:"投稿规则 Policy",footSmall:"数据每日更新 · 逐条核实自官方页面 · 免费无广告",
+footTag:"谈话纪要，喂给你的 Agent 读。",footHome:"首页",footHack:"黑客松",footSubLink:"订阅说明",footSmall:"数据每日更新 · 逐条核实自官方页面 · 免费无广告",
 footContact:'合作联系：<a href="mailto:yat@yatslist.com">yat@yatslist.com</a>',
 loading:"加载中…",loadFail:"数据加载失败，请刷新页面重试",
 pastTitle:"📚 过往活动",pastHint:"点开看历史记录",pastEmpty:"暂无过往记录，活动结束后会自动归档到这里",
@@ -373,7 +373,7 @@ epDescs:["Subscription directory","Talk notes data","X Space notes data","Interv
 chipGeneric:"Generic",chipDoubao:"🫘 Doubao",chipWorkbuddy:"💼 WorkBuddy",chipCodex:"🧑‍💻 Codex",
 welcBody:'<b>First time here?</b>A 30-second tour shows you how it works',
 welcTour:"Start the tour",welcBrowse:"Just browse",tourPrev:"Back",tourNext:"Next",tourDone:"Done",tourEnd:"End tour",
-footTag:"Talk notes, ready for your Agent to read.",footHome:"Home",footHack:"Hackathons",footSubLink:"How to subscribe",footPolicy:"Submission Policy",footSmall:"Updated daily · Every listing verified against its official page · Free, no ads",
+footTag:"Talk notes, ready for your Agent to read.",footHome:"Home",footHack:"Hackathons",footSubLink:"How to subscribe",footSmall:"Updated daily · Every listing verified against its official page · Free, no ads",
 footContact:'Partnerships: <a href="mailto:yat@yatslist.com">yat@yatslist.com</a>',
 loading:"Loading…",loadFail:"Failed to load data — please refresh and try again",
 pastTitle:"📚 Past events",pastHint:"Tap to view history",pastEmpty:"No past events yet — finished events are archived here automatically.",
@@ -431,7 +431,7 @@ epDescs:["全站訂閱目錄","談話紀要資料","X Space 紀要資料","訪�
 chipGeneric:"通用版",chipDoubao:"🫘 豆包工作",chipWorkbuddy:"💼 WorkBuddy",chipCodex:"🧑‍💻 Codex",
 welcBody:'<b>第一次來？</b>30 秒導覽帶你看懂怎麼用',
 welcTour:"開始導覽",welcBrowse:"直接逛逛",tourPrev:"上一步",tourNext:"下一步",tourDone:"完成",tourEnd:"結束導覽",
-footTag:"談話紀要，餵給你的 Agent 讀。",footHome:"首頁",footHack:"黑客松",footSubLink:"訂閱說明",footPolicy:"投稿規則 Policy",footSmall:"數據每日更新 · 逐條核實自官方頁面 · 免費無廣告",
+footTag:"談話紀要，餵給你的 Agent 讀。",footHome:"首頁",footHack:"黑客松",footSubLink:"訂閱說明",footSmall:"數據每日更新 · 逐條核實自官方頁面 · 免費無廣告",
 footContact:'合作聯繫：<a href="mailto:yat@yatslist.com">yat@yatslist.com</a>',
 loading:"加載中…",loadFail:"數據加載失敗，請刷新頁面重試",
 pastTitle:"📚 過往活動",pastHint:"點開看歷史記錄",pastEmpty:"暫無過往記錄，活動結束後會自動歸檔到這裡",
@@ -561,7 +561,7 @@ tourEnd:"ツアーを終了",
 footTag:"トークのノートを、Agent が読める形で。",
 footHome:"ホーム",
 footHack:"ハッカソン",
-footSubLink:"購読方法",footPolicy:"投稿ルール Policy",
+footSubLink:"購読方法",
 footSmall:"毎日更新 · 全件を公式ページで確認 · 無料・広告なし",
 footContact:"提携のご相談：<a href=\"mailto:yat@yatslist.com\">yat@yatslist.com</a>",
 loading:"読み込み中…",
@@ -732,7 +732,7 @@ tourEnd:"둘러보기 종료",
 footTag:"Agent가 바로 읽을 수 있는 토크 노트.",
 footHome:"홈",
 footHack:"해커톤",
-footSubLink:"구독 방법",footPolicy:"제출 정책 Policy",
+footSubLink:"구독 방법",
 footSmall:"매일 업데이트 · 모든 항목을 공식 페이지와 대조 확인 · 무료, 광고 없음",
 footContact:"제휴 문의: <a href=\"mailto:yat@yatslist.com\">yat@yatslist.com</a>",
 loading:"불러오는 중…",
@@ -830,7 +830,7 @@ epDescs:["सब्सक्रिप्शन डायरेक्टरी","
 chipGeneric:"सामान्य",chipDoubao:"🫘 Doubao",chipWorkbuddy:"💼 WorkBuddy",chipCodex:"🧑‍💻 Codex",
 welcBody:'<b>पहली बार आए हैं?</b>30 सेकंड का टूर दिखाएगा कि यह कैसे काम करता है',
 welcTour:"टूर शुरू करें",welcBrowse:"बस देखें",tourPrev:"पीछे",tourNext:"आगे",tourDone:"हो गया",tourEnd:"टूर ख़त्म करें",
-footTag:"टॉक नोट्स, आपके Agent के पढ़ने के लिए तैयार।",footHome:"होम",footHack:"हैकथॉन",footSubLink:"सब्सक्राइब कैसे करें",footPolicy:"सबमिशन नीति Policy",footSmall:"रोज़ अपडेट · हर लिस्टिंग आधिकारिक पेज से जाँची हुई · मुफ़्त, कोई विज्ञापन नहीं",
+footTag:"टॉक नोट्स, आपके Agent के पढ़ने के लिए तैयार।",footHome:"होम",footHack:"हैकथॉन",footSubLink:"सब्सक्राइब कैसे करें",footSmall:"रोज़ अपडेट · हर लिस्टिंग आधिकारिक पेज से जाँची हुई · मुफ़्त, कोई विज्ञापन नहीं",
 footContact:'साझेदारी: <a href="mailto:yat@yatslist.com">yat@yatslist.com</a>',
 loading:"लोड हो रहा है…",loadFail:"डेटा लोड नहीं हुआ। कृपया पेज रीफ़्रेश करके फिर कोशिश करें",
 pastTitle:"📚 पिछले इवेंट",pastHint:"इतिहास देखने के लिए टैप करें",pastEmpty:"अभी कोई पिछला इवेंट नहीं। ख़त्म हुए इवेंट अपने-आप यहाँ आर्काइव हो जाते हैं।",
@@ -887,7 +887,7 @@ epDescs:["Каталог подписок","Конспекты выступле�
 chipGeneric:"Универсальный",chipDoubao:"🫘 Doubao",chipWorkbuddy:"💼 WorkBuddy",chipCodex:"🧑‍💻 Codex",
 welcBody:'<b>Впервые здесь?</b>За 30 секунд покажем, как всё устроено',
 welcTour:"Начать обзор",welcBrowse:"Просто посмотреть",tourPrev:"Назад",tourNext:"Далее",tourDone:"Готово",tourEnd:"Завершить обзор",
-footTag:"Конспекты бесед, готовые для чтения вашим Agent.",footHome:"Главная",footHack:"Хакатоны",footSubLink:"Как подписаться",footPolicy:"Правила подачи Policy",footSmall:"Обновляется ежедневно · Каждая позиция сверена с официальной страницей · Бесплатно, без рекламы",
+footTag:"Конспекты бесед, готовые для чтения вашим Agent.",footHome:"Главная",footHack:"Хакатоны",footSubLink:"Как подписаться",footSmall:"Обновляется ежедневно · Каждая позиция сверена с официальной страницей · Бесплатно, без рекламы",
 footContact:'Сотрудничество: <a href="mailto:yat@yatslist.com">yat@yatslist.com</a>',
 loading:"Загрузка…",loadFail:"Не удалось загрузить данные. Обновите страницу и попробуйте снова",
 pastTitle:"📚 Прошедшие события",pastHint:"Нажмите, чтобы открыть архив",pastEmpty:"Прошедших событий пока нет. Завершённые события автоматически попадают сюда.",
@@ -1003,7 +1003,7 @@ if(window.YLSubmit)YLSubmit.paint();
 document.querySelectorAll("#mchips .mchip").forEach(ch=>{const key={generic:"chipGeneric",doubao:"chipDoubao",workbuddy:"chipWorkbuddy",codex:"chipCodex"}[ch.dataset.k];if(key)ch.textContent=tr(key)});
 _setHTML("#welc-body",tr("welcBody"));_setText("#welc-tour",tr("welcTour"));
 _setText("#tourprev",tr("tourPrev"));_setText("#tournext",tr("tourNext"));_setText("#tourend",tr("tourEnd"));
-_setText("#sf-tag",tr("footTag"));_setText("#sf-home",tr("footHome"));_setText("#sf-hack",tr("footHack"));_setText("#sf-policy",tr("footPolicy"));_setText("#sf-sub",tr("footSubLink"));_setText("#sf-small",tr("footSmall"));_setHTML("#sf-contact",tr("footContact"));
+_setText("#sf-tag",tr("footTag"));_setText("#sf-home",tr("footHome"));_setText("#sf-hack",tr("footHack"));_setText("#sf-spaces",tr("navSpaces"));_setText("#sf-sub",tr("footSubLink"));_setText("#sf-small",tr("footSmall"));_setHTML("#sf-contact",tr("footContact"));
 const ld=document.getElementById("list-loading");if(ld)ld.textContent=tr("loading");
 fmtUpd();
 if(typeof syncFilterUI==="function")syncFilterUI();
@@ -1258,14 +1258,6 @@ document.getElementById("shareCopy").addEventListener("click",function(){
 <script src="/stats.js?v=20261202" defer></script>
 <script src="/events-ui.js?v=3" defer></script>
 <script src="/submit-ui.js?v=8" defer></script>
-<!-- Microsoft Clarity -->
-<script type="text/javascript">
-    (function(c,l,a,r,i,t,y){
-        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-    })(window, document, "clarity", "script", "z6a9pxyr63");
-</script>
 </body>
 </html>
 

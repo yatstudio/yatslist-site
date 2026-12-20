@@ -12,7 +12,6 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 import detail_common as dc
-from agent_feeds import attributed_feed
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = 'https://yatslist.com'
@@ -150,16 +149,13 @@ def build(h):
             if h.get('city') and h['city'] != '线上':
                 schema['location'] = {'@type': 'Place', 'name': h['city'],
                                       'address': {'@type': 'PostalAddress', 'addressLocality': h['city'], 'addressRegion': h.get('region') or ''}}
-            else:
-                # GSC flags Event without location as critical; city unknown -> virtual fallback
-                schema['location'] = {'@type': 'VirtualLocation', 'url': h['url']}
         markup = json.dumps(schema, ensure_ascii=False).replace('<', '\\u003c')
         head_ld = f'\n<script type="application/ld+json">{markup}</script>'
     head_ld = alternates(url) + head_ld
     translations = ''.join(f'<template id="{lang}">{article(h, lang)}</template>' for lang in LABELS)
     return f'''<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(name)} · 全球黑客松 · Yat's List</title><meta name="description" content="{escape(summary)}"><link rel="canonical" href="{url}">
-<meta property="og:title" content="{escape(name)}"><meta property="og:description" content="{escape(summary)}"><meta property="og:url" content="{url}"><meta property="og:image" content="https://img.yatslist.com/share/hackathon/{h['id']}.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://img.yatslist.com/share/hackathon/{h['id']}.png">{dc.head()}{head_ld}</head>{dc.detail_body('hackathon', article(h, 'zh'), translations)}</html>\n'''
+<meta property="og:title" content="{escape(name)}"><meta property="og:description" content="{escape(summary)}"><meta property="og:url" content="{url}">{dc.head()}{head_ld}</head>{dc.detail_body('hackathon', article(h, 'zh'), translations)}</html>\n'''
 
 
 def main():
@@ -183,8 +179,7 @@ def main():
             entries.append(f'<li><a href="{path}">{escape(h.get("title") or h["id"])}</a></li>')
     for f, d in zip(FEEDS, docs):
         d['hackathons'] = [with_id_link(h) for h in d['hackathons']]
-        data = attributed_feed("hackathons", d)
-        (ROOT / f).write_text(json.dumps(data, ensure_ascii=False, indent=1))
+        (ROOT / f).write_text(json.dumps(d, ensure_ascii=False, indent=1))
     (ROOT / DIRECTORY.strip('/') / 'index.html').write_text(dc.directory_page('zh-CN', '黑客松详情目录', '/hackathons/', '全球黑客松', BASE + DIRECTORY, entries, 'hackathon'))
     print(f'{len(built)} hackathon pages ({len(feeds[0])} open, {len(feeds[1])} archived)')
 

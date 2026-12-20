@@ -218,7 +218,7 @@ def render_html(data: dict) -> str:
 </style>
 </head>
 <body>
-<div id="yl-topbar" data-active="problems" data-i18n="none"></div><script src="/shell.js?v=7"></script>
+<div id="yl-topbar" data-active="problems" data-i18n="none"></div><script src="/shell.js?v=13"></script>
 <main class="note">
   <a class="back" href="/policy/">← 查看审核规则 Policy</a>
   <p class="note-tag">PROBLEMS DIRECTORY · DUAL-READ</p>
@@ -253,20 +253,12 @@ def render_html(data: dict) -> str:
     </ul>
   </article>
 </main>
-<footer class="sitefoot" id="site-footer">
-  <div class="sf-brand">&gt; yat's list<span class="sf-cur">_</span></div>
-  <nav class="sf-nav">
-    <a href="/szevents/">深圳活动</a>
-    <a href="/hkevents/">香港活动</a>
-    <a href="/hackathons/">黑客松</a>
-    <a href="/policy/">审核规则</a>
-    <a href="/problems/">错误目录</a>
-    <a href="/agentic-access/">Agent 接入</a>
-    <a href="/skills/">Skills</a>
-    <a href="/status/">数据状态</a>
-  </nav>
-  <p class="sf-small">错误目录与 JSON 由同一数据源构建生成 · 版本 v{esc(version)} · 更新于 {esc(updated)}</p>
-  <p class="sf-copy">© 2026 Yat's List · yatslist.com</p>
+<footer class="sitefoot yl-footer" id="site-footer">
+  <div class="wrap">
+    <div class="yl-ft-row yl-ft-site"><a href="/about/">关于我们</a><span class="yl-sep" aria-hidden="true">·</span><a href="/policy/">投稿规则 Policy</a><span class="yl-sep" aria-hidden="true">·</span><a href="/about/#contact">联系方式</a><span class="yl-sep" aria-hidden="true">·</span><a href="/about/#community">社群</a><span class="yl-sep" aria-hidden="true">·</span><a href="/subscribe/">订阅说明</a></div>
+    <div class="yl-ft-row yl-ft-machine"><a href="/index.json">index.json</a><span class="yl-sep" aria-hidden="true">·</span><a href="/llms.txt">llms.txt</a><span class="yl-sep" aria-hidden="true">·</span><a href="/AGENTS.md">AGENTS.md</a><span class="yl-sep" aria-hidden="true">·</span><a href="/sz/feed.xml">RSS</a><span class="yl-sep" aria-hidden="true">·</span><a href="/sz/events.ics">日历 .ics</a><span class="yl-sep" aria-hidden="true">·</span><a href="/status/">状态</a></div>
+    <div class="yl-ft-row yl-ft-attr"><span>活动信息以主办方官方页为准</span></div>
+  </div>
 </footer>
 </body>
 </html>

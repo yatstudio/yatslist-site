@@ -29,6 +29,7 @@ TOP_PAGES = [
     ("/hackathons/", "daily", "0.9"),
     ("/mushenzhen/", "daily", "0.8"),
     ("/topics/", "weekly", "0.7"),
+    ("/subscribe/", "weekly", "0.7"),
     ("/talks/", "daily", "0.8"),
     ("/talks/tw/", "daily", "0.6"),
     ("/talks/en/", "daily", "0.6"),
@@ -44,7 +45,6 @@ TOP_PAGES = [
     ("/remote/", "daily", "0.6"),
     ("/nomadlist/", "weekly", "0.6"),
     ("/bbw/", "daily", "0.6"),
-    ("/ces2027/", "weekly", "0.8"),
     ("/chtf/", "weekly", "0.6"),
     ("/vps/", "weekly", "0.5"),
     ("/claudeteam/", "weekly", "0.5"),
@@ -58,6 +58,7 @@ TOP_PAGES = [
     ("/agentic-access/", "weekly", "0.6"),
     ("/skills/", "weekly", "0.6"),
     ("/status/", "daily", "0.6"),
+    ("/about/", "monthly", "0.6"),
     ("/en/", "daily", "0.6"),
 ]
 

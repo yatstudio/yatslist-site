@@ -41,6 +41,8 @@ const PAGES = [
   "agentic-access/index.html",
   "skills/index.html",
   "status/index.html",
+  "about/index.html",
+  "subscribe/index.html",
 ];
 
 const errors = [];

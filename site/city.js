@@ -67,8 +67,7 @@
   };
   function lang() { var l = window.YL && YL.lang; return T[l] ? l : "zh"; }
   function href(c) {
-    var q = null; try { q = new URLSearchParams(location.search).get("lang"); } catch (e) {}
-    return PAGES[c] + (q ? "?lang=" + encodeURIComponent(q) : "");
+    return PAGES[c] + "?lang=" + encodeURIComponent(lang());
   }
   /* .cityswitch styles live in /events.css, linked in each city page's <head> (no flash before this deferred script runs); only the bar is styled here */
   var css =
@@ -80,6 +79,9 @@
     var nav = d.querySelector("nav.cityswitch[data-page-city]");
     if (!nav) return;
     var page = norm(nav.getAttribute("data-page-city")) || "sz", other = page === "hk" ? "sz" : "hk";
+    if (window.matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+      css += "@view-transition{navigation:auto}::view-transition-old(root),::view-transition-new(root){animation-duration:.12s}";
+    }
     var st = d.createElement("style"); st.id = "yl-city-css"; st.textContent = css; (d.head || d.documentElement).appendChild(st);
     var bar = null;
     function paint() {
@@ -96,8 +98,14 @@
         var x = bar.querySelector("button"); x.setAttribute("aria-label", t.close); x.title = t.close;
       }
     }
-    nav.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest("a[data-city]"); if (a) store(a.getAttribute("data-city")); });
-    if (window.YL && YL.onLang) YL.onLang(function () { setTimeout(paint, 0); });
+    nav.addEventListener("click", function (e) {
+      var a = e.target.closest("a[data-city]");
+      if (!a) return;
+      var city = a.getAttribute("data-city");
+      store(city);
+      if (city === page && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) e.preventDefault();
+    });
+    if (window.YL && YL.onLang) YL.onLang(paint);
     paint();
 
     var firstOfSession = !ss(SEEN);

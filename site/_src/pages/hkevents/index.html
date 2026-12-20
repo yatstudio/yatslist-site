@@ -7,7 +7,7 @@
 <script>(function(){try{var t=localStorage.getItem("szTheme")||"auto";if(t!=="light"&&t!=="dark")t="auto";var d=t==="dark"||(t==="auto"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.setAttribute("data-theme",d?"dark":"light");document.documentElement.setAttribute("data-theme-mode",t)}catch(e){document.documentElement.setAttribute("data-theme","dark")}})();</script>
 <title>Yat's List · 香港活动清单</title>
 <meta name="description" content="Yat's List 香港活动清单：香港全量活动聚合，科技、创业、艺文、生活一站检索；可搜索、按分类与行政区筛选，也可让你的 Agent 订阅 index.json。">
-<link rel="stylesheet" href="/events.css?v=3">
+<link rel="stylesheet" href="/events.css?v=6">
 <link rel="icon" type="image/svg+xml" href="/logo-icon.svg">
 <meta name="theme-color" content="#0d1218">
 <link rel="canonical" href="https://yatslist.com/hkevents/">
@@ -33,62 +33,43 @@
 ]}
 </script>
 </head>
-<body>
+<body class="city-events">
 <a id="top"></a>
 
 <!-- Sticky Topbar -->
 <!-- DO NOT REMOVE: shared topbar (shell.js) + city switch. Edit from latest main; see AGENTS.md -->
-<div id="yl-topbar" data-active="szevents" data-lang-default="tw"><button type="button" class="nav-submit" id="ta-submit" data-yl-submit aria-haspopup="dialog" hidden>提交活动</button></div><script src="/shell.js?v=7"></script>
+<div id="yl-topbar" data-active="hkevents" data-lang-default="tw"><button type="button" class="nav-submit" id="ta-submit" data-yl-submit aria-haspopup="dialog" hidden>提交活动</button></div><script src="/shell.js?v=13"></script>
 
 <!-- Human Section (第一屏) -->
 <section class="human-section" id="human-section">
 <div class="wrap">
 <div class="section-header">
-<p class="section-tagline">DAILY · VERIFIED · FOR AGENTS</p>
-<h1 class="section-title" id="hero-title">香港活动清单</h1>
-<p class="section-subtitle" id="hero-sub">香港活动，喂给你的 Agent 吃。</p>
-<nav class="cityswitch" id="cityswitch" data-page-city="hk" aria-label="城市"><a href="/szevents/" data-city="sz">深圳</a><a href="/hkevents/" data-city="hk" class="on" aria-current="page">香港</a></nav>
-<div class="ylstat" data-list="hkevents"></div>
-</div>
-<div class="promos">
-<!-- Time-limited promos MUST set data-end="YYYY-MM-DD" to the event end date. Use data-end="evergreen" only for permanent lists. -->
-<a class="hackhero" data-end="evergreen" href="https://yatslist.com/hackathons/"><span class="ht"><b>全球黑客松</b><span>正在报名，每天核实更新</span></span><span class="hgo">去看 →</span></a>
-</div>
+<div class="city-heading">
+        <div><h1 class="section-title" id="hero-title">香港活动清单</h1>
+          <div class="ylstat" data-compact data-list="hkevents"></div>
+        </div>
+        <nav class="cityswitch" id="cityswitch" data-page-city="hk" aria-label="城市"><a href="/szevents/" data-city="sz">深圳</a><a href="/hkevents/" data-city="hk" class="on" aria-current="page">香港</a></nav>
+      </div>
 
-<!-- Agent subscription: the one primary action on the page -->
-<div class="agentbox" id="agentbox">
-<div class="ab-head">
-<div class="ab-text"><div class="ab-title" id="ab-title">让你的 Agent 每天替你刷活动</div><div class="ab-sub" id="ab-sub">豆包工作 · WorkBuddy · Codex · Claude Code 都能订阅。设置一次，命中兴趣才提醒你。</div></div>
-<button type="button" class="ab-go" id="ta-agent" onclick="openModal('sub')">用我的 Agent 订阅 →</button>
 </div>
-<div class="cmdline"><span>$<span class="ab-cmd"> subscribe</span></span><span class="u">https://yatslist.com/index.json</span><button type="button" id="cmd-copy">复制</button></div>
-<div class="ab-apis" id="ab-apis">订阅目录 <a href="/index.json">index.json</a> · 数据 <a href="/hkevents.json">hkevents.json</a> · <a href="/hk/feed.xml">RSS</a> · <a href="/hk/events.ics">日历 .ics</a> · <a href="/llms.txt">llms.txt</a> · <a href="/agent.json">agent.json</a> · <a href="https://yatslist.com/AGENTS.md">AGENTS.md</a>（Agent 投稿规范）</div>
-<div class="ab-apis" id="ab-cats">全品类都在数据里：科技、创业之外，生活、艺文、教育、美食等香港活动也已收录，你的 Agent 可直接查 <a href="/hkevents.json">hkevents.json</a> 全量数据；自己找活动，用下方搜索与分类筛选。</div>
-</div>
-
-<!-- Filter Bar -->
 <div class="bar">
+  <div class="srow">
+<input type="search" id="q" aria-label="搜索活动" placeholder="搜索活动、主办方或地点">
+<button id="ftoggle" aria-expanded="false" aria-controls="fgroups"><span id="ftoggle-label">筛选</span><span id="fcount"></span></button>
+<button id="yl-open" type="button" data-city="hk" aria-expanded="false">问 AI</button>
+</div>
+<div class="qchips" id="qchips">
+<button type="button" class="chip" data-q="time:week">本周</button>
+<button type="button" class="chip" data-q="fee:free">免费</button>
+<button type="button" class="chip" data-q="fmt:online">线上</button>
+</div>
+<div id="fgroups">
+<div class="fs-head"><b id="fs-title">筛选</b><button type="button" id="fs-close" aria-label="关闭">✕</button></div>
 <div class="scoperow" id="scoperow">
 <button type="button" class="chip" data-scope="all">全部活动</button>
 <button type="button" class="chip on" data-scope="tech">科技活动</button>
 <button type="button" class="chip" data-scope="other">其他</button>
 </div>
-<div class="srow">
-<input type="search" id="q" aria-label="搜索活动" placeholder="搜索活动名 / 主办方 / 地点…">
-<button id="ftoggle" aria-expanded="false" aria-controls="fgroups"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/><circle cx="7" cy="5" r="2" fill="var(--panel)"/><circle cx="13" cy="10" r="2" fill="var(--panel)"/><circle cx="8" cy="15" r="2" fill="var(--panel)"/></svg><span id="ftoggle-label">筛选</span><span id="fcount"></span></button>
-<button id="yl-open" type="button" data-city="hk" aria-expanded="false">🤖 问 AI</button>
-</div>
-<div class="qchips" id="qchips">
-<button type="button" class="chip on" data-q="all">全部</button>
-<button type="button" class="chip" data-q="time:week">本周</button>
-<button type="button" class="chip" data-q="fee:free">免费</button>
-<button type="button" class="chip" data-q="fmt:online">线上</button>
-<button type="button" class="chip" data-q="region:hki">港岛</button>
-<button type="button" class="chip" data-q="region:kln">九龙</button>
-<button type="button" class="chip" data-q="region:nt">新界</button>
-</div>
-<div id="fgroups">
-<div class="fs-head"><b id="fs-title">筛选</b><button type="button" id="fs-close" aria-label="关闭">✕</button></div>
 <div class="fgroup">
 <span class="flabel">收藏</span>
 <button class="chip" id="favbtn">⭐ 只看收藏<span id="favcount"></span></button>
@@ -139,120 +120,41 @@
 </div>
 </div>
 
-<!-- Event List -->
+<div class="agentbox" id="agentbox">
+      <strong id="ab-title">让 Agent 每天帮你找活动</strong>
+      <button type="button" class="ab-go" id="ta-agent" onclick="openModal('sub')">用 Agent 订阅 →</button>
+    </div>
+
+    <!-- Event List -->
 <div id="list"><div class="empty" id="list-loading">加载中…</div></div>
 
 <!-- Past Events -->
-<div id="past"></div>
-
-<!-- Agent Subscription Card -->
-<div class="subcard" id="agent-sub">
-<h2 id="asub-title">🤖 让你的 Agent 提醒你，不用自己刷</h2>
-<p class="sum" id="asub-sum">豆包工作、WorkBuddy、Codex、Claude Code 等主流 Agent 都可以订阅。按你用的 Agent 选一份话术，设置一次，之后每天自动提醒你。<br><b>通用版</b>（任何能联网的 Agent 都适用）：</p>
-<p class="prompt" id="prompt-generic-card">请订阅「Yat's List 香港活动清单」并给我活动提醒。每天先打开全站清单目录 https://yatslist.com/index.json，在 collections 中找到 id 为 hk 的清单，再读取其 data_url 指向的活动数据。按我的兴趣和想去的区域筛选；有新活动符合我的兴趣时当天告诉我；我标记想参加的活动，开始前 3 天和前 1 天各提醒我一次。不要编造这份清单里没有的活动，提醒时附官方报名链接。</p>
-<div class="actions"><button class="btn primary" id="asub-all" onclick="openModal('sub')">查看全部 Agent 版本</button></div>
+<div class="yl-list-links">
+  <a class="yl-inline-guide" href="/subscribe/#hk">订阅说明</a>
+  <button type="button" class="yl-inline-submit" aria-haspopup="dialog">有活动？点此投稿 →</button>
 </div>
+<div class="promos">
+<!-- Time-limited promos MUST set data-end="YYYY-MM-DD" to the event end date. Use data-end="evergreen" only for permanent lists. -->
+<a class="hackhero" data-end="evergreen" href="https://yatslist.com/hackathons/"><span class="ht"><b>全球黑客松</b><span>正在报名，每天核实更新</span></span><span class="hgo">去看 →</span></a>
+</div>
+<div id="past"></div>
 
 <!-- Footer -->
 <div class="foot">
 <a href="/hkevents/e/" lang="zh-HK">香港活動詳情目錄</a>
-<div id="foot-note">🤖 本站由 <b>Yat 的 Agent</b> 自动维护（每日更新）· 有建议或问题，欢迎联系 Yat：<a href="https://x.com/yatbtc" target="_blank" rel="noopener"><b>X @yatbtc</b></a></div>
-<span id="foot-apis">数据接口（任何人 / 任何 Agent 可直接读取，无需登录）：</span><a href="/index.json">index.json</a> · <a href="/events/city/hk.json">hk.json</a> · <a href="/hk/feed.xml">RSS</a> · <a href="/hk/events.ics">日历.ics</a> · <a href="/hkevents.json">hkevents.json</a> · <a href="/llms.txt">llms.txt</a> · <a href="/agent.json">agent.json</a><br>
-<span id="foot-tail-post">报名前请以官方页面最新信息为准。</span>
 </div>
-</div>
-</section>
-
-<!-- Agent Section (给 Agent) -->
-<section class="agent-section" id="agent-section">
-<div class="wrap">
-<div class="intro">
-<h2 style="font-size:1.18rem;margin:0 0 10px" id="intro-title">Yat's List 是什么？</h2>
-<p style="color:var(--ink-sec);line-height:1.8;margin:0 0 10px" id="intro-p1">每份清单都结构化发布。在上方浏览，或把订阅话术发给你的 Agent，让它每天替你筛选。</p>
-<div style="display:flex;gap:8px;flex-wrap:wrap"><span class="tag">✓ 全量聚合去重</span><span class="tag">🤖 Agent 可直接订阅</span><span class="tag">🔕 没命中就不打扰</span></div>
-</div>
-
-<div class="terminal">
-<div class="terminal-header">
-<span class="terminal-dot"></span>
-<span class="terminal-dot"></span>
-<span class="terminal-dot"></span>
-<span class="terminal-title">agent — subscribe</span>
-</div>
-<div class="terminal-body">
-<div class="terminal-prompt" id="term-prompt">$ subscribe: yat's list · 香港活动清单</div>
-<div class="terminal-status">
-<span id="st-total">–</span> <span id="lbl-evlisted">场活动在列</span> ·
-<span id="lbl-lastupd">最近更新</span> <span id="st-upd">–</span>
-</div>
-</div>
-</div>
-
-<div class="talk-block">
-<h2 id="tb-title">🤖 订阅话术（给 Agent）</h2>
-<p class="sum" id="tb-sum">豆包工作、WorkBuddy、Codex、Claude Code 等主流 Agent 都可以订阅。下方是<b>通用版</b>话术（任何能联网的 Agent 都适用）：</p>
-<div class="code-block" id="subprompt"><span id="subprompt-text">请订阅「Yat's List 香港活动清单」并给我活动提醒。每天先打开全站清单目录 https://yatslist.com/index.json，在 collections 中找到 id 为 hk 的清单，再读取其 data_url 指向的活动数据。按我的兴趣和想去的区域筛选；有新活动符合我的兴趣时当天告诉我；我标记想参加的活动，开始前 3 天和前 1 天各提醒我一次。不要编造这份清单里没有的活动，提醒时附官方报名链接。</span>
-<button class="btn-copy" id="subprompt-copy" onclick="navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('subprompt-text').innerText.trim()).then(()=>{this.textContent=tr('copied');setTimeout(()=>this.textContent=tr('copy'),1500)})">复制</button>
-</div>
-<div class="actions">
-<button class="btn btn-primary" id="tb-all" onclick="openModal('sub')">其他 Agent 版本（豆包 / WorkBuddy / Codex）</button>
-</div>
-</div>
-
-<div class="talk-block">
-<h2>📡 接口清单（给 Agent）</h2>
-<div class="endpoint-list">
-<div class="endpoint-item">
-<span class="endpoint-name">index.json</span>
-<span class="endpoint-url">https://yatslist.com/index.json</span>
-<button class="btn-copy" onclick="navigator.clipboard&&navigator.clipboard.writeText(this.previousElementSibling.textContent.trim()).then(()=>{this.textContent=tr('copiedShort');setTimeout(()=>this.textContent=tr('copy'),1200)})">复制</button>
-<span class="endpoint-desc">全站订阅目录（所有清单）</span>
-</div>
-<div class="endpoint-item">
-<span class="endpoint-name">events/city/hk.json</span>
-<span class="endpoint-url">https://yatslist.com/events/city/hk.json</span>
-<button class="btn-copy" onclick="navigator.clipboard&&navigator.clipboard.writeText('https://yatslist.com/events/city/hk.json').then(()=>{this.textContent=tr('copiedShort');setTimeout(()=>this.textContent=tr('copy'),1200)})">复制</button>
-<span class="endpoint-desc">香港活动数据</span>
-</div>
-<div class="endpoint-item">
-<span class="endpoint-name">hk/feed.xml</span>
-<span class="endpoint-url">https://yatslist.com/hk/feed.xml</span>
-<button class="btn-copy" onclick="navigator.clipboard&&navigator.clipboard.writeText(this.previousElementSibling.textContent.trim()).then(()=>{this.textContent=tr('copiedShort');setTimeout(()=>this.textContent=tr('copy'),1200)})">复制</button>
-<span class="endpoint-desc">香港活动 RSS 订阅源</span>
-</div>
-<div class="endpoint-item">
-<span class="endpoint-name">hk/events.ics</span>
-<span class="endpoint-url">https://yatslist.com/hk/events.ics</span>
-<button class="btn-copy" onclick="navigator.clipboard&&navigator.clipboard.writeText(this.previousElementSibling.textContent.trim()).then(()=>{this.textContent=tr('copiedShort');setTimeout(()=>this.textContent=tr('copy'),1200)})">复制</button>
-<span class="endpoint-desc">香港活动日历订阅文件</span>
-</div>
-<div class="endpoint-item">
-<span class="endpoint-name">llms.txt</span>
-<span class="endpoint-url">https://yatslist.com/llms.txt</span>
-<button class="btn-copy" onclick="navigator.clipboard&&navigator.clipboard.writeText('https://yatslist.com/llms.txt').then(()=>{this.textContent=tr('copiedShort');setTimeout(()=>this.textContent=tr('copy'),1200)})">复制</button>
-<span class="endpoint-desc">给 AI 的站点说明</span>
-</div>
-</div>
-</div>
-
 </div>
 </section>
 
 <!-- Site Footer -->
-<footer class="sitefoot" id="site-footer">
+<script src="/prompts-hk.js?v=1"></script>
+<script src="/list-pages.js?v=1"></script>
+<script src="/events-ui.js?v=4"></script>
+<footer class="sitefoot yl-footer" id="site-footer">
 <div class="wrap">
-<div class="sf-brand">&gt; yat's list<span class="sf-cur">_</span></div>
-<p class="sf-tag" id="sf-tag">香港活动，喂给你的 Agent 吃。</p>
-<nav class="sf-nav">
-<a href="https://yatslist.com/szevents/" id="sf-sz">深圳活动</a>
-<a href="#top" id="sf-home">香港活动</a>
-<a href="https://yatslist.com/hackathons/" id="sf-hack">黑客松</a>
-<a href="https://yatslist.com/policy/" id="sf-policy">投稿规则 Policy</a>
-<a href="#agent-section" id="sf-sub">订阅说明</a>
-</nav>
-<p class="sf-small" id="sf-small">数据每日更新 · 免费无广告</p>
-<p class="sf-contact" id="sf-contact">合作联系：<a href="mailto:yat@yatslist.com">yat@yatslist.com</a></p>
-<p class="sf-copy">© 2026 Yat's List · yatslist.com</p>
+<div class="yl-ft-row yl-ft-site"><a href="/about/">關於我們</a><span class="yl-sep" aria-hidden="true">·</span><a href="/policy/">投稿規則 Policy</a><span class="yl-sep" aria-hidden="true">·</span><a href="/about/#contact">聯絡方式</a><span class="yl-sep" aria-hidden="true">·</span><a href="/about/#community">社群</a><span class="yl-sep" aria-hidden="true">·</span><a href="/subscribe/#hk">訂閱說明</a></div>
+<div class="yl-ft-row yl-ft-machine"><a href="/index.json">index.json</a><span class="yl-sep" aria-hidden="true">·</span><a href="/llms.txt">llms.txt</a><span class="yl-sep" aria-hidden="true">·</span><a href="/AGENTS.md">AGENTS.md</a><span class="yl-sep" aria-hidden="true">·</span><a href="/hk/feed.xml">RSS</a><span class="yl-sep" aria-hidden="true">·</span><a href="/hk/events.ics">日曆 .ics</a><span class="yl-sep" aria-hidden="true">·</span><a href="/status/">狀態</a></div>
+<div class="yl-ft-row yl-ft-attr"><span>活動資訊以主辦方官方頁為準</span></div>
 </div>
 </footer>
 
@@ -268,7 +170,13 @@
 </div>
 <p class="msteps" id="msteps"></p>
 <div class="yx-code"><button type="button" class="yx-copy" id="mcopy" onclick="copyModal(this)">复制</button><textarea id="mprompt" aria-label="话术内容，可编辑"></textarea></div>
-<details class="mexd"><summary id="mex-sum">✏️ 定制示例</summary><div class="mex" id="mex"></div></details>
+<details class="sub-info">
+      <summary id="sub-info-label">订阅说明</summary>
+      <p class="ab-sub" id="ab-sub"></p>
+      <div class="cmdline"><span>$<span class="ab-cmd"> subscribe</span></span><span class="u">https://yatslist.com/index.json</span><button type="button" id="cmd-copy">复制</button></div>
+      <div class="ab-apis" id="ab-cats"></div>
+    </details>
+    <details class="mexd"><summary id="mex-sum">✏️ 定制示例</summary><div class="mex" id="mex"></div></details>
 </div>
 </div>
 
@@ -289,19 +197,19 @@ const DIST_RU={"中西区":"Центральный и Западный","油尖�
 const STR={
 zh:{
 docTitle:"Yat's List · 香港活动清单",metaDesc:"Yat's List 香港活动清单：香港全量活动聚合，科技、创业、艺文、生活一站检索；可搜索、按分类与行政区筛选，也可让你的 Agent 订阅 index.json。",
-heroTitle:"香港活动清单",heroSub:"香港活动，喂给你的 Agent 吃。",scopeNote:"香港活动全量聚合：统一收录、去重，按日期排好；点卡片直达官方报名页。",
+heroTitle:"香港活动清单",scopeNote:"香港活动全量聚合：统一收录、去重，按日期排好；点卡片直达官方报名页。",
 heroMetaTotal:"场活动在列",heroMetaDaily:"数据更新于",heroMetaData:"数据",
-taAgent:"用我的 Agent 订阅 →",abApis:'订阅目录 <a href="/index.json">index.json</a> · 数据 <a href="/hkevents.json">hkevents.json</a> · <a href="/hk/feed.xml">RSS</a> · <a href="/hk/events.ics">日历 .ics</a> · <a href="/llms.txt">llms.txt</a> · <a href="/agent.json">agent.json</a> · <a href="https://yatslist.com/AGENTS.md">AGENTS.md</a>（Agent 投稿规范）',
+taAgent:"用 Agent 订阅 →",abApis:'订阅目录 <a href="/index.json">index.json</a> · 数据 <a href="/hkevents.json">hkevents.json</a> · <a href="/hk/feed.xml">RSS</a> · <a href="/hk/events.ics">日历 .ics</a> · <a href="/llms.txt">llms.txt</a> · <a href="/agent.json">agent.json</a> · <a href="https://yatslist.com/AGENTS.md">AGENTS.md</a>（Agent 投稿规范）',
 
-searchPh:"搜索活动名 / 主办方 / 地点…",ftoggleLabel:"筛选",
+searchPh:"搜索活动、主办方或地点",ftoggleLabel:"筛选",
 favLabel:"收藏",favNote:"收藏存本机、无需注册",favOnlyBtn:"⭐ 只看收藏",
 timeLabel:"时间",feeLabel:"费用",fmtLabel:"形式",distLabel:"区域",catLabel:"分类",
 segTime:{all:"全部",today:"今天",tomorrow:"明天",dayafter:"后天",week:"本周"},
 segFee:{all:"全部",free:"免费",paid:"付费"},
 segFmt:{all:"全部",offline:"线下",online:"线上"},
 distAll:"全部",fclear:"清除筛选 ✕",
-qChips:{all:"全部","time:week":"本周","fee:free":"免费","fmt:online":"线上","region:hki":"港岛","region:kln":"九龙","region:nt":"新界"},segRegion:{all:"全部",hki:"港岛",kln:"九龙",nt:"新界"},scopeAll:"全部活动",scopeTech:"科技活动",scopeOther:"其他",abCats:'全品类都在数据里：科技、创业之外，生活、艺文、教育、美食等香港活动也已收录，你的 Agent 可直接查 <a href="/hkevents.json">hkevents.json</a> 全量数据；自己找活动，用下方搜索与分类筛选。',
-abTitle:"让你的 Agent 每天替你刷活动",abSub:"豆包工作 · WorkBuddy · Codex · Claude Code 都能订阅。设置一次，命中兴趣才提醒你。",
+qChips:{all:"全部","time:week":"本周","fee:free":"免费","fmt:online":"线上","region:hki":"港岛","region:kln":"九龙","region:nt":"新界"},segRegion:{all:"全部",hki:"港岛",kln:"九龙",nt:"新界"},scopeAll:"全部活动",scopeTech:"科技活动",scopeOther:"其他",abCats:'全品类都在数据里：科技、创业之外，生活、艺文、教育、美食等香港活动也已收录，你的 Agent 可直接查 <a href="/hkevents.json">hkevents.json</a> 全量数据。',
+abTitle:"让 Agent 每天帮你找活动",abSub:"豆包工作 · WorkBuddy · Codex · Claude Code 都能订阅。设置一次，命中兴趣才提醒你。",
 asubTitle:"🤖 让你的 Agent 提醒你，不用自己刷",
 asubSum:'豆包工作、WorkBuddy、Codex、Claude Code 等主流 Agent 都可以订阅。按你用的 Agent 选一份话术，设置一次，之后每天自动提醒你。<br><b>通用版</b>（任何能联网的 Agent 都适用）：',
 asubAll:"查看全部 Agent 版本",
@@ -318,7 +226,7 @@ epDescs:["全站订阅目录（所有清单）","香港活动数据","香港活�
 
 chipGeneric:"通用版",chipDoubao:"🫘 豆包工作",chipWorkbuddy:"💼 WorkBuddy",chipCodex:"🧑‍💻 Codex",
 copyPrompt:"复制这段话",copy:"复制",copied:"已复制 ✓",copiedShort:"已复制",copiedGo:"已复制 ✓ 去粘贴给你的 Agent",
-footTag:"香港活动，喂给你的 Agent 吃。",footSz:"深圳活动",footHome:"香港活动",footHack:"黑客松",footSubLink:"订阅说明",footPolicy:"投稿规则 Policy",footSmall:"数据每日更新 · 免费无广告",
+footSz:"深圳活动",footHome:"香港活动",footHack:"黑客松",footSubLink:"订阅说明",footPolicy:"投稿规则 Policy",footSmall:"数据每日更新 · 免费无广告",
 footContact:'合作联系：<a href="mailto:yat@yatslist.com">yat@yatslist.com</a>',
 loading:"加载中…",loadFail:"数据加载失败，请刷新页面重试",
 pastTitle:"📚 过往活动",pastHint:"点开看历史记录",pastEmpty:"暂无过往记录，活动结束后会自动归档到这里",
@@ -331,19 +239,19 @@ regBtn:"报名 →",moreBtn:"更多操作",mCal:"加入日历",mFavOn:"取消收
 },
 tw:{
 docTitle:"Yat's List · 香港活動清單",metaDesc:"Yat's List 香港活動清單：香港全量活動聚合，科技、創業、藝文、生活一站檢索；可搜索、按分類與行政區篩選，也可讓你的 Agent 訂閱 index.json。",
-heroTitle:"香港活動清單",heroSub:"香港活動，餵給你的 Agent 吃。",scopeNote:"香港活動全量聚合：統一收錄、去重，按日期排好；點卡片直達官方報名頁。",
+heroTitle:"香港活動清單",scopeNote:"香港活動全量聚合：統一收錄、去重，按日期排好；點卡片直達官方報名頁。",
 heroMetaTotal:"場活動在列",heroMetaDaily:"數據更新於",heroMetaData:"數據",
-taAgent:"用我的 Agent 訂閱 →",abApis:'訂閱目錄 <a href="/index.json">index.json</a> · 資料 <a href="/hkevents.json">hkevents.json</a> · <a href="/hk/feed.xml">RSS</a> · <a href="/hk/events.ics">日曆 .ics</a> · <a href="/llms.txt">llms.txt</a> · <a href="/agent.json">agent.json</a> · <a href="https://yatslist.com/AGENTS.md">AGENTS.md</a>（Agent 投稿規範）',
+taAgent:"用 Agent 訂閱 →",abApis:'訂閱目錄 <a href="/index.json">index.json</a> · 資料 <a href="/hkevents.json">hkevents.json</a> · <a href="/hk/feed.xml">RSS</a> · <a href="/hk/events.ics">日曆 .ics</a> · <a href="/llms.txt">llms.txt</a> · <a href="/agent.json">agent.json</a> · <a href="https://yatslist.com/AGENTS.md">AGENTS.md</a>（Agent 投稿規範）',
 
-searchPh:"搜索活動名 / 主辦方 / 地點…",ftoggleLabel:"篩選",
+searchPh:"搜尋活動、主辦方或地點",ftoggleLabel:"篩選",
 favLabel:"收藏",favNote:"收藏存本機、無需註冊",favOnlyBtn:"⭐ 只看收藏",
 timeLabel:"時間",feeLabel:"費用",fmtLabel:"形式",distLabel:"區域",catLabel:"分類",
 segTime:{all:"全部",today:"今天",tomorrow:"明天",dayafter:"後天",week:"本週"},
 segFee:{all:"全部",free:"免費",paid:"付費"},
 segFmt:{all:"全部",offline:"線下",online:"線上"},
 distAll:"全部",fclear:"清除篩選 ✕",
-qChips:{all:"全部","time:week":"本週","fee:free":"免費","fmt:online":"線上","region:hki":"港島","region:kln":"九龍","region:nt":"新界"},segRegion:{all:"全部",hki:"港島",kln:"九龍",nt:"新界"},scopeAll:"全部活動",scopeTech:"科技活動",scopeOther:"其他",abCats:'全品類都在資料裡：科技、創業之外，生活、藝文、教育、美食等香港活動也已收錄，你的 Agent 可直接查 <a href="/hkevents.json">hkevents.json</a> 全量資料；自己找活動，用下方搜尋與分類篩選。',
-abTitle:"讓你的 Agent 每天替你刷活動",abSub:"豆包工作 · WorkBuddy · Codex · Claude Code 都能訂閱。設置一次，命中興趣才提醒你。",
+qChips:{all:"全部","time:week":"本週","fee:free":"免費","fmt:online":"線上","region:hki":"港島","region:kln":"九龍","region:nt":"新界"},segRegion:{all:"全部",hki:"港島",kln:"九龍",nt:"新界"},scopeAll:"全部活動",scopeTech:"科技活動",scopeOther:"其他",abCats:'全品類都在資料裡：科技、創業之外，生活、藝文、教育、美食等香港活動也已收錄，你的 Agent 可直接查 <a href="/hkevents.json">hkevents.json</a> 全量資料。',
+abTitle:"讓 Agent 每天幫你找活動",abSub:"豆包工作 · WorkBuddy · Codex · Claude Code 都能訂閱。設置一次，命中興趣才提醒你。",
 asubTitle:"🤖 讓你的 Agent 提醒你，不用自己刷",
 asubSum:'豆包工作、WorkBuddy、Codex、Claude Code 等主流 Agent 都可以訂閱。按你用的 Agent 選一份話術，設置一次，之後每天自動提醒你。<br><b>通用版</b>（任何能聯網的 Agent 都適用）：',
 asubAll:"查看全部 Agent 版本",
@@ -360,7 +268,7 @@ epDescs:["全站訂閱目錄（所有清單）","香港活動資料","香港活�
 
 chipGeneric:"通用版",chipDoubao:"🫘 豆包工作",chipWorkbuddy:"💼 WorkBuddy",chipCodex:"🧑‍💻 Codex",
 copyPrompt:"複製這段話",copy:"複製",copied:"已複製 ✓",copiedShort:"已複製",copiedGo:"已複製 ✓ 去粘貼給你的 Agent",
-footTag:"香港活動，餵給你的 Agent 吃。",footSz:"深圳活動",footHome:"香港活動",footHack:"黑客松",footSubLink:"訂閱說明",footPolicy:"投稿規則 Policy",footSmall:"數據每日更新 · 免費無廣告",
+footSz:"深圳活動",footHome:"香港活動",footHack:"黑客松",footSubLink:"訂閱說明",footPolicy:"投稿規則 Policy",footSmall:"數據每日更新 · 免費無廣告",
 footContact:'合作聯繫：<a href="mailto:yat@yatslist.com">yat@yatslist.com</a>',
 loading:"加載中…",loadFail:"數據加載失敗，請刷新頁面重試",
 pastTitle:"📚 過往活動",pastHint:"點開看歷史記錄",pastEmpty:"暫無過往記錄，活動結束後會自動歸檔到這裡",
@@ -373,9 +281,9 @@ regBtn:"報名 →",moreBtn:"更多操作",mCal:"加入日曆",mFavOn:"取消收
 },
 en:{
 docTitle:"Yat's List · Hong Kong Events",metaDesc:"Yat's List — Hong Kong events, aggregated in full: tech, startups, arts and everyday life in one searchable list. Filter by category and district, or let your Agent subscribe to index.json.",
-heroTitle:"Hong Kong Events",heroSub:"Hong Kong events, served to your Agent.",scopeNote:"The full picture: Hong Kong events, deduplicated and sorted by date. Cards link straight to the official registration page.",
+heroTitle:"Hong Kong Events",scopeNote:"The full picture: Hong Kong events, deduplicated and sorted by date. Cards link straight to the official registration page.",
 heroMetaTotal:"events listed",heroMetaDaily:"Data updated",heroMetaData:"Data",
-taAgent:"Subscribe with my Agent →",abApis:'Subscription directory <a href="/index.json">index.json</a> · Data <a href="/hkevents.json">hkevents.json</a> · <a href="/hk/feed.xml">RSS</a> · <a href="/hk/events.ics">Calendar .ics</a> · <a href="/llms.txt">llms.txt</a> · <a href="/agent.json">agent.json</a> · <a href="https://yatslist.com/AGENTS.md">AGENTS.md</a> (Agent submission guide)',
+taAgent:"Subscribe →",abApis:'Subscription directory <a href="/index.json">index.json</a> · Data <a href="/hkevents.json">hkevents.json</a> · <a href="/hk/feed.xml">RSS</a> · <a href="/hk/events.ics">Calendar .ics</a> · <a href="/llms.txt">llms.txt</a> · <a href="/agent.json">agent.json</a> · <a href="https://yatslist.com/AGENTS.md">AGENTS.md</a> (Agent submission guide)',
 
 searchPh:"Search by event, organizer, venue…",ftoggleLabel:"Filters",
 favLabel:"Saved",favNote:"Saved on this device — no account needed",favOnlyBtn:"⭐ Saved only",
@@ -384,8 +292,8 @@ segTime:{all:"All",today:"Today",tomorrow:"Tomorrow",dayafter:"In 2 days",week:"
 segFee:{all:"All",free:"Free",paid:"Paid"},
 segFmt:{all:"All",offline:"In person",online:"Online"},
 distAll:"All",fclear:"Clear filters ✕",
-qChips:{all:"All","time:week":"This week","fee:free":"Free","fmt:online":"Online","region:hki":"HK Island","region:kln":"Kowloon","region:nt":"New Territories"},segRegion:{all:"All",hki:"HK Island",kln:"Kowloon",nt:"New Territories"},scopeAll:"All events",scopeTech:"Tech Events",scopeOther:"Others",abCats:'All categories are in the data: besides tech and startups, Hong Kong lifestyle, arts, education and food events are listed too. Your Agent can query the full dataset via <a href="/hkevents.json">hkevents.json</a>; browsing yourself, use the search and category filters below.',
-abTitle:"Let your Agent check events for you every day",abSub:"Doubao, WorkBuddy, Codex, Claude Code and others can subscribe. Set it up once; it only pings you when something matches.",
+qChips:{all:"All","time:week":"This week","fee:free":"Free","fmt:online":"Online","region:hki":"HK Island","region:kln":"Kowloon","region:nt":"New Territories"},segRegion:{all:"All",hki:"HK Island",kln:"Kowloon",nt:"New Territories"},scopeAll:"All events",scopeTech:"Tech Events",scopeOther:"Others",abCats:'All categories are in the data: besides tech and startups, Hong Kong lifestyle, arts, education and food events are listed too. Your Agent can query the full dataset via <a href="/hkevents.json">hkevents.json</a>.',
+abTitle:"Daily picks from your Agent",abSub:"Doubao, WorkBuddy, Codex, Claude Code and others can subscribe. Set it up once; it only pings you when something matches.",
 asubTitle:"🤖 Let your Agent watch for you — no more scrolling",
 asubSum:'Doubao Workspace, WorkBuddy, Codex, Claude Code and other mainstream Agents can all subscribe. Pick the prompt for your Agent, set it up once, and get reminded automatically every day.<br><b>Generic version</b> (works with any Agent that can access the web):',
 asubAll:"See all Agent versions",
@@ -402,7 +310,7 @@ epDescs:["Subscription directory for all collections","Hong Kong event data","Ho
 
 chipGeneric:"Generic",chipDoubao:"🫘 Doubao",chipWorkbuddy:"💼 WorkBuddy",chipCodex:"🧑‍💻 Codex",
 copyPrompt:"Copy this prompt",copy:"Copy",copied:"Copied ✓",copiedShort:"Copied",copiedGo:"Copied ✓ — now paste it to your Agent",
-footTag:"Hong Kong events, served to your Agent.",footSz:"Shenzhen Events",footHome:"Hong Kong Events",footHack:"Hackathons",footSubLink:"How to subscribe",footPolicy:"Submission Policy",footSmall:"Updated daily · Free, no ads",
+footSz:"Shenzhen Events",footHome:"Hong Kong Events",footHack:"Hackathons",footSubLink:"How to subscribe",footPolicy:"Submission Policy",footSmall:"Updated daily · Free, no ads",
 footContact:'Partnerships: <a href="mailto:yat@yatslist.com">yat@yatslist.com</a>',
 loading:"Loading…",loadFail:"Failed to load data — please refresh and try again",
 pastTitle:"📚 Past events",pastHint:"Tap to view history",pastEmpty:"No past events yet — finished events are archived here automatically.",
@@ -417,7 +325,7 @@ ja:{
 docTitle:"Yat's List · 香港イベント",
 metaDesc:"Yat's List：香港のイベントをすべて集約。テック、スタートアップ、アート、暮らしのイベントをひとつのリストで検索できます。カテゴリや地区で絞り込むことも、Agent に index.json を購読させることもできます。",
 heroTitle:"香港イベント",
-heroSub:"香港のイベントを、あなたの Agent へ。",
+
 scopeNote:"香港のイベントを網羅的に収録し、重複を除いて日付順に並べています。カードから公式の申込ページへ直接移動できます。",
 heroMetaTotal:"件のイベントを掲載中",
 heroMetaDaily:"データ更新日",
@@ -444,7 +352,7 @@ segRegion:{all:"すべて",hki:"香港島",kln:"九龍",nt:"新界"},
 scopeAll:"すべてのイベント",
 scopeTech:"テックイベント",
 scopeOther:"その他",
-abCats:"データには全カテゴリが含まれています。テックやスタートアップのほか、香港のライフスタイル、アート、教育、グルメのイベントも掲載しています。Agent は <a href=\"/hkevents.json\">hkevents.json</a> から全データを取得できます。ご自身で探す場合は、下の検索とカテゴリ絞り込みをご利用ください。",
+abCats:"データには全カテゴリが含まれています。テックやスタートアップのほか、香港のライフスタイル、アート、教育、グルメのイベントも掲載しています。Agent は <a href=\"/hkevents.json\">hkevents.json</a> から全データを取得できます。ご自身で探す場合は、検索とカテゴリ絞り込みをご利用ください。",
 abTitle:"Agent に毎日イベントをチェックしてもらいましょう",
 abSub:"Doubao、WorkBuddy、Codex、Claude Code などで購読できます。一度設定すれば、興味に合うイベントがあるときだけ通知されます。",
 asubTitle:"🤖 Agent に見張ってもらえば、自分で探す必要はありません",
@@ -472,7 +380,7 @@ copy:"コピー",
 copied:"コピーしました ✓",
 copiedShort:"コピー済み",
 copiedGo:"コピーしました ✓ Agent に貼り付けてください",
-footTag:"香港のイベントを、あなたの Agent へ。",
+
 footSz:"深センイベント",
 footHome:"香港イベント",
 footHack:"ハッカソン",
@@ -520,7 +428,7 @@ ko:{
 docTitle:"Yat's List · 홍콩 이벤트",
 metaDesc:"Yat's List — 홍콩의 이벤트를 빠짐없이 모았습니다. 테크, 스타트업, 예술, 생활 이벤트를 한 목록에서 검색할 수 있어요. 카테고리와 지역별로 필터링하거나, Agent가 index.json을 구독하게 해 보세요.",
 heroTitle:"홍콩 이벤트",
-heroSub:"홍콩 이벤트를 Agent에게 바로 전해 드려요.",
+
 scopeNote:"홍콩 이벤트를 빠짐없이 모아 중복을 없애고 날짜순으로 정리했어요. 카드를 누르면 공식 신청 페이지로 바로 이동합니다.",
 heroMetaTotal:"개 이벤트 등록됨",
 heroMetaDaily:"데이터 업데이트",
@@ -547,7 +455,7 @@ segRegion:{all:"전체",hki:"홍콩섬",kln:"구룡",nt:"신계"},
 scopeAll:"전체 이벤트",
 scopeTech:"테크 이벤트",
 scopeOther:"기타",
-abCats:"모든 카테고리가 데이터에 들어 있어요. 테크와 스타트업 외에 홍콩의 생활, 예술, 교육, 미식 이벤트도 등록되어 있습니다. Agent는 <a href=\"/hkevents.json\">hkevents.json</a>에서 전체 데이터를 조회할 수 있고, 직접 찾아보실 때는 아래 검색과 카테고리 필터를 사용하세요.",
+abCats:"모든 카테고리가 데이터에 들어 있어요. 테크와 스타트업 외에 홍콩의 생활, 예술, 교육, 미식 이벤트도 등록되어 있습니다. Agent는 <a href=\"/hkevents.json\">hkevents.json</a>에서 전체 데이터를 조회할 수 있고, 직접 찾아보실 때는 검색과 카테고리 필터를 사용하세요.",
 abTitle:"Agent가 매일 이벤트를 대신 확인해 드려요",
 abSub:"Doubao(더우바오), WorkBuddy, Codex, Claude Code 등으로 구독할 수 있어요. 한 번만 설정하면 관심사에 맞는 이벤트가 있을 때만 알려 드려요.",
 asubTitle:"🤖 Agent가 대신 지켜봐 드려요. 더 이상 스크롤하지 않아도 돼요",
@@ -575,7 +483,7 @@ copy:"복사",
 copied:"복사됨 ✓",
 copiedShort:"복사됨",
 copiedGo:"복사됨 ✓ 이제 Agent에게 붙여 넣으세요",
-footTag:"홍콩 이벤트를 Agent에게 바로 전해 드려요.",
+
 footSz:"선전 이벤트",
 footHome:"홍콩 이벤트",
 footHack:"해커톤",
@@ -620,7 +528,7 @@ shareClose:"닫기",
 dayCount:function(n){return n+"개"}
 },hi:{
 docTitle:"Yat's List · हांगकांग इवेंट्स",metaDesc:"Yat's List — हांगकांग के सभी इवेंट्स एक जगह: टेक, स्टार्टअप, कला और रोज़मर्रा की ज़िंदगी, सब एक सर्च करने लायक सूची में। कैटेगरी और ज़िले के हिसाब से फ़िल्टर करें, या अपने Agent से index.json सब्सक्राइब करवाएँ।",
-heroTitle:"हांगकांग इवेंट्स",heroSub:"हांगकांग के इवेंट्स, सीधे आपके Agent तक।",scopeNote:"पूरी तस्वीर: हांगकांग के इवेंट्स, डुप्लिकेट हटाकर तारीख के क्रम में। हर कार्ड सीधे आधिकारिक रजिस्ट्रेशन पेज पर ले जाता है।",
+heroTitle:"हांगकांग इवेंट्स",scopeNote:"पूरी तस्वीर: हांगकांग के इवेंट्स, डुप्लिकेट हटाकर तारीख के क्रम में। हर कार्ड सीधे आधिकारिक रजिस्ट्रेशन पेज पर ले जाता है।",
 heroMetaTotal:"इवेंट्स सूचीबद्ध",heroMetaDaily:"डेटा अपडेट",heroMetaData:"डेटा",
 taAgent:"मेरे Agent से सब्सक्राइब करें →",abApis:'सब्सक्रिप्शन डायरेक्टरी <a href="/index.json">index.json</a> · डेटा <a href="/hkevents.json">hkevents.json</a> · <a href="/hk/feed.xml">RSS</a> · <a href="/hk/events.ics">कैलेंडर .ics</a> · <a href="/llms.txt">llms.txt</a> · <a href="/agent.json">agent.json</a> · <a href="https://yatslist.com/AGENTS.md">AGENTS.md</a> (Agent के लिए सबमिशन गाइड)',
 
@@ -649,7 +557,7 @@ epDescs:["सभी सूचियों की सब्सक्रिप्�
 
 chipGeneric:"सामान्य",chipDoubao:"🫘 Doubao",chipWorkbuddy:"💼 WorkBuddy",chipCodex:"🧑‍💻 Codex",
 copyPrompt:"यह प्रॉम्प्ट कॉपी करें",copy:"कॉपी",copied:"कॉपी हो गया ✓",copiedShort:"कॉपी हुआ",copiedGo:"कॉपी हो गया ✓ — अब इसे अपने Agent में पेस्ट करें",
-footTag:"हांगकांग के इवेंट्स, सीधे आपके Agent तक।",footSz:"शेन्ज़ेन इवेंट्स",footHome:"हांगकांग इवेंट्स",footHack:"हैकाथॉन",footSubLink:"सब्सक्राइब कैसे करें",footPolicy:"सबमिशन नीति Policy",footSmall:"रोज़ अपडेट · मुफ़्त, कोई विज्ञापन नहीं",
+footSz:"शेन्ज़ेन इवेंट्स",footHome:"हांगकांग इवेंट्स",footHack:"हैकाथॉन",footSubLink:"सब्सक्राइब कैसे करें",footPolicy:"सबमिशन नीति Policy",footSmall:"रोज़ अपडेट · मुफ़्त, कोई विज्ञापन नहीं",
 footContact:'साझेदारी: <a href="mailto:yat@yatslist.com">yat@yatslist.com</a>',
 loading:"लोड हो रहा है…",loadFail:"डेटा लोड नहीं हो सका — कृपया पेज रीफ़्रेश करके फिर कोशिश करें",
 pastTitle:"📚 पिछले इवेंट्स",pastHint:"इतिहास देखने के लिए टैप करें",pastEmpty:"अभी कोई पिछला इवेंट नहीं — खत्म हुए इवेंट्स यहाँ अपने-आप सहेजे जाते हैं।",
@@ -661,7 +569,7 @@ feeNa:"कीमत के लिए आधिकारिक पेज दे�
 regBtn:"रजिस्टर करें →",moreBtn:"और विकल्प",mCal:"कैलेंडर में जोड़ें",mFavOn:"सेव से हटाएँ",mFavOff:"सेव करें",mShare:"लिंक शेयर करें",mMap:"मैप में खोलें",mReport:"रिपोर्ट करें",shareT:"यह इवेंट शेयर करें",shareHint:"लिंक कॉपी करके किसी दोस्त को भेजें, या अपने डिवाइस का शेयर मेन्यू इस्तेमाल करें।",copyLink:"लिंक कॉपी करें",copied2:"कॉपी हुआ",shareSys:"शेयर करें…",shareClose:"बंद करें",dayCount:function(n){return n+" इवेंट"}
 },ru:{
 docTitle:"Yat's List · События в Гонконге",metaDesc:"Yat's List — все события Гонконга в одном списке с поиском: технологии, стартапы, искусство и повседневная жизнь. Фильтруйте по категории и району или подпишите своего Agent на index.json.",
-heroTitle:"События в Гонконге",heroSub:"События Гонконга — прямо для вашего Agent.",scopeNote:"Полная картина: события Гонконга без дублей, отсортированные по дате. Карточки ведут сразу на официальную страницу регистрации.",
+heroTitle:"События в Гонконге",scopeNote:"Полная картина: события Гонконга без дублей, отсортированные по дате. Карточки ведут сразу на официальную страницу регистрации.",
 heroMetaTotal:"событий в списке",heroMetaDaily:"Данные обновлены",heroMetaData:"Данные",
 taAgent:"Подписаться через Agent →",abApis:'Каталог подписок <a href="/index.json">index.json</a> · Данные <a href="/hkevents.json">hkevents.json</a> · <a href="/hk/feed.xml">RSS</a> · <a href="/hk/events.ics">Календарь .ics</a> · <a href="/llms.txt">llms.txt</a> · <a href="/agent.json">agent.json</a> · <a href="https://yatslist.com/AGENTS.md">AGENTS.md</a> (руководство по отправке для Agent)',
 
@@ -672,7 +580,7 @@ segTime:{all:"Все",today:"Сегодня",tomorrow:"Завтра",dayafter:"�
 segFee:{all:"Все",free:"Бесплатно",paid:"Платно"},
 segFmt:{all:"Все",offline:"Офлайн",online:"Онлайн"},
 distAll:"Все",fclear:"Сбросить фильтры ✕",
-qChips:{all:"Все","time:week":"На этой неделе","fee:free":"Бесплатно","fmt:online":"Онлайн","region:hki":"Остров Гонконг","region:kln":"Коулун","region:nt":"Новые территории"},segRegion:{all:"Все",hki:"Остров Гонконг",kln:"Коулун",nt:"Новые территории"},scopeAll:"Все события",scopeTech:"Техсобытия",scopeOther:"Другое",abCats:'В данных есть все категории: кроме технологий и стартапов, в списке есть события Гонконга о стиле жизни, искусстве, образовании и еде. Ваш Agent может запросить весь набор данных через <a href="/hkevents.json">hkevents.json</a>, а сами вы можете искать с помощью поиска и фильтров по категориям ниже.',
+qChips:{all:"Все","time:week":"На этой неделе","fee:free":"Бесплатно","fmt:online":"Онлайн","region:hki":"Остров Гонконг","region:kln":"Коулун","region:nt":"Новые территории"},segRegion:{all:"Все",hki:"Остров Гонконг",kln:"Коулун",nt:"Новые территории"},scopeAll:"Все события",scopeTech:"Техсобытия",scopeOther:"Другое",abCats:'В данных есть все категории: кроме технологий и стартапов, в списке есть события Гонконга о стиле жизни, искусстве, образовании и еде. Ваш Agent может запросить весь набор данных через <a href="/hkevents.json">hkevents.json</a>, а сами вы можете искать с помощью поиска и фильтров по категориям.',
 abTitle:"Пусть Agent проверяет события за вас каждый день",abSub:"Подписаться могут Doubao, WorkBuddy, Codex, Claude Code и другие. Настройте один раз, и Agent напишет вам, только когда найдёт что-то подходящее.",
 asubTitle:"🤖 Пусть Agent следит за событиями, а вы больше не листаете ленту",
 asubSum:'Подписаться могут Doubao Workspace, WorkBuddy, Codex, Claude Code и другие популярные Agent. Выберите промпт для своего Agent, настройте один раз и получайте напоминания каждый день.<br><b>Универсальная версия</b> (подходит любому Agent с доступом в интернет):',
@@ -690,7 +598,7 @@ epDescs:["Каталог всех подборок для подписки","Д�
 
 chipGeneric:"Универсальный",chipDoubao:"🫘 Doubao",chipWorkbuddy:"💼 WorkBuddy",chipCodex:"🧑‍💻 Codex",
 copyPrompt:"Скопировать промпт",copy:"Копировать",copied:"Скопировано ✓",copiedShort:"Скопировано",copiedGo:"Скопировано ✓ — теперь вставьте промпт в Agent",
-footTag:"События Гонконга — прямо для вашего Agent.",footSz:"События в Шэньчжэне",footHome:"События в Гонконге",footHack:"Хакатоны",footSubLink:"Как подписаться",footPolicy:"Правила подачи Policy",footSmall:"Обновляется ежедневно · Бесплатно, без рекламы",
+footSz:"События в Шэньчжэне",footHome:"События в Гонконге",footHack:"Хакатоны",footSubLink:"Как подписаться",footPolicy:"Правила подачи Policy",footSmall:"Обновляется ежедневно · Бесплатно, без рекламы",
 footContact:'Сотрудничество: <a href="mailto:yat@yatslist.com">yat@yatslist.com</a>',
 loading:"Загрузка…",loadFail:"Не удалось загрузить данные — обновите страницу и попробуйте снова",
 pastTitle:"📚 Прошедшие события",pastHint:"Нажмите, чтобы посмотреть архив",pastEmpty:"Прошедших событий пока нет — завершённые события автоматически попадают сюда.",
@@ -705,42 +613,7 @@ function LOC(){return {en:"en-US",tw:"zh-TW",ja:"ja-JP",ko:"ko-KR",hi:"hi-IN",ru
 /* per-language constant: X (zh), X_TW, X_EN, X_JA, X_KO, X_HI, X_RU; ja/ko/hi/ru fall back to en */
 function LV(zh,tw,en,ja,ko,hi,ru){return LANG==="en"?en:LANG==="tw"?tw:LANG==="ja"?(ja||en):LANG==="ko"?(ko||en):LANG==="hi"?(hi||en):LANG==="ru"?(ru||en):zh}
 function tr(k){const d=STR[LANG]||STR.zh;const v=d[k]!==undefined?d[k]:STR.zh[k];if(typeof v==="function")return v.apply(null,Array.prototype.slice.call(arguments,1));return v}
-const PROMPTS={
-zh:{
-generic:"请订阅「Yat's List 香港活动清单」并给我活动提醒。每天先打开全站清单目录 https://yatslist.com/index.json，在 collections 中找到 id 为 hk 的清单，再读取其 data_url 指向的活动数据。按我的兴趣和想去的区域筛选；有新活动符合我的兴趣时当天告诉我；我标记想参加的活动，开始前 3 天和前 1 天各提醒我一次。不要编造这份清单里没有的活动，提醒时附官方报名链接。",
-doubao:"每天早上 9 点，先打开全站清单目录 https://yatslist.com/index.json，在 collections 中找到 id 为 hk 的清单，再读取其 data_url 指向的活动数据。只看还没结束的活动，帮我挑出：1）今天和明天举行的；2）我感兴趣的类别：【AI / 科技 / 艺文 / 音乐，按自己的兴趣改】；3）我想去的区域：【如 中西区 / 湾仔区 / 油尖旺区】。按日期排序，每场一行：日期时间 + 标题 + 区域 + 一句话介绍 + 报名链接。没有符合的就回一句「今日无新增提醒」。不要编造文件里没有的活动。",
-workbuddy:"每天早上 9 点，先打开全站清单目录 https://yatslist.com/index.json，在 collections 中找到 id 为 hk 的清单，再读取其 data_url 指向的活动数据。只看还没结束的活动，帮我挑出：1）今天和明天举行的；2）我感兴趣的类别：【AI / 科技 / 艺文 / 音乐，按自己的兴趣改】；3）我想去的区域：【如 中西区 / 湾仔区 / 油尖旺区】。按日期排序，每场一行：日期时间 + 标题 + 区域 + 一句话介绍 + 报名链接。没有符合的就回一句「今日无新增提醒」。不要编造文件里没有的活动。",
-codex:"请为我订阅「Yat's List 香港活动清单」：每天早上 9 点（Asia/Shanghai）先打开全站清单目录 https://yatslist.com/index.json，在 collections 中找到 id 为 hk 的清单，再读取其 data_url 指向的活动数据。只看未结束的活动，筛选：今天和明天举行的、以及我感兴趣的类别和区域。按日期排序简要汇报，每场一行并附报名链接；没有符合项时只回「今日无新增提醒」。请把这项工作设为每天自动运行的任务。"},
-tw:{
-generic:"請訂閱「Yat's List 香港活動清單」並給我活動提醒。每天先開啟全站清單目錄 https://yatslist.com/index.json，在 collections 中找到 id 為 hk 的清單，再讀取其 data_url 指向的活動資料。按我的興趣和想去的區域篩選；有新活動符合我的興趣時當天告訴我；我標記想參加的活動，開始前 3 天和前 1 天各提醒我一次。不要編造這份清單裡沒有的活動，提醒時附官方報名鏈接。",
-doubao:"每天早上 9 點，先開啟全站清單目錄 https://yatslist.com/index.json，在 collections 中找到 id 為 hk 的清單，再讀取其 data_url 指向的活動資料。只看還沒結束的活動，幫我挑出：1）今天和明天舉行的；2）我感興趣的類別：【AI / 科技 / 藝文 / 音樂，按自己的興趣改】；3）我想去的區域：【如 中西區 / 灣仔區 / 油尖旺區】。按日期排序，每場一行：日期時間 + 標題 + 區域 + 一句話介紹 + 報名鏈接。沒有符合的就回一句「今日無新增提醒」。不要編造文件裡沒有的活動。",
-workbuddy:"每天早上 9 點，先開啟全站清單目錄 https://yatslist.com/index.json，在 collections 中找到 id 為 hk 的清單，再讀取其 data_url 指向的活動資料。只看還沒結束的活動，幫我挑出：1）今天和明天舉行的；2）我感興趣的類別：【AI / 科技 / 藝文 / 音樂，按自己的興趣改】；3）我想去的區域：【如 中西區 / 灣仔區 / 油尖旺區】。按日期排序，每場一行：日期時間 + 標題 + 區域 + 一句話介紹 + 報名鏈接。沒有符合的就回一句「今日無新增提醒」。不要編造文件裡沒有的活動。",
-codex:"請為我訂閱「Yat's List 香港活動清單」：每天早上 9 點（Asia/Shanghai）先開啟全站清單目錄 https://yatslist.com/index.json，在 collections 中找到 id 為 hk 的清單，再讀取其 data_url 指向的活動資料。只看未結束的活動，篩選：今天和明天舉行的、以及我感興趣的類別和區域。按日期排序簡要彙報，每場一行並附報名鏈接；沒有符合項時只回「今日無新增提醒」。請把這項工作設為每天自動運行的任務。"},
-en:{
-generic:"Please subscribe to “Yat's List — Hong Kong Events” and send me event reminders. Each day, open the directory of all collections at https://yatslist.com/index.json, find the entry with id “hk” in collections, and fetch the event data from its data_url. Filter by my interests and the districts I care about. Tell me the same day when a new event matches my interests; and for events I mark as attending, remind me 3 days before and again 1 day before they start. Never invent events that are not in the list, and always include the official registration link in your reminders.",
-doubao:"Every morning at 9:00, open the directory of all collections at https://yatslist.com/index.json, find the entry with id “hk” in collections, and fetch the event data from its data_url. Consider only events that have not ended yet, and pick out: 1) events happening today and tomorrow; 2) categories I am interested in: [AI / Tech / Arts / Music — edit to your own interests]; 3) districts I want: [e.g. Central & Western / Wan Chai / Yau Tsim Mong]. Sort by date, one event per line: date & time + title + district + one-line intro + registration link. If nothing matches, just reply “No new reminders today.” Never invent events that are not in the file.",
-workbuddy:"Every morning at 9:00, open the directory of all collections at https://yatslist.com/index.json, find the entry with id “hk” in collections, and fetch the event data from its data_url. Consider only events that have not ended yet, and pick out: 1) events happening today and tomorrow; 2) categories I am interested in: [AI / Tech / Arts / Music — edit to your own interests]; 3) districts I want: [e.g. Central & Western / Wan Chai / Yau Tsim Mong]. Sort by date, one event per line: date & time + title + district + one-line intro + registration link. If nothing matches, just reply “No new reminders today.” Never invent events that are not in the file.",
-codex:"Please subscribe me to “Yat's List — Hong Kong Events”: every morning at 9:00 (Asia/Shanghai), open the directory of all collections at https://yatslist.com/index.json, find the entry with id “hk” in collections, and fetch the event data from its data_url. Consider only events that have not ended, and filter for: events happening today and tomorrow, plus my categories of interest [AI / Tech / Arts / Music] and districts [Central & Western / Wan Chai]. Report briefly, sorted by date, one event per line with its registration link; if nothing matches, reply only “No new reminders today.” Set this up as a task that runs automatically every day."},
-ja:{
-generic:"「Yat's List — 香港イベント」を購読して、イベントのリマインダーを送ってください。毎日まず全コレクションの一覧 https://yatslist.com/index.json を開き、collections で id が「hk」の項目を探し、その data_url からイベント情報を取得してください。私の興味と気になる地区で絞り込んでください。私の興味に合う新しいイベントがあれば、その日のうちに教えてください。また、私が参加予定とマークしたイベントについては、開始の3日前と1日前にそれぞれリマインドしてください。リストにないイベントは決して作り上げず、リマインダーには必ず公式の申し込みリンクを添えてください。",
-doubao:"毎朝9時にまず全コレクションの一覧 https://yatslist.com/index.json を開き、collections で id が「hk」の項目を探し、その data_url からイベント情報を取得してください。まだ終了していないイベントだけを対象に、次のものを選び出してください：1）今日と明日開催されるイベント、2）私が興味のあるカテゴリー：[AI / テック / アート / 音楽 — ご自身の興味に合わせて編集してください]、3）行きたい地区：[例：中西区 / 湾仔区 / 油尖旺区]。日付順に並べ、1行に1イベントずつ「日時 + タイトル + 地区 + 一言紹介 + 申し込みリンク」の形式で記載してください。該当するものがなければ「本日の新しいお知らせはありません。」とだけ返信してください。ファイルにないイベントは決して作り上げないでください。",
-workbuddy:"毎朝9時にまず全コレクションの一覧 https://yatslist.com/index.json を開き、collections で id が「hk」の項目を探し、その data_url からイベント情報を取得してください。まだ終了していないイベントだけを対象に、次のものを選び出してください：1）今日と明日開催されるイベント、2）私が興味のあるカテゴリー：[AI / テック / アート / 音楽 — ご自身の興味に合わせて編集してください]、3）行きたい地区：[例：中西区 / 湾仔区 / 油尖旺区]。日付順に並べ、1行に1イベントずつ「日時 + タイトル + 地区 + 一言紹介 + 申し込みリンク」の形式で記載してください。該当するものがなければ「本日の新しいお知らせはありません。」とだけ返信してください。ファイルにないイベントは決して作り上げないでください。",
-codex:"「Yat's List — 香港イベント」を購読してください：毎朝9:00（Asia/Shanghai）に まず全コレクションの一覧 https://yatslist.com/index.json を開き、collections で id が「hk」の項目を探し、その data_url からイベント情報を取得してください。終了していないイベントだけを対象に、今日と明日開催されるイベント、および私が興味のあるカテゴリー [AI / テック / アート / 音楽] と地区 [中西区 / 湾仔区] で絞り込んでください。日付順に簡潔に報告し、1行に1イベントずつ申し込みリンクを添えてください。該当するものがなければ「本日の新しいお知らせはありません。」とだけ返信してください。これを毎日自動で実行されるタスクとして設定してください。"
-},
-ko:{
-generic:"“Yat's List — 홍콩 이벤트”를 구독하고 이벤트 알림을 보내 주세요. 매일 먼저 전체 목록 디렉터리 https://yatslist.com/index.json 을 열고 collections에서 id가 “hk”인 항목의 data_url로 이벤트 데이터를 가져와 주세요. 제 관심사와 관심 있는 지역에 맞춰 걸러 주세요. 새 이벤트가 제 관심사와 맞으면 당일에 알려 주시고, 제가 참석한다고 표시한 이벤트는 시작 3일 전과 1일 전에 한 번씩 다시 알려 주세요. 목록에 없는 이벤트를 절대 지어내지 말고, 알림에는 항상 공식 신청 링크를 포함해 주세요.",
-doubao:"매일 아침 9시에 먼저 전체 목록 디렉터리 https://yatslist.com/index.json 을 열고 collections에서 id가 “hk”인 항목의 data_url로 이벤트 데이터를 가져와 주세요. 아직 끝나지 않은 이벤트만 보고 다음을 골라 주세요: 1) 오늘과 내일 열리는 이벤트, 2) 제가 관심 있는 카테고리: [AI / 기술 / 예술 / 음악, 본인 관심사에 맞게 수정하세요], 3) 제가 가고 싶은 지역: [예: 중서구 / 완차이 / 야우침몽]. 날짜순으로 정렬하고 이벤트마다 한 줄씩 적어 주세요: 날짜·시간 + 제목 + 지역 + 한 줄 소개 + 신청 링크. 해당하는 이벤트가 없으면 “오늘은 새 알림이 없습니다.”라고만 답해 주세요. 파일에 없는 이벤트를 절대 지어내지 마세요.",
-workbuddy:"매일 아침 9시에 먼저 전체 목록 디렉터리 https://yatslist.com/index.json 을 열고 collections에서 id가 “hk”인 항목의 data_url로 이벤트 데이터를 가져와 주세요. 아직 끝나지 않은 이벤트만 보고 다음을 골라 주세요: 1) 오늘과 내일 열리는 이벤트, 2) 제가 관심 있는 카테고리: [AI / 기술 / 예술 / 음악, 본인 관심사에 맞게 수정하세요], 3) 제가 가고 싶은 지역: [예: 중서구 / 완차이 / 야우침몽]. 날짜순으로 정렬하고 이벤트마다 한 줄씩 적어 주세요: 날짜·시간 + 제목 + 지역 + 한 줄 소개 + 신청 링크. 해당하는 이벤트가 없으면 “오늘은 새 알림이 없습니다.”라고만 답해 주세요. 파일에 없는 이벤트를 절대 지어내지 마세요.",
-codex:"“Yat's List — 홍콩 이벤트”를 구독해 주세요. 매일 아침 9시(Asia/Shanghai)에 먼저 전체 목록 디렉터리 https://yatslist.com/index.json 을 열고 collections에서 id가 “hk”인 항목의 data_url로 이벤트 데이터를 가져와 주세요. 끝나지 않은 이벤트만 보고, 오늘과 내일 열리는 이벤트와 제 관심 카테고리 [AI / 기술 / 예술 / 음악], 지역 [중서구 / 완차이]에 맞는 이벤트를 걸러 주세요. 날짜순으로 정렬해 이벤트마다 한 줄씩 신청 링크와 함께 간단히 알려 주시고, 해당하는 이벤트가 없으면 “오늘은 새 알림이 없습니다.”라고만 답해 주세요. 이 작업을 매일 자동으로 실행되는 작업으로 설정해 주세요."
-},hi:{
-generic:"कृपया «Yat's List — हांगकांग इवेंट्स» को सब्सक्राइब करें और मुझे इवेंट रिमाइंडर भेजें। हर दिन पहले सभी सूचियों की डायरेक्टरी https://yatslist.com/index.json खोलें। collections में “hk” id वाली सूची खोजें और उसके data_url से इवेंट डेटा लें। मेरी रुचियों व मेरे पसंदीदा ज़िलों के हिसाब से फ़िल्टर करें। जब कोई नया इवेंट मेरी रुचियों से मेल खाए, तो उसी दिन बताएँ; और जिन इवेंट्स में मैं जाने वाला हूँ, उनके शुरू होने से 3 दिन पहले और फिर 1 दिन पहले याद दिलाएँ। जो इवेंट सूची में नहीं हैं, उन्हें कभी न गढ़ें, और अपने रिमाइंडर में हमेशा आधिकारिक रजिस्ट्रेशन लिंक शामिल करें।",
-doubao:"हर सुबह 9:00 बजे पहले सभी सूचियों की डायरेक्टरी https://yatslist.com/index.json खोलें। collections में “hk” id वाली सूची खोजें और उसके data_url से इवेंट डेटा लें। केवल उन्हीं इवेंट्स पर विचार करें जो अभी खत्म नहीं हुए हैं, और ये चुनें: 1) आज और कल होने वाले इवेंट्स; 2) मेरी रुचि की श्रेणियाँ: [AI / टेक / कला / संगीत — अपनी रुचियों के अनुसार बदलें]; 3) मेरे पसंदीदा ज़िले: [जैसे सेंट्रल एंड वेस्टर्न / वान चाई / याउ त्सिम मोंग]। तारीख के क्रम में लगाएँ, हर पंक्ति में एक इवेंट: तारीख व समय + शीर्षक + ज़िला + एक पंक्ति का परिचय + रजिस्ट्रेशन लिंक। अगर कुछ भी मेल न खाए, तो बस यह जवाब दें: «आज कोई नया रिमाइंडर नहीं।» जो इवेंट फ़ाइल में नहीं हैं, उन्हें कभी न गढ़ें।",
-workbuddy:"हर सुबह 9:00 बजे पहले सभी सूचियों की डायरेक्टरी https://yatslist.com/index.json खोलें। collections में “hk” id वाली सूची खोजें और उसके data_url से इवेंट डेटा लें। केवल उन्हीं इवेंट्स पर विचार करें जो अभी खत्म नहीं हुए हैं, और ये चुनें: 1) आज और कल होने वाले इवेंट्स; 2) मेरी रुचि की श्रेणियाँ: [AI / टेक / कला / संगीत — अपनी रुचियों के अनुसार बदलें]; 3) मेरे पसंदीदा ज़िले: [जैसे सेंट्रल एंड वेस्टर्न / वान चाई / याउ त्सिम मोंग]। तारीख के क्रम में लगाएँ, हर पंक्ति में एक इवेंट: तारीख व समय + शीर्षक + ज़िला + एक पंक्ति का परिचय + रजिस्ट्रेशन लिंक। अगर कुछ भी मेल न खाए, तो बस यह जवाब दें: «आज कोई नया रिमाइंडर नहीं।» जो इवेंट फ़ाइल में नहीं हैं, उन्हें कभी न गढ़ें।",
-codex:"कृपया मुझे «Yat's List — हांगकांग इवेंट्स» से सब्सक्राइब करें: हर सुबह 9:00 बजे (Asia/Shanghai), पहले सभी सूचियों की डायरेक्टरी https://yatslist.com/index.json खोलें। collections में “hk” id वाली सूची खोजें और उसके data_url से इवेंट डेटा लें। केवल उन्हीं इवेंट्स पर विचार करें जो खत्म नहीं हुए हैं, और इनके लिए फ़िल्टर करें: आज और कल होने वाले इवेंट्स, साथ ही मेरी रुचि की श्रेणियाँ [AI / टेक / कला / संगीत] और ज़िले [सेंट्रल एंड वेस्टर्न / वान चाई]। संक्षेप में हिन्दी में रिपोर्ट करें, तारीख के क्रम में, हर पंक्ति में एक इवेंट और उसका रजिस्ट्रेशन लिंक; अगर कुछ भी मेल न खाए, तो केवल यह जवाब दें: «आज कोई नया रिमाइंडर नहीं।» इसे एक ऐसे टास्क के रूप में सेट करें जो हर दिन अपने-आप चले।"},ru:{
-generic:"Пожалуйста, подпишись на «Yat's List — события Гонконга» и присылай мне напоминания о мероприятиях. Каждый день сначала открывай каталог всех подборок https://yatslist.com/index.json, находи в collections запись с id «hk» и загружай данные о событиях по её ссылке data_url. Фильтруй по моим интересам и районам, которые мне важны. Сообщай мне в тот же день, когда появляется новое событие, подходящее под мои интересы; а о событиях, которые я отмечу как «пойду», напоминай за 3 дня и ещё раз за 1 день до начала. Никогда не выдумывай события, которых нет в списке, и всегда добавляй в напоминания официальную ссылку на регистрацию. Отвечай на русском.",
-doubao:"Каждое утро в 9:00 сначала открывай каталог всех подборок https://yatslist.com/index.json, находи в collections запись с id «hk» и загружай данные о событиях по её ссылке data_url. Учитывай только события, которые ещё не закончились, и выбирай: 1) события сегодня и завтра; 2) интересные мне категории: [AI / Технологии / Искусство / Музыка — укажи свои интересы]; 3) нужные мне районы: [например, Central & Western / Wan Chai / Yau Tsim Mong]. Сортируй по дате, одно событие в строке: дата и время + название + район + краткое описание в одну строку + ссылка на регистрацию. Если ничего не подходит, просто ответь: «Сегодня новых напоминаний нет». Никогда не выдумывай события, которых нет в файле. Отвечай на русском.",
-workbuddy:"Каждое утро в 9:00 сначала открывай каталог всех подборок https://yatslist.com/index.json, находи в collections запись с id «hk» и загружай данные о событиях по её ссылке data_url. Учитывай только события, которые ещё не закончились, и выбирай: 1) события сегодня и завтра; 2) интересные мне категории: [AI / Технологии / Искусство / Музыка — укажи свои интересы]; 3) нужные мне районы: [например, Central & Western / Wan Chai / Yau Tsim Mong]. Сортируй по дате, одно событие в строке: дата и время + название + район + краткое описание в одну строку + ссылка на регистрацию. Если ничего не подходит, просто ответь: «Сегодня новых напоминаний нет». Никогда не выдумывай события, которых нет в файле. Отвечай на русском.",
-codex:"Пожалуйста, подпиши меня на «Yat's List — события Гонконга»: каждое утро в 9:00 (Asia/Shanghai) сначала открывай каталог всех подборок https://yatslist.com/index.json, находи в collections запись с id «hk» и загружай данные о событиях по её ссылке data_url. Учитывай только события, которые ещё не закончились, и фильтруй: события сегодня и завтра, а также интересные мне категории [AI / Технологии / Искусство / Музыка] и районы [Central & Western / Wan Chai]. Отчитывайся кратко, с сортировкой по дате, одно событие в строке со ссылкой на регистрацию; если ничего не подходит, ответь только: «Сегодня новых напоминаний нет». Настрой это как задачу, которая автоматически запускается каждый день. Отвечай на русском."}};
+const PROMPTS = window.YLPromptsHk;
 const MSTEPS={generic:"任何能联网的 Agent 都适用：把话术粘贴给它，并让它设一个每天执行的任务。",doubao:"豆包工作 →「定时任务」→ 新建 → 重复选「每天」、时间 9:00 → 把话术粘贴为任务内容 → 保存。",workbuddy:"WorkBuddy → 左侧「自动化」→ 添加任务 → 执行频率选「每天 9:00」→ 把话术粘贴为提示词 → 保存。",codex:"把话术直接发给 Codex，让它创建每天 9:00（Asia/Shanghai）的自动化任务。"};
 const MSTEPS_TW={generic:"任何能聯網的 Agent 都適用：把話術粘貼給它，並讓它設一個每天執行的任務。",doubao:"豆包工作 →「定時任務」→ 新建 → 重複選「每天」、時間 9:00 → 把話術粘貼為任務內容 → 保存。",workbuddy:"WorkBuddy → 左側「自動化」→ 添加任務 → 執行頻率選「每天 9:00」→ 把話術粘貼為提示詞 → 保存。",codex:"把話術直接發給 Codex，讓它創建每天 9:00（Asia/Shanghai）的自動化任務。"};
 const MSTEPS_EN={generic:"Works with any Agent that can access the web: paste the prompt to it and ask it to set up a daily task.",doubao:"Doubao Workspace → “Scheduled tasks” → New → repeat “Daily”, time 9:00 → paste the prompt as the task content → Save.",workbuddy:"WorkBuddy → “Automation” in the left sidebar → Add task → frequency “Daily 9:00” → paste the prompt → Save.",codex:"Send the prompt straight to Codex and ask it to create a daily 9:00 (Asia/Shanghai) automation."};
@@ -758,15 +631,24 @@ const MEX_SUB_RU="<b>Примеры настройки (редактируйте
 function fmtUpd(){const _d=window._updRaw?new Date(window._updRaw).toLocaleString(LOC(),{timeZone:"Asia/Shanghai",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false}):"–";const el=document.getElementById("st-upd");if(el)el.textContent=_d;const hm=document.getElementById("hm-upd");if(hm)hm.textContent=tr("heroMetaDaily")+(window._updRaw?" · "+tr("heroMetaData")+" "+_d:"")}
 function _setText(sel,txt){const el=document.querySelector(sel);if(el)el.textContent=txt}
 function _setHTML(sel,html){const el=document.querySelector(sel);if(el)el.innerHTML=html}
+const compactSearch = window.matchMedia("(max-width: 520px)");
+function updateSearchHint(){
+  const input = document.getElementById("q");
+  const label = LV("搜索活动","搜尋活動","Search events","イベント検索","이벤트 검색","इवेंट खोजें","Поиск событий");
+  input.setAttribute("aria-label",label);
+  input.placeholder = compactSearch.matches ? label : tr("searchPh");
+}
+compactSearch.addEventListener("change",updateSearchHint);
 function applyLang(){
 document.documentElement.lang={en:"en",tw:"zh-TW",ja:"ja",ko:"ko",hi:"hi",ru:"ru"}[LANG]||"zh-CN";
 document.title=tr("docTitle");
 const md=document.querySelector('meta[name="description"]');if(md)md.setAttribute("content",tr("metaDesc"));
 _setText("#ta-agent",tr("taAgent"));
-_setText("#hero-title",tr("heroTitle"));_setText("#hero-sub",tr("heroSub"));
+_setText("#hero-title",tr("heroTitle"));
+_setText("#sub-info-label",LV("订阅说明","訂閱說明","Subscription guide","購読ガイド","구독 안내","सदस्यता गाइड","Как подписаться"));
 _setText("#ab-title",tr("abTitle"));_setText("#ab-sub",tr("abSub"));_setHTML("#ab-apis",tr("abApis"));_setHTML("#ab-cats",tr("abCats"));_setText("#cmd-copy",tr("copy"));
 {const qd=tr("qChips")||{};document.querySelectorAll("#qchips .chip").forEach(ch=>{if(qd[ch.dataset.q])ch.textContent=qd[ch.dataset.q]})}
-const q=document.getElementById("q");if(q)q.placeholder=tr("searchPh");
+updateSearchHint();
 _setText("#ftoggle-label",tr("ftoggleLabel"));
 const flk=["favLabel","favNote","timeLabel","feeLabel","fmtLabel","distLabel","catLabel"];
 document.querySelectorAll(".flabel").forEach((el,i)=>{if(flk[i])el.textContent=tr(flk[i])});
@@ -775,24 +657,13 @@ const fb=document.getElementById("favbtn");if(fb&&fb.childNodes[0])fb.childNodes
 const fd=document.getElementById("fdate");if(fd)fd.setAttribute("aria-label",LV("按日期筛选","按日期篩選","Filter by date","日付で絞り込み","날짜로 필터","तारीख से फ़िल्टर करें","Фильтр по дате"));
 [["#g-time","segTime"],["#g-fee","segFee"],["#g-fmt","segFmt"],["#g-region","segRegion"]].forEach(function(pair){const dict=STR[LANG][pair[1]]||{};document.querySelectorAll(pair[0]+" .chip").forEach(ch=>{if(dict[ch.dataset.v])ch.textContent=dict[ch.dataset.v]})});
 _setText("#fclear",tr("fclear"));
-_setText("#asub-title",tr("asubTitle"));_setHTML("#asub-sum",tr("asubSum"));_setText("#asub-all",tr("asubAll"));
-const P=PROMPTS[LANG];
-_setText("#prompt-generic-card",P.generic);_setText("#subprompt-text",P.generic);
-_setHTML("#foot-note",tr("footNote"));_setText("#foot-apis",tr("footApis"));_setText("#foot-tail-post",tr("footTailPost"));
-_setText("#intro-title",tr("introTitle"));_setHTML("#intro-p1",tr("introP1"));
-document.querySelectorAll(".intro .tag").forEach((el,i)=>{if(STR[LANG].introTags[i])el.textContent=STR[LANG].introTags[i]});
-_setText("#term-prompt",tr("termPrompt"));_setText("#lbl-evlisted",tr("evListed"));_setText("#lbl-lastupd",tr("lastUpd"));
-_setText("#tb-title",tr("tbTitle"));_setHTML("#tb-sum",tr("tbSum"));_setText("#tb-all",tr("tbAll"));
-document.querySelectorAll(".endpoint-desc").forEach((el,i)=>{if(STR[LANG].epDescs[i])el.textContent=STR[LANG].epDescs[i]});
-document.querySelectorAll(".endpoint-item .btn-copy").forEach(el=>{el.textContent=tr("copy")});
-_setText("#subprompt-copy",tr("copy"));
 document.querySelectorAll("#mchips .mchip").forEach(ch=>{const key={generic:"chipGeneric",doubao:"chipDoubao",workbuddy:"chipWorkbuddy",codex:"chipCodex"}[ch.dataset.k];if(key)ch.textContent=tr(key)});
-_setText("#sf-tag",tr("footTag"));_setText("#sf-sz",tr("footSz"));_setText("#sf-home",tr("footHome"));_setText("#sf-hack",tr("footHack"));_setText("#sf-policy",tr("footPolicy"));_setText("#sf-sub",tr("footSubLink"));_setText("#sf-small",tr("footSmall"));_setHTML("#sf-contact",tr("footContact"));
+_setText("#sf-sz",tr("footSz"));_setText("#sf-home",tr("footHome"));_setText("#sf-hack",tr("footHack"));_setText("#sf-policy",tr("footPolicy"));_setText("#sf-sub",tr("footSubLink"));_setText("#sf-small",tr("footSmall"));_setHTML("#sf-contact",tr("footContact"));
 const ld=document.getElementById("list-loading");if(ld)ld.textContent=tr("loading");
 fmtUpd();
 if(typeof syncFilterUI==="function")syncFilterUI();
 }
-function setLang(l){LANG=["en","tw","ja","ko","hi","ru"].indexOf(l)>=0?l:"zh";applyLang();if(typeof renderCats==="function")renderCats();if(typeof renderDist==="function")renderDist();if(typeof render==="function")render();if(typeof measureBar==="function")measureBar()}
+function setLang(l){LANG=["en","tw","ja","ko","hi","ru"].indexOf(l)>=0?l:"zh";applyLang();if(typeof renderCats==="function")renderCats();if(typeof renderDist==="function")renderDist();if(typeof render==="function")render();syncFilterUI();measureBar()}
 if(window.YL)YL.onLang(setLang);
 </script>
 <script>
@@ -819,11 +690,11 @@ const isFreeFee=f=>{f=(f||"").trim();return f.startsWith("免费")&&!/HK\$|¥|\d
 function feeText(e){
 const f=(e.fee||"").trim();
 if(!f)return tr("feeNa");
-if(isFreeFee(f))return "🆓 "+tr("feeFree");
+if(isFreeFee(f))return tr("feeFree");
 const m=f.match(/HK\$\s?[\d,]+(?:\.\d+)?(?:\s?[–\-~]\s?(?:HK\$)?\s?[\d,]+(?:\.\d+)?)?/)||f.match(/(¥|￥)\s?\d[\d,\.–\-~]*\d|(¥|￥)\s?\d/)||f.match(/US\$\s?[\d,]+(?:\.\d+)?/);
-if(m)return "🎫 "+m[0].replace(/\s+/g,"");
+if(m)return m[0].replace(/\s+/g,"");
 if(/见官方页/.test(f))return tr("feeNa");
-return "🎫 "+tr("feePaid");
+return tr("feePaid");
 }
 const dayKey=t=>shParts(t).join("-");
 const isAllDayish=e=>{if(!e.start)return false;const s=new Date(e.start);if(isNaN(s))return false;const hm=new Intl.DateTimeFormat("en-GB",{timeZone:TZ,hour:"2-digit",minute:"2-digit",hour12:false}).format(s);let multi=false;if(e.end){const en=new Date(e.end);if(!isNaN(en)&&en>s)multi=dayKey(en.getTime()-1)!==dayKey(s)}return hm==="00:00"||hm==="24:00"||multi};
@@ -895,10 +766,11 @@ function cardOf(e,now){
 const online=isOnline(e),hybrid=isHybrid(e);
 const ongoing=e.start&&new Date(e.start)<shMidnightMs()&&new Date(e.end||e.start)>=shMidnightMs();
 const fav=FAVS.has(e.url);
-const where=[fD(e),fL(e,"venue")].filter(Boolean).join(" · ");
-const ven=e.venue?fL(e,"venue"):"";
-const place=online?("🌐 "+(/^(线上|線上|online)/i.test(ven)?ven:[tr("online"),ven].filter(Boolean).join(" · ")))
-:hybrid?("🌐+📍 "+tr("online")+" + "+(where||tr("venueTBA"))):(where||tr("venueTBA"));
+const district=fD(e);
+  const ven=e.venue?fL(e,"venue"):"";
+  const where=ven.startsWith(district)?ven:[district,ven].filter(Boolean).join(" · ");
+const place=online?((/^(线上|線上|online)/i.test(ven)?ven:[tr("online"),ven].filter(Boolean).join(" · ")))
+:hybrid?(tr("online")+" + "+(where||tr("venueTBA"))):(where||tr("venueTBA"));
 const meta=[place,e.organizer?fL(e,"organizer"):"",feeText(e)].filter(Boolean).join('<i class="sep"> · </i>');
 const idx=DATA.indexOf(e);
 /* Google Maps search: Amap has poor Hong Kong coverage */
@@ -937,43 +809,43 @@ const past=DATA.filter(isPast).filter(e=>!qv||(e.title+(e.organizer||"")).includ
 $("#past").innerHTML=`<div class="pastsec"><button class="pasthead" onclick="document.getElementById('plist').classList.toggle('open')">${tr("pastTitle")}<span class="cnt">${past.length}</span><span style="margin-left:auto;font-weight:600;font-size:.82rem">${tr("pastHint")}</span></button><div class="pastlist" id="plist">${past.length?past.map(e=>`<div class="prow"><span class="pd">${new Date(e.start).toLocaleDateString(LOC(),{timeZone:TZ,month:"numeric",day:"numeric"})}</span><span><a href="/hkevents/e/${encodeURIComponent(e.id)}/">${esc(fL(e,"title"))}</a><div class="pm">${[fL(e,"organizer"),fD(e),fL(e,"venue")].filter(Boolean).join(" · ")||e.format}</div></span></div>`).join(""):'<div class="empty">'+tr("pastEmpty")+'</div>'}</div></div>`;
 const evs=DATA.filter(e=>!isPast(e)).filter(pass).sort(byStart);
 const fr=$("#fres");if(fr)fr.textContent=tr("fres",evs.length);
-const total=DATA.filter(e=>!isPast(e)).length;
-$("#st-total").textContent=total;renderWeek();
+renderWeek();
 renderScope();
 const fcEl=$("#favcount");if(fcEl)fcEl.textContent=FAVS.size?"（"+FAVS.size+"）":"";
-if(favOnly){
-const favs=DATA.filter(e=>FAVS.has(e.url)).sort(byStart);
-$("#list").innerHTML='<div class="dayhead"><span class="dmeta">'+tr("favTitle")+'</span></div>'+(favs.length?'<div class="dlist">'+favs.map(e=>cardOf(e,now)).join("")+'</div>':'<div class="empty">'+tr("favEmpty")+'</div>');
-return;
-}
-if(!evs.length){$("#list").innerHTML='<div class="empty">'+tr("noResults")+'</div>';return}
-let html="";
-const todayNum=shDayNum(now);
-const todayKey=dayKey(now);
-const groups=new Map();
-for(const e of evs){
-const effTs=e.start?(shDayNum(e.start)<todayNum?t0+12*3600e3:new Date(e.start).getTime()):null;
-const dk=e.start?dayKey(effTs):"待定";
-if(!groups.has(dk))groups.set(dk,{effTs,items:[]});
-groups.get(dk).items.push(e);
-}
-const dlist=items=>items.length?`<div class="dlist">${items.map(e=>cardOf(e,now)).join("")}</div>`:"";
-for(const [dk,g] of groups){
-const cnt=`<span class="dcnt">${tr("dayCount",g.items.length)}</span>`;
-if(g.effTs){const sp=shParts(g.effTs),rel=relLabel(g.effTs),wd=new Date(g.effTs).toLocaleDateString(LOC(),{timeZone:TZ,weekday:"long"});
-const ds=LANG==="en"?new Date(g.effTs).toLocaleDateString("en-US",{timeZone:TZ,month:"short",day:"numeric"}):LANG==="ko"?(+sp[1])+"월 "+(+sp[2])+"일":(LANG==="hi"||LANG==="ru")?new Date(g.effTs).toLocaleDateString(LOC(),{timeZone:TZ,month:"short",day:"numeric"}):sp[1]+"月"+sp[2]+"日";
-html+=`<div class="dayhead"><span class="dnum">${rel||ds}</span><span class="dmeta">${rel?ds+" · ":""}${wd}</span>${cnt}</div>`;
-}else{html+=`<div class="dayhead"><span class="dnum">${tr("dateTBD")}</span>${cnt}</div>`}
-if(dk===todayKey){
-const own=g.items.filter(e=>shDayNum(e.start)>=todayNum);
-const ongoing=g.items.filter(e=>shDayNum(e.start)<todayNum);
-html+=dlist(own);
-if(ongoing.length)html+=`<button class="foldhead" onclick="this.nextElementSibling.classList.toggle('open');this.classList.toggle('open')"><span>${tr("ongoingFold",ongoing.length)}</span><span class="chev">▾</span></button><div class="foldbody">${dlist(ongoing)}</div>`;
-}else{
-html+=dlist(g.items);
-}
-}
-$("#list").innerHTML=html;
+  const pager = YLList({lang: LANG, filters: F, query: qv, view: favOnly, card: e => cardOf(e, now)});
+  if (favOnly) {
+    const favs = DATA.filter(e => FAVS.has(e.url)).sort(byStart);
+    pager.add(favs, '<div class="dayhead"><span class="dmeta">' + tr("favTitle") + '</span></div>');
+    pager.show('<div class="empty">' + tr("favEmpty") + '</div>');
+    return;
+  }
+  const todayNum=shDayNum(now);
+  const todayKey=dayKey(now);
+  const groups=new Map();
+  for(const e of evs){
+    const effTs=e.start?(shDayNum(e.start)<todayNum?t0+12*3600e3:new Date(e.start).getTime()):null;
+    const dk=e.start?dayKey(effTs):"待定";
+    if(!groups.has(dk))groups.set(dk,{effTs,items:[]});
+    groups.get(dk).items.push(e);
+  }
+  for(const [dk,g] of groups){
+    let heading;
+    const cnt=`<span class="dcnt">${tr("dayCount",g.items.length)}</span>`;
+    if(g.effTs){const sp=shParts(g.effTs),rel=relLabel(g.effTs),wd=new Date(g.effTs).toLocaleDateString(LOC(),{timeZone:TZ,weekday:"long"});
+    const ds=LANG==="en"?new Date(g.effTs).toLocaleDateString("en-US",{timeZone:TZ,month:"short",day:"numeric"}):LANG==="ko"?(+sp[1])+"월 "+(+sp[2])+"일":(LANG==="hi"||LANG==="ru")?new Date(g.effTs).toLocaleDateString(LOC(),{timeZone:TZ,month:"short",day:"numeric"}):sp[1]+"月"+sp[2]+"日";
+    heading = `<div class="dayhead"><span class="dnum">${rel||ds}</span><span class="dmeta">${rel?ds+" · ":""}${wd}</span>${cnt}</div>`;
+    }else{heading = `<div class="dayhead"><span class="dnum">${tr("dateTBD")}</span>${cnt}</div>`}
+    if (dk !== todayKey) {
+      pager.add(g.items, heading);
+      continue;
+    }
+    const own = g.items.filter(e => shDayNum(e.start) >= todayNum);
+    const ongoing = g.items.filter(e => shDayNum(e.start) < todayNum);
+    pager.add(own, heading);
+    if (own.length) heading = "";
+    pager.add(ongoing, heading, [{title: tr("ongoingFold", ongoing.length)}]);
+  }
+  pager.show('<div class="empty">' + tr("noResults") + '</div>');
 }
 let mKey="generic",mMode="sub";
 function mLoad(){const ta=document.getElementById("mprompt");const en=LANG==="en";const tw=LANG==="tw";
@@ -996,20 +868,12 @@ const _cc=document.getElementById("cmd-copy");if(_cc)_cc.addEventListener("click
 function measureBar(){const b=document.querySelector(".bar");if(b)document.documentElement.style.setProperty("--barh",b.offsetHeight+"px")}
 window.addEventListener("resize",measureBar);
 function syncFilterUI(){
-const active=(F.time!=="all"?1:0)+(F.date?1:0)+(F.fee!=="all"?1:0)+(F.fmt!=="all"?1:0)+(F.dist!=="all"?1:0)+(F.region!=="all"?1:0)+F.cats.size;
-$("#fclear").hidden=active===0;
-$("#fcount").textContent=active?String(active):"";
-document.querySelectorAll("#qchips .chip").forEach(ch=>{const q=ch.dataset.q;let on;if(q==="all")on=active===0&&!favOnly;else{const [k,v]=q.split(":");on=F[k]===v}ch.classList.toggle("on",on)});
+  syncEventFilters(F, favOnly, {
+    tech: LV("科技","科技","Tech","テック","기술","टेक","Технологии"),
+    other: tr("scopeOther"),
+    saved: tr("favLabel")
+  });
 }
-$("#qchips").addEventListener("click",ev=>{
-const ch=ev.target.closest("[data-q]");if(!ch)return;
-const q=ch.dataset.q;
-if(q==="all"){$("#fclear").click();if(favOnly)$("#favbtn").click();return}
-const [k,v]=q.split(":");
-const grp={time:"#g-time",fee:"#g-fee",fmt:"#g-fmt",region:"#g-region"}[k];
-const target=$(grp+' [data-v="'+(F[k]===v?"all":v)+'"]');
-if(target)target.click();
-});
 function segWire(id,key){
 const el=$(id);
 el.addEventListener("click",ev=>{
@@ -1029,6 +893,7 @@ for(const e of DATA){if(e.start&&new Date(e.end||e.start)<t0)continue;if((e.cate
 row.querySelectorAll("[data-scope]").forEach(b=>{
 const s2=b.dataset.scope;
 b.innerHTML=(s2==="all"?tr("scopeAll"):s2==="tech"?tr("scopeTech"):tr("scopeOther"))+" <span class=\"scnt\">"+(s2==="all"?nt+no:s2==="tech"?nt:no)+"</span>";
+b.hidden = s2 === "other" && no === 0 && F.scope !== "other";
 b.classList.toggle("on",F.cats.size===0&&F.scope===s2);
 });
 }
@@ -1057,6 +922,7 @@ renderCats();
 $("#g-cats").addEventListener("click",ev=>{
 const b=ev.target.closest("[data-c]");if(!b)return;
 const c=b.dataset.c;
+F.scope="all";
 if(F.cats.has(c))F.cats.delete(c);else F.cats.add(c);
 b.classList.toggle("on",F.cats.has(c));
 syncFilterUI();render();measureBar();
@@ -1068,7 +934,9 @@ if(F.date){F.time="all";document.querySelectorAll("#g-time .chip").forEach(x=>x.
 syncFilterUI();render();measureBar();
 });
 $("#fclear").addEventListener("click",()=>{
-F={time:"all",date:"",fee:"all",fmt:"all",dist:"all",region:"all",cats:new Set(),scope:"tech"};
+F={time:"all",date:"",fee:"all",fmt:"all",dist:"all",region:"all",cats:new Set(),scope:"all"};
+favOnly=false;
+$("#favbtn").classList.remove("on");
 document.querySelectorAll(".seg").forEach(s=>s.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x.dataset.v==="all")));
 const d=$("#fdate");d.value="";d.classList.remove("on");
 renderCats();
@@ -1150,22 +1018,14 @@ if(navigator.share)navigator.share({title:cur?fL(cur,"title"):"Yat's List",url})
 });
 })();
 </script>
-<script src="/stats.js?v=20261214a" defer></script>
-<script src="/city.js?v=4" defer></script>
-<script src="/events-ui.js?v=3" defer></script>
+<script src="/stats.js?v=20261220" defer></script>
+<script src="/city.js?v=5" defer></script>
 <script src="/submit-hk.js?v=1" defer></script>
-<script src="/submit-ui.js?v=8" defer></script>
+<script src="/quick-submit.js?v=2" defer></script>
+<script src="/submit-ui.js?v=10" defer></script>
 <script src="/report-ui.js?v=3" defer></script>
 <script src="/detail-panel.js?v=4" defer></script>
 <script src="/chat.js?v=3" defer></script>
 <script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script>
-<!-- Microsoft Clarity -->
-<script type="text/javascript">
-    (function(c,l,a,r,i,t,y){
-        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-    })(window, document, "clarity", "script", "z6a9pxyr63");
-</script>
 </body>
 </html>

@@ -162,7 +162,7 @@ def render_html(data: dict) -> str:
 </style>
 </head>
 <body>
-<div id="yl-topbar" data-active="agentic-access" data-i18n="none"></div><script src="/shell.js?v=7"></script>
+<div id="yl-topbar" data-active="agentic-access" data-i18n="none"></div><script src="/shell.js?v=13"></script>
 <main class="note">
   <a class="back" href="/szevents/">← 返回深圳活动清单</a>
   <p class="note-tag">AGENTIC ACCESS · DUAL-READ</p>
@@ -186,6 +186,7 @@ def render_html(data: dict) -> str:
 
     <h2>互链与延伸文档</h2>
     <ul>
+      <li>命令行安装 <code>pip install yatslist</code> · <a href="/subscribe/#cli">使用说明</a></li>
       <li>机器可读接入矩阵：<a href="/agentic-access.json"><code>https://yatslist.com/agentic-access.json</code></a></li>
       <li>Agent 行动规程与路由表：<a href="/llms.txt"><code>https://yatslist.com/llms.txt</code></a></li>
       <li>审核规则（双读）：<a href="/policy/"><code>https://yatslist.com/policy/</code></a> · <a href="/policy.json"><code>policy.json</code></a></li>
@@ -194,20 +195,12 @@ def render_html(data: dict) -> str:
     </ul>
   </article>
 </main>
-<footer class="sitefoot" id="site-footer">
-  <div class="sf-brand">&gt; yat's list<span class="sf-cur">_</span></div>
-  <nav class="sf-nav">
-    <a href="/szevents/">深圳活动</a>
-    <a href="/hkevents/">香港活动</a>
-    <a href="/hackathons/">黑客松</a>
-    <a href="/policy/">审核规则</a>
-    <a href="/problems/">错误目录</a>
-    <a href="/agentic-access/">Agent 接入</a>
-    <a href="/skills/">Skills</a>
-    <a href="/status/">数据状态</a>
-  </nav>
-  <p class="sf-small">本页与 agentic-access.json 由同一数据源构建生成 · 版本 v{esc(version)} · 更新于 {esc(updated)}</p>
-  <p class="sf-copy">© 2026 Yat's List · yatslist.com</p>
+<footer class="sitefoot yl-footer" id="site-footer">
+  <div class="wrap">
+    <div class="yl-ft-row yl-ft-site"><a href="/about/">关于我们</a><span class="yl-sep" aria-hidden="true">·</span><a href="/policy/">投稿规则 Policy</a><span class="yl-sep" aria-hidden="true">·</span><a href="/about/#contact">联系方式</a><span class="yl-sep" aria-hidden="true">·</span><a href="/about/#community">社群</a><span class="yl-sep" aria-hidden="true">·</span><a href="/subscribe/">订阅说明</a></div>
+    <div class="yl-ft-row yl-ft-machine"><a href="/index.json">index.json</a><span class="yl-sep" aria-hidden="true">·</span><a href="/llms.txt">llms.txt</a><span class="yl-sep" aria-hidden="true">·</span><a href="/AGENTS.md">AGENTS.md</a><span class="yl-sep" aria-hidden="true">·</span><a href="/sz/feed.xml">RSS</a><span class="yl-sep" aria-hidden="true">·</span><a href="/sz/events.ics">日历 .ics</a><span class="yl-sep" aria-hidden="true">·</span><a href="/status/">状态</a></div>
+    <div class="yl-ft-row yl-ft-attr"><span>活动信息以主办方官方页为准</span></div>
+  </div>
 </footer>
 </body>
 </html>
