@@ -70,7 +70,8 @@ for (const [name, L] of Object.entries(LISTS)) {
     const ids = new Set(all.map((x) => x && x.id).filter(Boolean));
     all = all.concat(extra.filter((x) => x && !(x.id && ids.has(x.id))));
   }
-  const items = all.filter((x) => x && (!L.keep || L.keep(x)));
+  // total/new counts are main-file only; merged archive files only feed first-seen history above.
+  const items = (L.arr(cur) || []).filter((x) => x && (!L.keep || L.keep(x)));
   const seen = firstSeen([[L.file, L.arr], ...(L.merge || []).map((f) => [f, L.arr]), ...(L.also || [])], L.keys);
   const byDay = {};
   for (const x of items) {
