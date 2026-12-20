@@ -38,7 +38,7 @@
 
 <!-- Sticky Topbar -->
 <!-- DO NOT REMOVE: shared topbar (shell.js) + city switch. Edit from latest main; see AGENTS.md -->
-<div id="yl-topbar" data-active="hkevents" data-lang-default="tw"><button type="button" class="nav-submit" id="ta-submit" data-yl-submit aria-haspopup="dialog" hidden>提交活动</button></div><script src="/shell.js?v=14"></script>
+<div id="yl-topbar" data-active="hkevents" data-lang-default="tw"></div><script src="/shell.js?v=15"></script>
 
 <!-- Human Section (第一屏) -->
 <section class="human-section" id="human-section">
@@ -137,7 +137,7 @@
 <!-- Past Events -->
 <div class="yl-list-links">
   <a class="yl-inline-guide" href="/subscribe/#hk">订阅说明</a>
-  <button type="button" class="yl-inline-submit" aria-haspopup="dialog">有活动？点此投稿 →</button>
+  <a class="yl-inline-submit" href="/submit/?kind=event&amp;city=hk">提交活动 →</a>
 </div>
 <div class="promos">
 <!-- Time-limited promos MUST set data-end="YYYY-MM-DD" to the event end date. Use data-end="evergreen" only for permanent lists. -->
@@ -186,7 +186,7 @@
 </div>
 </div>
 
-<script src="/list-pages.js?v=3"></script>
+<script src="/list-pages.js?v=4"></script>
 <script>
 /* ===== i18n: zh (default) / tw / en — preference stored in localStorage "szLang" (shared with the Shenzhen list) ===== */
 let LANG="";try{LANG=localStorage.getItem("szLang")||""}catch(e){}
@@ -857,7 +857,7 @@ const fcEl=$("#favcount");if(fcEl)fcEl.textContent=FAVS.size?"（"+FAVS.size+"�
 let mKey="generic",mMode="sub";
 function mLoad(){const ta=document.getElementById("mprompt");const en=LANG==="en";const tw=LANG==="tw";
 ta.value=PROMPTS[LANG][mKey];document.getElementById("msteps").textContent=LV(MSTEPS,MSTEPS_TW,MSTEPS_EN,MSTEPS_JA,MSTEPS_KO,MSTEPS_HI,MSTEPS_RU)[mKey];document.getElementById("mex").innerHTML=LV(MEX_SUB,MEX_SUB_TW,MEX_SUB_EN,MEX_SUB_JA,MEX_SUB_KO,MEX_SUB_HI,MEX_SUB_RU);document.getElementById("mtitle").textContent=LV("🤖 订阅话术","🤖 訂閱話術","🤖 Subscription prompt","🤖 購読プロンプト","🤖 구독 프롬프트","🤖 सब्सक्रिप्शन प्रॉम्प्ट","🤖 Промпт для подписки");}
-function openModal(mode){if(mode==="post"){if(window.YLSubmit)YLSubmit.open();return}mMode="sub";mLoad();document.getElementById("ovl").classList.add("open")}
+function openModal(mode){if(mode==="post"){location.href=YL.submitUrl();return}mMode="sub";mLoad();document.getElementById("ovl").classList.add("open")}
 function closeModal(){document.getElementById("ovl").classList.remove("open")}
 document.getElementById("mchips").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b)return;mKey=b.dataset.k;document.querySelectorAll("#mchips .mchip").forEach(x=>x.classList.toggle("on",x===b));mLoad()});
 document.getElementById("favbtn").addEventListener("click",()=>{favOnly=!favOnly;document.getElementById("favbtn").classList.toggle("on",favOnly);if(typeof syncFilterUI==="function")syncFilterUI();render()});
@@ -1033,9 +1033,7 @@ if(navigator.share)navigator.share({title:cur?fL(cur,"title"):"Yat's List",url})
 </script>
 <script src="/stats.js?v=20261220" defer></script>
 <script src="/city.js?v=5" defer></script>
-<script src="/submit-hk.js?v=1" defer></script>
-<script src="/quick-submit.js?v=3" defer></script>
-<script src="/submit-ui.js?v=13" defer></script>
+<script src="/submit-ui.js?v=15" defer></script>
 <script src="/report-ui.js?v=3" defer></script>
 <script src="/detail-panel.js?v=4" defer></script>
 <script src="/chat.js?v=3" defer></script>

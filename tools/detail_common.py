@@ -271,13 +271,14 @@ def detail_body(section, content, templates, tail=''):
     active = 'hackathons' if section == 'hackathon' else ('hkevents' if section == 'hk' else 'szevents')
     default_lang = ' data-lang-default="tw"' if section == 'hk' else ''
     label = {'sz': '提交活动', 'hk': '提交活動', 'hackathon': '提交黑客松'}[section]
-    button = f'<button type="button" class="nav-submit" data-yl-submit aria-haspopup="dialog" hidden>{label}</button>'
-    return (f'<body class="ydp-page"><div id="yl-topbar" data-active="{active}"{default_lang}>{button}</div>'
-            f'<script src="/shell.js?v=14"></script>\n<main>{content}</main>'
+    target = 'kind=hackathon' if section == 'hackathon' else f'kind=event&amp;city={section}'
+    button = f'<a class="nav-submit" href="/submit/?{target}" data-yl-submit>{label}</a>'
+    return (f'<body class="ydp-page"><div id="yl-topbar" data-active="{active}"{default_lang}></div>'
+            f'<script src="/shell.js?v=15"></script>\n<main>{content}</main>'
             f'<footer class="ydp-submit">{button}</footer>{sitefoot(section)}{templates}'
             f'<script src="{PANEL_JS}"></script><script src="/hkevents/detail.js?v=4"></script>'
             f'<script src="/report-ui.js?v=3" defer></script><script src="/submit-{section}.js?v=2" defer></script>'
-            f'<script src="/quick-submit.js?v=3" defer></script><script src="/submit-ui.js?v=13" defer></script>{UMAMI}{tail}</body>')
+            f'<script src="/submit-ui.js?v=15" defer></script>{UMAMI}{tail}</body>')
 
 
 def directory_page(lang_attr, title, back_href, back_label, canonical, entries, section='sz'):

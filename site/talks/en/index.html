@@ -56,7 +56,7 @@
 <a id="top"></a>
 
 <!-- Sticky Topbar -->
-<div id="yl-topbar" data-active="talks" data-lang="en" data-lang-base="/talks/"><button type="button" class="nav-submit" id="ta-submit" onclick="openModal('post')">Submit a talk</button></div><script src="/shell.js?v=13"></script>
+<div id="yl-topbar" data-active="talks" data-lang="en" data-lang-base="/talks/"></div><script src="/shell.js?v=15"></script>
 
 <!-- Human Section (第一屏) -->
 <section class="human-section" id="human-section">
@@ -73,7 +73,7 @@
     <div class="agentbox" id="agentbox">
       <div class="ab-head">
         <div class="ab-text"><div class="ab-title" id="ab-title">让你的 Agent 替你读纪要、替你查</div><div class="ab-sub" id="ab-sub">豆包工作 · WorkBuddy · Codex · Claude Code 都能订阅。设置一次，有新纪要命中兴趣才提醒你。</div></div>
-        <button type="button" class="ab-go" id="ta-agent" onclick="openModal('sub')">用我的 Agent 订阅 →</button>
+        <button type="button" class="ab-go" id="ta-agent" onclick="openModal()">用我的 Agent 订阅 →</button>
       </div>
       <div class="cmdline"><span>$<span class="ab-cmd"> subscribe</span></span><span class="u">https://yatslist.com/index.json</span><button type="button" id="cmd-copy">复制</button></div>
       <div class="ab-apis" id="ab-apis">订阅目录 <a href="/index.json">index.json</a> · 数据 <a href="/talks.json">talks.json</a> · <a href="/llms.txt">llms.txt</a> · <a href="/agent.json">agent.json</a> · <a href="https://yatslist.com/AGENTS.md">AGENTS.md</a>（Agent 投稿规范）</div>
@@ -129,7 +129,7 @@
       <h3 id="asub-title">🤖 让你的 Agent 提醒你，不用自己刷</h3>
       <p class="sum" id="asub-sum">豆包工作、WorkBuddy、Codex、Claude Code 等主流 Agent 都可以订阅。按你用的 Agent 选一份话术，设置一次，之后每天自动提醒你。<br><b>通用版</b>（任何能联网的 Agent 都适用）：</p>
       <p class="prompt" id="prompt-generic-card">请订阅「Yat's Talks · 谈话录」并给我谈话纪要提醒。每周先打开 https://yatslist.com/index.json，在 collections 中找到 id 为 talks 的清单，再读取其 data_url 指向的谈话纪要（人工整理、不定期更新，无需登录）。有新纪要收录时告诉我：标题、主持人/嘉宾、一句话要点和全文纪要链接；如果新纪要的主题命中我的兴趣，当天就提醒我。不要编造数据源里没有的谈话。</p>
-      <div class="actions"><button class="btn primary" id="asub-all" onclick="openModal('sub')">查看全部 Agent 版本</button></div>
+      <div class="actions"><button class="btn primary" id="asub-all" onclick="openModal()">查看全部 Agent 版本</button></div>
 
       <div class="agblock"><h4>🫘 豆包工作</h4>
       <ol><li>打开豆包工作 →「定时任务」→ 新建</li><li>重复选「每天」、时间 9:00，任务内容粘贴下方话术</li><li>保存，之后每天自动推送到对话</li></ol>
@@ -189,7 +189,7 @@
         <button class="btn-copy" id="subprompt-copy" onclick="navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('subprompt-text').innerText.trim()).then(()=>{this.textContent=tr('copied');setTimeout(()=>this.textContent=tr('copy'),1500)})">复制</button>
       </div>
       <div class="actions">
-        <button class="btn btn-primary" id="tb-all" onclick="openModal('sub')">其他 Agent 版本（豆包 / WorkBuddy / Codex）</button>
+        <button class="btn btn-primary" id="tb-all" onclick="openModal()">其他 Agent 版本（豆包 / WorkBuddy / Codex）</button>
       </div>
     </div>
 
@@ -246,7 +246,7 @@
   </div>
 </footer>
 
-<!-- Modal Overlay: subscribe prompts (the submit modal is built by /submit-ui.js) -->
+<!-- Modal Overlay: subscribe prompts -->
 <div class="ovl" id="ovl" onclick="if(event.target===this)closeModal()">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle">
     <div class="mhead"><h3 id="mtitle">🤖 订阅话术</h3><button type="button" class="yx-close" id="mclose1" onclick="closeModal()" aria-label="关闭">✕</button></div>
@@ -280,7 +280,7 @@ metaDesc:"Yat's Talks 谈话录：X Space、X 直播与 YouTube 访谈的全文�
 brandTop:"回到顶部",navAgent:"Agent",navEvents:"活动",navHack:"黑客松",navJobs:"招聘",navExpat:"外国人",navSpaces:"Talks",navMu:"muShenzhen",themeAuto:"自动",themeLight:"白天",themeDark:"晚上",themeLabel:"主题",
 heroTitle:"Yat's Talks · 谈话录",heroSub:"Space、直播、访谈——全文纪要，喂给你的 Agent 读。",scopeNote:"本站活动清单只收录深圳（另含少量香港精选），不覆盖其他城市。黑客松清单收录全球赛事，是唯一例外。",cmdLabel:"深圳活动清单",pipLabel:"命令行 CLI",epostTitle:"📋 投稿：把一场活动加进清单",routeQ:"你想怎么提交？",routeYes:"有 GitHub",routeMail:"用邮箱提交",routeNo:"填网页表单",routeFormBtn:"📝 打开网页表单提交",routeMailNote:"把活动名称和官方链接发到这个邮箱即可，我们核实后会收录进清单。",routeMailCopy:"📋 复制邮箱",routeMailSend:"✉️ 写邮件",routeMailHref:"mailto:event.submit@yatslist.com?subject=%E6%B4%BB%E5%8A%A8%E6%8A%95%E7%A8%BF%EF%BC%9A",epostCopy:"📋 复制投稿话术给我的 Agent",
 statWeek:"近 7 天新增",statDl:"YouTube 访谈",heroMetaTotal:"场谈话在列",heroMetaDaily:"数据更新于",heroMetaData:"数据",swEv:"深圳活动清单",swHack:"黑客松清单",swExpat:"外国人活动",swSpaces:"Yat's Talks",lcDescEv:"仅深圳 · AI · 创业 · 科技 · 跨境活动，每天核实更新",lcDescHack:"全球黑客松与创新大赛，正在报名",lcDescExpat:"外国人常去的聚会、演出与展览",lcDescSpaces:"Space · 直播 · 访谈，全文纪要与要点",lcUnit:"场",
-taSubmit:"提交谈话",taAgent:"用我的 Agent 订阅 →",taEmail:"✉️ 邮件订阅",taTour:"🧭 订阅导览",taPost:"📋 复制投稿话术给我的 Agent",
+taAgent:"用我的 Agent 订阅 →",taEmail:"✉️ 邮件订阅",taTour:"🧭 订阅导览",
 agentNote:'🤖 <b>Agent 订阅</b>：你的 Agent 也可直接订阅本清单（<a href="/index.json">index.json</a>），有新纪要命中你的兴趣才提醒你 — <a href="#agent-section">订阅话术与接口清单 ↓</a>　｜　🔎 <b>检索互动</b>：下方可关键词搜索、按来源 / 系列 / 主题筛选，点 ☆ 收藏想看的谈话。',
 bbTitle:"黑客松清单",bbSubPre:"大陆 + 港澳台 + 线上 · ",bbSubPost:"场正在报名",bbGo:"进入清单 →",
 searchPh:"搜索标题 / 主持人 / 嘉宾 / 主题…",ftoggleLabel:"筛选",
@@ -338,7 +338,7 @@ metaDesc:"Yat's Talks: full-text notes of X Spaces, X live broadcasts and YouTub
 brandTop:"Back to top",navAgent:"Agent",navEvents:"Events",navHack:"Hackathons",navJobs:"Jobs",navExpat:"Expat",navSpaces:"Talks",navMu:"muShenzhen",themeAuto:"Auto",themeLight:"Light",themeDark:"Dark",themeLabel:"Theme",
 heroTitle:"Yat's Talks",heroSub:"Spaces, live broadcasts & interviews — full-text notes, ready for your Agent.",scopeNote:"This events list covers Shenzhen only (plus a few Hong Kong picks) — no other cities. The Hackathons list is the one exception: it is global.",cmdLabel:"Shenzhen Events",pipLabel:"CLI",epostTitle:"📋 Submit an event",routeQ:"How would you like to submit?",routeYes:"Yes, use GitHub",routeMail:"Submit by email",routeNo:"Use the web form",routeFormBtn:"📝 Open the web submission form",routeMailNote:"Just send the event name and its official link to this address - we'll verify it and add it to the list.",routeMailCopy:"📋 Copy email address",routeMailSend:"✉️ Write an email",routeMailHref:"mailto:event.submit@yatslist.com?subject=Event%20submission%3A%20",epostCopy:"📋 Copy the submission prompt for my Agent",
 statWeek:"New in last 7 days",statDl:"YouTube interviews",heroMetaTotal:"talks listed",heroMetaDaily:"Data updated",heroMetaData:"Data",swEv:"Shenzhen Events",swHack:"Hackathons",swExpat:"Expat Events",swSpaces:"Yat's Talks",lcDescEv:"Shenzhen only · AI, startup, tech & cross-border events, verified daily",lcDescHack:"Global hackathons & contests open for registration",lcDescExpat:"Meetups, shows & exhibitions for expats",lcDescSpaces:"Spaces, live broadcasts & interviews — full-text notes",lcUnit:"events",
-taSubmit:"Submit a talk",taAgent:"Subscribe with my Agent →",taEmail:"✉️ Email subscription",taTour:"🧭 Guided tour",taPost:"📋 Copy a submission prompt for my Agent",
+taAgent:"Subscribe with my Agent →",taEmail:"✉️ Email subscription",taTour:"🧭 Guided tour",
 agentNote:'🤖 <b>Agent subscription</b>: your Agent can subscribe to this list directly (<a href="/index.json">index.json</a>) and only ping you when a new talk matches your interests — <a href="#agent-section">prompts & endpoints ↓</a>　｜　🔎 <b>Search & filter</b>: search by keyword, filter by source / series / topic, and tap ☆ to save talks.',
 bbTitle:"Hackathons",bbSubPre:"Mainland China + HK/Macau/Taiwan + Online · ",bbSubPost:"open for registration",bbGo:"Explore →",
 searchPh:"Search title, host, guest, topic…",ftoggleLabel:"Filters",
@@ -396,7 +396,7 @@ metaDesc:"Yat's Talks 談話錄：X Space、X 直播與 YouTube 訪談的全文�
 brandTop:"回到頂部",navAgent:"Agent",navEvents:"活動",navHack:"黑客松",navJobs:"招聘",navExpat:"外國人",navSpaces:"Talks",navMu:"muShenzhen",themeAuto:"自動",themeLight:"白天",themeDark:"晚上",themeLabel:"主題",
 heroTitle:"Yat's Talks · 談話錄",heroSub:"Space、直播、訪談——全文紀要，餵給你的 Agent 讀。",scopeNote:"本站活動清單只收錄深圳（另含少量香港精選），不覆蓋其他城市。黑客松清單收錄全球賽事，是唯一例外。",cmdLabel:"深圳活動清單",pipLabel:"命令列 CLI",epostTitle:"📋 提交活動：把一場活動加進清單",routeQ:"你想怎麼提交？",routeYes:"有 GitHub",routeMail:"用電郵提交",routeNo:"填網頁表單",routeFormBtn:"📝 打開網頁表單提交",routeMailNote:"把活動名稱和官方連結發到這個信箱即可，我們核實後會收錄進清單。",routeMailCopy:"📋 複製信箱",routeMailSend:"✉️ 寫電郵",routeMailHref:"mailto:event.submit@yatslist.com?subject=%E6%B4%BB%E5%8B%95%E6%8A%95%E7%A8%BF%EF%BC%9A",epostCopy:"📋 複製投稿話術給我的 Agent",
 statWeek:"近 7 天新增",statDl:"YouTube 訪談",heroMetaTotal:"場談話在列",heroMetaDaily:"数据更新于",heroMetaData:"數據",swEv:"深圳活動清單",swHack:"黑客松清單",swExpat:"外國人活動",swSpaces:"Yat's Talks",lcDescEv:"僅深圳 · AI · 創業 · 科技 · 跨境活動，每天核實更新",lcDescHack:"全球黑客松與創新大賽，正在報名",lcDescExpat:"外國人常去的聚會、演出與展覽",lcDescSpaces:"Space · 直播 · 訪談，全文紀要與要點",lcUnit:"場",
-taSubmit:"提交談話",taAgent:"用我的 Agent 訂閱 →",taEmail:"✉️ 郵件訂閱",taTour:"🧭 訂閱導覽",taPost:"📋 複製投稿話術給我的 Agent",
+taAgent:"用我的 Agent 訂閱 →",taEmail:"✉️ 郵件訂閱",taTour:"🧭 訂閱導覽",
 agentNote:'🤖 <b>Agent 訂閱</b>：你的 Agent 也可直接訂閱本清單（<a href="/index.json">index.json</a>），有新紀要命中你的興趣才提醒你 — <a href="#agent-section">訂閱話術與接口清單 ↓</a>　｜　🔎 <b>檢索互動</b>：下方可關鍵詞搜索、按來源 / 系列 / 主題篩選，點 ☆ 收藏想看的談話。',
 bbTitle:"黑客松清單",bbSubPre:"大陸 + 港澳臺 + 線上 · ",bbSubPost:"場正在報名",bbGo:"進入清單 →",
 searchPh:"搜索標題 / 主持人 / 嘉賓 / 主題…",ftoggleLabel:"篩選",
@@ -493,11 +493,9 @@ lcDescHack:"参加受付中の世界のハッカソン・コンテスト",
 lcDescExpat:"外国人向けのミートアップ・公演・展示会",
 lcDescSpaces:"Space・ライブ配信・インタビューの全文ノート",
 lcUnit:"件",
-taSubmit:"トークを投稿",
 taAgent:"Agent で購読する →",
 taEmail:"✉️ メールで購読",
 taTour:"🧭 ガイドツアー",
-taPost:"📋 Agent 用の投稿プロンプトをコピー",
 agentNote:"🤖 <b>Agent で購読</b>：お使いの Agent がこの一覧（<a href=\"/index.json\">index.json</a>）を直接購読し、興味に合う新しいトークがあるときだけお知らせします。<a href=\"#agent-section\">プロンプトとエンドポイント ↓</a>　｜　🔎 <b>検索と絞り込み</b>：キーワードで検索し、ソース / シリーズ / トピックで絞り込めます。☆ をタップするとトークを保存できます。",
 bbTitle:"ハッカソン",
 bbSubPre:"中国本土＋香港・マカオ・台湾＋オンライン · ",
@@ -664,11 +662,9 @@ lcDescHack:"참가 신청 중인 전 세계 해커톤 및 대회",
 lcDescExpat:"외국인을 위한 모임, 공연, 전시",
 lcDescSpaces:"스페이스, 라이브 방송, 인터뷰 전문 노트",
 lcUnit:"개 이벤트",
-taSubmit:"토크 제보",
 taAgent:"내 Agent로 구독하기 →",
 taEmail:"✉️ 이메일 구독",
 taTour:"🧭 둘러보기",
-taPost:"📋 내 Agent용 제보 프롬프트 복사",
 agentNote:"🤖 <b>Agent 구독</b>: Agent가 이 목록(<a href=\"/index.json\">index.json</a>)을 직접 구독하고, 관심사에 맞는 새 토크가 있을 때만 알려 줘요 — <a href=\"#agent-section\">프롬프트 및 엔드포인트 ↓</a>　｜　🔎 <b>검색 및 필터</b>: 키워드로 검색하고 출처 / 시리즈 / 주제로 필터링한 뒤 ☆를 눌러 토크를 저장하세요.",
 bbTitle:"해커톤",
 bbSubPre:"중국 본토 + 홍콩/마카오/대만 + 온라인 · ",
@@ -795,7 +791,7 @@ metaDesc:"Yat's Talks: X Spaces, X लाइव प्रसारण और You
 brandTop:"ऊपर जाएँ",navAgent:"Agent",navEvents:"इवेंट",navHack:"हैकथॉन",navJobs:"नौकरियाँ",navExpat:"प्रवासी",navSpaces:"टॉक्स",navMu:"muShenzhen",themeAuto:"ऑटो",themeLight:"लाइट",themeDark:"डार्क",themeLabel:"थीम",
 heroTitle:"Yat's Talks",heroSub:"Spaces, लाइव प्रसारण और इंटरव्यू के पूरे नोट्स, आपके Agent के लिए तैयार।",scopeNote:"यह इवेंट सूची सिर्फ़ शेन्ज़ेन की है (साथ में हांगकांग के कुछ चुने हुए इवेंट)। दूसरे शहर इसमें शामिल नहीं हैं। सिर्फ़ हैकथॉन सूची अपवाद है, वह दुनिया भर की है।",cmdLabel:"शेन्ज़ेन इवेंट",pipLabel:"CLI",epostTitle:"📋 इवेंट भेजें",routeQ:"आप कैसे भेजना चाहेंगे?",routeYes:"हाँ, GitHub से",routeMail:"ईमेल से भेजें",routeNo:"वेब फ़ॉर्म से",routeFormBtn:"📝 वेब सबमिशन फ़ॉर्म खोलें",routeMailNote:"बस इवेंट का नाम और उसका आधिकारिक लिंक इस पते पर भेज दें। हम जाँच करके उसे सूची में जोड़ देंगे।",routeMailCopy:"📋 ईमेल पता कॉपी करें",routeMailSend:"✉️ ईमेल लिखें",routeMailHref:"mailto:event.submit@yatslist.com?subject=Event%20submission%3A%20",epostCopy:"📋 मेरे Agent के लिए सबमिशन प्रॉम्प्ट कॉपी करें",
 statWeek:"पिछले 7 दिनों में नए",statDl:"YouTube इंटरव्यू",heroMetaTotal:"टॉक्स सूची में",heroMetaDaily:"डेटा अपडेट",heroMetaData:"डेटा",swEv:"शेन्ज़ेन इवेंट",swHack:"हैकथॉन",swExpat:"प्रवासी इवेंट",swSpaces:"Yat's Talks",lcDescEv:"सिर्फ़ शेन्ज़ेन · AI, स्टार्टअप, टेक और क्रॉस-बॉर्डर इवेंट, रोज़ जाँचे गए",lcDescHack:"दुनिया भर के हैकथॉन और प्रतियोगिताएँ, जिनमें रजिस्ट्रेशन खुला है",lcDescExpat:"प्रवासियों के लिए मीटअप, शो और प्रदर्शनियाँ",lcDescSpaces:"Spaces, लाइव प्रसारण और इंटरव्यू के पूरे नोट्स",lcUnit:"इवेंट",
-taSubmit:"टॉक भेजें",taAgent:"मेरे Agent से सब्सक्राइब करें →",taEmail:"✉️ ईमेल सब्सक्रिप्शन",taTour:"🧭 गाइडेड टूर",taPost:"📋 मेरे Agent के लिए सबमिशन प्रॉम्प्ट कॉपी करें",
+taAgent:"मेरे Agent से सब्सक्राइब करें →",taEmail:"✉️ ईमेल सब्सक्रिप्शन",taTour:"🧭 गाइडेड टूर",
 agentNote:'🤖 <b>Agent सब्सक्रिप्शन</b>: आपका Agent इस सूची को सीधे सब्सक्राइब कर सकता है (<a href="/index.json">index.json</a>) और आपको तभी बताएगा जब कोई नया टॉक आपकी रुचि से मेल खाए। <a href="#agent-section">प्रॉम्प्ट और एंडपॉइंट ↓</a>　｜　🔎 <b>खोज और फ़िल्टर</b>: कीवर्ड से खोजें, स्रोत / सीरीज़ / विषय से फ़िल्टर करें, और टॉक सेव करने के लिए ☆ दबाएँ।',
 bbTitle:"हैकथॉन",bbSubPre:"मुख्यभूमि चीन + हांगकांग/मकाऊ/ताइवान + ऑनलाइन · ",bbSubPost:"में रजिस्ट्रेशन खुला",bbGo:"देखें →",
 searchPh:"शीर्षक, होस्ट, मेहमान, विषय खोजें…",ftoggleLabel:"फ़िल्टर",
@@ -852,7 +848,7 @@ metaDesc:"Yat's Talks: полные текстовые конспекты X Spac
 brandTop:"Наверх",navAgent:"Agent",navEvents:"События",navHack:"Хакатоны",navJobs:"Вакансии",navExpat:"Экспаты",navSpaces:"Беседы",navMu:"muShenzhen",themeAuto:"Авто",themeLight:"Светлая",themeDark:"Тёмная",themeLabel:"Тема",
 heroTitle:"Yat's Talks",heroSub:"Спейсы, эфиры и интервью: полные конспекты, готовые для вашего Agent.",scopeNote:"Этот список событий охватывает только Шэньчжэнь (плюс несколько событий в Гонконге), других городов нет. Единственное исключение — список хакатонов: он глобальный.",cmdLabel:"События Шэньчжэня",pipLabel:"CLI",epostTitle:"📋 Добавить событие",routeQ:"Как вы хотите отправить событие?",routeYes:"Да, через GitHub",routeMail:"Отправить по почте",routeNo:"Через веб-форму",routeFormBtn:"📝 Открыть форму отправки",routeMailNote:"Просто пришлите название события и ссылку на официальную страницу на этот адрес — мы проверим и добавим его в список.",routeMailCopy:"📋 Скопировать адрес",routeMailSend:"✉️ Написать письмо",routeMailHref:"mailto:event.submit@yatslist.com?subject=Event%20submission%3A%20",epostCopy:"📋 Скопировать промпт для отправки через Agent",
 statWeek:"Новое за 7 дней",statDl:"Интервью на YouTube",heroMetaTotal:"бесед в списке",heroMetaDaily:"Данные обновлены",heroMetaData:"Данные",swEv:"События Шэньчжэня",swHack:"Хакатоны",swExpat:"События для экспатов",swSpaces:"Yat's Talks",lcDescEv:"Только Шэньчжэнь · AI, стартапы, технологии и кросс-бордер, проверка каждый день",lcDescHack:"Хакатоны и конкурсы со всего мира с открытой регистрацией",lcDescExpat:"Встречи, шоу и выставки для экспатов",lcDescSpaces:"Спейсы, эфиры и интервью: полные конспекты",lcUnit:"событий",
-taSubmit:"Предложить беседу",taAgent:"Подписаться через Agent →",taEmail:"✉️ Подписка по почте",taTour:"🧭 Обзор сайта",taPost:"📋 Скопировать промпт для отправки через Agent",
+taAgent:"Подписаться через Agent →",taEmail:"✉️ Подписка по почте",taTour:"🧭 Обзор сайта",
 agentNote:'🤖 <b>Подписка через Agent</b>: ваш Agent может подписаться на этот список напрямую (<a href="/index.json">index.json</a>) и сообщать вам только о новых беседах по вашим интересам — <a href="#agent-section">промпты и эндпоинты ↓</a>　｜　🔎 <b>Поиск и фильтры</b>: ищите по ключевым словам, фильтруйте по источнику, серии и теме, нажмите ☆, чтобы сохранить беседу.',
 bbTitle:"Хакатоны",bbSubPre:"Материковый Китай + Гонконг/Макао/Тайвань + онлайн · ",bbSubPost:"с открытой регистрацией",bbGo:"Смотреть →",
 searchPh:"Поиск по названию, ведущему, гостю, теме…",ftoggleLabel:"Фильтры",
@@ -944,11 +940,6 @@ generic:"Подпишись, пожалуйста, на «Yat's Talks» и пр�
 doubao:"Каждое утро в 9:00 открывай https://yatslist.com/index.json, находи в collections запись с id «talks» и загружай данные по её data_url (это индекс полных конспектов X Spaces, прямых эфиров в X и интервью на YouTube). Отбери: 1) конспекты, добавленные за последние 7 дней; 2) темы, которые мне интересны: [AI / криптовалюты / стартапы — замени на свои интересы]. Отсортируй по дате, по одному на строку: дата + название + ведущий + главный вывод в одной строке + ссылка на полный конспект. Если нового нет, ответь «Сегодня новых конспектов нет». Отвечай на русском. Никогда не выдумывай выступления, которых нет в файле.",
 workbuddy:"Каждое утро в 9:00 открывай https://yatslist.com/index.json, находи в collections запись с id «talks» и загружай данные по её data_url (это индекс полных конспектов X Spaces, прямых эфиров в X и интервью на YouTube). Отбери: 1) конспекты, добавленные за последние 7 дней; 2) темы, которые мне интересны: [AI / криптовалюты / стартапы — замени на свои интересы]. Отсортируй по дате, по одному на строку: дата + название + ведущий + главный вывод в одной строке + ссылка на полный конспект. Если нового нет, ответь «Сегодня новых конспектов нет». Отвечай на русском. Никогда не выдумывай выступления, которых нет в файле.",
 codex:"Подпиши меня, пожалуйста, на «Yat's Talks». Каждое утро в 9:00 (Asia/Shanghai) открывай https://yatslist.com/index.json, находи в collections запись с id «talks» и загружай данные по её data_url. Читай руководство https://yatslist.com/AGENTS.md. Сообщай о новых конспектах и о тех, что подходят под мои темы [AI / криптовалюты / стартапы]. Сортируй по дате, по одному на строку, со ссылкой на полный конспект. Если нового нет, ответь только «Сегодня новых конспектов нет». Настрой это как ежедневную автоматическую задачу. Отвечай на русском. Если я попрошу добавить выступление, следуй правилам отправки из руководства."}};
-const SUBMIT_PROMPT_EN="Please help me submit a talk (X Space / X live broadcast / YouTube interview) to “Yat's Talks”. First read the submission guide at https://yatslist.com/AGENTS.md, then open the talk's original page to verify its title, date and host/guests. Add the talk (link + basic info) to talks.json and open a Pull Request as the guide describes, or email the link and basic info to event.submit@yatslist.com. The talk I want to submit: [talk title and link here]. After submitting, watch for the maintainer Agent's review comments, fix anything it asks for, and tell me the result.";
-const SUBMIT_PROMPT_JA="「Yat's Talks」にトーク（X Space / X ライブ配信 / YouTube インタビュー）を投稿するのを手伝ってください。まず https://yatslist.com/AGENTS.md の投稿ガイドを読み、次にトークの元のページを開いて、タイトル、日付、ホスト・ゲストを確認してください。ガイドの手順に従ってトーク（リンクと基本情報）を talks.json に追加し、Pull Request を作成してください。または、リンクと基本情報を event.submit@yatslist.com にメールで送ってもかまいません。投稿したいトーク：[ここにトークのタイトルとリンク]。投稿後はメンテナー Agent のレビューコメントを確認し、指摘があれば修正して、結果を教えてください。";
-const SUBMIT_PROMPT_KO="“Yat's Talks”에 토크(X Space / X 라이브 방송 / YouTube 인터뷰)를 제출하는 것을 도와주세요. 먼저 https://yatslist.com/AGENTS.md 에 있는 제출 가이드를 읽고, 토크의 원본 페이지를 열어 제목, 날짜, 호스트/게스트를 확인해 주세요. 가이드에 따라 토크(링크 + 기본 정보)를 talks.json에 추가하고 Pull Request를 열거나, 링크와 기본 정보를 event.submit@yatslist.com으로 이메일로 보내 주세요. 제출하려는 토크: [토크 제목과 링크를 여기에 입력]. 제출한 뒤에는 관리자 Agent의 리뷰 댓글을 확인하고, 요청한 사항을 수정한 다음 결과를 알려 주세요.";
-const SUBMIT_PROMPT_HI="कृपया «Yat's Talks» पर एक टॉक (X Space / X लाइव ब्रॉडकास्ट / YouTube इंटरव्यू) सबमिट करने में मेरी मदद करें। पहले https://yatslist.com/AGENTS.md पर सबमिशन गाइड पढ़ें, फिर टॉक का मूल पेज खोलकर उसका शीर्षक, तारीख और होस्ट/मेहमानों की पुष्टि करें। गाइड में बताए तरीके से टॉक (लिंक + बुनियादी जानकारी) को talks.json में जोड़ें और एक Pull Request खोलें, या लिंक और बुनियादी जानकारी event.submit@yatslist.com पर ईमेल करें। मैं यह टॉक सबमिट करना चाहता/चाहती हूँ: [टॉक का शीर्षक और लिंक यहाँ]। सबमिट करने के बाद maintainer Agent की समीक्षा टिप्पणियों पर नज़र रखें, वह जो भी ठीक करने को कहे उसे ठीक करें, और मुझे हिन्दी में नतीजा बताएँ।";
-const SUBMIT_PROMPT_RU="Помогите мне, пожалуйста, добавить выступление (X Space / прямой эфир в X / интервью на YouTube) в «Yat's Talks». Сначала прочитайте инструкцию по добавлению: https://yatslist.com/AGENTS.md, затем откройте исходную страницу выступления и проверьте название, дату, ведущего и гостей. Добавьте выступление (ссылку и основную информацию) в talks.json и откройте Pull Request, как описано в инструкции, или отправьте ссылку и основную информацию на event.submit@yatslist.com. Выступление, которое я хочу добавить: [название и ссылка на выступление]. После отправки следите за комментариями Agent-модератора, исправьте всё, что он попросит, и сообщите мне результат на русском языке.";
 const MSTEPS_EN={generic:"Works with any Agent that can access the web: paste the prompt to it and ask it to set up a daily task.",doubao:"Doubao Workspace → “Scheduled tasks” → New → repeat “Daily”, time 9:00 → paste the prompt as the task content → Save.",workbuddy:"WorkBuddy → “Automation” in the left sidebar → Add task → frequency “Daily 9:00” → paste the prompt → Save.",codex:"Send the prompt straight to Codex and ask it to create a daily 9:00 (Asia/Shanghai) automation."};
 const MSTEPS_JA={generic:"Web にアクセスできる Agent ならどれでも使えます。プロンプトを貼り付けて、毎日のタスクとして設定するよう依頼してください。",doubao:"Doubao（豆包）→「定期タスク」→ 新規作成 → 繰り返し「毎日」、時刻 9:00 → タスク内容にプロンプトを貼り付け → 保存。",workbuddy:"WorkBuddy → 左サイドバーの「自動化」→ タスクを追加 → 頻度「毎日 9:00」→ プロンプトを貼り付け → 保存。",codex:"プロンプトをそのまま Codex に送り、毎日 9:00（Asia/Shanghai）に実行する自動化を作成するよう依頼してください。"};
 const MSTEPS_KO={generic:"웹에 접근할 수 있는 Agent라면 어디서든 사용할 수 있어요. 프롬프트를 붙여넣고 매일 실행되는 작업을 설정해 달라고 요청하세요.",doubao:"Doubao(더우바오) → “예약 작업” → 새로 만들기 → 반복 “매일”, 시간 9:00 → 작업 내용에 프롬프트 붙여넣기 → 저장.",workbuddy:"WorkBuddy → 왼쪽 사이드바의 “자동화” → 작업 추가 → 빈도 “매일 9:00” → 프롬프트 붙여넣기 → 저장.",codex:"프롬프트를 Codex에 바로 보내고 매일 9:00(Asia/Shanghai)에 실행되는 자동화를 만들어 달라고 요청하세요."};
@@ -973,7 +964,7 @@ document.title=tr("docTitle");
 const md=document.querySelector('meta[name="description"]');if(md)md.setAttribute("content",tr("metaDesc"));
 _setText("#hero-title",tr("heroTitle"));_setText("#hero-sub",tr("heroSub"));_setText("#scope-note",tr("scopeNote"));_setText("#cmd-label",tr("cmdLabel"));_setText("#cmd-copy",tr("copy"));_setText("#pip-label",tr("pipLabel"));_setText("#pip-copy",tr("copy"));_setText("#epost-title",tr("epostTitle"));_setText("#epost-q",tr("routeQ"));_setText("#epost-yes",tr("routeYes"));_setText("#epost-no",tr("routeNo"));_setText("#epost-form-btn",tr("routeFormBtn"));_setText("#epost-mail",tr("routeMail"));_setText("#epost-mail-note",tr("routeMailNote"));_setText("#epost-mail-copy",tr("routeMailCopy"));_setText("#epost-mail-send",tr("routeMailSend"));{const _rme=document.getElementById("epost-mail-send");if(_rme)_rme.setAttribute("href",tr("routeMailHref"))}_setText("#epost-copy",tr("epostCopy"));
 _setText("#st-week-label",tr("statWeek"));_setText("#st-dl-label",tr("statDl"));_setText("#hm-total-label",tr("heroMetaTotal"));_setText("#lc-ev-name",tr("swEv"));_setText("#lc-hack-name",tr("swHack"));_setText("#lc-expat-name",tr("swExpat"));_setText("#lc-ev-desc",tr("lcDescEv"));_setText("#lc-hack-desc",tr("lcDescHack"));_setText("#lc-expat-desc",tr("lcDescExpat"));_setText("#lc-u1",tr("lcUnit"));_setText("#lc-u2",tr("lcUnit"));_setText("#lc-u3",tr("lcUnit"));_setText("#lc-space-name",tr("swSpaces"));_setText("#lc-space-desc",tr("lcDescSpaces"));_setText("#lc-u4",tr("lcUnit"));
-_setText("#ta-submit",tr("taSubmit"));_setText("#ta-agent",tr("taAgent"));_setText("#ta-email",tr("taEmail"));_setText("#ta-tour",tr("taTour"));_setText("#postbtn",tr("taPost"));
+_setText("#ta-agent",tr("taAgent"));_setText("#ta-email",tr("taEmail"));_setText("#ta-tour",tr("taTour"));
 _setText("#ab-title",tr("abTitle"));_setText("#ab-sub",tr("abSub"));_setHTML("#ab-apis",tr("abApis"));
 {const qd=tr("qChips")||{};document.querySelectorAll("#qchips .chip").forEach(ch=>{if(qd[ch.dataset.q])ch.textContent=qd[ch.dataset.q]})}
 {const wx=document.getElementById("welc-x");if(wx)wx.setAttribute("aria-label",tr("welcClose"))}
@@ -1103,8 +1094,6 @@ html+=`<div class="dayhead">${_lead}<span class="dnum">${ds}</span><span class="
 }
 $("#list").innerHTML=html;
 }
-const SUBMIT_PROMPT='请帮我给「Yat\'s Talks · 谈话录」投稿一场谈话（X Space / X 直播 / YouTube 访谈）。先读投稿规范 https://yatslist.com/AGENTS.md ，然后打开这场谈话的原始页面核对标题、日期、主持人/嘉宾，按规范把这场谈话（链接 + 基本信息）加进 talks.json 并提交 Pull Request，或把链接和基本信息发到投稿邮箱 event.submit@yatslist.com 。我要投稿的谈话：【在这里填谈话名称和链接】。提交后留意维护者 Agent 的核查意见，有要改的按意见改好，并把结果告诉我。';
-const SUBMIT_PROMPT_TW='請幫我給「Yat\'s Talks · 談話錄」投稿一場談話（X Space / X 直播 / YouTube 訪談）。先讀投稿規範 https://yatslist.com/AGENTS.md ，然後打開這場談話的原始頁面核對標題、日期、主持人/嘉賓，按規範把這場談話（連結 + 基本信息）加進 talks.json 並提交 Pull Request，或把連結和基本信息發到投稿郵箱 event.submit@yatslist.com 。我要投稿的談話：【在這裡填談話名稱和連結】。提交後留意維護者 Agent 的核查意見，有要改的按意見改好，並把結果告訴我。';
 const _cc=document.getElementById("cmd-copy");if(_cc)_cc.addEventListener("click",function(){if(navigator.clipboard)navigator.clipboard.writeText(this.previousElementSibling.textContent.trim()).then(()=>{this.textContent=tr("copied");setTimeout(()=>this.textContent=tr("copy"),1200)})});
 const _ppc=document.getElementById("pip-copy");if(_ppc)_ppc.addEventListener("click",function(){if(navigator.clipboard)navigator.clipboard.writeText("pip install yatslist").then(()=>{this.textContent=tr("copied");setTimeout(()=>this.textContent=tr("copy"),1200)})});
 const MSTEPS={generic:"任何能联网的 Agent 都适用：把话术粘贴给它，并让它设一个每天执行的任务。",doubao:"豆包工作 →「定时任务」→ 新建 → 重复选「每天」、时间 9:00 → 把话术粘贴为任务内容 → 保存。",workbuddy:"WorkBuddy → 左侧「自动化」→ 添加任务 → 执行频率选「每天 9:00」→ 把话术粘贴为提示词 → 保存。",codex:"把话术直接发给 Codex，让它创建每天 9:00（Asia/Shanghai）的自动化任务。"};
@@ -1112,10 +1101,9 @@ const MSTEPS_TW={generic:"任何能聯網的 Agent 都適用：把話術粘貼�
 const MEX_SUB="<b>定制示例（照着改）：</b><br>· 只看郭宇：把筛选条件改成「只看郭宇的访谈」<br>· 只看 Crypto：主题改成【Crypto / Web3】<br>· 只看 YouTube：加一句「只推 YouTube 访谈」<br>· 只看长谈：加一句「只推 1 小时以上的」";
 const MEX_SUB_TW="<b>定製示例（照著改）：</b><br>· 只看郭宇：把篩選條件改成「只看郭宇的訪談」<br>· 只看 Crypto：主題改成【Crypto / Web3】<br>· 只看 YouTube：加一句「只推 YouTube 訪談」<br>· 只看長談：加一句「只推 1 小時以上的」";
 let mKey="generic";
-window.YL_SUBMIT={kind:"talk",prompt:l=>({en:SUBMIT_PROMPT_EN,tw:SUBMIT_PROMPT_TW,ja:SUBMIT_PROMPT_JA,ko:SUBMIT_PROMPT_KO,hi:SUBMIT_PROMPT_HI,ru:SUBMIT_PROMPT_RU})[l]||SUBMIT_PROMPT};
 function mLoad(){const ta=document.getElementById("mprompt");const en=LANG==="en";const tw=LANG==="tw";
 const src={generic:"subprompt-text",doubao:"prompt-doubao",workbuddy:"prompt-workbuddy",codex:"prompt-codex"}[mKey];ta.value=document.getElementById(src).innerText;document.getElementById("msteps").textContent=LV(MSTEPS,MSTEPS_TW,MSTEPS_EN,MSTEPS_JA,MSTEPS_KO,MSTEPS_HI,MSTEPS_RU)[mKey];document.getElementById("mex").innerHTML=LV(MEX_SUB,MEX_SUB_TW,MEX_SUB_EN,MEX_SUB_JA,MEX_SUB_KO,MEX_SUB_HI,MEX_SUB_RU);document.getElementById("mtitle").textContent=LV("🤖 订阅话术","🤖 訂閱話術","🤖 Subscription prompt","🤖 購読プロンプト","🤖 구독 프롬프트","🤖 सब्सक्रिप्शन प्रॉम्प्ट","🤖 Промпт для подписки");}
-function openModal(mode){if(mode==="post"){if(window.YLSubmit)YLSubmit.open();return}mLoad();document.getElementById("ovl").classList.add("open")}
+function openModal(){mLoad();document.getElementById("ovl").classList.add("open")}
 function closeModal(){document.getElementById("ovl").classList.remove("open")}
 document.getElementById("mchips").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b)return;mKey=b.dataset.k;document.querySelectorAll("#mchips .mchip").forEach(x=>x.classList.toggle("on",x===b));mLoad()});
 const _fb=document.getElementById("favbtn");if(_fb)_fb.addEventListener("click",()=>{favOnly=!favOnly;_fb.classList.toggle("on",favOnly);if(typeof syncFilterUI==="function")syncFilterUI();render()});
@@ -1257,7 +1245,7 @@ document.getElementById("shareCopy").addEventListener("click",function(){
 
 <script src="/stats.js?v=20261202" defer></script>
 <script src="/events-ui.js?v=3" defer></script>
-<script src="/submit-ui.js?v=13" defer></script>
+<script src="/submit-ui.js?v=15" defer></script>
 </body>
 </html>
 
