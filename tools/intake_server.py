@@ -8,7 +8,9 @@ Storage: INTAKE_STORE=jsonl (default) or sqlite under INTAKE_DIR.
 IP salt for reports: env INTAKE_IP_SALT, else <INTAKE_DIR>/ip_salt.txt (created with mode 600 on first use).
 Review happens elsewhere (maintainer agent pulls the file over SSH).
 """
+import base64
 import hashlib
+import hmac
 import html
 import json
 import os
@@ -44,6 +46,10 @@ HQUEUE = os.path.join(DATA_DIR, "hackathons.jsonl")
 HREVIEWS = os.path.join(DATA_DIR, "hackathon_reviews.json")
 XQUEUE = os.path.join(DATA_DIR, "xlist.jsonl")
 TOKEN_FILE = os.path.join(DATA_DIR, "admin_token.txt")
+ADMIN_LOGIN_FILE = os.path.join(DATA_DIR, "admin_login.json")
+ADMIN_SESSION_COOKIE = "yl_admin_session"
+ADMIN_SESSION_TTL = 7*86400
+_admin_login_fails = {}  # ip -> [timestamps]
 NAV_TOKEN_FILE = os.path.join(DATA_DIR, "nav_token.txt")
 TEMP_TOKEN_FILE = os.path.join(DATA_DIR, "temp_token.txt")
 NAV_FILE = os.path.join(DATA_DIR, "nav.html")
@@ -778,10 +784,11 @@ button,input{font:inherit;color:inherit}
 </head>
 <body>
 <div id="gate" class="gate" style="display:none">
-  <h1>审核台口令</h1>
-  <p>只有维护者能用。口令在 VMISS 服务器上，输入一次后记在本机浏览器。</p>
-  <input type="password" id="tok" placeholder="输入口令" autocomplete="current-password" onkeydown="if(event.key==='Enter')saveTok()">
-  <button class="btn" onclick="saveTok()">进入审核台</button>
+  <h1>审核台登录</h1>
+  <p>只有维护者能用。用管理员邮箱和密码登录，会话保持 7 天。</p>
+  <input type="email" id="email" placeholder="邮箱" autocomplete="username" onkeydown="if(event.key==='Enter')doLogin()">
+  <input type="password" id="tok" placeholder="密码" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+  <button class="btn" onclick="doLogin()">登录</button>
   <div class="err" id="gate-msg"></div>
 </div>
 <div id="app" style="display:none">
@@ -842,19 +849,20 @@ function when(s){
   return '<span title="'+esc(s)+'">'+abs+(rel?"（"+rel+"）":"")+"</span>";
 }
 
-function showGate(msg){$("app").style.display="none";$("gate").style.display="block";$("gate-msg").textContent=msg||"";setTimeout(()=>$("tok").focus(),0)}
-function saveTok(){const v=$("tok").value.trim();if(!v){$("gate-msg").textContent="先输入口令。";return}localStorage.setItem("xadmin_tok",v);load()}
-function logout(){localStorage.removeItem("xadmin_tok");location.replace(location.pathname)}
+function showGate(msg){$("app").style.display="none";$("gate").style.display="block";$("gate-msg").textContent=msg||"";setTimeout(()=>$("email").focus(),0)}
+async function doLogin(){const email=$("email").value.trim(),password=$("tok").value;if(!email||!password){$("gate-msg").textContent="先输入邮箱和密码。";return}
+  const r=await fetch("/v1/admin/login",{method:"POST",headers:{"Content-Type":"application/json","X-Admin-UI":"1"},body:JSON.stringify({email,password})});
+  if(r.ok){$("tok").value="";load()}else if(r.status===429){$("gate-msg").textContent="尝试次数太多，15 分钟后再试。"}else{$("gate-msg").textContent="邮箱或密码不对。"}}
+async function logout(){localStorage.removeItem("xadmin_tok");try{await fetch("/v1/admin/logout",{method:"POST",headers:{"X-Admin-UI":"1"}})}catch(e){}location.replace(location.pathname)}
 
 async function api(path,opt){
-  const r=await fetch(path,Object.assign({headers:{"Content-Type":"application/json","X-Admin-Token":tok()}},opt||{}));
-  if(r.status===401){showGate("口令不对，再试一次。");throw new Error("401")}
+  const r=await fetch(path,Object.assign({headers:{"Content-Type":"application/json","X-Admin-Token":tok(),"X-Admin-UI":"1"}},opt||{}));
+  if(r.status===401){showGate("请先登录。");throw new Error("401")}
   if(!r.ok)throw new Error("HTTP "+r.status);
   return r.json();
 }
 
 async function load(manual){
-  if(!tok()){showGate();return}
   let x;
   try{x=await api("/v1/admin/xlist")}catch(e){if(e.message!=="401")toast("加载失败："+e.message,true);return}
   const byNew=a=>(a||[]).slice().sort((p,q)=>String(q.received_at||"").localeCompare(String(p.received_at||"")));
@@ -1093,6 +1101,43 @@ def _admin_token():
             return f.read().strip()
     except Exception:
         return ""
+
+
+def _admin_login_cfg():
+    try:
+        with open(ADMIN_LOGIN_FILE, encoding="utf-8") as f:
+            cfg = json.load(f)
+        if cfg.get("email") and cfg.get("salt") and cfg.get("hash"):
+            return cfg
+    except Exception:
+        pass
+    return None
+
+
+def _admin_session_key(cfg):
+    return hashlib.sha256(("yl-admin-session:" + _admin_token() + ":" + cfg["hash"]).encode()).digest()
+
+
+def _admin_session_make(cfg):
+    exp = int(time.time()) + ADMIN_SESSION_TTL
+    payload = base64.urlsafe_b64encode(json.dumps({"exp": exp, "n": secrets.token_hex(8)}).encode()).decode().rstrip("=")
+    sig = hmac.new(_admin_session_key(cfg), payload.encode(), hashlib.sha256).hexdigest()
+    return payload + "." + sig
+
+
+def _admin_session_ok(value):
+    cfg = _admin_login_cfg()
+    if not cfg or not value or "." not in value:
+        return False
+    payload, sig = value.rsplit(".", 1)
+    expect = hmac.new(_admin_session_key(cfg), payload.encode(), hashlib.sha256).hexdigest()
+    if not secrets.compare_digest(sig, expect):
+        return False
+    try:
+        data = json.loads(base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)))
+        return int(data.get("exp", 0)) > time.time()
+    except Exception:
+        return False
 
 
 def _nav_token():
@@ -2186,7 +2231,7 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
         pass
 
-    def _send(self, code, obj):
+    def _send(self, code, obj, extra_headers=None):
         body = b'' if code == 204 else json.dumps(obj, ensure_ascii=False).encode("utf-8")
         self.send_response(code)
         if self.close_connection:
@@ -2200,6 +2245,8 @@ class Handler(BaseHTTPRequestHandler):
         if code == 429:
             self.send_header("Retry-After", str(getattr(self, "retry_after", None) or 3600))
         self.send_header("Cache-Control", "no-store")
+        for k, v in (extra_headers or []):
+            self.send_header(k, v)
         self.end_headers()
         self.wfile.write(body)
 
@@ -2859,10 +2906,7 @@ class Handler(BaseHTTPRequestHandler):
         if self._path_only() in ("/xlist", "/xlist/"):
             self._send_html(200, XFORM_HTML)
         elif self._path_only() in ("/admin", "/admin/"):
-            if self._admin_ok():
-                self._send_html(200, ADMIN_HTML)
-            else:
-                self._send(401, {"error": "admin_token_required", "hint": "open with ?t=<token> once"})
+            self._send_html(200, ADMIN_HTML)
         elif self._path_only() in ("/nav", "/nav/"):
             ok, via_query = self._nav_ok()
             if not ok:
@@ -3205,7 +3249,59 @@ class Handler(BaseHTTPRequestHandler):
                 return True
             if _temp_token_ok(g):
                 return True
+        # email+password session cookie; state-changing requests also need
+        # the custom UI header (CSRF defence on top of SameSite=Strict)
+        if self.command == "GET" or self.headers.get("X-Admin-UI") == "1":
+            for part in (self.headers.get("Cookie") or "").split(";"):
+                part = part.strip()
+                if part.startswith(ADMIN_SESSION_COOKIE + "="):
+                    if _admin_session_ok(part[len(ADMIN_SESSION_COOKIE) + 1:]):
+                        return True
         return False
+
+    def _admin_login(self):
+        ip = self.headers.get("X-Real-IP") or self.client_address[0]
+        now = time.time()
+        with _lock:
+            fails = [t for t in _admin_login_fails.get(ip, []) if now - t < 900]
+            _admin_login_fails[ip] = fails
+        if len(fails) >= 5:
+            self.retry_after = 900
+            return self._send(429, {"error": "too_many_attempts"})
+        try:
+            length = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            length = 0
+        if length <= 0 or length > 4096:
+            return self._send(413, {"error": "body_size"})
+        try:
+            data = json.loads(self.rfile.read(length) or b"{}")
+        except Exception:
+            return self._send(400, {"error": "bad_json"})
+        email = str(data.get("email") or "").strip().lower()
+        password = str(data.get("password") or "")
+        cfg = _admin_login_cfg()
+        ok = False
+        if cfg:
+            salt = bytes.fromhex(cfg["salt"])
+            digest = hashlib.pbkdf2_hmac("sha256", password.encode(), salt, int(cfg.get("iterations", 600000))).hex()
+            ok = secrets.compare_digest(email, str(cfg["email"]).lower()) and secrets.compare_digest(digest, cfg["hash"])
+        else:
+            hashlib.pbkdf2_hmac("sha256", password.encode(), b"yl-admin-dummy", 600000)
+        if not ok:
+            with _lock:
+                _admin_login_fails.setdefault(ip, []).append(now)
+            time.sleep(0.5)
+            return self._send(401, {"error": "invalid_credentials"})
+        with _lock:
+            _admin_login_fails.pop(ip, None)
+        cookie = (ADMIN_SESSION_COOKIE + "=" + _admin_session_make(cfg)
+                  + "; Max-Age=" + str(ADMIN_SESSION_TTL) + "; Path=/; HttpOnly; Secure; SameSite=Strict")
+        return self._send(200, {"ok": True}, extra_headers=[("Set-Cookie", cookie)])
+
+    def _admin_logout(self):
+        cookie = ADMIN_SESSION_COOKIE + "=; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Strict"
+        return self._send(200, {"ok": True}, extra_headers=[("Set-Cookie", cookie)])
 
     def _nav_ok(self):
         tok = _nav_token()
@@ -3601,6 +3697,10 @@ class Handler(BaseHTTPRequestHandler):
 
     def _post(self):
         path = self._path_only()
+        if path == "/v1/admin/login":
+            return self._admin_login()
+        if path == "/v1/admin/logout":
+            return self._admin_logout()
         if path in ("/a2a", "/a2a/"):
             return self._post_a2a()
         if STORE == "sqlite" and path.startswith("/v1/admin/agents/"):
