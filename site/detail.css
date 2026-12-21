@@ -20,6 +20,10 @@
 .ydp-st{font-weight:650;color:var(--green)}
 .ydp-st.ydp-end,.ydp-st.ydp-closed{color:var(--ink-ter)}
 .ydp-warn{font-weight:650;color:var(--ydp-warn)}
+.ydp-ended{margin:0 0 18px;padding:16px 18px;border:2px solid var(--ydp-warn);border-radius:12px;background:var(--ydp-facts)}
+.ydp-ended-badge{display:inline-block;padding:2px 14px;border-radius:999px;background:var(--ydp-warn);color:#141414;font-size:1rem;font-weight:800;line-height:1.6}
+.ydp-ended p{margin:10px 0 0;font-size:.92rem;line-height:1.7;color:var(--ink)}
+.ydp-ended-links{display:flex;flex-wrap:wrap;gap:8px 22px;font-weight:700}
 
 /* key facts: 2-column definition grid */
 .ydp-facts{display:grid;grid-template-columns:minmax(4.5em,max-content) minmax(0,1fr);gap:12px 18px;margin:0 0 24px;padding:16px 18px;background:var(--ydp-facts);border:1px solid var(--border);border-radius:12px}

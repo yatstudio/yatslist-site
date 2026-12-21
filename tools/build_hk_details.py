@@ -38,7 +38,7 @@ def stamp(value):
 CATDISP = dc.load_catdisp('_src/pages/hkevents/index.html')
 
 
-def article(e, lang):
+def article(e, lang, ended=False):
     """One language of the page: same layout as the in-page panel (/detail-panel.js), styled by /detail.css."""
     home = LABELS[lang][0]
     def field(key):
@@ -59,6 +59,7 @@ def article(e, lang):
         'city': '' if online else '香港', 'online': online, 'hybrid': e.get('format') == '线上+线下', 'map_url': map_url,
         'organizer': field('organizer'), 'fee': field('fee'), 'agenda': e.get('agenda') or [],
         'page': page, 'loc': ' '.join(filter(None, (e.get('venue'), e.get('district'), '香港'))),
+        'ended': ended,
         'back_href': '/hkevents/' + ('' if lang == 'tw' else f'?lang={lang}'), 'back_label': home,
     }
     return dc.article(view, lang, 'event', dc.report_button('event', e['id'], title, e['url'], page, lang, BASE))
@@ -70,7 +71,7 @@ def alternates(url):
     return links + f'<link rel="alternate" hreflang="x-default" href="{url}">'
 
 
-def build(e):
+def build(e, ended=False):
     if e.get('format') == '线上+线下' and not e.get('url'):
         e = dict(e, url='')
     url = BASE + DIRECTORY + e['id'] + '/'
@@ -83,6 +84,7 @@ def build(e):
         schema['sameAs'] = e['url']
     if e.get('end'):
         schema['endDate'] = e['end']
+    schema['eventStatus'] = 'https://schema.org/EventScheduled'
     fmt = e.get('format') or ''
     if fmt == '线上':
         schema['eventAttendanceMode'] = 'https://schema.org/OnlineEventAttendanceMode'
@@ -109,39 +111,47 @@ def build(e):
     if price is not None:
         if price == int(price):
             price = int(price)
-        sold_out = '售罄' in fee or '已售罄' in fee or '报名已关闭' in fee
+        sold_out = ended or '售罄' in fee or '已售罄' in fee or '报名已关闭' in fee
         schema['offers'] = {'@type': 'Offer', 'url': e['url'], 'priceCurrency': 'HKD', 'price': price,
                             'availability': 'https://schema.org/' + ('SoldOut' if sold_out else 'InStock')}
     markup = json.dumps(schema, ensure_ascii=False).replace('<', '\\u003c')
-    translations = ''.join(f'<template id="{lang}">{article(e,lang)}</template>' for lang in LABELS)
+    translations = ''.join(f'<template id="{lang}">{article(e,lang,ended)}</template>' for lang in LABELS)
     return f'''<!doctype html><html lang="zh-HK"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 {dc.head()}<title>{escape(name)} · 香港活動 · Yat's List</title><meta name="description" content="{escape(summary)}"><link rel="canonical" href="{url}">
 <meta property="og:title" content="{escape(name)}"><meta property="og:description" content="{escape(summary)}"><meta property="og:url" content="{url}"><meta property="og:image" content="https://img.yatslist.com/share/hk/{e['id']}.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://img.yatslist.com/share/hk/{e['id']}.png">
-{alternates(url)}<script type="application/ld+json">{markup}</script></head>{dc.detail_body('hk', article(e,'tw'), translations)}</html>\n'''
+{alternates(url)}<script type="application/ld+json">{markup}</script></head>{dc.detail_body('hk', article(e,'tw',ended), translations)}</html>\n'''
 
 
 def main():
     feed = ROOT / 'hkevents.json'
     data = json.loads(feed.read_text())
-    events = data['events']
+    arch_path = ROOT / 'hkevents-archive.json'
+    archived = json.loads(arch_path.read_text())['events'] if arch_path.exists() else []
     seen = set()
     entries = []
-    for e in events:
-        key = e['id']
-        if not re.fullmatch(r'[A-Za-z0-9_-]+', key) or key in seen or urlsplit(e['url']).scheme not in {'http','https'}:
-            raise ValueError(f'Invalid or duplicate Hong Kong event: {key}')
-        seen.add(key)
-        path = DIRECTORY + key + '/'
-        dest = ROOT / path.strip('/') / 'index.html'
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        dest.write_text(build(e))
-        entries.append(f'<li><a href="{path}">{escape(e.get("title_tw") or e["title"])}</a></li>')
-        e['link'] = BASE + path + '?ref=agent'
+    n_arch = 0
+    for is_arch, events in ((False, data['events']), (True, archived)):
+        for e in events:
+            key = e['id']
+            if key in seen:
+                continue
+            if not re.fullmatch(r'[A-Za-z0-9_-]+', key) or urlsplit(e['url']).scheme not in {'http','https'}:
+                raise ValueError(f'Invalid or duplicate Hong Kong event: {key}')
+            seen.add(key)
+            path = DIRECTORY + key + '/'
+            dest = ROOT / path.strip('/') / 'index.html'
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_text(build(e, dc.is_ended(e, archived=is_arch)))
+            entries.append(f'<li><a href="{path}">{escape(e.get("title_tw") or e["title"])}</a></li>')
+            if is_arch:
+                n_arch += 1
+            else:
+                e['link'] = BASE + path + '?ref=agent'
     data = attributed_feed("hkevents", data)
     data['attribution'].update(name="Yat's List · 香港活動清單", url=BASE+'/hkevents/')
     feed.write_text(json.dumps(data, ensure_ascii=False, indent=1)+'\n')
     (ROOT / DIRECTORY.strip('/') / 'index.html').write_text(dc.directory_page('zh-HK', '香港活動詳情目錄', '/hkevents/', '香港活動', BASE + DIRECTORY, entries, 'hk'))
-    print(f'{len(seen)} Hong Kong event pages')
+    print(f'{len(seen)} Hong Kong event pages ({n_arch} archived)')
 
 
 if __name__ == '__main__':

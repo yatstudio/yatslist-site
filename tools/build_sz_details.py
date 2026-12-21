@@ -137,7 +137,7 @@ def agent_box(lang):
     return f'<section class="ydp-card yl-agent"><h2>{escape(h)}</h2><p>{escape(p)}</p>{cmds}</section>'
 
 
-def content(r, lang):
+def content(r, lang, ended=False):
     """One language: back link + article (dc.article, same as HK pages) + the Agent box."""
     eid = r['id']
     page = f'/e/{eid}/'
@@ -154,6 +154,7 @@ def content(r, lang):
         'organizer': dc.localized(r, 'organizer', lang) if r.get('organizer') else '', 'fee': fee_text(r, lang), 'agenda': r.get('agenda') or [],
         'details': dc.localized(r, 'details', lang),
         'page': page, 'loc': ' '.join(filter(None, (r.get('venue'), r.get('district'), r.get('city')))),
+        'ended': ended,
         'back_href': '/szevents/' + ('' if lang == DEFAULT else f'?lang={lang}'), 'back_label': HOME[lang],
         'primary_attrs': ' data-yl-go',
     }
@@ -201,7 +202,7 @@ def offer(r):
             'availability': 'https://schema.org/' + ('SoldOut' if sold_out else 'InStock')}
 
 
-def jsonld(r, url, summary):
+def jsonld(r, url, summary, ended=False):
     if not r.get('start'):  # schema.org Event needs a startDate
         return ''
     fmt = r.get('format') or '线下'
@@ -232,6 +233,8 @@ def jsonld(r, url, summary):
     else:
         s['location'] = {'@type': 'VirtualLocation', 'url': r['url']}
     o = offer(r) if official_url else None
+    if o and ended:
+        o['availability'] = 'https://schema.org/SoldOut'
     if o:
         s['offers'] = o
         fee = (r.get('fee') or '').strip().casefold()
@@ -247,7 +250,7 @@ def jsonld(r, url, summary):
     return dc.json_script(s)
 
 
-def build(r):
+def build(r, ended=False):
     if r.get('format') == '线上+线下' and not r.get('url'):
         r = dict(r, url='')
     eid = r['id']
@@ -264,11 +267,11 @@ def build(r):
             f'<meta name="twitter:description" content="{desc}">' + (f'<meta name="twitter:image" content="{escape(img)}">' if img else ''))
     alts = dc.alternates(url, DEFAULT, langs) if len(langs) > 1 else ''
     blob = dc.json_script(r, 'type="application/json" id="yl-event"')
-    templates = ''.join(f'<template id="{l}">{content(r, l)}</template>' for l in langs)
+    templates = ''.join(f'<template id="{l}">{content(r, l, ended)}</template>' for l in langs)
     return (f'<!doctype html><html lang="{dc.HTML_LANG[DEFAULT]}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">\n'
             f'{dc.head()}{STYLE}<title>{escape(title)} · Yat\'s List 深圳活动</title><meta name="description" content="{desc}"><link rel="canonical" href="{url}"><link rel="icon" type="image/svg+xml" href="/logo-icon.svg">\n'
-            f'{meta}\n{alts}{jsonld(r, url, summary)}\n{blob}</head>'
-            f'{dc.detail_body("sz", content(r, DEFAULT), templates, TAIL.format(id=eid))}</html>\n')
+            f'{meta}\n{alts}{jsonld(r, url, summary, ended)}\n{blob}</head>'
+            f'{dc.detail_body("sz", content(r, DEFAULT, ended), templates, TAIL.format(id=eid))}</html>\n')
 
 
 # ---------- reading existing pages ----------
@@ -352,23 +355,15 @@ def parse_page(eid, html):
 
 
 # ---------- main ----------
-def _redirected():
-    try:
-        r=json.loads((ROOT/"redirects.json").read_text()).get("redirects",{})
-    except Exception:
-        return set()
-    return {k.strip("/").split("/")[-1] for k in r if k.startswith("/e/")}
-
 
 def plan():
     """[(path, html)] for every page, plus counts and warnings."""
     out, warn, seen, agent = [], [], set(), set()
-    redirected = _redirected()
     n_data = 0
-    for f in FEEDS:
+    for fi, f in enumerate(FEEDS):
         for e in json.loads((ROOT / f).read_text())['events']:
             eid = e.get('id')
-            if not eid or eid in seen or eid in agent or eid in redirected:
+            if not eid or eid in seen or eid in agent:
                 continue
             if not re.fullmatch(r'[A-Za-z0-9_-]+', eid) or urlsplit(e.get('url') or '').scheme not in ('http', 'https'):
                 raise ValueError(f'{f}: invalid id or url for {eid!r}')
@@ -382,7 +377,7 @@ def plan():
             img = og_image(old) or (_blob(old) or {}).get('image') if old else None
             if img:
                 r['image'] = img
-            out.append((path, build(r)))
+            out.append((path, build(r, dc.is_ended(e, archived=fi > 0))))
             n_data += 1
     n_orphan, skipped = 0, []
     for d in sorted(p for p in DIR.iterdir() if p.is_dir()):
@@ -400,7 +395,7 @@ def plan():
         if not r or urlsplit(r.get('url') or '').scheme not in ('http', 'https'):
             skipped.append(eid)
             continue
-        out.append((path, build(r)))
+        out.append((path, build(r, dc.is_ended(r))))
         n_orphan += 1
     return out, n_data, n_orphan, skipped, sorted(agent), warn
 

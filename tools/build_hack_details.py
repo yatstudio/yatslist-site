@@ -101,7 +101,7 @@ def field(h, key, lang):
     return h.get(key) or ''
 
 
-def article(h, lang):
+def article(h, lang, ended=False):
     """One language of the page: same layout as the in-page panel (/detail-panel.js), styled by /detail.css."""
     home = LABELS[lang][0]
     where = disp('reg', h.get('region'), lang)
@@ -119,6 +119,7 @@ def article(h, lang):
         'format_city': ' · '.join(x for x in (fmt, where) if x), 'prize': field(h, 'prize', lang),
         'topics': [disp('topic', t, lang) for t in h.get('topics') or []], 'agenda': h.get('agenda') or [],
         'page': page, 'loc': h.get('city') or '',
+        'ended': ended,
         'back_href': '/hackathons/' + ('' if lang == 'zh' else f'?lang={lang}'), 'back_label': home,
     }
     return dc.article(view, lang, 'hackathon', dc.report_button('hackathon', h['id'], title, h['url'], page, lang, BASE))
@@ -130,7 +131,7 @@ def alternates(url):
     return links + f'<link rel="alternate" hreflang="x-default" href="{url}">'
 
 
-def build(h):
+def build(h, ended=False):
     if h.get('format') == '线上+线下' and not h.get('url'):
         h = dict(h, url='')
     url = BASE + DIRECTORY + h['id'] + '/'
@@ -145,6 +146,7 @@ def build(h):
             schema['sameAs'] = h['url']
         if h.get('end'):
             schema['endDate'] = h['end']
+        schema['eventStatus'] = 'https://schema.org/EventScheduled'
         if h.get('format') == '线上':
             schema['eventAttendanceMode'] = 'https://schema.org/OnlineEventAttendanceMode'
             schema['location'] = {'@type': 'VirtualLocation', 'url': h['url']}
@@ -165,10 +167,10 @@ def build(h):
         markup = json.dumps(schema, ensure_ascii=False).replace('<', '\\u003c')
         head_ld = f'\n<script type="application/ld+json">{markup}</script>'
     head_ld = alternates(url) + head_ld
-    translations = ''.join(f'<template id="{lang}">{article(h, lang)}</template>' for lang in LABELS)
+    translations = ''.join(f'<template id="{lang}">{article(h, lang, ended)}</template>' for lang in LABELS)
     return f'''<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(name)} · 全球黑客松 · Yat's List</title><meta name="description" content="{escape(summary)}"><link rel="canonical" href="{url}">
-<meta property="og:title" content="{escape(name)}"><meta property="og:description" content="{escape(summary)}"><meta property="og:url" content="{url}">{dc.head()}{head_ld}</head>{dc.detail_body('hackathon', article(h, 'zh'), translations)}</html>\n'''
+<meta property="og:title" content="{escape(name)}"><meta property="og:description" content="{escape(summary)}"><meta property="og:url" content="{url}">{dc.head()}{head_ld}</head>{dc.detail_body('hackathon', article(h, 'zh', ended), translations)}</html>\n'''
 
 
 def main():
@@ -179,13 +181,8 @@ def main():
             if urlsplit(h.get('url') or '').scheme not in {'http', 'https'}:
                 raise ValueError(f'Hackathon without an http(s) url: {h.get("title")}')
     assign_ids(feeds)
-    try:
-        _r=json.loads((ROOT/"redirects.json").read_text()).get("redirects",{})
-    except Exception:
-        _r={}
-    redirected={k.strip("/").split("/")[-1] for k in _r if k.startswith("/hackathons/h/")}
     built, entries = set(), []
-    for items in feeds:
+    for fi, items in enumerate(feeds):
         for h in items:
             if h['id'] in built:
                 continue
@@ -193,7 +190,7 @@ def main():
             path = DIRECTORY + h['id'] + '/'
             dest = ROOT / path.strip('/') / 'index.html'
             dest.parent.mkdir(parents=True, exist_ok=True)
-            dest.write_text(build(h))
+            dest.write_text(build(h, dc.is_ended(h, archived=fi > 0)))
             entries.append(f'<li><a href="{path}">{escape(h.get("title") or h["id"])}</a></li>')
     for f, d in zip(FEEDS, docs):
         d['hackathons'] = [with_id_link(h) for h in d['hackathons']]

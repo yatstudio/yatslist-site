@@ -87,6 +87,12 @@ def main():
     arc_path = ROOT / "events-archive.json"
     arc = json.loads(arc_path.read_text(encoding="utf-8")).get("events", []) if arc_path.exists() else []
     page_ids += [e["id"] for e in arc if e.get("id") and (ROOT / "e" / e["id"] / "index.html").exists()]
+    # ended archive pages stay indexed (low priority) so their search weight is kept
+    for e in arc:
+        eid = e.get("id")
+        loc = f"{BASE}/e/{eid}/"
+        if eid and loc not in urls and (ROOT / "e" / eid / "index.html").exists():
+            urls[loc] = ((e.get("end") or e.get("start") or ev_lastmod)[:10], "monthly", "0.4")
     (ROOT / "e" / "ids.json").write_text(
         json.dumps({"ids": sorted(set(page_ids))}, separators=(",", ":")) + "\n", encoding="utf-8")
 
@@ -96,6 +102,12 @@ def main():
     for e in hk["events"]:
         urls[f"{BASE}/hkevents/e/{e['id']}/"] = (updated, "weekly", "0.7")
         n_events += 1
+    hk_arc_path = ROOT / "hkevents-archive.json"
+    hk_arc = json.loads(hk_arc_path.read_text()).get("events", []) if hk_arc_path.exists() else []
+    for e in hk_arc:
+        loc = f"{BASE}/hkevents/e/{e['id']}/"
+        if loc not in urls and (ROOT / "hkevents" / "e" / e["id"] / "index.html").exists():
+            urls[loc] = ((e.get("end") or e.get("start") or updated)[:10], "monthly", "0.4")
 
     # Hackathon detail pages from tools/build_hack_details.py (open + archived)
     hack = json.loads((ROOT / "hackathons.json").read_text())

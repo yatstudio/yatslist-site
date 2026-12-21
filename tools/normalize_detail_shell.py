@@ -61,7 +61,7 @@ SECTIONS = {
 }
 VERSIONS = [
     (r"/events\.css\?v=\d+", "/events.css?v=10"),
-    (r"/detail\.css\?v=\d+", "/detail.css?v=4"),
+    (r"/detail\.css\?v=\d+", "/detail.css?v=5"),
     (r"/shell\.js\?v=\d+", "/shell.js?v=15"),
     (r"/submit-ui\.js\?v=\d+", "/submit-ui.js?v=15"),
     (r"/quick-submit\.js\?v=\d+", "/quick-submit.js?v=5"),

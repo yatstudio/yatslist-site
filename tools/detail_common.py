@@ -12,7 +12,7 @@ from html import escape
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-CSS_HREF = '/detail.css?v=4'
+CSS_HREF = '/detail.css?v=5'
 PANEL_JS = '/detail-panel.js?v=4'
 LANGS = ('zh', 'tw', 'en', 'ja', 'ko', 'hi', 'ru')
 HTML_LANG = {'zh': 'zh-CN', 'tw': 'zh-TW', 'en': 'en', 'ja': 'ja', 'ko': 'ko', 'hi': 'hi', 'ru': 'ru'}
@@ -69,6 +69,41 @@ _DETAILS_STRINGS = {
     'hi': 'कार्यक्रम विवरण',
     'ru': 'Подробнее о событии',
 }
+
+
+
+# Archive (ended) pages: prominent badge + guide back home / to Agent discovery (user rule 2026-12-21).
+ENDED = {
+    'zh': ('活动已结束', '这场活动已经结束，以下为存档信息。找新活动：回首页浏览，或把清单喂给你的 Agent 让它替你盯。', '回首页找活动', '用 Agent 找活动'),
+    'tw': ('活動已結束', '這場活動已經結束，以下為存檔資訊。找新活動：回首頁瀏覽，或把清單餵給你的 Agent 讓它替你盯。', '回首頁找活動', '用 Agent 找活動'),
+    'en': ('Event ended', 'This event has ended; the details below are archived. Find new events on the home page, or feed the list to your Agent and let it watch for you.', 'Browse events', 'Find events with your Agent'),
+    'ja': ('イベント終了', 'このイベントは終了しました。以下はアーカイブ情報です。新しいイベントはトップページで探すか、リストを Agent に渡して見張ってもらいましょう。', 'イベントを探す', 'Agent で探す'),
+    'ko': ('행사 종료', '이 행사는 종료되었습니다. 아래는 보관된 정보입니다. 새 행사는 홈에서 찾거나, 목록을 Agent에게 맡겨 지켜보게 하세요.', '행사 둘러보기', 'Agent로 찾기'),
+    'hi': ('कार्यक्रम समाप्त', 'यह कार्यक्रम समाप्त हो चुका है; नीचे संग्रहीत जानकारी है। नए इवेंट होम पेज पर खोजें, या सूची अपने Agent को देकर उससे नज़र रखवाएँ।', 'इवेंट देखें', 'Agent से खोजें'),
+    'ru': ('Событие завершено', 'Это событие уже завершилось; ниже архивная информация. Новые события ищите на главной странице или подключите список к своему Agent.', 'Смотреть события', 'Найти через Agent'),
+}
+
+
+def is_ended(e, archived=False):
+    """Ended when the record lives in an archive feed, or end (else start) is before today (UTC+8)."""
+    if archived:
+        return True
+    v = (e or {}).get('end') or (e or {}).get('start')
+    if not v:
+        return False
+    try:
+        d, _ = _parse(str(v))
+    except Exception:
+        return False
+    return d.date() < datetime.now(TZ8).date()
+
+
+def ended_banner(lang):
+    badge, text, home_lbl, agent_lbl = ENDED.get(lang, ENDED['zh'])
+    return (f'<div class="ydp-ended" role="note"><span class="ydp-ended-badge">{escape(badge)}</span>'
+            f'<p>{escape(text)}</p><p class="ydp-ended-links"><a href="/">{escape(home_lbl)} →</a>'
+            f'<a href="/subscribe/">{escape(agent_lbl)} →</a>'
+            f'<a href="/index.json">index.json</a></p></div>')
 
 
 def _load_strings():
@@ -182,13 +217,16 @@ def _sub(items):
 def article(v, lang, kind, report_html):
     """v: view dict (see detail-panel.js header). Returns the <article> plus the back link, for one language."""
     hack = kind == 'hackathon'
+    ended = bool(v.get('ended'))
     chips = ([t('hack', lang)] if hack else []) + list(v.get('chips') or [])
     chips = [c for i, c in enumerate(chips) if c and c not in chips[:i]]
     h = []
+    if ended:
+        h.append(ended_banner(lang))
     if chips:
         h.append('<ul class="ydp-kicker">' + ''.join(f'<li class="ydp-chip">{escape(c)}</li>' for c in chips) + '</ul>')
     h.append(f'<h1 class="ydp-title">{escape(v["title"])}</h1><p class="ydp-status" hidden></p>')
-    cal = f'<button type="button" class="ydp-link" data-ydp-act="ics">{escape(t("cal", lang))}</button>' if v.get('start') else ''
+    cal = f'<button type="button" class="ydp-link" data-ydp-act="ics">{escape(t("cal", lang))}</button>' if v.get('start') and not ended else ''
     f = [_row(t('time', lang), escape(fmt_range(v.get('start'), v.get('end'), lang)) + _sub([escape(t(v['tz_key'], lang)) if v.get('tz_key') and v.get('start') else '', cal]))]
     if hack:
         f.append(_row(t('fmtCity', lang), escape(v.get('format_city') or '')))
@@ -224,9 +262,15 @@ def article(v, lang, kind, report_html):
         if dps:
             h.append(f'<section class="ydp-sec"><h2>{escape(t("details", lang))}</h2>' + ''.join(f'<p>{escape(p)}</p>' for p in dps) + '</section>')
     # primary_attrs: extra attributes on the official-page link (e.g. data-yl-go for the /e/ click beacon)
-    acts = [f'<a class="ydp-btn ydp-primary" href="{escape(v["url"])}" target="_blank" rel="noopener"{v.get("primary_attrs") or ""}>{escape(t("reg", lang))}</a>',
-            f'<button type="button" class="ydp-btn" data-ydp-act="copy">{escape(t("copy", lang))}</button>']
-    if v.get('start'):
+    if ended:
+        _badge, _text, home_lbl, agent_lbl = ENDED.get(lang, ENDED['zh'])
+        acts = [f'<a class="ydp-btn ydp-primary" href="/">{escape(home_lbl)}</a>',
+                f'<a class="ydp-btn" href="/subscribe/">{escape(agent_lbl)}</a>',
+                f'<button type="button" class="ydp-btn" data-ydp-act="copy">{escape(t("copy", lang))}</button>']
+    else:
+        acts = [f'<a class="ydp-btn ydp-primary" href="{escape(v["url"])}" target="_blank" rel="noopener"{v.get("primary_attrs") or ""}>{escape(t("reg", lang))}</a>',
+                f'<button type="button" class="ydp-btn" data-ydp-act="copy">{escape(t("copy", lang))}</button>']
+    if v.get('start') and not ended:
         acts.append(f'<button type="button" class="ydp-btn" data-ydp-act="ics">{escape(t("cal", lang))}</button>')
     acts.append(report_html)
     h.append('<div class="ydp-actions">' + ''.join(acts) + '</div>')

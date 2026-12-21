@@ -57,7 +57,7 @@ pipeline() {
     python3 tools/build_hack_details.py
     # /e/<id>/ pages; before build_sitemap.py, which lists ids that have a page
     python3 tools/build_sz_details.py
-    # orphan detail pages: archive their data first, then delete page + register 301 (user rule 2026-12-21)
+    # orphan detail pages: recover data to archive, page stays online as ended archive page (user rule 2026-12-21)
     python3 tools/prune_orphans.py --apply
     python3 tools/build_sitemap.py
     node tools/build_slices.mjs
