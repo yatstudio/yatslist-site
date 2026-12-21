@@ -1,306 +1,470 @@
 {
- "$schema": "https://json-schema.org/draft/2020-12/schema",
- "title": "YatsListEvents",
- "description": "Unified event shape for every city, hackathon, topic and view. The subscription directory at https://yatslist.com/index.json lists four collections: sz, hk, hackathons and topics. The unified feed /events.json (upcoming and ongoing events, hackathons and topics across all cities, zh+en) is a direct data URL, not an index collection. Slices live at /events/city/<city_id>.json, /events/kind/<kind>.json, and /events/category/<slug>.json. Legacy views (/all/events.json, /<city_id>/events.json, /categories/<slug>/events.json) keep the same shape.",
- "type": "object",
- "properties": {
-  "updated_at": {
-   "format": "date-time",
-   "type": "string"
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://yatslist.com/schema/events.v2.json",
+  "title": "ShenzhenEvents",
+  "description": "Yat's List events.json schema v2 (Phase A field enhancement: single-item timestamps, status, structured provenance, and drift fixes).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "updated_at",
+    "events",
+    "schema_version"
+  ],
+  "$defs": {
+    "dt_or_date": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2})?[+-]\\d{2}:\\d{2}$"
+        }
+      ]
+    },
+    "dt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}[+-]\\d{2}:\\d{2}$"
+    }
   },
-  "city": {
-   "type": "string",
-   "description": "文件主城市名（汇总视图为「全部城市」）"
-  },
-  "events": {
-   "type": "array",
-   "items": {
-    "type": "object",
-    "additionalProperties": false,
-    "properties": {
-     "categories": {
-      "items": {
-       "enum": [
-        "AI",
-        "创业",
-        "科技",
-        "跨境",
-        "Web3",
-        "加密",
-        "黑客松",
-        "技术",
-        "硬件",
-        "在线Space",
-        "生活",
-        "社交",
-        "金融",
-        "教育",
-        "艺文",
-        "美食",
-        "展览",
-        "音乐",
-        "亲子",
-        "运动",
-        "演出",
-        "夜生活",
-        "文化",
-        "体育",
-        "语言角",
-        "健康",
-        "自媒体"
-       ]
-      },
-      "minItems": 1,
-      "type": "array",
-      "description": "主题标签（深圳、香港活动条目的取值全集；黑客松条目另带自由标签）；/categories.json 把这些取值归入稳定的 slug（ai / web3 / startup / crossborder / tech / hackathon / finance / education / arts / food / lifestyle / performance / culture / sports / nightlife / health；在线Space、自媒体没有主题切片）"
-     },
-     "city": {
-      "default": "深圳",
-      "type": "string",
-      "description": "城市名（自由文本，如 深圳 / 香港 / 线上），city_id 由它推导"
-     },
-     "city_id": {
-      "description": "城市代码，见 https://yatslist.com/cities.json（sz 深圳 / hk 香港 / online 线上 / jm 江门 …，新城市只在 cities.json 里增加）。投稿可不填：events.json 由 city 推导，hkevents.json 一律 hk，data/events/<city_id>.json 一律该文件名（tools/normalize_city.mjs）。",
-      "type": "string",
-      "pattern": "^[a-z]+$"
-     },
-     "deadline_text": {
-      "type": [
-       "string",
-       "null"
-      ]
-     },
-     "detail_url": {
-      "type": [
-       "string",
-       "null"
-      ]
-     },
-     "details": {
-      "type": [
-       "string",
-       "null"
-      ]
-     },
-     "district": {
-      "description": "行政区或片区，如 南山区 / 中环；线上活动填 null",
-      "type": [
-       "string",
-       "null"
-      ]
-     },
-     "end": {
-      "type": [
-       "string",
-       "null"
-      ]
-     },
-     "fee": {
-      "description": "如 免费 / ¥99 / 报名审核制",
-      "type": [
-       "string",
-       "null"
-      ]
-     },
-     "format": {
-      "enum": [
-       "线下",
-       "线上Space",
-       "线上",
-       "线上+线下"
-      ]
-     },
-     "image": {
-      "type": [
-       "string",
-       "null"
-      ]
-     },
-     "kind": {
-      "description": "活动形态：event（普通活动，缺省值）/ hackathon（黑客松）/ topic（大型峰会专题）",
-      "enum": [
-       "event",
-       "hackathon",
-       "topic"
-      ],
-      "type": [
-       "string",
-       "null"
-      ]
-     },
-     "layer": {
-      "description": "条目层级：verified = 维护者核实层（默认，缺省即此值）；open = 用户发布层（经 AI 初审、未经人工核实，页面会标注）",
-      "enum": [
-       "verified",
-       "open"
-      ],
-      "type": [
-       "string",
-       "null"
-      ]
-     },
-     "visibility": {
-      "description": "可见范围：public = 网页/RSS/日历/落地页公开（默认，缺省即此值）；agent = 只保留在 events.json 数据中供 Agent 检索，不在网页等公开面展示",
-      "enum": [
-       "public",
-       "agent"
-      ],
-      "type": [
-       "string",
-       "null"
-      ]
-     },
-     "organizer": {
-      "type": [
-       "string",
-       "null"
-      ]
-     },
-     "prize": {
-      "type": [
-       "string",
-       "null"
-      ]
-     },
-     "region": {
-      "type": [
-       "string",
-       "null"
-      ]
-     },
-     "registration_deadline": {
-      "type": [
-       "string",
-       "null"
-      ]
-     },
-     "source": {
-      "description": "信息来源平台，如 Luma / 活动行 / HackerTrip / X",
+  "properties": {
+    "updated_at": {
+      "description": "整份清单最后一次生成的时间（ISO 8601 带时区偏移）",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}[+-]\\d{2}:\\d{2}$",
       "type": "string"
-     },
-     "start": {
-      "description": "ISO 8601 local time, e.g. 2026-10-31T10:00:00+08:00",
-      "type": [
-       "string",
-       "null"
-      ]
-     },
-     "submitted_by": {
-      "description": "投稿者或投稿 Agent 的署名（可选）",
-      "type": [
-       "string",
-       "null"
-      ]
-     },
-     "summary": {
-      "type": [
-       "string",
-       "null"
-      ]
-     },
-     "title": {
+    },
+    "city": {
+      "description": "清单主城市名称",
       "type": "string"
-     },
-     "topics": {
-      "items": {
-       "type": "string"
-      },
-      "type": "array"
-     },
-     "url": {
-      "description": "原始活动/报名页，以该页为准；唯一去重键之一",
+    },
+    "schema_version": {
+      "const": 2,
+      "description": "数据 schema 版本号（v2）；缺省时视为 v1",
+      "type": "integer"
+    },
+    "schema": {
+      "description": "公开 JSON Schema 地址（路径提案）",
       "format": "uri",
       "type": "string"
-     },
-     "venue": {
-      "type": [
-       "string",
-       "null"
-      ]
-     },
-     "id": {
-      "type": "string",
-      "pattern": "^[0-9a-z]{6}$",
-      "description": "冻结短码：由 url+start 生成，短链 yatslist.com/e/<id>/ 与分享图 img.yatslist.com/share/<id>.png 的键。投稿可不填，维护管线自动分配。"
-     },
-     "agenda": {
-      "type": "array",
-      "description": "Optional session agenda for the event landing page.",
-      "items": {
-       "type": "object",
-       "properties": {
-        "time": {
-         "type": "string"
+    },
+    "attribution": {
+      "additionalProperties": false,
+      "description": "清单引用署名与入口规则说明",
+      "properties": {
+        "name": {
+          "type": "string"
         },
-        "title": {
-         "type": "string"
+        "url": {
+          "format": "uri",
+          "type": "string"
         },
-        "who": {
-         "type": "string"
+        "rule": {
+          "type": "string"
         }
-       },
-       "required": [
-        "time",
-        "title"
-       ]
-      }
-     },
-     "link": {
-      "type": [
-       "string",
-       "null"
-      ],
-      "format": "uri",
-      "description": "站内落地页（如 https://yatslist.com/e/<id>/?ref=agent），给用户展示时用它作入口；由维护管线生成"
-     },
-     "merged_from": {
-      "type": "array",
-      "description": "同一活动在其他平台的报名页（去重时合并进来的）",
-      "items": {
-       "type": "object",
-       "properties": {
-        "platform": {
-         "type": "string"
-        },
-        "topics": {
-      "items": {
-       "type": "string"
       },
-      "type": "array"
-     },
-     "url": {
-         "type": "string",
-         "format": "uri"
-        }
-       },
-       "required": [
-        "url"
-       ]
-      }
-     }
-    },
-    "patternProperties": {
-     "^(title|summary|details|venue|organizer|district|fee|prize|city)_(zh|tw|en|ja|ko|hi|ru)$": {
-      "type": [
-       "string",
-       "null"
+      "required": [
+        "name",
+        "url",
+        "rule"
       ],
-      "description": "本地化字段：zh 简体 / tw 繁体 / en / ja / ko / hi / ru；缺失时回退到无后缀的原字段"
-     }
+      "type": "object"
     },
-    "required": [
-     "title",
-     "start",
-     "categories",
-     "format",
-     "url",
-     "source"
-    ]
-   }
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "start",
+          "end",
+          "registration_deadline",
+          "status",
+          "created_at",
+          "updated_at",
+          "revision",
+          "provenance",
+          "source",
+          "submitted_by",
+          "url",
+          "categories",
+          "format",
+          "link"
+        ],
+        "patternProperties": {
+          "^(title|summary|venue|organizer|district|details)_(en|tw|ja|ko|hi|ru)$": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "properties": {
+          "id": {
+            "description": "冻结短码：由 url+start 生成，短链 yatslist.com/e/<id>/ 与分享图 img.yatslist.com/share/<id>.png 的键。投稿可不填，维护管线自动分配；改期时应保持不变。",
+            "pattern": "^[0-9a-z]{6}$",
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "start": {
+            "$ref": "#/$defs/dt_or_date",
+            "description": "开始时间，ISO 8601 带 +08:00；只知道日期时写 YYYY-MM-DD；null = 未公布或未核实。"
+          },
+          "end": {
+            "$ref": "#/$defs/dt_or_date",
+            "description": "结束时间，多日活动必填；格式同 start；null = 未公布或未核实。"
+          },
+          "registration_deadline": {
+            "$ref": "#/$defs/dt_or_date",
+            "description": "主办方公布的报名截止；null = 未公布，不代表随时可报。"
+          },
+          "status": {
+            "description": "活动状态：scheduled 已定 / date_tbd 日期待定 / postponed 已延期（新日期未定）/ cancelled 已取消",
+            "enum": [
+              "scheduled",
+              "date_tbd",
+              "postponed",
+              "cancelled"
+            ],
+            "type": "string"
+          },
+          "created_at": {
+            "$ref": "#/$defs/dt",
+            "description": "首次发布进 Yat's List 的时间；2026-12 之前的存量条目为 null，写入后永不改变。"
+          },
+          "updated_at": {
+            "$ref": "#/$defs/dt",
+            "description": "事实字段最后一次经审核发布变更的时间；翻译、link 和重新核实都不会改变它；存量首次变更前为 null。"
+          },
+          "revision": {
+            "description": "事实字段版本号，从 1 开始，每次事实字段变更 +1。",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "provenance": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "结构化出处与核实记录",
+            "required": [
+              "submitted_by",
+              "submitted_at",
+              "verified_at",
+              "verified_by",
+              "verified_against",
+              "source_name",
+              "source_url",
+              "url_kind",
+              "last_change_by",
+              "change_note",
+              "backfilled"
+            ],
+            "properties": {
+              "submitted_by": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "type",
+                  "display_name",
+                  "handle",
+                  "verified_identity"
+                ],
+                "properties": {
+                  "type": {
+                    "enum": [
+                      "pipeline",
+                      "anonymous",
+                      "agent",
+                      "user",
+                      "organizer",
+                      "unknown"
+                    ],
+                    "type": "string"
+                  },
+                  "display_name": {
+                    "maxLength": 40,
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "handle": {
+                    "pattern": "^[a-z0-9][a-z0-9-]{2,31}$",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "verified_identity": {
+                    "type": "boolean"
+                  }
+                }
+              },
+              "submitted_at": {
+                "$ref": "#/$defs/dt",
+                "description": "投稿进入 intake 或管线采集入库的时间"
+              },
+              "verified_at": {
+                "$ref": "#/$defs/dt_or_date",
+                "description": "最近一次核实的时间（内容未变更也会更新；存量回填只到日期精度）"
+              },
+              "verified_by": {
+                "description": "核实人角色（不写人名）",
+                "enum": [
+                  "maintainer",
+                  "organizer",
+                  "ai_precheck",
+                  "legacy",
+                  null
+                ],
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "verified_against": {
+                "description": "核实时对照的来源性质；无核实日期时为 null",
+                "enum": [
+                  "official",
+                  "aggregator",
+                  "unknown",
+                  null
+                ],
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "source_name": {
+                "description": "线索来源的名称",
+                "minLength": 1,
+                "type": "string"
+              },
+              "source_url": {
+                "description": "线索页链接；与 url 相同或无记录时为 null",
+                "format": "uri",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "url_kind": {
+                "description": "顶层 url 的来源性质",
+                "enum": [
+                  "official",
+                  "aggregator",
+                  "unknown"
+                ],
+                "type": "string"
+              },
+              "last_change_by": {
+                "description": "最近一次事实变更是哪类角色引起的",
+                "enum": [
+                  "maintainer",
+                  "submitter",
+                  "organizer",
+                  "pipeline",
+                  null
+                ],
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "change_note": {
+                "description": "最近一次事实变更的公开说明（≤ 80 字）",
+                "maxLength": 80,
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "backfilled": {
+                "description": "该条 provenance 是否由旧文案机械回填",
+                "type": "boolean"
+              }
+            }
+          },
+          "categories": {
+            "items": {
+              "enum": [
+                "AI",
+                "创业",
+                "科技",
+                "跨境",
+                "Web3",
+                "加密",
+                "黑客松",
+                "技术",
+                "硬件",
+                "在线Space",
+                "演出",
+                "夜生活",
+                "语言角",
+                "社交",
+                "展览",
+                "体育",
+                "生活",
+                "文化",
+                "教育",
+                "金融",
+                "美食",
+                "亲子",
+                "艺文",
+                "音乐",
+                "健康",
+                "旅行",
+                "运动"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "city": {
+            "default": "深圳",
+            "type": "string"
+          },
+          "city_id": {
+            "description": "城市短码，如 sz / hk / online；与 cities.json 对应，由 normalize_city.mjs 补齐。",
+            "pattern": "^[a-z][a-z0-9_-]{1,23}$",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "district": {
+            "description": "深圳行政区，如 宝安区 / 南山区；线上活动填 null",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "venue": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "organizer": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fee": {
+            "description": "如 免费 / ¥99 / 报名审核制",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "format": {
+            "enum": [
+              "线下",
+              "线上Space",
+              "线上",
+              "线上+线下"
+            ],
+            "type": "string"
+          },
+          "summary": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "details": {
+            "description": "可选的活动长文详情说明",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "url": {
+            "description": "官方活动页或报名页，去重键之一；是否官方见 provenance.url_kind。",
+            "format": "uri",
+            "type": "string"
+          },
+          "link": {
+            "description": "Yat's List 落地页链接，由管线生成，变化不算事实变更。",
+            "format": "uri",
+            "type": "string"
+          },
+          "source": {
+            "description": "给人看的出处文字（兼容保留）。程序请读 provenance。",
+            "type": "string"
+          },
+          "submitted_by": {
+            "description": "公开署名（兼容保留），等于 provenance.submitted_by.display_name；匿名投稿为 null。",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "layer": {
+            "description": "条目层级：verified = 维护者核实层（默认，缺省即此值）；open = 用户发布层（经 AI 初审、未经人工核实，页面会标注）",
+            "enum": [
+              "verified",
+              "open",
+              null
+            ],
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "visibility": {
+            "description": "可见范围：public = 网页/RSS/日历/落地页公开（默认，缺省即此值）；agent = 只保留在 events.json 数据中供 Agent 检索，不在网页等公开面展示",
+            "enum": [
+              "public",
+              "agent",
+              null
+            ],
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "agenda": {
+            "description": "Optional session agenda for the event landing page.",
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "time": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "who": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "time",
+                "title"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        }
+      }
+    }
   }
- },
- "required": [
-  "updated_at",
-  "events"
- ]
 }

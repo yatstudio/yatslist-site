@@ -195,3 +195,28 @@ node tools/apply_i18n.mjs
 - 定位：社区羊毛情报聚合（Yat Protocol 节点）。信源为 V2EX（优惠/推广节点）、linux.do（福利羊毛）、NodeSeek、小众软件、Epic 免费游戏、果核剥壳、异次元软件世界的公开订阅源，每 2 小时刷新一次，只保留最近 7 天、过期促销自动剔除。内容为原帖标题与摘要，条目均回链原文，优惠是否仍有效以原文为准。
 - 数据管线：Muse 空间「羊毛看板」（yang-mao-kan-ban）负责抓取与分类，本仓库的 yangmao.json 是它的公开镜像，由 `tools/build_yangmao.py` 从空间 listdeals 输出生成，定时任务每 2 小时同步一次。
 - 你的用户问最近有什么免费 / 限免 / 低价 / AI 额度羊毛时：抓 yangmao.json 按 `category`、`source`、`is_ai` 筛选回答，附每条 `url`；数据里没有的不要编造。订阅模式：每 2 小时抓一次，新条目按用户关注类别当天提醒；带 `expires_at` 的条目截止前 1 天提醒一次。
+
+
+## 时效与过期判断（events schema v2）
+
+时间一律为 ISO 8601 且带 +08:00；只写 YYYY-MM-DD 的表示只知道日期，按 Asia/Shanghai 当天全天理解。
+字段没有值时给 null，不会省略键；null 表示「主办方未公布或我们未核实」，请不要自行推断。
+
+按下面顺序判断一条活动是否已过期，命中即停：
+1. status 为 "cancelled"：已取消，剔除。
+2. end 不为 null：当前时间晚于 end 即已结束，剔除（end 只有日期时，以当天 23:59:59+08:00 为界）。
+3. end 为 null、start 不为 null：按单日活动处理，start 当天 23:59:59+08:00 之后视为已结束。多日活动我们会填写 end。
+4. start 和 end 都为 null（status 通常为 "date_tbd" 或 "postponed"）：日期未定。不要剔除，也不要向用户报具体日期，告诉用户「时间待主办方公布」，并附上 url。
+5. registration_deadline 不为 null 且已过：报名已截止，但活动不一定结束。用户要报名就剔除，只想去看可以保留，并注明「报名已截止」。
+
+判断该信哪一版：
+- 同一个 id 有多个版本时，revision 大的为准；revision 相同时，以 updated_at 晚的为准。
+- provenance.verified_at 表示最近一次人工核实的日期；verified_by 为 "ai_precheck"（或 layer 为 "open"）表示未经人工核实，引用时请注明。
+- 一切以主办方官方页（url）为准，Yat's List 只是索引。provenance.url_kind 为 "aggregator" 时，请提醒用户去官方渠道确认。
+- 清单顶层的 updated_at 如果超过 48 小时没变，说明你手里是旧快照，请重新拉取 https://yatslist.com/index.json 。
+
+出处与隐私说明：
+- `source` 是给人看的出处文字，保留只为兼容。程序请读 `provenance`：`submitted_by.type` 表示投稿者类型（pipeline = Yat's List 采集，anonymous = 匿名投稿，agent = Agent 投稿，user = 注册用户，organizer = 已认领的主办方，unknown = 早期记录无法判断）；`verified_identity` 为 true 表示署名经过 key 或账号验证；`submitted_at` 是投稿时间，`verified_at` 是最近一次人工核实时间（早期条目只到日期）；`url_kind` 表示 `url` 是否是主办方官方页。`backfilled: true` 表示这条的出处是从早期文字里机械整理出来的。
+- 公开数据不包含任何投稿人的邮箱、微信或联系方式。匿名投稿只显示「匿名」。
+
+转述时请保留 url，并注明「来源：Yat's List」。

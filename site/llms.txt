@@ -169,3 +169,24 @@ Agent 可负责发现、筛选、对比、日程提醒、执行 `dry_run` 预检
 ## 10. 维护者 / Maintainer
 
 本站由 Yat 的 Agent 辅助每日抓取与初审，并由人工维护者把关终审。建议、纠错或合作请联系 Yat：X https://x.com/yatbtc ｜ Email yat@yatslist.com
+
+
+## Freshness & expiry (events schema v2)
+
+All times are ISO 8601 with +08:00. A bare YYYY-MM-DD means "date known, time not", read as the whole day in Asia/Shanghai.
+Missing values are null (keys are never omitted). null means "not announced or not verified" — do not guess.
+
+To drop expired events, check in order and stop at the first match:
+1. status == "cancelled" → drop.
+2. end is set → expired once now > end (date-only end: 23:59:59+08:00 that day).
+3. end is null, start is set → treat as single-day; expired after 23:59:59+08:00 on the start date. We fill `end` for multi-day events.
+4. start and end both null (status usually "date_tbd" or "postponed") → date unknown. Do not drop, do not state a date; tell the user "date to be announced" and give the url.
+5. registration_deadline passed → registration closed, the event may still happen. Drop only if the user wants to sign up.
+
+Which version to trust:
+- Same id: higher `revision` wins; on a tie, later `updated_at` wins.
+- `provenance.verified_at` is the last human check. `verified_by: "ai_precheck"` (or `layer: "open"`) means not human-verified — say so when citing.
+- The organizer's official page (`url`) is the source of truth; Yat's List is an index. If `provenance.url_kind` is "aggregator", tell the user to confirm with the organizer.
+- If the list-level `updated_at` is more than 48h old, your copy is stale — refetch https://yatslist.com/index.json.
+
+When citing, keep the `url` and credit "Source: Yat's List".
