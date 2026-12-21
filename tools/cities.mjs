@@ -251,12 +251,18 @@ const SLIM_KEYS = [
   "city_id", "city", "district", "region", "venue", "format", "fee", "prize",
   "organizer", "categories", "summary", "summary_en", "url", "link", "source",
   "layer", "visibility",
+  // schema v2 freshness/provenance (2026-12-21): agents drop expired events
+  // and judge which version to trust from these, so the slim feed keeps them.
+  "status", "created_at", "updated_at", "revision", "provenance",
 ];
+// v2 keys keep explicit nulls in the slim feed (null = not announced /
+// not verified); other slim keys still drop empty values.
+const KEEP_NULL_KEYS = new Set(["status", "created_at", "updated_at", "revision", "provenance"]);
 export function slimEvent(e) {
   const out = {};
   for (const k of SLIM_KEYS) {
     const v = e[k];
-    if (v !== undefined && v !== null && v !== "" && !(Array.isArray(v) && v.length === 0)) {
+    if (v !== undefined && (KEEP_NULL_KEYS.has(k) || (v !== null && v !== "" && !(Array.isArray(v) && v.length === 0)))) {
       out[k] = v;
     }
   }
