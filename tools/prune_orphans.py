@@ -152,8 +152,9 @@ if APPLY:
     list_targets = {t for *_x, t in SETS}
     kept = {}
     for path, target in redirects.items():
-        eid = path.strip("/").split("/")[-1]
-        prefix = path[:len(path) - len(path.strip("/").split("/")[-1])].rstrip("/") + "/"
+        parts = path.strip("/").split("/")
+        eid = parts[-1]
+        prefix = "/" + "/".join(parts[:-1]) + "/"
         if target in list_targets and eid in ALL_KNOWN.get(prefix, set()):
             continue
         kept[path] = target
