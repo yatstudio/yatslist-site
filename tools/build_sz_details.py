@@ -352,14 +352,23 @@ def parse_page(eid, html):
 
 
 # ---------- main ----------
+def _redirected():
+    try:
+        r=json.loads((ROOT/"redirects.json").read_text()).get("redirects",{})
+    except Exception:
+        return set()
+    return {k.strip("/").split("/")[-1] for k in r if k.startswith("/e/")}
+
+
 def plan():
     """[(path, html)] for every page, plus counts and warnings."""
     out, warn, seen, agent = [], [], set(), set()
+    redirected = _redirected()
     n_data = 0
     for f in FEEDS:
         for e in json.loads((ROOT / f).read_text())['events']:
             eid = e.get('id')
-            if not eid or eid in seen or eid in agent:
+            if not eid or eid in seen or eid in agent or eid in redirected:
                 continue
             if not re.fullmatch(r'[A-Za-z0-9_-]+', eid) or urlsplit(e.get('url') or '').scheme not in ('http', 'https'):
                 raise ValueError(f'{f}: invalid id or url for {eid!r}')

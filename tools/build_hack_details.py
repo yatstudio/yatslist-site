@@ -179,6 +179,11 @@ def main():
             if urlsplit(h.get('url') or '').scheme not in {'http', 'https'}:
                 raise ValueError(f'Hackathon without an http(s) url: {h.get("title")}')
     assign_ids(feeds)
+    try:
+        _r=json.loads((ROOT/"redirects.json").read_text()).get("redirects",{})
+    except Exception:
+        _r={}
+    redirected={k.strip("/").split("/")[-1] for k in _r if k.startswith("/hackathons/h/")}
     built, entries = set(), []
     for items in feeds:
         for h in items:
