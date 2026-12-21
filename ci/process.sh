@@ -14,7 +14,7 @@ SITE_ROOT=$(cd "$(dirname "$0")/.." && pwd)
 DATA=$(cd "$1" && pwd)
 PUSH=${2:-}
 
-FILES="stats.json events.json events-archive.json hkevents.json hkevents/e hackathons.json hackathons-archive.json hackathons/h hackathons/feed.xml hackathons/events.ics talks.json e events sitemap.xml hk sz all categories categories.json szevents/index.html hkevents/index.html topics/index.html policy.json policy/index.html problems.json problems/index.html agentic-access.json agentic-access/index.html status.json status/index.html notes"
+FILES="stats.json events.json events-archive.json hkevents.json hkevents-archive.json redirects.json hkevents/e hackathons.json hackathons-archive.json hackathons/h hackathons/feed.xml hackathons/events.ics talks.json e events sitemap.xml hk sz all categories categories.json szevents/index.html hkevents/index.html topics/index.html policy.json policy/index.html problems.json problems/index.html agentic-access.json agentic-access/index.html status.json status/index.html notes"
 
 LIST=$(mktemp)
 trap 'rm -f "$LIST"' EXIT
@@ -57,6 +57,8 @@ pipeline() {
     python3 tools/build_hack_details.py
     # /e/<id>/ pages; before build_sitemap.py, which lists ids that have a page
     python3 tools/build_sz_details.py
+    # orphan detail pages: archive their data first, then delete page + register 301 (user rule 2026-12-21)
+    python3 tools/prune_orphans.py --apply
     python3 tools/build_sitemap.py
     node tools/build_slices.mjs
     node tools/build_views.mjs

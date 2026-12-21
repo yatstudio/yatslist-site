@@ -75,6 +75,7 @@ PY
 # 5. rebuild template pages (the topics page inlines /topics.json), /e/<id>/ pages, and governance pages (/policy/, /problems/, /agentic-access/, /status/)
 node tools/build_site.mjs
 python3 tools/build_sz_details.py
+python3 tools/prune_orphans.py --apply
 python3 tools/build_policy.py
 python3 tools/build_problems.py
 python3 tools/build_agentic_access.py
