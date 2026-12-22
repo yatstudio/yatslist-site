@@ -392,13 +392,7 @@ main.yl-sub-page .yl-sub-advanced-body>section:first-child{border-top:0;padding-
   });
   render(window.YL ? window.YL.lang : "zh");
   if (window.YL && window.YL.onLang) window.YL.onLang(render);
-  (function openOnHash() {
-    var hash = location.hash && location.hash.slice(1);
-    if (!hash) return;
-    var adv = document.getElementById("advanced");
-    var target = document.getElementById(hash);
-    if (adv && target && adv.contains(target)) adv.open = true;
-  })();
+  /* anchors no longer auto-open advanced: always land on simple view */
 })();
 </script>
 </body>
