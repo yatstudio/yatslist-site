@@ -450,7 +450,7 @@
     var isHack = ACTIVE === "hackathons" || path.indexOf("/hackathons/") === 0;
     var rssHref = isHk ? "/hk/feed.xml" : isHack ? "/hackathons/feed.xml" : "/sz/feed.xml";
     var icsHref = isHk ? "/hk/events.ics" : isHack ? "/hackathons/events.ics" : "/sz/events.ics";
-    var subHref = isHk ? "/subscribe/#hk" : isHack ? "/subscribe/#hackathons" : "/subscribe/";
+    var subHref = isHk ? "/subscribe/" : isHack ? "/subscribe/" : "/subscribe/";
     var t = S[LANG];
     var sistersHtml = SISTER_SITES.length
       ? "<div class=\"yl-ft-row yl-ft-sisters\">" + SISTER_SITES.map(function (s) {

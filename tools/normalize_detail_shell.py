@@ -25,8 +25,8 @@ from urllib.parse import urlsplit
 # expects the build-root layout and cannot be imported from the site repo)
 _FOOTER_FEEDS = {
     'sz': ('/sz/feed.xml', '/sz/events.ics', '/subscribe/', '关于我们', '投稿规则 Policy', '联系方式', '社群', '订阅说明', '日历 .ics', '状态', '活动信息以主办方官方页为准'),
-    'hk': ('/hk/feed.xml', '/hk/events.ics', '/subscribe/#hk', '關於我們', '投稿規則 Policy', '聯絡方式', '社群', '訂閱說明', '日曆 .ics', '狀態', '活動資訊以主辦方官方頁為準'),
-    'hackathon': ('/hackathons/feed.xml', '/hackathons/events.ics', '/subscribe/#hackathons', '关于我们', '投稿规则 Policy', '联系方式', '社群', '订阅说明', '日历 .ics', '状态', '活动信息以主办方官方页为准'),
+    'hk': ('/hk/feed.xml', '/hk/events.ics', '/subscribe/', '關於我們', '投稿規則 Policy', '聯絡方式', '社群', '訂閱說明', '日曆 .ics', '狀態', '活動資訊以主辦方官方頁為準'),
+    'hackathon': ('/hackathons/feed.xml', '/hackathons/events.ics', '/subscribe/', '关于我们', '投稿规则 Policy', '联系方式', '社群', '订阅说明', '日历 .ics', '状态', '活动信息以主办方官方页为准'),
 }
 
 

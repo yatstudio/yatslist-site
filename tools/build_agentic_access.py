@@ -186,7 +186,7 @@ def render_html(data: dict) -> str:
 
     <h2>互链与延伸文档</h2>
     <ul>
-      <li>命令行安装 <code>pip install yatslist</code> · <a href="/subscribe/#cli">使用说明</a></li>
+      <li>命令行安装 <code>pip install yatslist</code> · <a href="/subscribe/">使用说明</a></li>
       <li>机器可读接入矩阵：<a href="/agentic-access.json"><code>https://yatslist.com/agentic-access.json</code></a></li>
       <li>Agent 行动规程与路由表：<a href="/llms.txt"><code>https://yatslist.com/llms.txt</code></a></li>
       <li>审核规则（双读）：<a href="/policy/"><code>https://yatslist.com/policy/</code></a> · <a href="/policy.json"><code>policy.json</code></a></li>
