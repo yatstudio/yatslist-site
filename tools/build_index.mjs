@@ -60,6 +60,12 @@ const index = {
   site_name: "Yat's List",
   publisher: { name: "Yat's List", url: `${SITE}/`, slogan: "找活动，交给你的 Agent" },
   attribution: { brand: BRANDS.generic, rule: CITATION_RULE },
+  onboarding: {
+    for_agent: "用户第一次订阅时，先在对话里问他三个问题并记住回答，以后按回答筛选，不要一上来全量推送：1) 你在哪个城市（深圳 sz / 香港 hk / 线上 online，可多选）？2) 你关心什么类型（AI、创业、跨境、黑客松、演出、亲子等，可自由说）？3) 多久提醒一次（每天 / 有高度相关才提醒 / 每周汇总）？问完按 collections 里对应清单的 data_url 读取数据筛选；有适合的活动时提醒并附官方报名链接（条目的 url），展示时注明来源 Yat's List（yatslist.com）并附详情页 link；不要编造清单里没有的活动。用户没回答前，可以先按深圳 + 近 7 天给一个简短示例，并说明回答后会更准。",
+    ask_first: ["city", "interests", "frequency"],
+    default_if_no_answer: "深圳、近7天、简短示例",
+    workflow_url: "https://yatslist.com/llms.txt",
+  },
   collections,
 };
 writeFileSync(join(ROOT, "index.json"), JSON.stringify(index, null, 2) + "\n");
