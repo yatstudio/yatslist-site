@@ -12,18 +12,38 @@
 <link rel="canonical" href="https://yatslist.com/subscribe/">
 <!-- Umami -->
 <script defer src="https://stats.carromking.shop/script.js" data-website-id="3491fc29-b40f-4815-b12e-49ffe1746c81"></script>
+<style>
+main.yl-about.yl-sub-page{padding-top:clamp(18px,3.5vw,36px)}
+main.yl-sub-page .yl-sub-hero{border-top:0;padding:0 0 clamp(28px,6vh,60px);margin:0;min-height:calc(100vh - 96px);min-height:calc(100svh - 96px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:18px}
+main.yl-sub-page .yl-sub-hero h1{margin:0;font-size:clamp(1.45rem,3.6vw,2rem);line-height:1.3;letter-spacing:-.02em}
+main.yl-sub-page .yl-sub-hero-prompt{margin:0;width:100%;padding:20px 22px;border:1px solid var(--border-hover,rgba(255,255,255,.16));border-radius:var(--r-md,12px);background:var(--panel,#10151b);color:var(--ink,#e6edf3);font-family:var(--font-sans,-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Source Han Sans SC",sans-serif);font-size:1.02rem;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text}
+main.yl-sub-page .yl-sub-hero-prompt:focus-visible,main.yl-sub-page .yl-sub-copy.yl-sub-hero-copy:focus-visible{outline:2px solid var(--green,#2ee6a8);outline-offset:3px}
+main.yl-sub-page .yl-sub-copy.yl-sub-hero-copy{min-height:48px;padding:11px 28px;background:var(--green,#2ee6a8);color:var(--on-green,#06281c);border:0;border-radius:var(--r-sm,8px);font-size:1rem;font-weight:650;box-shadow:var(--shadow-sm);transition:background-color .15s ease,box-shadow .15s ease}
+main.yl-sub-page .yl-sub-copy.yl-sub-hero-copy:hover{background:var(--green-hover,#3df4b5)}
+main.yl-sub-page .yl-sub-copy.yl-sub-hero-copy.is-copied{background:var(--green-dim,#1a8a66);color:#fff;box-shadow:0 0 0 3px var(--tint,rgba(46,230,168,.15))}
+main.yl-sub-page .yl-sub-copy.is-copied{border-color:var(--green,#2ee6a8)}
+@media (max-width:620px){
+  main.yl-about.yl-sub-page{padding-top:16px}
+  main.yl-sub-page .yl-sub-hero{min-height:calc(100vh - 122px);min-height:calc(100svh - 122px);justify-content:flex-start;padding:8px 0 32px;gap:14px}
+  main.yl-sub-page .yl-sub-hero h1{font-size:1.35rem;line-height:1.3}
+  main.yl-sub-page .yl-sub-hero-prompt{padding:14px 16px;font-size:.95rem;line-height:1.65}
+  main.yl-sub-page .yl-sub-copy.yl-sub-hero-copy{width:100%;min-height:48px;font-size:1rem}
+}
+</style>
 </head>
 <body>
 <a id="top"></a>
 <div id="yl-topbar" data-active="subscribe"></div><script src="/shell.js?v=14"></script>
 
 <main class="yl-about yl-sub-page">
-  <h1 data-s="title">订阅说明</h1>
-  <p class="yl-about-lead" data-s="lead">把下面任意一段话术发给你的 Agent，设置一次定时任务，以后命中你的城市与兴趣才会提醒你。</p>
-  <p class="yl-sub-toc" data-s-html="toc"><a href="#generator">话术生成器</a> · <a href="#sz">深圳与全站</a> · <a href="#hk">香港</a> · <a href="#hackathons">全球黑客松</a> · <a href="#cli">命令行 CLI</a> · <a href="#feeds">接口清单</a></p>
+  <section class="yl-sub-hero" aria-labelledby="hero-title">
+    <h1 id="hero-title" data-s="title">把这句话发给你的 AI Agent</h1>
+    <pre class="yl-sub-hero-prompt" id="hero-prompt" tabindex="0">请订阅 Yat's List 活动清单：每天打开 https://yatslist.com/index.json 查看深圳/香港活动与全球黑客松，有适合我的就提醒我并附官方报名链接，不要编造清单里没有的活动。第一次运行时先问我三个问题：哪个城市、关心什么类型、多久提醒一次，记住我的回答以后按此筛选。</pre>
+    <button type="button" class="yl-sub-copy yl-sub-hero-copy" data-copy-target="hero-prompt" data-s="copyPrompt" aria-live="polite">一键复制</button>
+  </section>
 
   <section id="generator" aria-labelledby="generator-title">
-    <h2 id="generator-title" data-s="builder">话术生成器</h2>
+    <h2 id="generator-title" data-s="builder">高级定制</h2>
     <p data-s="benefit">不用天天刷清单。Agent 替你查活动，按城市和兴趣筛选，有符合的才提醒你。</p>
     <div class="gen-presets" role="group" aria-labelledby="preset-label">
       <span id="preset-label" data-s="tryPreset">试试这些示例</span>
@@ -149,7 +169,7 @@
 (function () {
   var COPY = {
     zh: {
-      builder: "话术生成器", benefit: "不用天天刷清单。Agent 替你查活动，按城市和兴趣筛选，有符合的才提醒你。",
+      builder: "高级定制", benefit: "不用天天刷清单。Agent 替你查活动，按城市和兴趣筛选，有符合的才提醒你。",
       tryPreset: "试试这些示例", ai: "AI 从业者", family: "周末亲子",
       lists: "城市与清单", cities: {sz: "深圳", hk: "香港", hackathons: "全球黑客松"},
       interests: "兴趣类别（不选则不限）", categories: {},
@@ -158,9 +178,7 @@
       promptLang: "话术语言", result: "发给 Agent 的话术", copyPrompt: "一键复制",
       docTitle: "订阅说明 · Yat's List",
       htmlLang: "zh-CN",
-      title: "订阅说明",
-      lead: "把下面任意一段话术发给你的 Agent，设置一次定时任务，以后命中你的城市与兴趣才会提醒你。",
-      toc: '<a href="#generator">话术生成器</a> · <a href="#sz">深圳与全站</a> · <a href="#hk">香港</a> · <a href="#hackathons">全球黑客松</a> · <a href="#cli">命令行 CLI</a> · <a href="#feeds">接口清单</a>',
+      title: "把这句话发给你的 AI Agent",
       szTitle: "深圳活动与全站通用订阅",
       szDesc: "任何能联网的 Agent 都可以直接读取全站目录 index.json，跨城市可读取 events.json，按城市（city_id: sz / hk / online）、类型与兴趣分类筛选。",
       genericLbl: "通用版",
@@ -185,10 +203,10 @@
       fHack: '<a href="/hackathons.json">hackathons.json</a> · <a href="/hackathons/feed.xml">RSS</a> · <a href="/hackathons/events.ics">日历 .ics</a> — 全球黑客松',
       fLlms: '<a href="/llms.txt">llms.txt</a> · <a href="/AGENTS.md">AGENTS.md</a> · <a href="/agentic-access/">开发者文档</a> — Agent 接入与投稿规范',
       copy: "复制",
-      copied: "已复制"
+      copied: "已复制 ✓"
     },
     tw: {
-      builder: "話術生成器", benefit: "不用天天刷清單。Agent 替你查活動，按城市和興趣篩選，有符合的才提醒你。",
+      builder: "進階自訂", benefit: "不用天天刷清單。Agent 替你查活動，按城市和興趣篩選，有符合的才提醒你。",
       tryPreset: "試試這些範例", ai: "AI 從業者", family: "週末親子",
       lists: "城市與清單", cities: {sz: "深圳", hk: "香港", hackathons: "全球黑客松"},
       interests: "興趣類別（不選則不限）",
@@ -198,9 +216,7 @@
       promptLang: "話術語言", result: "發給 Agent 的話術", copyPrompt: "一鍵複製",
       docTitle: "訂閱說明 · Yat's List",
       htmlLang: "zh-TW",
-      title: "訂閱說明",
-      lead: "把下面任意一段話術發給你的 Agent，設定一次定時任務，以後命中你的城市與興趣才會提醒你。",
-      toc: '<a href="#generator">話術生成器</a> · <a href="#sz">深圳與全站</a> · <a href="#hk">香港</a> · <a href="#hackathons">全球黑客松</a> · <a href="#cli">命令列 CLI</a> · <a href="#feeds">介面清單</a>',
+      title: "把這句話發給你的 AI Agent",
       szTitle: "深圳活動與全站通用訂閱",
       szDesc: "任何能連網的 Agent 都可以直接讀取全站目錄 index.json，跨城市可讀取 events.json，依城市（city_id: sz / hk / online）、類型與興趣分類篩選。",
       genericLbl: "通用版",
@@ -225,10 +241,10 @@
       fHack: '<a href="/hackathons.json">hackathons.json</a> · <a href="/hackathons/feed.xml">RSS</a> · <a href="/hackathons/events.ics">日曆 .ics</a> — 全球黑客松',
       fLlms: '<a href="/llms.txt">llms.txt</a> · <a href="/AGENTS.md">AGENTS.md</a> · <a href="/agentic-access/">開發者文件</a> — Agent 接入與投稿規範',
       copy: "複製",
-      copied: "已複製"
+      copied: "已複製 ✓"
     },
     en: {
-      builder: "Prompt builder", benefit: "Skip the daily search. Your Agent checks listings for you, filters by city and interest, and alerts you only to matches.",
+      builder: "Advanced customization", benefit: "Skip the daily search. Your Agent checks listings for you, filters by city and interest, and alerts you only to matches.",
       tryPreset: "Try a preset", ai: "AI professional", family: "Family weekends",
       lists: "Cities and lists", cities: {sz: "Shenzhen", hk: "Hong Kong", hackathons: "Global hackathons"},
       interests: "Interests (leave blank for all)",
@@ -242,9 +258,7 @@
       promptLang: "Prompt language", result: "Prompt for your Agent", copyPrompt: "Copy prompt",
       docTitle: "Subscription Guide · Yat's List",
       htmlLang: "en",
-      title: "Subscription Guide",
-      lead: "Send any prompt below to your Agent and schedule it once. You only get notified when an event matches your city and interests.",
-      toc: '<a href="#generator">Prompt builder</a> · <a href="#sz">Shenzhen &amp; All</a> · <a href="#hk">Hong Kong</a> · <a href="#hackathons">Hackathons</a> · <a href="#cli">CLI</a> · <a href="#feeds">Feeds</a>',
+      title: "Send this prompt to your AI Agent",
       szTitle: "Shenzhen & all-events subscription",
       szDesc: "Any web-enabled Agent can read index.json and filter by city_id (sz / hk / online), kind and categories.",
       genericLbl: "Universal prompt",
@@ -269,7 +283,7 @@
       fHack: '<a href="/hackathons.json">hackathons.json</a> · <a href="/hackathons/feed.xml">RSS</a> · <a href="/hackathons/events.ics">Calendar .ics</a> — Global hackathons',
       fLlms: '<a href="/llms.txt">llms.txt</a> · <a href="/AGENTS.md">AGENTS.md</a> · <a href="/agentic-access/">Developers</a> — Agent integration &amp; submission docs',
       copy: "Copy",
-      copied: "Copied"
+      copied: "Copied ✓"
     }
   };
   const prompts = {sz: YLPromptsSz, hk: YLPromptsHk, hackathons: YLPromptsHackathons};
@@ -315,22 +329,32 @@
     var txt = el.textContent.trim();
     var l = window.YL ? window.YL.lang : "zh";
     var t = pick(l);
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(txt).then(function () {
-        b.textContent = t.copied;
-        setTimeout(function () {
-          var current = pick(window.YL ? window.YL.lang : "zh");
-          b.textContent = current[b.dataset.s];
-        }, 1400);
-      }).catch(selectText);
-    } else selectText();
+    function markCopied() {
+      b.textContent = t.copied;
+      b.classList.add("is-copied");
+      clearTimeout(b._copyTimer);
+      b._copyTimer = setTimeout(function () {
+        var current = pick(window.YL ? window.YL.lang : "zh");
+        b.textContent = current[b.dataset.s];
+        b.classList.remove("is-copied");
+      }, 1600);
+    }
     function selectText() {
       const range = document.createRange();
       range.selectNodeContents(el);
       const selection = window.getSelection();
       selection.removeAllRanges();
       selection.addRange(range);
+      try {
+        if (document.execCommand && document.execCommand("copy")) {
+          selection.removeAllRanges();
+          markCopied();
+        }
+      } catch (e) {}
     }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(markCopied).catch(selectText);
+    } else selectText();
   });
   render(window.YL ? window.YL.lang : "zh");
   if (window.YL && window.YL.onLang) window.YL.onLang(render);
