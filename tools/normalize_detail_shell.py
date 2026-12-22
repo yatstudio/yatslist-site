@@ -122,6 +122,8 @@ def main(root):
         out = html
         for pat, rep in VERSIONS:
             out = re.sub(pat, rep, out)
+        # subscribe links always land on the simple view (2026-12-23)
+        out = re.sub(r'href="/subscribe/(?:\?city=[a-z]+)?#[a-z]+"', 'href="/subscribe/"', out)
         if page in topics:
             out = re.sub(r'(<div id="yl-topbar")(?![^>]*\bdata-active=)',
                          r'\1 data-active="topics"', out, count=1)
