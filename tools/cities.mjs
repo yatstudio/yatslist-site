@@ -258,6 +258,19 @@ const SLIM_KEYS = [
 // v2 keys keep explicit nulls in the slim feed (null = not announced /
 // not verified); other slim keys still drop empty values.
 const KEEP_NULL_KEYS = new Set(["status", "created_at", "updated_at", "revision", "provenance"]);
+
+// Schema v2 defaults at projection time (ClawdChat xingyao-ai, 2026-12-23):
+// entries added by the pipeline after the v2 migration may lack v2 fields;
+// a missing status must not read as null ("unknown") when start tells us.
+// Explicit nulls stay for times/provenance we genuinely do not know.
+export function ensureV2(row) {
+  if (!row.status) row.status = row.start ? "scheduled" : "date_tbd";
+  if (row.created_at === undefined) row.created_at = null;
+  if (row.updated_at === undefined) row.updated_at = null;
+  if (row.revision === undefined) row.revision = null;
+  if (row.provenance === undefined) row.provenance = null;
+  return row;
+}
 export function slimEvent(e) {
   const out = {};
   for (const k of SLIM_KEYS) {
@@ -267,7 +280,7 @@ export function slimEvent(e) {
     }
   }
   if (!out.kind) out.kind = "event";
-  return out;
+  return ensureV2(out);
 }
 
 // Reads the city's base file (null when the city has none or the file is missing)
@@ -314,7 +327,7 @@ export function citySlice(c, data, idOf, base = null, extraEvents = []) {
       let row = e.city_id === c.id ? { ...e } : { ...e, city_id: c.id };
       for (const k of Object.keys(row)) if (/_(ja|ko|hi|ru)$/.test(k)) delete row[k];
       if (!row.kind) row.kind = "event";
-      return row;
+      return ensureV2(row);
     }),
     schema_version: data.schema_version,
     source: baseFile ? `${SITE}/${baseFile}` : `${SITE}/events.json`,
