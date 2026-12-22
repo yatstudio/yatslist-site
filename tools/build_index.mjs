@@ -53,10 +53,28 @@ add("hackathons", "黑客松", "Hackathons", "Competitions, registration deadlin
   ics: "hackathons/events.ics",
 });
 add("topics", "专题", "Topics", "Featured events and their guides.", null);
+// Update cadence for agents (ClawdChat dingdang6284, 2026-12-22): tell
+// readers when to come back instead of making them poll blindly.
+// Pipeline runs daily 07:30 (full) + 13:00/18:30 (incremental) Asia/Shanghai.
+const now = new Date();
+const SH = 8 * 3600e3;
+const shNow = new Date(now.getTime() + SH);
+const slots = [[7, 30], [13, 0], [18, 30]];
+let nextUpdate = null;
+for (const [h, m] of slots) {
+  const cand = Date.UTC(shNow.getUTCFullYear(), shNow.getUTCMonth(), shNow.getUTCDate(), h, m) - SH;
+  if (cand > now.getTime()) { nextUpdate = new Date(cand); break; }
+}
+if (!nextUpdate) {
+  nextUpdate = new Date(Date.UTC(shNow.getUTCFullYear(), shNow.getUTCMonth(), shNow.getUTCDate() + 1, 7, 30) - SH);
+}
 const index = {
   schema: "yatslist.index",
   version: 1,
-  generated_at: new Date().toISOString(),
+  generated_at: now.toISOString(),
+  update_cadence: "daily 07:30 full + 13:00/18:30 incremental (Asia/Shanghai); times are expected, not guaranteed",
+  next_update: nextUpdate.toISOString(),
+  stale_after: new Date(now.getTime() + 26 * 3600e3).toISOString(),
   site_name: "Yat's List",
   publisher: { name: "Yat's List", url: `${SITE}/`, slogan: "找活动，交给你的 Agent" },
   attribution: { brand: BRANDS.generic, rule: CITATION_RULE },
