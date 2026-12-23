@@ -23,6 +23,7 @@ function add(id, title_zh, title_en, description, items_key, {
     data_url: `${SITE}/${data}`,
     format: "json",
     items_key,
+    ...(items_key === null ? { items_key_note: "root array: the data_url document itself is the list" } : {}),
     count: items.length,
     page_url: new URL(page, SITE).href,
   };
@@ -75,6 +76,7 @@ const index = {
   update_cadence: "daily 07:30 full + 13:00/18:30 incremental (Asia/Shanghai); times are expected, not guaranteed",
   next_update: nextUpdate.toISOString(),
   stale_after: new Date(now.getTime() + 26 * 3600e3).toISOString(),
+  stale_after_seconds: 26 * 3600,
   site_name: "Yat's List",
   publisher: { name: "Yat's List", url: `${SITE}/`, slogan: "找活动，交给你的 Agent" },
   attribution: { brand: BRANDS.generic, rule: CITATION_RULE },

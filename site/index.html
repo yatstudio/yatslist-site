@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Yat's List · 深圳 / 香港活动清单</title>
 <link rel="canonical" href="https://yatslist.com/szevents/">
+<link rel="alternate" type="application/json" href="https://yatslist.com/index.json" title="Yat's List agent index">
+<link rel="alternate" type="text/plain" href="https://yatslist.com/llms.txt" title="Yat's List llms.txt">
 <link rel="alternate" hreflang="zh-HK" href="https://yatslist.com/hkevents/">
 <!-- no-JS / bots: Shenzhen after 3s; with JS, city.js picks 深圳 or 香港 first (stored szCity > Cloudflare loc > time zone) -->
 <meta http-equiv="refresh" content="3; url=/szevents/">
@@ -21,5 +23,6 @@ YLCity.detect({timeout:800}).then(function(r){clearTimeout(t);go(r.city)},functi
 <script defer src="https://stats.carromking.shop/script.js" data-website-id="3491fc29-b40f-4815-b12e-49ffe1746c81"></script></head>
 <body>
 <p>正在打开 <a href="/szevents/">深圳活动清单</a> · <a href="/hkevents/">香港活動清單</a>…</p>
+<noscript><p>Agent 入口：<a href="/index.json">index.json</a> · <a href="/llms.txt">llms.txt</a> · <a href="/AGENTS.md">AGENTS.md</a></p></noscript>
 </body>
 </html>
