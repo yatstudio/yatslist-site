@@ -5,7 +5,7 @@ from html import escape
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from agent_feeds import BRANDS, SECTIONS, SITE, collections, deadline, link
+from agent_feeds import BRANDS, SECTIONS, SITE, collections, deadline, link, snapshot
 
 UNKNOWN = "未提供 / Unspecified"
 SOURCE_LINES = {
@@ -61,14 +61,33 @@ def render(name, row):
     return "\n".join(lines)
 
 
+ARCHIVES = {"events": "events-archive.json", "hkevents": "hkevents-archive.json",
+            "hackathons": "hackathons-archive.json"}
+
+
 def build(directory, output, limit=None):
     counts = {}
     for name, rows in collections(directory):
         folder = Path(output) / SECTIONS[name][0]
         folder.mkdir(parents=True, exist_ok=True)
+        seen = set()
         for row in rows[:limit]:
             (folder / f"{row['id']}.md").write_text(render(name, row), encoding="utf-8")
-        counts[name] = len(rows[:limit])
+            seen.add(row["id"])
+        counts[name] = len(seen)
+        # Archived (ended) detail pages stay live as HTML; render their .md
+        # siblings too, or crawlers guessing the .md pattern eat 404s.
+        archive = Path(directory) / ARCHIVES[name]
+        if archive.is_file():
+            _, archived = snapshot(archive)
+            added = 0
+            for row in archived:
+                if row["id"] in seen or row.get("visibility") == "agent":
+                    continue
+                text = render(name, row).replace(chr(10)*2, chr(10)*2 + "> 状态 / Status: 已结束（归档）/ Ended (archived)" + chr(10)*2, 1)
+                (folder / f"{row['id']}.md").write_text(text, encoding="utf-8")
+                added += 1
+            counts[name + "-archive"] = added
     return counts
 
 
