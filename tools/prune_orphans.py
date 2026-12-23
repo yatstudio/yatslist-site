@@ -137,7 +137,7 @@ for name, cur_f, arc_f, key, dirp, prefix, target in SETS:
             known_ids.add(eid)
     audit["sets"][name] = stats
     ALL_KNOWN[prefix] = known_ids
-    if APPLY:
+    if APPLY and (new_records or arc_doc is None):  # no timestamp churn when nothing recovered (killed 304s 2026-12-22)
         if arc_doc is None:
             arc_doc = {"archived": True, "note": "Hong Kong events archive (recovered orphans + expired).", key: []}
         arc_doc[key] = arc + new_records
