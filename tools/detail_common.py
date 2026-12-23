@@ -24,7 +24,7 @@ THEME_BOOT = ('<script>(function(){try{var t=localStorage.getItem("szTheme")||"a
               'document.documentElement.setAttribute("data-theme",d?"dark":"light");document.documentElement.setAttribute("data-theme-mode",t)}'
               'catch(e){document.documentElement.setAttribute("data-theme","dark")}})();</script>')
 
-UMAMI = ('<script defer src="https://stats.carromking.shop/script.js" '
+UMAMI = ('<script defer src="https://stats.yatslist.com/script.js" '
          'data-website-id="3491fc29-b40f-4815-b12e-49ffe1746c81"></script>')
 
 _FOOTER_FEEDS = {

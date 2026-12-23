@@ -9,7 +9,7 @@ Usage: python3 tools/inject_umami.py [root]
 import re, sys
 from pathlib import Path
 WEBSITE_ID = "3491fc29-b40f-4815-b12e-49ffe1746c81"
-SNIPPET = (f"<script defer src=\"https://stats.carromking.shop/script.js\" "
+SNIPPET = (f"<script defer src=\"https://stats.yatslist.com/script.js\" "
            f"data-website-id=\"{WEBSITE_ID}\"></script>\n")
 SKIP_DIRS = {"_src", ".github", ".git", "node_modules", "__pycache__"}
 REFRESH = re.compile(r"<meta[^>]+http-equiv=[\"\x27]?refresh", re.I)
