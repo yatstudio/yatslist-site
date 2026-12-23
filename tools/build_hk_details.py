@@ -127,6 +127,12 @@ def main():
     data = json.loads(feed.read_text())
     arch_path = ROOT / 'hkevents-archive.json'
     archived = json.loads(arch_path.read_text())['events'] if arch_path.exists() else []
+    # Some ended Hong Kong events were archived into the Shenzhen archive file
+    # (events-archive.json, city_id hk) before the HK list split; they only got
+    # /e/<id>/ pages, so /hkevents/e/<id>/ 404ed. Render them here too.
+    sz_arch_path = ROOT / 'events-archive.json'
+    if sz_arch_path.exists():
+        archived += [e for e in json.loads(sz_arch_path.read_text())['events'] if e.get('city_id') == 'hk' and e.get('visibility') != 'agent']
     seen = set()
     entries = []
     n_arch = 0

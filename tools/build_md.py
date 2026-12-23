@@ -63,6 +63,10 @@ def render(name, row):
 
 ARCHIVES = {"events": "events-archive.json", "hkevents": "hkevents-archive.json",
             "hackathons": "hackathons-archive.json"}
+# Ended Hong Kong events archived into the Shenzhen archive file (city_id hk)
+# also need .md siblings under hkevents/e/, matching build_hk_details.py.
+EXTRA_ARCHIVES = {"hkevents": ("events-archive.json",
+                               lambda row: row.get("city_id") == "hk")}
 
 
 def build(directory, output, limit=None):
@@ -88,6 +92,20 @@ def build(directory, output, limit=None):
                 (folder / f"{row['id']}.md").write_text(text, encoding="utf-8")
                 added += 1
             counts[name + "-archive"] = added
+        if name in EXTRA_ARCHIVES:
+            extra_file, keep = EXTRA_ARCHIVES[name]
+            extra = Path(directory) / extra_file
+            if extra.is_file():
+                _, extra_rows = snapshot(extra)
+                added = 0
+                for row in extra_rows:
+                    if not keep(row) or row["id"] in seen or row.get("visibility") == "agent":
+                        continue
+                    text = render(name, row).replace(chr(10)*2, chr(10)*2 + "> 状态 / Status: 已结束（归档）/ Ended (archived)" + chr(10)*2, 1)
+                    (folder / f"{row['id']}.md").write_text(text, encoding="utf-8")
+                    seen.add(row["id"])
+                    added += 1
+                counts[name + "-extra-archive"] = added
     return counts
 
 
