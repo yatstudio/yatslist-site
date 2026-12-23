@@ -103,6 +103,11 @@ for name, cur_f, arc_f, key, dirp, prefix, target in SETS:
     _, cur = load(cur_f, key)
     arc_doc, arc = load(arc_f, key)
     known_ids = {e["id"] for e in cur + arc if e.get("id")}
+    if name == "hk":
+        # HK events archived in the Shenzhen archive file get /hkevents/e/ pages
+        # from build_hk_details.py; they are known, not orphans.
+        _, sz_arc = load("events-archive.json", "events")
+        known_ids |= {e["id"] for e in sz_arc if e.get("city_id") == "hk" and e.get("id")}
     known_keys = {(e.get("url"), str(e.get("start"))[:10]) for e in cur + arc if e.get("url")}
     pages = sorted(d.name for d in (ROOT / dirp).iterdir() if d.is_dir()) if (ROOT / dirp).exists() else []
     orphans = [p for p in pages if p not in known_ids]
